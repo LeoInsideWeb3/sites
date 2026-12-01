@@ -117,322 +117,133 @@ ul.check li::before{content:""; position:absolute; left:2px; top:16px; width:12p
 }
 @media print{ .rail,.pager{display:none} .shell{display:block} article.panel{display:block!important} }
 </style>
+
+<style>
+.step{margin:34px 0 0; padding-top:6px; border-top:1px solid var(--line)}
+.step h2{margin:18px 0 8px; display:flex; gap:10px; align-items:baseline; flex-wrap:wrap}
+.step h2 .n{font-family:"JetBrains Mono",monospace; font-size:13px; color:var(--amber)}
+.exp{font-size:13.5px; color:var(--ink-2); max-width:86ch}
+.exp b{color:var(--ink)}
+.stopif{font-size:13.5px; color:var(--red); max-width:86ch}
+.stopif b{color:var(--red)}
+</style>
 </head>
 <body>
 <div class="shell">
-
 <aside class="rail">
-  <div class="kicker">NeoDAX · A-Book · UAT</div>
-  <div class="doc">把 staging 的 MM<br>接到 UAT</div>
-  <p class="sub">staging 下线后，UAT 的 A-Book 市场改用原 staging 那台 MM</p>
-  <nav id="tabs">
-    <a href="#summary"><span class="no">01</span>结论</a>
-    <a href="#state"><span class="no">02</span>现状核对</a>
-    <a href="#arch"><span class="no">03</span>配置在哪里</a>
-    <a href="#risks"><span class="no">04</span>接入前的风险</a>
-    <a href="#steps"><span class="no">05</span>操作步骤</a>
-    <a href="#newaddr"><span class="no">06</span>换 MM 地址时</a>
-    <a href="#verify"><span class="no">07</span>验收</a>
-    <a href="#rollback"><span class="no">08</span>回退</a>
-    <a href="#open"><span class="no">09</span>待确认</a>
-  </nav>
-  <div class="foot">v1 · 2026-12-01<br>现状数据采集于 05:30 UTC<br>只适用于 UAT，prod 不执行</div>
-</aside>
-
+<div class="kicker">NeoDAX · A-Book · UAT</div><div class="doc">把 staging 的 MM<br>接到 UAT</div><p class="sub">按顺序执行，每步都有期望结果；结果不符就停下。</p><nav id="tabs">
+<a href="#run"><span class="no">01</span>执行步骤</a>
+<a href="#newaddr"><span class="no">02</span>MM 换地址</a>
+<a href="#rollback"><span class="no">03</span>回退</a>
+<a href="#bg"><span class="no">04</span>背景</a>
+<a href="#open"><span class="no">05</span>待确认</a>
+</nav><div class="foot">v2 · 2026-12-01<br>只适用于 UAT，prod 不执行<br><a href="uat-mm-connector-migration.en.html">English</a></div></aside>
 <div class="main">
-
-<!-- ═══ 01 summary ═══ -->
-<article class="panel" id="p-summary">
-<header>
-  <p class="eyebrow">staging 下线 · A-Book 联调迁到 UAT</p>
-  <h1>UAT 接上原 staging 的 MM：要做什么</h1>
-  <p class="lede"><strong>UAT 这边的代码、Helm 和 Nacos 都已经就绪，地址也已经指向原 staging 的 MM，不需要"搬配置"。</strong>现在连不上，是因为两件事：那台 MM 的 8090 端口没有服务在跑，UAT 的 MM API 密钥是空的。补上这两项，再处理好对账的历史数据，UAT 的 12 个 A-Book 市场就能恢复交易。</p>
-</header>
-<div class="cards">
-  <div class="card risk"><b>阻塞 1：MM 没在运行</b>UAT 的 12 个 A-Book 市场都指向 <code>http://MM_HOST:8090</code>。从 UAT 集群里连这个端口，返回 connection refused：机器能到，但端口上没有进程。需要 MM 团队把 staging 那套 MM 重新拉起来。</div>
-  <div class="card risk"><b>阻塞 2：UAT 没有 MM 密钥</b>k8s secret 里 <code>MM_API_KEY</code>、<code>MM_API_SECRET</code> 长度都是 0（只核对了长度，没读明文）。staging 的 Vault 已经连不上，旧密钥多半取不出来，最可行的是让 MM 团队给 UAT 发一套新的。</div>
-  <div class="card hot"><b>接入前要清理</b>同一个 MM 实例之前服务 staging。它的历史成交和持仓会被 UAT 的对账当成"平台漏记的成交"，触发自动修复或冻结市场。接入前要让 MM 侧清空历史，或先关掉 UAT 的自动修复。</div>
-  <div class="card evt"><b>其余都不用改</b>Helm values 和 Nacos 除了 namespace、PM 地址、数据库和 Vault 路径外，两边完全一样；UAT 的版本更新（多了注释和 auto_repair）。市场表里的 <code>mm_address</code> 已经是同一个地址。</div>
-</div>
-<h2>谁做什么</h2>
-<div class="tw"><table>
-<thead><tr><th>角色</th><th>要做的事</th><th>对应步骤</th></tr></thead>
-<tbody>
-<tr><td>MM 团队</td><td>在 <code>MM_HOST:8090</code> 拉起 MM；给 UAT 发一套 API key / secret；清空或隔离 staging 时期的订单、成交和持仓；确认 staging 的 connector 已停止</td><td>05 · A</td></tr>
-<tr><td>DevOps 或有 Vault 权限的人</td><td>把新密钥写入 UAT Vault <code>secret/neodax/uat/mm_connector</code>，并让 ESO 立即同步</td><td>05 · B</td></tr>
-<tr><td>开发（我们）</td><td>先关自动修复（Nacos PR）、重启 connector、验收、下单测试、恢复自动修复、写 runbook</td><td>05 · C–G</td></tr>
-</tbody></table></div>
-<div class="note stop">
-  <h4>不要做</h4>
-  <p>同一台机器的 <b>8080 端口是 prod 的 MM</b>（从 UAT 连过去返回 401 bad api key，说明 UAT 的出口 IP 在它的白名单里）。任何时候都不要把 UAT 的 <code>mm_address</code> 改成 8080，也不要把 prod 的密钥放进 UAT。</p>
-</div>
-<nav class="pager"><span></span><a href="#state"><span class="no">02</span>现状核对 &rarr;</a></nav>
-</article>
-
-<!-- ═══ 02 state ═══ -->
-<article class="panel" id="p-state">
-<header>
-  <p class="eyebrow">2026-12-01 05:30 UTC · 只读检查</p>
-  <h1>现状核对</h1>
-  <p class="lede">以下结果都是在 UAT 集群里实测的，11-30 已经查过一次，今天复核结论不变。</p>
-</header>
-<div class="tw"><table>
-<thead><tr><th>检查项</th><th>结果</th><th>说明</th></tr></thead>
-<tbody>
-<tr><td>UAT connector pod</td><td><span class="tag keep">Running</span></td><td><code>neodax-mm-connector</code> 单副本，镜像 <code>master-081e03ca</code>，正常运行</td></tr>
-<tr><td>A-Book 市场的 MM 地址</td><td><span class="tag keep">已配置</span></td><td>12 个市场全部是 <code>http://MM_HOST:8090</code>：BTC、ETH、SOL、BNB、XRP、DOGE、LINK、SUI、TAO、1000PEPE、NVDA、TRX 的 USDT 永续</td></tr>
-<tr><td>UAT → <code>MM_HOST:8090</code></td><td><span class="tag stop">refused</span></td><td>TCP 被拒，端口上没有服务</td></tr>
-<tr><td>UAT → <code>MM_HOST:8080</code></td><td><span class="tag a">401</span></td><td>prod 的 MM，UAT 出口 IP 在白名单里，但密钥不对。不要用</td></tr>
-<tr><td>UAT 的 MM 密钥</td><td><span class="tag stop">空</span></td><td><code>neodax-mm-connector-secret</code> 里 <code>MM_API_KEY</code> / <code>MM_API_SECRET</code> 长度都是 0</td></tr>
-<tr><td>staging k8s</td><td><span class="tag stop">离线</span></td><td>tailscale 节点 <code>neodax-staging</code> 3 天前下线，kubectl 超时</td></tr>
-<tr><td>staging Vault</td><td><span class="tag stop">超时</span></td><td><code>/v1/sys/health</code> 连接超时；UAT Vault 返回 200</td></tr>
-<tr><td>connector 日志（近 10 分钟）</td><td><span class="tag stop">告警</span></td><td>每个市场各 120 条 <code>mm_health</code> 和 <code>instance_positions</code> 差异，原因都是连不上 MM</td></tr>
-</tbody></table></div>
-<h2>对用户的影响</h2>
-<p>PM Perp 下单前会检查 connector 上报的风险状态（<code>checkABookRuntimeReadiness</code>）。connector 未连接或状态超过 15 秒没更新时，A-Book 市场的下单会被拒绝，返回 <code>market risk state is unavailable</code>。所以现在 UAT 的 12 个 USDT 永续实际上不能下单。XRP 计价的 9 个 B-Book 市场不经过 connector，不受影响。</p>
-<details><summary class="small">复核命令（只读）</summary>
-<pre><span class="c"># 约定：KCTX 是 UAT 集群的 kubectl context</span>
-k(){ kubectl --context $KCTX -n uat --request-timeout=60s "$@"; }
-P=$(k get pods -o name | grep mm-connector | head -1)
-
-<span class="c"># 密钥只看长度，不读明文</span>
+<article class="panel" id="p-run"><header><p class="eyebrow">0 → 9 顺序执行</p><h1>UAT 接上原 staging 的 MM</h1><p class="lede">UAT 的代码、Helm、Nacos 和市场地址都已就绪，不用搬配置。只缺两样：<strong>MM 的 8090 没在运行</strong>，<strong>UAT 的 MM 密钥是空的</strong>。补齐后按下面执行，大约 1 小时（其中 30 分钟在等对账）。</p></header>
+<div class="note stop"><p><b>不要碰 8080。</b>同一台机器的 8080 是 prod 的 MM。任何时候都不要把 UAT 的地址改成 8080，也不要把 prod 的密钥放进 UAT。</p></div>
+<div class="tw"><table><thead><tr><th>分工</th><th></th></tr></thead><tbody><tr><td>MM 团队</td><td>第 1 步</td></tr><tr><td>DevOps（有 Vault / ESO 权限）</td><td>第 2 步</td></tr><tr><td>开发</td><td>第 0、3–9 步</td></tr></tbody></table></div>
+<h2>先设变量（每个终端一次）</h2><pre>export KCTX=&lt;UAT kubectl context&gt;
+export MM_HOST=&lt;MM host&gt;                <span class="c"># 8090 only; 8080 on the same host is PROD</span>
+export PGURL='postgresql://&lt;user&gt;@&lt;UAT RDS host&gt;:5432/neodax'
+k(){ kubectl --context "$KCTX" -n uat --request-timeout=60s "$@"; }
+cpod(){ k get pods -o name | grep mm-connector | head -1 | cut -d/ -f2; }</pre>
+<div class="step" id="step0"><h2><span class="n">00</span>预检<span class="tag a">开发</span></h2><p class="exp">1 分钟。确认现在卡在哪一步。</p><pre><span class="c"># 1) MM keys in the k8s secret: print lengths only, never the values</span>
 k get secret neodax-mm-connector-secret -o json | python3 -c '
 import json,sys,base64; d=json.load(sys.stdin)["data"]
-for x in ("MM_API_KEY","MM_API_SECRET"): print(x,"len",len(base64.b64decode(d.get(x,""))))'
+for x in ("MM_API_KEY","MM_API_SECRET"): print(x, len(base64.b64decode(d.get(x,""))))'
 
-<span class="c"># 从 connector pod 里探测 MM（镜像里没有 curl，用 bash 的 /dev/tcp）</span>
-k exec ${P#pod/} -- bash -c 'timeout 6 bash -c "exec 3&lt;&gt;/dev/tcp/MM_HOST/8090 &amp;&amp; printf \"GET /api/v1/health HTTP/1.0\r\n\r\n\" &gt;&amp;3 &amp;&amp; head -c 120 &lt;&amp;3"'
+<span class="c"># 2) Is anything listening on MM_HOST:8090 (from inside the connector pod; it has no curl)</span>
+k exec "$(cpod)" <span class="c">-- bash -c "timeout 6 bash -c 'exec 3&lt;&gt;/dev/tcp/$MM_HOST/8090 &amp;&amp; printf \"GET /api/v1/health HTTP/1.0\r\n\r\n\" &gt;&amp;3 &amp;&amp; head -c 40 &lt;&amp;3'"; echo " exit=$?"</span>
 
-<span class="c"># 每个市场的差异类型</span>
-k logs ${P#pod/} --since=10m | grep -oE "market=[A-Z0-9]+-PERP mm_address=[^ ]+ difference_type=[a-z_]+" | sort | uniq -c</pre>
-</details>
-<nav class="pager"><a href="#summary">&larr;<span class="no">01</span>结论</a><a href="#arch"><span class="no">03</span>配置在哪里 &rarr;</a></nav>
-</article>
-
-<!-- ═══ 03 arch ═══ -->
-<article class="panel" id="p-arch">
-<header>
-  <p class="eyebrow">四个配置来源</p>
-  <h1>connector 和 MM 的配置在哪里</h1>
-  <p class="lede">connector 主动连 MM：用 HTTP 下单、撤单、查持仓和成交，用 <code>GET /api/v1/stream</code> 长连接收回报。MM 不需要回调 UAT，所以 MM 侧只需要放行 UAT 的出口 IP，并认 UAT 的密钥。</p>
-</header>
-<div class="tw"><table>
-<thead><tr><th>配置</th><th>位置</th><th>staging 与 UAT 的差别</th><th>这次要改吗</th></tr></thead>
-<tbody>
-<tr><td>Helm values</td><td><code>neodax-apps-value</code> 的 <code>uat</code> 分支，<code>neodax-mm-connector/uat/values.yaml</code></td><td>只有镜像、namespace、RDS/MSK/Vault 路径和资源限额不同</td><td><span class="tag keep">不改</span></td></tr>
-<tr><td>Nacos</td><td>同分支 <code>neodax-nacos/uat/mm_connector/mm_connector.yaml</code></td><td>只有 PM Perp 节点地址不同；UAT 多了 <code>auto_repair</code> 配置和注释</td><td><span class="tag a">临时改</span> 接入时关掉 <code>auto_repair</code>，验收后恢复</td></tr>
-<tr><td>密钥</td><td>Vault <code>secret/neodax/uat/mm_connector</code> → ESO → <code>neodax-mm-connector-secret</code> → 环境变量 → Nacos 里的 <code>${MM_API_KEY}</code></td><td>UAT 的值是空的</td><td><span class="tag stop">必须补</span></td></tr>
-<tr><td>市场的 MM 地址</td><td>PM Perp 数据库 <code>perps_markets.mm_address</code>；connector 启动时通过 gRPC 从 PM 拉取</td><td>两边都是 <code>http://MM_HOST:8090</code></td><td><span class="tag keep">不改</span>（MM 换地址时见第 06 章）</td></tr>
-</tbody></table></div>
-<h2>connector 调用的 MM 接口</h2>
-<p>MM 团队拉起服务后，可以对照这份清单确认接口完整。请求都用 HMAC 签名，签名头是 <code>X-Mm-Signature</code>。</p>
-<div class="tw"><table>
-<thead><tr><th>方法</th><th>路径</th><th>用途</th></tr></thead>
-<tbody>
-<tr><td class="mono">GET</td><td class="mono">/api/v1/health</td><td>健康检查，每 5 秒一次</td></tr>
-<tr><td class="mono">GET</td><td class="mono">/api/v1/stream</td><td>订单和成交回报的长连接，心跳超时 15 秒</td></tr>
-<tr><td class="mono">POST / GET / DELETE</td><td class="mono">/api/v1/orders, /api/v1/orders/{id}</td><td>下单、查单、撤单</td></tr>
-<tr><td class="mono">POST</td><td class="mono">/api/v1/orders/cancel-all</td><td>全撤</td></tr>
-<tr><td class="mono">GET</td><td class="mono">/api/v1/positions, /api/v1/trades, /api/v1/account</td><td>持仓、成交和账户，用于对账和风险等级</td></tr>
-<tr><td class="mono">PUT</td><td class="mono">/api/v1/margins/{symbol}</td><td>调整对冲仓位保证金</td></tr>
-</tbody></table></div>
-<nav class="pager"><a href="#state">&larr;<span class="no">02</span>现状核对</a><a href="#risks"><span class="no">04</span>接入前的风险 &rarr;</a></nav>
-</article>
-
-<!-- ═══ 04 risks ═══ -->
-<article class="panel" id="p-risks">
-<header>
-  <p class="eyebrow">复用一个服务过 staging 的 MM</p>
-  <h1>接入前必须处理的风险</h1>
-  <p class="lede">这台 MM 原来接的是 staging 的 connector。直接把 UAT 接上去，下面几种情况会把 UAT 的市场冻结，或者让对账去"修复"不属于 UAT 的成交。</p>
-</header>
-<ul class="gate">
-  <li><span class="tag stop">STOP</span><b>两个 connector 同时连一个 MM。</b>connector 会对 MM 全撤单、按自己的订单表对账。staging 的 connector 如果还活着（例如 staging 只是 k8s 管理面离线，pod 还在跑），两边会互相撤单。MM 团队要确认 staging 那边已经没有请求打进来，最好直接作废 staging 的密钥。</li>
-  <li><span class="tag stop">STOP</span><b>对账会扫到 staging 时期的成交。</b>UAT 的对账是 TRADE 模式，从数据库里保存的游标（<code>mm_connector.reconciliation_cursors</code>）继续往后扫。MM 一恢复，它会把游标之后 MM 上的全部成交拉回来。staging 时期的成交在 UAT 里没有记录，会被当成 <code>extra_mm_fill</code>："MM 成交了、平台漏记"。这类差异会触发自动修复（UAT 开着 <code>auto_repair</code>），超过每轮 5 笔或 10000 名义值就整批升级给人工，并冻结市场。</li>
-  <li><span class="tag a">处理</span><b>办法一（推荐）：</b>让 MM 团队把 UAT 当成一个新客户，用新的 API key 隔离订单、成交和持仓，UAT 的密钥只能看到自己的数据。<b>办法二：</b>MM 团队清空这个实例的历史订单、成交和持仓。两种办法都做不到时，接入前先关掉 <code>auto_repair</code>（步骤 C），出现 <code>extra_mm_fill</code> 由人工确认。</li>
-  <li><span class="tag a">处理</span><b>持仓对不上。</b>connector 会比较 PM House 账户的 A-Book 净敞口和 MM 侧的持仓（<code>instance_positions</code>）。MM 侧如果还留着 staging 的对冲仓位，或者 UAT 的 House 账户还有 11 月留下的敞口，风险等级会变差。接入前两边都要记录下来：UAT 的 House 持仓查数据库，MM 的持仓由 MM 团队提供。不一致时，先让 MM 平掉 staging 的仓位。</li>
-  <li><span class="tag keep">PASS</span><b>不需要改代码。</b>UAT 的 connector 版本比 staging 新（<code>master-081e03ca</code>，staging 是 <code>release-v3.8</code>），接口没有变，MM 侧不用改。</li>
-</ul>
-<pre><span class="c">-- UAT：House 账户在 A-Book 市场的持仓（只读，在 UAT 库执行）</span>
+<span class="c"># 3) A-Book markets in PM Perp</span>
+psql "$PGURL" -c "SELECT symbol, operational_state, mm_address FROM portfolio_manager_perp.perps_markets WHERE execution_book='A_BOOK' ORDER BY symbol;"</pre><p class="exp"><b>期望（12-01 实测）：</b>两个密钥长度都是 <code>0</code> → 做第 2 步；探测输出 <code>Connection refused</code>、<code>exit=1</code> → 做第 1 步；12 行，<code>mm_address</code> 都是 <code>http://MM_HOST:8090</code>，BTCUSDT-PERP、ETHUSDT-PERP 是 <code>FROZEN</code>，TRXUSDT-PERP 是 <code>INVISIBLE</code>，其余 <code>OPEN</code>。三项都正常才能跳到第 3 步。</p></div>
+<div class="step" id="step1"><h2><span class="n">01</span>拉起 MM、发新 key、隔离 staging 数据<span class="tag stop">MM 团队</span></h2><ol class="seq"><li><span>在 <code>MM_HOST:8090</code> 拉起 staging 时期那套 MM。要换机器或端口，告诉开发，走「MM 换地址」。</span></li><li><span>给 UAT 发一套<b>新的</b> API key / secret，直接交给 DevOps，不要发在聊天里。staging 的 Vault 已经连不上，旧 key 取不出来。</span></li><li><span>回答一个问题：<b>新 key 是否只能看到 UAT 自己的订单、成交和持仓？</b>是 → 跳过第 3 步；否 → 清空这个实例的历史订单 / 成交，平掉 staging 的对冲仓位，开发做第 3 步。</span></li><li><span>作废 staging 的 key，保证 staging 的 connector 即使还活着也打不进来（两个 connector 连同一个 MM 会互相全撤单）。</span></li><li><span>确认 8090 对 UAT 出口 IP 放行（8080 已经放行，同一台机器）。</span></li></ol><pre><span class="c"># on the MM host</span>
+curl -sS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8090/api/v1/health   <span class="c"># 200 (or 401 without a signature): the service is up</span></pre><p class="exp"><b>完成标准：</b>MM 机器上自测返回 200 或 401；开发重跑第 0 步第 2 条，输出 <code>HTTP/1.</code> 开头。</p></div>
+<div class="step" id="step2"><h2><span class="n">02</span>写入 UAT 密钥<span class="tag stop">DevOps</span></h2><pre>export VAULT_ADDR=&lt;UAT Vault address&gt;        <span class="c"># see uat-developer-guide.md in neodax-apps-value</span>
+vault login -method=oidc
+vault kv patch secret/neodax/uat/mm_connector MM_API_KEY=&lt;from MM team&gt; MM_API_SECRET=&lt;from MM team&gt;
+kubectl --context "$KCTX" -n uat annotate externalsecret neodax-mm-connector-vault force-sync=$(date +%s) --overwrite</pre><p class="exp"><b>期望：</b>重跑第 0 步第 1 条，两个长度都大于 0。开发账号没有 <code>externalsecrets</code> 权限，强制同步必须 DevOps 做。</p></div>
+<div class="step" id="step3"><h2><span class="n">03</span>关掉自动修复（MM 没确认隔离时才做）<span class="tag a">开发</span></h2><p class="exp">UAT 现在 <code>auto_repair.enabled: true</code>。MM 上残留的 staging 成交会被对账当成平台漏记（<code>extra_mm_fill</code>）并自动补账。</p><pre>git clone git@github.com:layer-3/neodax-apps-value.git &amp;&amp; cd neodax-apps-value
+git switch uat &amp;&amp; git switch -c uat-mm-auto-repair-off
+F=neodax-nacos/uat/mm_connector/mm_connector.yaml
+sed -i '' '/^  auto_repair:/,/enabled:/ s/enabled: true/enabled: false/' "$F"    <span class="c"># GNU sed: sed -i '...'</span>
+git diff --stat                                   <span class="c"># exactly 1 line changed</span>
+git commit -am "uat(mm_connector): turn off auto_repair for the first MM connection"
+git push -u origin HEAD
+gh pr create -R layer-3/neodax-apps-value --base uat --fill</pre><p class="exp"><b>期望：</b>PR 合并后 2–3 分钟 ArgoCD 把配置推到 Nacos。connector 在第 5 步重启时读到新值。</p></div>
+<div class="step" id="step4"><h2><span class="n">04</span>记录基线（只读）<span class="tag a">开发</span></h2><p class="exp">改动前留底，出问题时用来对账。把输出贴进 runbook 执行记录。</p><pre>psql "$PGURL" &lt;&lt;'SQL'
+<span class="c">-- House (MM hedge) positions on A-Book markets</span>
 SELECT market, direction, amount, entry_price, updated_at
 FROM portfolio_manager_perp.perps_positions
 WHERE app_session_id = '00000000-0000-0000-0000-000000000009'
-  AND closed_at IS NULL AND amount &lt;&gt; 0
-ORDER BY market;
+  AND closed_at IS NULL AND amount &lt;&gt; 0 ORDER BY market;
+<span class="c">-- reconciliation cursors and per-market state</span>
+SELECT name, position, updated_at FROM mm_connector.reconciliation_cursors ORDER BY name;
+SELECT market, mode, consecutive_clean, frozen_owned, last_window_end
+FROM mm_connector.reconciliation_market_states ORDER BY market;
+SQL</pre></div>
+<div class="step" id="step5"><h2><span class="n">05</span>重启 connector 并看日志<span class="tag a">开发</span></h2><p class="exp">connector 只在启动时读密钥。<code>strategy: Recreate</code>，重启期间几十秒没有 connector，A-Book 下单本来就不可用。</p><pre>k rollout restart deployment/neodax-mm-connector
+k rollout status  deployment/neodax-mm-connector --timeout=180s
+sleep 120
+k logs "$(cpod)" --since=2m | grep -cE "difference_type=mm_health|connection refused|UNAUTHORIZED"   <span class="c"># expect 0</span>
+k logs "$(cpod)" --since=2m | grep -oE "difference_type=[a-z_]+" | sort | uniq -c                    <span class="c"># see the table below</span></pre><div class="tw"><table><thead><tr><th>difference_type</th><th>含义</th><th>怎么办</th></tr></thead><tbody><tr><td class="mono">mm_health</td><td>连不上 MM</td><td>停：回到第 0 步第 2 条</td></tr><tr><td class="mono">instance_positions</td><td>House 净敞口和 MM 持仓不一致</td><td>让 MM 平掉 staging 的仓位，或按第 4 步的基线和 MM 对齐</td></tr><tr><td class="mono">extra_mm_fill</td><td>MM 上有 UAT 没记的成交（多半是 staging 留下的）</td><td><b>停</b>：不要手工修；导出 <code>reconciliation_diffs</code> 给 MM 团队确认</td></tr><tr><td class="mono">没有输出</td><td>一切正常</td><td>继续</td></tr></tbody></table></div></div>
+<div class="step" id="step6"><h2><span class="n">06</span>BTC、ETH 解冻<span class="tag a">开发</span></h2><p class="exp">这两个市场之前被对账冻结。</p><pre>psql "$PGURL" -c "SELECT market, consecutive_clean, frozen_owned FROM mm_connector.reconciliation_market_states WHERE market IN ('BTCUSDT-PERP','ETHUSDT-PERP');"</pre><p class="exp"><b>判断：</b><code>frozen_owned = t</code> → connector 自己会在连续 3 轮对账干净（<code>recovery_successes: 3</code>，每轮 10 分钟）后解冻，不要手动 Reopen；<code>frozen_owned = f</code> 或没有这一行 → 第 8 步干净后在管理后台 Perps Manage › Markets 手动 Reopen。</p></div>
+<div class="step" id="step7"><h2><span class="n">07</span>小额下单验证<span class="tag a">开发</span></h2><p class="exp">用 UAT 测试账户，0.001 BTC。BTC 还冻着就先用 SOLUSDT-PERP 等已 OPEN 的 A-Book 市场。</p><pre>export YELLOW_PRO_BASE_URL=https://api.uat.yellow.pro.neodax.app
+export YELLOW_PRO_API_KEY=&lt;UAT test key&gt;  YELLOW_PRO_API_SECRET=&lt;secret&gt;  YELLOW_PRO_APP_SESSION_ID=&lt;wallet address&gt;
+M=BTCUSDT-PERP          <span class="c"># if still FROZEN, use any OPEN A-Book market, e.g. SOLUSDT-PERP</span>
+yellow-pro balance perp --asset USDT                   <span class="c"># at least 20 USDT</span>
+yellow-pro orderbook $M                                <span class="c"># note best bid / best ask; tick 0.1</span>
 
-<span class="c">-- UAT：对账游标停在哪里</span>
-SELECT name, position, updated_at FROM mm_connector.reconciliation_cursors ORDER BY name;</pre>
-<p class="small">表和列来自迁移文件 <code>20260212000006_perps_positions.sql</code>、<code>20260315000000_add_app_session_id_positions.sql</code> 和 <code>20261007130000_add_reconciliation_cursors.sql</code>。</p>
-<nav class="pager"><a href="#arch">&larr;<span class="no">03</span>配置在哪里</a><a href="#steps"><span class="no">05</span>操作步骤 &rarr;</a></nav>
-</article>
+<span class="c"># a) rest and cancel</span>
+yellow-pro place perp $M buy post_only 0.001 &lt;best bid - 5%&gt; --tif gtc --direction long --leverage 10
+yellow-pro open-orders perp --market $M                <span class="c"># state wait</span>
+yellow-pro cancel perp $M &lt;order_uuid&gt;
 
-<!-- ═══ 05 steps ═══ -->
-<article class="panel" id="p-steps">
-<header>
-  <p class="eyebrow">A → G 顺序执行</p>
-  <h1>操作步骤</h1>
-  <p class="lede">A、B 是前置，需要 MM 团队和 DevOps；C 到 G 由开发执行。每一步都有验证，验证不通过就停下。</p>
-</header>
-
-<h2>A · MM 团队</h2>
-<ol class="seq">
-  <li><b>在 MM_HOST:8090 拉起 MM</b><span>用 staging 时期的同一套部署。如果要换端口或机器，告诉开发，走第 06 章改地址。</span></li>
-  <li><b>给 UAT 发一套新的 API key 和 secret</b><span>staging 的 Vault 已经连不上，旧密钥取不出来；新发一套也正好和 staging 隔离。密钥直接交给 DevOps 写 Vault，不要发在聊天里。</span></li>
-  <li><b>隔离或清空 staging 的数据</b><span>新 key 只能看到 UAT 自己的订单、成交和持仓；做不到的话，清空历史，并平掉 staging 的对冲仓位。把处理后的持仓截图或导出给开发。</span></li>
-  <li><b>停用 staging 的密钥</b><span>确保 staging 的 connector 即使还在跑，也打不进来。</span></li>
-  <li><b>确认白名单</b><span>UAT 的出口 IP 已经能连到这台机器（8080 返回 401 已证明），8090 应该同样放行。</span></li>
-</ol>
-<pre><span class="c"># MM 团队自测：机器上执行，返回 200 即可</span>
-curl -sS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8090/api/v1/health</pre>
-
-<h2>B · DevOps：写入密钥</h2>
-<ol class="seq">
-  <li><b>登录 UAT Vault</b><span>OIDC 登录，见 <code>neodax-apps-value</code> 的 <code>uat-developer-guide.md</code>。</span></li>
-  <li><b>写入两个键</b><span>用 <code>patch</code>，不影响路径下其他键。值从 MM 团队那里拿，不要经过聊天或文档。</span></li>
-  <li><b>让 ESO 立即同步</b><span>开发账号没有 <code>externalsecrets</code> 的读写权限，这一步由 DevOps 做；或者等 ESO 的下一次刷新。</span></li>
-</ol>
-<pre>export VAULT_ADDR=&lt;UAT Vault 地址&gt;
-vault login -method=oidc
-vault kv patch secret/neodax/uat/mm_connector MM_API_KEY=&lt;from MM team&gt; MM_API_SECRET=&lt;from MM team&gt;
-
-<span class="c"># 强制 ESO 同步（DevOps 权限）</span>
-kubectl -n uat annotate externalsecret neodax-mm-connector-vault force-sync=$(date +%s) --overwrite</pre>
-<p><b>验证：</b>用第 02 章的命令看 secret，两个键的长度都大于 0。</p>
-
-<h2>C · 开发：先关掉自动修复</h2>
-<p>只有在 MM 团队无法确认已隔离 staging 数据时才需要这一步；确认已隔离可以跳过。</p>
-<ol class="seq">
-  <li><b>在 neodax-apps-value 开 PR 到 uat 分支</b><span>改 <code>neodax-nacos/uat/mm_connector/mm_connector.yaml</code>：<code>reconciliation.auto_repair.enabled: false</code>。PR 说明写清是临时改动，验收后恢复。</span></li>
-  <li><b>合并后等 Nacos 同步</b><span>ArgoCD 大约 2–3 分钟，<code>neodax-nacos</code> 的同步任务把配置推到 Nacos。</span></li>
-</ol>
-<pre>reconciliation:
-  auto_repair:
-    enabled: false   <span class="c"># temporary: first connection to a previously shared MM; restore after review</span></pre>
-
-<h2>D · 开发：重启 connector</h2>
-<p>connector 只在启动时读取密钥环境变量。<code>strategy: Recreate</code>，重启期间会有几十秒没有 connector，A-Book 下单本来就不可用，没有额外影响。</p>
-<pre>k rollout restart deployment/neodax-mm-connector
-k rollout status  deployment/neodax-mm-connector --timeout=180s</pre>
-
-<h2>E · 开发：验证连接</h2>
-<pre><span class="c"># 1. 不应再出现 mm_health / connection refused / UNAUTHORIZED</span>
-P=$(k get pods -o name | grep mm-connector | head -1)
-k logs ${P#pod/} --since=5m | grep -cE "difference_type=mm_health|connection refused|UNAUTHORIZED"   <span class="c"># 期望 0</span>
-
-<span class="c"># 2. 看剩下的差异类型（instance_positions 应在持仓对齐后消失）</span>
-k logs ${P#pod/} --since=5m | grep -oE "market=[A-Z0-9]+-PERP difference_type=[a-z_]+|difference_type=[a-z_]+" | sort | uniq -c
-
-<span class="c"># 3. 市场状态：12 个市场都应为 A_BOOK / OPEN，mm_address 为 8090</span>
-marketctl status --market BTCUSDT-PERP</pre>
-<p>如果出现 <code>extra_mm_fill</code>，说明 MM 侧还留着 staging 的成交：停在这里，把差异明细（<code>mm_connector.reconciliation_diffs</code>）发给 MM 团队确认，不要手工修复。</p>
-
-<h2>F · 开发：小额下单验证</h2>
-<ol class="seq">
-  <li><b>用 UAT 测试账户在 BTCUSDT-PERP 下最小数量的限价单</b><span>挂在盘口外，确认能挂上（不再返回 <code>market risk state is unavailable</code>），然后撤单。</span></li>
-  <li><b>再下一笔最小数量的 IOC 单，让它成交</b><span>确认 connector 的 <code>mm_connector.orders</code> 和 <code>fills</code> 有记录，PM 的 House 账户出现对应的反向持仓，MM 团队确认收到并完成对冲。</span></li>
-  <li><b>reduce-only 平仓</b><span>House 持仓回到下单前的值。</span></li>
-  <li><b>等一轮业务对账（10 分钟 + 3 分钟宽限）</b><span>该市场的对账结果为 clean，没有新的差异。</span></li>
-</ol>
-
-<h2>G · 开发：收尾</h2>
-<ol class="seq">
-  <li><b>恢复自动修复</b><span>连续两轮对账都干净以后，再开一个 PR 把 <code>auto_repair.enabled</code> 改回 <code>true</code>。</span></li>
-  <li><b>写进 runbook</b><span>把这次的时间、命令、验证结果和遇到的问题追加到 UAT 上线 runbook；同步交付页和 Lark 看板。</span></li>
-</ol>
-<nav class="pager"><a href="#risks">&larr;<span class="no">04</span>接入前的风险</a><a href="#newaddr"><span class="no">06</span>换 MM 地址时 &rarr;</a></nav>
-</article>
-
-<!-- ═══ 06 new address ═══ -->
-<article class="panel" id="p-newaddr">
-<header>
-  <p class="eyebrow">只在 MM 换了机器或端口时</p>
-  <h1>MM 地址变了怎么改</h1>
-  <p class="lede">如果 MM 团队不能复用 8090，而是给 UAT 一个新地址，就要改 PM Perp 数据库里 12 个市场的 <code>mm_address</code>。这是 UAT 数据修改，只在 UAT 执行，不写 migration，也不进 seed。</p>
-</header>
-<div class="note warn">
-  <h4>顺序很重要</h4>
-  <p>先冻结市场，再改地址，再重启 PM Perp 和 connector，验证后再打开。connector 只在启动时从 PM 拉取市场列表和地址；运行中的市场同步只在 book switch 时触发，改地址不会触发。</p>
-</div>
-<pre><span class="c">-- UAT 数据库，单事务</span>
-\set ON_ERROR_STOP on
-BEGIN;
-SELECT symbol, mm_address FROM portfolio_manager_perp.perps_markets
-WHERE execution_book = 'A_BOOK' ORDER BY symbol;                 <span class="c">-- 改前记录，预期 12 行</span>
-
+<span class="c"># b) fill and close (0.001 BTC, about 60 USDT notional)</span>
+yellow-pro place perp $M buy limit 0.001 &lt;best ask + 0.2%&gt; --tif ioc --direction long --leverage 10
+yellow-pro positions                                   <span class="c"># long 0.001</span>
+yellow-pro place perp $M sell limit 0.001 &lt;best bid - 0.2%&gt; --tif ioc --direction long --reduce-only
+yellow-pro positions                                   <span class="c"># no position left</span></pre><pre>psql "$PGURL" &lt;&lt;'SQL'
+SELECT client_order_id, state, cumulative_qty, created_at FROM mm_connector.orders
+WHERE market = 'BTCUSDT-PERP' ORDER BY created_at DESC LIMIT 4;
+SELECT client_order_id, price, qty, role, transact_time FROM mm_connector.fills ORDER BY id DESC LIMIT 4;
+SQL</pre><p class="exp"><b>期望：</b>挂单不再返回 <code>market risk state is unavailable</code>；IOC 成交，持仓出现后被平掉；connector 表里能看到这几笔订单和成交；MM 团队确认收到并完成对冲。</p><p class="stopif"><b>停：</b>下单被拒或 connector 没有订单记录 → 查 connector 日志，不要继续第 8 步。</p></div>
+<div class="step" id="step8"><h2><span class="n">08</span>等两轮对账干净<span class="tag a">开发</span></h2><p class="exp">对账每 10 分钟一轮，外加 1 分钟宽限。最少等 25 分钟。</p><pre>psql "$PGURL" &lt;&lt;'SQL'
+SELECT kind, state, started_at, completed_at FROM mm_connector.reconciliation_runs ORDER BY started_at DESC LIMIT 6;
+SELECT market, count(*) FROM mm_connector.reconciliation_diffs
+WHERE created_at &gt; now() - interval '30 minutes' GROUP BY 1 ORDER BY 1;   <span class="c">-- expect 0 rows</span>
+SELECT market, consecutive_clean, frozen_owned FROM mm_connector.reconciliation_market_states ORDER BY market;
+SQL</pre><p class="exp"><b>期望：</b>最近的 run 都是完成状态；最近 30 分钟没有新差异；<code>consecutive_clean</code> ≥ 2。BTC、ETH 若 <code>frozen_owned = t</code>，到 3 后自动 OPEN。</p></div>
+<div class="step" id="step9"><h2><span class="n">09</span>恢复自动修复、记录<span class="tag a">开发</span></h2><p class="exp">做过第 3 步才需要恢复。</p><ol class="seq"><li><span>开 PR 把 <code>auto_repair.enabled</code> 改回 <code>true</code>（上面的命令）。</span></li><li><span>在 UAT 上线 runbook 的执行记录里写一行：时间、第 0 步和第 4 步的输出、第 7 步的订单号、遇到的问题。</span></li><li><span>更新交付页和 Lark 看板。</span></li></ol><pre>cd neodax-apps-value &amp;&amp; git switch uat &amp;&amp; git pull &amp;&amp; git switch -c uat-mm-auto-repair-on
+sed -i '' '/^  auto_repair:/,/enabled:/ s/enabled: false/enabled: true/' neodax-nacos/uat/mm_connector/mm_connector.yaml
+git commit -am "uat(mm_connector): turn auto_repair back on" &amp;&amp; git push -u origin HEAD
+gh pr create -R layer-3/neodax-apps-value --base uat --fill</pre></div>
+<h2>完成标准</h2><ul class="check"><li>第 5 步日志 5 分钟内没有 <code>mm_health</code>、<code>connection refused</code>、<code>UNAUTHORIZED</code>、<code>extra_mm_fill</code>。</li><li>12 个 A-Book 市场下单不再返回 <code>market risk state is unavailable</code>；BTC、ETH 已 OPEN。</li><li>小额开平仓成功，connector 有订单和成交，House 持仓回到基线。</li><li>连续两轮对账干净；<code>auto_repair</code> 回到 <code>true</code>。</li><li>XRP 计价的 9 个 B-Book 市场下单不受影响。</li></ul>
+<nav class="pager"><span></span><a href="#newaddr"><span class="no">02</span>MM 换地址 &rarr;</a></nav></article>
+<article class="panel" id="p-newaddr"><header><p class="eyebrow">只在 MM 换机器或端口时</p><h1>MM 换地址</h1><p class="lede">改 PM Perp 库里 12 个 A-Book 市场的 <code>mm_address</code>，然后重启 PM Perp 和 connector。只在 UAT 做，不写 migration，不进 seed。connector 只在启动时拉市场地址。</p></header>
+<ol class="seq"><li><span>在管理后台把 12 个市场设成 FROZEN。</span></li><li><span>执行下面的 SQL（需要 UAT 库写权限）。</span></li><li><span>重启 PM Perp 三个节点，再重启 connector。</span></li><li><span>日志里只剩新地址后，从第 5 步继续。</span></li></ol><pre>psql "$PGURL" -v ON_ERROR_STOP=1 --single-transaction &lt;&lt;'SQL'
+SELECT symbol, mm_address FROM portfolio_manager_perp.perps_markets WHERE execution_book = 'A_BOOK' ORDER BY symbol;
 UPDATE portfolio_manager_perp.perps_markets
 SET mm_address = '&lt;NEW_MM_URL&gt;', updated_at = now()
-WHERE execution_book = 'A_BOOK' AND mm_address = 'http://MM_HOST:8090';   <span class="c">-- 预期 UPDATE 12</span>
-
-SELECT symbol, mm_address FROM portfolio_manager_perp.perps_markets
-WHERE execution_book = 'A_BOOK' ORDER BY symbol;                 <span class="c">-- 改后核对</span>
-COMMIT;</pre>
-<ol class="seq">
-  <li><b>冻结 12 个市场</b><span>用 Admin A-Book state API 或 <code>marketctl</code> 设为 FROZEN（现在下单本来就会被拒，冻结只是让状态明确）。</span></li>
-  <li><b>执行上面的 SQL</b><span>需要 UAT 数据库写权限。</span></li>
-  <li><b>重启 PM Perp 三个节点，再重启 connector</b><span>PM 每分钟重新加载市场，但重启更确定；connector 必须重启。</span></li>
-  <li><b>验证</b><span><code>marketctl status</code> 显示新地址；connector 日志里的 <code>mm_address=</code> 都是新地址。</span></li>
-  <li><b>逐个打开市场</b><span>先开 BTCUSDT-PERP，走完第 05 章 F 的下单验证，再打开其余市场。</span></li>
-</ol>
-<nav class="pager"><a href="#steps">&larr;<span class="no">05</span>操作步骤</a><a href="#verify"><span class="no">07</span>验收 &rarr;</a></nav>
-</article>
-
-<!-- ═══ 07 verify ═══ -->
-<article class="panel" id="p-verify">
-<header>
-  <p class="eyebrow">全部打勾才算完成</p>
-  <h1>验收清单</h1>
-</header>
-<ul class="check">
-  <li>UAT 集群内 <code>GET /api/v1/health</code> 到 MM 返回 200（带签名，由 connector 日志证明：不再出现 <code>mm_health</code> 差异）。</li>
-  <li><code>neodax-mm-connector-secret</code> 的两个键长度大于 0；Vault 和 secret 里都没有出现在 Git 或聊天里。</li>
-  <li>connector 日志 5 分钟内没有 <code>connection refused</code>、<code>UNAUTHORIZED</code>、<code>extra_mm_fill</code>。</li>
-  <li><code>instance_positions</code> 差异消失：UAT House 的 A-Book 净敞口和 MM 持仓一致。</li>
-  <li>12 个 A-Book 市场下单不再返回 <code>market risk state is unavailable</code>。</li>
-  <li>BTCUSDT-PERP 小额开平仓成功，connector 有订单和成交记录，House 持仓回到原值。</li>
-  <li>连续两轮业务对账干净；<code>auto_repair</code> 已恢复为 <code>true</code>。</li>
-  <li>XRP 计价的 9 个 B-Book 市场下单不受影响。</li>
-  <li>runbook、交付页、Lark 看板已更新。</li>
-</ul>
-<nav class="pager"><a href="#newaddr">&larr;<span class="no">06</span>换 MM 地址时</a><a href="#rollback"><span class="no">08</span>回退 &rarr;</a></nav>
-</article>
-
-<!-- ═══ 08 rollback ═══ -->
-<article class="panel" id="p-rollback">
-<header>
-  <p class="eyebrow">回到现在的状态</p>
-  <h1>回退</h1>
-  <p class="lede">回退的目标是"A-Book 市场不可交易，但不产生错误的账"。现在本来就是这个状态，所以回退代价很小。</p>
-</header>
-<div class="tw"><table>
-<thead><tr><th>情况</th><th>做法</th></tr></thead>
-<tbody>
-<tr><td>出现 <code>extra_mm_fill</code> 或持仓对不上</td><td>冻结受影响的市场；如果自动修复还开着，先关掉；把 <code>reconciliation_diffs</code> 和 <code>reconciliation_repairs</code> 的记录交给 MM 团队核对，不要手工改账</td></tr>
-<tr><td>MM 不稳定、频繁断开</td><td>不需要操作：connector 断开超过 15 秒，PM 会自动拒绝 A-Book 下单；平仓按风险等级处理</td></tr>
-<tr><td>密钥错了或要停用</td><td>DevOps 用 <code>vault kv patch</code> 把两个键清空，ESO 同步后重启 connector</td></tr>
-<tr><td>改过 MM 地址（第 06 章）</td><td>冻结市场，用改前记录把 <code>mm_address</code> 改回去，重启 PM Perp 和 connector</td></tr>
-</tbody></table></div>
-<nav class="pager"><a href="#verify">&larr;<span class="no">07</span>验收</a><a href="#open"><span class="no">09</span>待确认 &rarr;</a></nav>
-</article>
-
-<!-- ═══ 09 open ═══ -->
-<article class="panel" id="p-open">
-<header>
-  <p class="eyebrow">需要 MM 团队或 DevOps 回答</p>
-  <h1>待确认的问题</h1>
-</header>
-<ol class="seq">
-  <li><b>MM 能否在 8090 恢复？</b><span>不能的话给出新地址，走第 06 章。</span></li>
-  <li><b>MM 的 API key 能否隔离不同客户的订单、成交和持仓？</b><span>能隔离就不需要清空历史，也不需要关自动修复。</span></li>
-  <li><b>staging 的 MM 对冲用的是哪个 Binance 账户，UAT 接上后是否继续用它？</b><span>这决定 UAT 的对冲是否会和别的环境共用仓位。</span></li>
-  <li><b>staging 的 connector 是否确实已经停止？</b><span>staging k8s 管理面离线不等于 pod 停止。MM 侧看最近有没有来自 staging 出口 IP 的请求即可确认。</span></li>
-  <li><b>staging Vault 是否会恢复？</b><span>如果会，可以选择沿用旧密钥；但仍建议给 UAT 发新密钥。</span></li>
-</ol>
-<nav class="pager"><a href="#rollback">&larr;<span class="no">08</span>回退</a><span></span></nav>
-</article>
-
+WHERE execution_book = 'A_BOOK' AND mm_address = 'http://&lt;MM host&gt;:8090';   <span class="c">-- expect UPDATE 12</span>
+SELECT symbol, mm_address FROM portfolio_manager_perp.perps_markets WHERE execution_book = 'A_BOOK' ORDER BY symbol;
+SQL
+k rollout restart statefulset/neodax-portfolio-manager-perp
+k rollout status  statefulset/neodax-portfolio-manager-perp --timeout=600s
+k rollout restart deployment/neodax-mm-connector
+k rollout status  deployment/neodax-mm-connector --timeout=180s
+k logs "$(cpod)" --since=2m | grep -oE "mm_address=[^ ]+" | sort | uniq -c   <span class="c"># only the new address</span></pre><nav class="pager"><a href="#run">&larr;<span class="no">01</span>执行步骤</a><a href="#rollback"><span class="no">03</span>回退 &rarr;</a></nav></article>
+<article class="panel" id="p-rollback"><header><p class="eyebrow">目标：不能交易，但不产生错账</p><h1>回退</h1></header><div class="tw"><table><thead><tr><th>情况</th><th>做法</th></tr></thead><tbody><tr><td>出现 <code>extra_mm_fill</code> 或持仓对不上</td><td>在管理后台冻结受影响的市场；<code>auto_repair</code> 还开着就先做第 3 步关掉；把 <code>reconciliation_diffs</code>、<code>reconciliation_repairs</code> 给 MM 团队核对。不要手工改账。</td></tr><tr><td>MM 不稳定、频繁断开</td><td>不用操作。connector 断开超过 15 秒，PM 自动拒绝 A-Book 开仓。</td></tr><tr><td>密钥错了或要停用</td><td>DevOps 用 <code>vault kv patch</code> 把两个键清空，强制同步，重启 connector。</td></tr><tr><td>改过地址</td><td>冻结市场，用改前的 SQL 输出把 <code>mm_address</code> 改回去，重启 PM Perp 和 connector。</td></tr></tbody></table></div><nav class="pager"><a href="#newaddr">&larr;<span class="no">02</span>MM 换地址</a><a href="#bg"><span class="no">04</span>背景 &rarr;</a></nav></article>
+<article class="panel" id="p-bg"><header><p class="eyebrow">为什么是这些步骤</p><h1>背景</h1></header>
+<h2>现状（2026-12-01 05:30 UTC 实测）</h2><div class="tw"><table><thead><tr><th>项目</th><th>结果</th><th>说明</th></tr></thead><tbody><tr><td>connector pod</td><td>Running</td><td><code>neodax-mm-connector</code> 单副本，<code>master-081e03ca</code></td></tr><tr><td>A-Book 市场地址</td><td>已配置</td><td>12 个 USDT 永续都是 <code>http://MM_HOST:8090</code></td></tr><tr><td>UAT → 8090</td><td>refused</td><td>端口上没有服务</td></tr><tr><td>UAT → 8080</td><td>401</td><td>prod 的 MM，出口 IP 在白名单里。不要用</td></tr><tr><td>UAT 的 MM 密钥</td><td>空</td><td>两个键长度 0</td></tr><tr><td>staging k8s、Vault</td><td>离线</td><td>tailscale 节点 3 天前下线；Vault 超时</td></tr><tr><td>BTC、ETH USDT 永续</td><td>FROZEN</td><td>其余 OPEN，TRX INVISIBLE</td></tr></tbody></table></div>
+<h2>为什么要隔离 staging 数据</h2><ul class="gate"><li style="padding-left:0">UAT 的对账是 TRADE 模式，从 <code>mm_connector.reconciliation_cursors</code> 保存的游标往后扫 MM 的成交。MM 一恢复，staging 时期的成交都会被拉回来。</li><li style="padding-left:0">这些成交在 UAT 没有记录，会被判成 <code>extra_mm_fill</code>。<code>auto_repair</code> 开着就会自动补账；一轮超过 5 笔或 10000 名义值，整批升级给人工并冻结市场。</li><li style="padding-left:0">connector 会对 MM 全撤单，并按自己的订单表对账。两个 connector 连同一个 MM 会互相撤单，所以 staging 的 key 必须作废。</li><li style="padding-left:0">不需要改代码：UAT 的 connector 比 staging 新，接口没变。</li></ul>
+<h2>配置在哪里</h2><div class="tw"><table><thead><tr><th>配置</th><th>位置</th><th>这次</th></tr></thead><tbody><tr><td>Helm values</td><td>apps-value <code>uat</code> 分支 <code>neodax-mm-connector/uat/values.yaml</code></td><td>不改</td></tr><tr><td>Nacos</td><td><code>neodax-nacos/uat/mm_connector/mm_connector.yaml</code></td><td>只在第 3、9 步临时改 <code>auto_repair</code></td></tr><tr><td>密钥</td><td>Vault <code>secret/neodax/uat/mm_connector</code> → ESO → <code>neodax-mm-connector-secret</code> → 环境变量</td><td>第 2 步补</td></tr><tr><td>市场地址</td><td>PM Perp 库 <code>perps_markets.mm_address</code>，connector 启动时通过 gRPC 拉取</td><td>不改（换地址见对应章节）</td></tr></tbody></table></div>
+<h2>connector 调用的 MM 接口（给 MM 团队核对）</h2><p>connector 主动连 MM，MM 不回调 UAT。请求用 HMAC 签名，签名头 <code>X-Mm-Signature</code>。</p><div class="tw"><table><thead><tr><th>方法</th><th>路径</th><th>用途</th></tr></thead><tbody><tr><td class="mono">GET</td><td>/api/v1/health</td><td>每 5 秒</td></tr><tr><td class="mono">GET</td><td>/api/v1/stream</td><td>订单和成交回报长连接，心跳超时 15 秒</td></tr><tr><td class="mono">POST / GET / DELETE</td><td>/api/v1/orders, /api/v1/orders/{id}</td><td>下单、查单、撤单</td></tr><tr><td class="mono">POST</td><td>/api/v1/orders/cancel-all</td><td>全撤</td></tr><tr><td class="mono">GET</td><td>/api/v1/positions, /api/v1/trades, /api/v1/account</td><td>对账和风险等级</td></tr><tr><td class="mono">PUT</td><td>/api/v1/margins/{symbol}</td><td>调整对冲保证金</td></tr></tbody></table></div>
+<nav class="pager"><a href="#rollback">&larr;<span class="no">03</span>回退</a><a href="#open"><span class="no">05</span>待确认 &rarr;</a></nav></article>
+<article class="panel" id="p-open"><header><p class="eyebrow">需要 MM 团队或 DevOps 回答</p><h1>待确认</h1></header><ol class="seq">
+<li><b>MM 能否在 8090 恢复？</b><span>不能就给新地址，走「MM 换地址」。</span></li><li><b>新 key 能否只看到 UAT 的订单、成交和持仓？</b><span>能 → 跳过第 3 步。</span></li><li><b>staging 的 MM 对冲用哪个 Binance 账户，UAT 是否继续用？</b><span>决定 UAT 的对冲会不会和别的环境共用仓位。</span></li><li><b>staging 的 connector 是否真的停了？</b><span>k8s 管理面离线不等于 pod 停了。MM 侧看有没有来自 staging 出口 IP 的请求。</span></li><li><b>staging Vault 会不会恢复？</b><span>即使恢复，也建议 UAT 用新 key。</span></li></ol><nav class="pager"><a href="#bg">&larr;<span class="no">04</span>背景</a><span></span></nav></article>
 </div><!-- main -->
 </div><!-- shell -->
-
 <script>
 (function(){
   var tabs=[].slice.call(document.querySelectorAll('#tabs a'));

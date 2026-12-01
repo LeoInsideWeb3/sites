@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeoDAX · Connect the former staging A-Book MM to UAT</title>
+<style>
+:root{
+  --paper:#FAF9F5; --card:#FFFFFF;
+  --ink:#1B1E24; --ink-2:#575D68; --ink-3:#9AA1AC;
+  --line:#E7E4DC; --line-2:#D2CFC5;
+  --amber:#97690A; --amber-deep:#7A5406; --amber-bg:#F6EFDC; --amber-line:#E3D3A6;
+  --green:#136F4C; --green-bg:#E7F1EA; --red:#B8433F; --red-bg:#F5E4E3;
+  --term:#16181F; --term-ink:#D7DCE5; --term-dim:#7C8494;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink);
+  font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB",-apple-system,"Segoe UI",sans-serif;
+  font-size:15.5px; line-height:1.85; -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility}
+.shell{max-width:1240px; margin:0 auto; padding:0 24px 90px;
+  display:grid; grid-template-columns:220px minmax(0,1fr); gap:52px; align-items:start}
+.rail{position:sticky; top:0; padding-top:40px; max-height:100vh; overflow-y:auto}
+.rail .kicker{font-family:"JetBrains Mono",monospace; font-size:10.5px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--amber); margin-bottom:6px}
+.rail .doc{font-family:"Space Grotesk","Noto Sans SC",sans-serif; font-weight:600; font-size:16px; line-height:1.35; margin-bottom:4px}
+.rail .sub{font-size:12.5px; color:var(--ink-3); margin:0 0 22px; line-height:1.6}
+.rail nav a{display:block; padding:6px 0 6px 14px; color:var(--ink-2); text-decoration:none;
+  font-size:13.5px; line-height:1.5; border-left:2px solid var(--line)}
+.rail nav a .no{font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--ink-3); margin-right:8px}
+.rail nav a:hover{color:var(--ink); text-decoration:none}
+.rail nav a.on{color:var(--amber-deep); border-left-color:var(--amber); font-weight:500}
+.rail .foot{margin-top:18px; padding-left:16px; font-size:11.5px; color:var(--ink-3); line-height:1.8}
+.main{padding-top:34px; min-width:0}
+section{margin:40px 0 0}
+h1{font-family:"Space Grotesk","Noto Sans SC",sans-serif; font-weight:600;
+  font-size:clamp(26px,3.6vw,34px); line-height:1.2; letter-spacing:.005em; margin:0 0 12px}
+.eyebrow{font-family:"JetBrains Mono",monospace; font-size:11px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--amber); margin:0 0 8px}
+.lede{font-size:16px; color:var(--ink-2); max-width:72ch; margin:0 0 8px}
+.lede strong{color:var(--ink); font-weight:600}
+h2{font-size:18px; font-weight:600; margin:40px 0 12px; letter-spacing:.01em}
+h3{font-size:15px; font-weight:600; margin:28px 0 10px}
+p{max-width:72ch; margin:0 0 12px}
+code,.mono{font-family:"JetBrains Mono","SF Mono",monospace; font-size:.86em}
+p code,td code,li code,.note code,.card code{background:var(--amber-bg); color:var(--amber-deep);
+  padding:1px 5px; border-radius:4px; overflow-wrap:anywhere}
+a{color:var(--amber-deep); text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--amber); outline-offset:2px; border-radius:4px}
+.small{font-size:12.5px; color:var(--ink-3)}
+.cards{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:20px 0; max-width:900px}
+.card{background:var(--card); border:1px solid var(--line); border-left:3px solid var(--ink-3);
+  border-radius:10px; padding:14px 18px; box-shadow:0 1px 2px rgba(27,30,36,.04);
+  font-size:13.5px; line-height:1.8; color:var(--ink-2)}
+.card b{display:block; color:var(--ink); font-family:"Space Grotesk","Noto Sans SC",sans-serif;
+  font-weight:600; font-size:15px; margin-bottom:6px}
+.card.src{border-left-color:var(--ink)} .card.hot{border-left-color:var(--amber)}
+.card.evt{border-left-color:var(--green)} .card.risk{border-left-color:var(--red)}
+.tw{overflow-x:auto; margin:18px 0; background:var(--card); border:1px solid var(--line);
+  border-radius:10px; padding:12px 16px 4px}
+table{border-collapse:collapse; width:100%; font-size:13px; line-height:1.6}
+th{text-align:left; font-weight:600; font-size:11.5px; color:var(--ink-3);
+  padding:0 14px 9px 0; border-bottom:1px solid var(--line-2); white-space:nowrap}
+td{padding:9px 14px 9px 0; border-bottom:1px solid var(--line); vertical-align:top;
+  font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:none}
+td.mono{font-family:"JetBrains Mono",monospace; font-size:12px; color:var(--ink); white-space:nowrap}
+tbody tr:hover td{background:#FCFBF7}
+.note{background:var(--card); border:1px solid var(--line); border-left:3px solid var(--amber);
+  border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0; max-width:86ch;
+  font-size:13.5px; line-height:1.8; color:var(--ink-2)}
+.note.stop{border-left-color:var(--red); background:linear-gradient(90deg,var(--red-bg),var(--card) 60%)}
+.note.warn{border-left-color:var(--amber); background:linear-gradient(90deg,var(--amber-bg),var(--card) 60%)}
+.note.ok{border-left-color:var(--green)}
+.note h4{margin:0 0 6px; font-size:14px; font-weight:600; color:var(--ink)}
+.note p{margin:0; font-size:13.5px; color:var(--ink-2); max-width:none}
+.note p+p{margin-top:8px}
+.note b{color:var(--ink); font-weight:600}
+pre{background:var(--term); color:var(--term-ink); border-radius:10px;
+  padding:16px 20px; overflow-x:auto; margin:16px 0; max-width:100%;
+  font-family:"JetBrains Mono",monospace; font-size:12.5px; line-height:1.75}
+pre .c{color:var(--term-dim)} pre .k{color:#8FBF7A} pre .t{color:#E0B568}
+ol.seq{list-style:none; margin:20px 0; padding:0; counter-reset:step; max-width:86ch}
+ol.seq li{counter-increment:step; position:relative; padding:15px 0 13px 44px; border-top:1px solid var(--line)}
+ol.seq li:last-child{border-bottom:1px solid var(--line)}
+ol.seq li::before{content:counter(step,decimal-leading-zero); position:absolute; left:0; top:17px;
+  font-family:"JetBrains Mono",monospace; font-size:11.5px; color:var(--amber)}
+ol.seq b{display:block; font-weight:600; margin-bottom:4px}
+ol.seq span{display:block; font-size:13.5px; color:var(--ink-2)}
+ul.gate{list-style:none; margin:18px 0; padding:0; max-width:86ch}
+ul.gate li{position:relative; padding:10px 0 10px 74px; border-top:1px solid var(--line); font-size:13.5px; color:var(--ink-2)}
+ul.gate li:last-child{border-bottom:1px solid var(--line)}
+ul.gate li .tag{position:absolute; left:0; top:13px}
+ul.check{list-style:none; margin:18px 0; padding:0; max-width:86ch}
+ul.check li{position:relative; padding:10px 0 10px 30px; border-top:1px solid var(--line); font-size:13.5px; color:var(--ink-2)}
+ul.check li:last-child{border-bottom:1px solid var(--line)}
+ul.check li::before{content:""; position:absolute; left:2px; top:16px; width:12px; height:12px;
+  border:1.5px solid var(--line-2); border-radius:3px; background:var(--card)}
+.tag{display:inline-block; font-family:"JetBrains Mono",monospace; font-size:10.5px; font-weight:500;
+  padding:1px 8px; border-radius:5px; vertical-align:1px; white-space:nowrap}
+.tag.a{background:var(--amber-bg); color:var(--amber-deep)}
+.tag.keep{background:var(--green-bg); color:var(--green)}
+.tag.stop{background:var(--red-bg); color:var(--red)}
+.pager{display:flex; justify-content:space-between; gap:16px; margin-top:56px; padding-top:18px;
+  border-top:1px solid var(--line); font-size:13.5px}
+.pager a{color:var(--ink-2)} .pager a:hover{color:var(--amber-deep)}
+.pager .no{font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--ink-3); margin:0 6px}
+@media(max-width:900px){
+  .shell{grid-template-columns:1fr; gap:8px; padding:0 18px 60px}
+  .rail{position:static; padding-top:26px; max-height:none}
+  .rail nav{display:flex; overflow-x:auto; gap:2px; padding-bottom:4px}
+  .rail nav a{white-space:nowrap; border-left:0; border-bottom:2px solid transparent; padding:6px 10px}
+  .rail nav a.on{border-bottom-color:var(--amber)}
+  .rail .foot{display:none}
+  .cards{grid-template-columns:1fr}
+}
+@media print{ .rail,.pager{display:none} .shell{display:block} article.panel{display:block!important} }
+</style>
+
+<style>
+.step{margin:34px 0 0; padding-top:6px; border-top:1px solid var(--line)}
+.step h2{margin:18px 0 8px; display:flex; gap:10px; align-items:baseline; flex-wrap:wrap}
+.step h2 .n{font-family:"JetBrains Mono",monospace; font-size:13px; color:var(--amber)}
+.exp{font-size:13.5px; color:var(--ink-2); max-width:86ch}
+.exp b{color:var(--ink)}
+.stopif{font-size:13.5px; color:var(--red); max-width:86ch}
+.stopif b{color:var(--red)}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="rail">
+<div class="kicker">NeoDAX · A-Book · UAT</div><div class="doc">Connect the staging MM<br>to UAT</div><p class="sub">Run the steps in order. Each step has an expected result; stop if it does not match.</p><nav id="tabs">
+<a href="#run"><span class="no">01</span>Steps</a>
+<a href="#newaddr"><span class="no">02</span>New MM address</a>
+<a href="#rollback"><span class="no">03</span>Rollback</a>
+<a href="#bg"><span class="no">04</span>Background</a>
+<a href="#open"><span class="no">05</span>Open questions</a>
+</nav><div class="foot">v2 · 2026-12-01<br>UAT only. Do not run on prod.<br><a href="uat-mm-connector-migration.html">中文</a></div></aside>
+<div class="main">
+<article class="panel" id="p-run"><header><p class="eyebrow">Run 0 → 9 in order</p><h1>Connect UAT to the former staging MM</h1><p class="lede">UAT code, Helm, Nacos and market addresses are already in place; nothing needs copying from staging. Two things are missing: <strong>nothing runs on the MM port 8090</strong>, and <strong>the UAT MM keys are empty</strong>. Once both are fixed, the steps below take about an hour (30 minutes of it waiting for reconciliation).</p></header>
+<div class="note stop"><p><b>Never use port 8080.</b> 8080 on the same host is the PROD market maker. Never point UAT at 8080 and never put prod keys into UAT.</p></div>
+<div class="tw"><table><thead><tr><th>Who does what</th><th></th></tr></thead><tbody><tr><td>MM team</td><td>step 1</td></tr><tr><td>DevOps (Vault / ESO access)</td><td>step 2</td></tr><tr><td>Developers</td><td>steps 0, 3–9</td></tr></tbody></table></div>
+<h2>Set the variables (once per terminal)</h2><pre>export KCTX=&lt;UAT kubectl context&gt;
+export MM_HOST=&lt;MM host&gt;                <span class="c"># 8090 only; 8080 on the same host is PROD</span>
+export PGURL='postgresql://&lt;user&gt;@&lt;UAT RDS host&gt;:5432/neodax'
+k(){ kubectl --context "$KCTX" -n uat --request-timeout=60s "$@"; }
+cpod(){ k get pods -o name | grep mm-connector | head -1 | cut -d/ -f2; }</pre>
+<div class="step" id="step0"><h2><span class="n">00</span>Pre-check<span class="tag a">Dev</span></h2><p class="exp">1 minute. Shows which step you are blocked on.</p><pre><span class="c"># 1) MM keys in the k8s secret: print lengths only, never the values</span>
+k get secret neodax-mm-connector-secret -o json | python3 -c '
+import json,sys,base64; d=json.load(sys.stdin)["data"]
+for x in ("MM_API_KEY","MM_API_SECRET"): print(x, len(base64.b64decode(d.get(x,""))))'
+
+<span class="c"># 2) Is anything listening on MM_HOST:8090 (from inside the connector pod; it has no curl)</span>
+k exec "$(cpod)" <span class="c">-- bash -c "timeout 6 bash -c 'exec 3&lt;&gt;/dev/tcp/$MM_HOST/8090 &amp;&amp; printf \"GET /api/v1/health HTTP/1.0\r\n\r\n\" &gt;&amp;3 &amp;&amp; head -c 40 &lt;&amp;3'"; echo " exit=$?"</span>
+
+<span class="c"># 3) A-Book markets in PM Perp</span>
+psql "$PGURL" -c "SELECT symbol, operational_state, mm_address FROM portfolio_manager_perp.perps_markets WHERE execution_book='A_BOOK' ORDER BY symbol;"</pre><p class="exp"><b>Expected (measured 12-01):</b> both key lengths <code>0</code> → do step 2; the probe prints <code>Connection refused</code> and <code>exit=1</code> → do step 1; 12 rows, every <code>mm_address</code> is <code>http://MM_HOST:8090</code>, BTCUSDT-PERP and ETHUSDT-PERP are <code>FROZEN</code>, TRXUSDT-PERP is <code>INVISIBLE</code>, the rest <code>OPEN</code>. Go to step 3 only when all three checks pass.</p></div>
+<div class="step" id="step1"><h2><span class="n">01</span>Start the MM, issue a new key, isolate staging data<span class="tag stop">MM team</span></h2><ol class="seq"><li><span>Start the staging-era MM on <code>MM_HOST:8090</code>. If the host or port changes, tell the developers and use "New MM address".</span></li><li><span>Issue a <b>new</b> API key / secret for UAT and hand it straight to DevOps, not through chat. The staging Vault is unreachable, so the old key cannot be recovered.</span></li><li><span>Answer one question: <b>does the new key see only UAT's own orders, fills and positions?</b> Yes → skip step 3. No → clear this instance's order and fill history, close the staging hedge positions, and the developers run step 3.</span></li><li><span>Revoke the staging key so a staging connector that is still alive cannot reach the MM (two connectors on one MM cancel each other's orders).</span></li><li><span>Allow the UAT egress IP on 8090 (8080 on the same host already allows it).</span></li></ol><pre><span class="c"># on the MM host</span>
+curl -sS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8090/api/v1/health   <span class="c"># 200 (or 401 without a signature): the service is up</span></pre><p class="exp"><b>Done when:</b> the self-test on the MM host returns 200 or 401, and step 0 check 2 rerun by a developer prints a line starting with <code>HTTP/1.</code>.</p></div>
+<div class="step" id="step2"><h2><span class="n">02</span>Write the UAT keys<span class="tag stop">DevOps</span></h2><pre>export VAULT_ADDR=&lt;UAT Vault address&gt;        <span class="c"># see uat-developer-guide.md in neodax-apps-value</span>
+vault login -method=oidc
+vault kv patch secret/neodax/uat/mm_connector MM_API_KEY=&lt;from MM team&gt; MM_API_SECRET=&lt;from MM team&gt;
+kubectl --context "$KCTX" -n uat annotate externalsecret neodax-mm-connector-vault force-sync=$(date +%s) --overwrite</pre><p class="exp"><b>Expected:</b> step 0 check 1 rerun shows both lengths above 0. Developer accounts cannot touch <code>externalsecrets</code>, so the force-sync is a DevOps step.</p></div>
+<div class="step" id="step3"><h2><span class="n">03</span>Turn off auto repair (only if the MM did not confirm isolation)<span class="tag a">Dev</span></h2><p class="exp">UAT currently has <code>auto_repair.enabled: true</code>. Staging fills left on the MM would be read as fills the platform missed (<code>extra_mm_fill</code>) and booked automatically.</p><pre>git clone git@github.com:layer-3/neodax-apps-value.git &amp;&amp; cd neodax-apps-value
+git switch uat &amp;&amp; git switch -c uat-mm-auto-repair-off
+F=neodax-nacos/uat/mm_connector/mm_connector.yaml
+sed -i '' '/^  auto_repair:/,/enabled:/ s/enabled: true/enabled: false/' "$F"    <span class="c"># GNU sed: sed -i '...'</span>
+git diff --stat                                   <span class="c"># exactly 1 line changed</span>
+git commit -am "uat(mm_connector): turn off auto_repair for the first MM connection"
+git push -u origin HEAD
+gh pr create -R layer-3/neodax-apps-value --base uat --fill</pre><p class="exp"><b>Expected:</b> 2–3 minutes after the merge ArgoCD pushes the config to Nacos. The connector reads it at the step 5 restart.</p></div>
+<div class="step" id="step4"><h2><span class="n">04</span>Record a baseline (read-only)<span class="tag a">Dev</span></h2><p class="exp">Keep the before state so any later difference can be traced. Paste the output into the runbook execution log.</p><pre>psql "$PGURL" &lt;&lt;'SQL'
+<span class="c">-- House (MM hedge) positions on A-Book markets</span>
+SELECT market, direction, amount, entry_price, updated_at
+FROM portfolio_manager_perp.perps_positions
+WHERE app_session_id = '00000000-0000-0000-0000-000000000009'
+  AND closed_at IS NULL AND amount &lt;&gt; 0 ORDER BY market;
+<span class="c">-- reconciliation cursors and per-market state</span>
+SELECT name, position, updated_at FROM mm_connector.reconciliation_cursors ORDER BY name;
+SELECT market, mode, consecutive_clean, frozen_owned, last_window_end
+FROM mm_connector.reconciliation_market_states ORDER BY market;
+SQL</pre></div>
+<div class="step" id="step5"><h2><span class="n">05</span>Restart the connector and read the logs<span class="tag a">Dev</span></h2><p class="exp">The connector reads its keys only at start. <code>strategy: Recreate</code>, so there is no connector for a few tens of seconds; A-Book orders do not work today anyway.</p><pre>k rollout restart deployment/neodax-mm-connector
+k rollout status  deployment/neodax-mm-connector --timeout=180s
+sleep 120
+k logs "$(cpod)" --since=2m | grep -cE "difference_type=mm_health|connection refused|UNAUTHORIZED"   <span class="c"># expect 0</span>
+k logs "$(cpod)" --since=2m | grep -oE "difference_type=[a-z_]+" | sort | uniq -c                    <span class="c"># see the table below</span></pre><div class="tw"><table><thead><tr><th>difference_type</th><th>Meaning</th><th>Action</th></tr></thead><tbody><tr><td class="mono">mm_health</td><td>The MM is unreachable</td><td>Stop: go back to step 0 check 2</td></tr><tr><td class="mono">instance_positions</td><td>House net exposure differs from the MM position</td><td>Ask the MM to close staging positions, or align with the step 4 baseline</td></tr><tr><td class="mono">extra_mm_fill</td><td>The MM has fills UAT never booked (most likely from staging)</td><td><b>Stop.</b> Do not repair by hand; export <code>reconciliation_diffs</code> for the MM team</td></tr><tr><td class="mono">no output</td><td>All good</td><td>Continue</td></tr></tbody></table></div></div>
+<div class="step" id="step6"><h2><span class="n">06</span>Unfreeze BTC and ETH<span class="tag a">Dev</span></h2><p class="exp">Reconciliation froze these two markets earlier.</p><pre>psql "$PGURL" -c "SELECT market, consecutive_clean, frozen_owned FROM mm_connector.reconciliation_market_states WHERE market IN ('BTCUSDT-PERP','ETHUSDT-PERP');"</pre><p class="exp"><b>Decide:</b> <code>frozen_owned = t</code> → the connector unfreezes them itself after 3 clean runs in a row (<code>recovery_successes: 3</code>, 10 minutes per run); do not Reopen by hand. <code>frozen_owned = f</code> or no row → after step 8 is clean, Reopen them in the admin dashboard (Perps Manage › Markets).</p></div>
+<div class="step" id="step7"><h2><span class="n">07</span>Small order test<span class="tag a">Dev</span></h2><p class="exp">UAT test account, 0.001 BTC. If BTC is still frozen, use an OPEN A-Book market such as SOLUSDT-PERP.</p><pre>export YELLOW_PRO_BASE_URL=https://api.uat.yellow.pro.neodax.app
+export YELLOW_PRO_API_KEY=&lt;UAT test key&gt;  YELLOW_PRO_API_SECRET=&lt;secret&gt;  YELLOW_PRO_APP_SESSION_ID=&lt;wallet address&gt;
+M=BTCUSDT-PERP          <span class="c"># if still FROZEN, use any OPEN A-Book market, e.g. SOLUSDT-PERP</span>
+yellow-pro balance perp --asset USDT                   <span class="c"># at least 20 USDT</span>
+yellow-pro orderbook $M                                <span class="c"># note best bid / best ask; tick 0.1</span>
+
+<span class="c"># a) rest and cancel</span>
+yellow-pro place perp $M buy post_only 0.001 &lt;best bid - 5%&gt; --tif gtc --direction long --leverage 10
+yellow-pro open-orders perp --market $M                <span class="c"># state wait</span>
+yellow-pro cancel perp $M &lt;order_uuid&gt;
+
+<span class="c"># b) fill and close (0.001 BTC, about 60 USDT notional)</span>
+yellow-pro place perp $M buy limit 0.001 &lt;best ask + 0.2%&gt; --tif ioc --direction long --leverage 10
+yellow-pro positions                                   <span class="c"># long 0.001</span>
+yellow-pro place perp $M sell limit 0.001 &lt;best bid - 0.2%&gt; --tif ioc --direction long --reduce-only
+yellow-pro positions                                   <span class="c"># no position left</span></pre><pre>psql "$PGURL" &lt;&lt;'SQL'
+SELECT client_order_id, state, cumulative_qty, created_at FROM mm_connector.orders
+WHERE market = 'BTCUSDT-PERP' ORDER BY created_at DESC LIMIT 4;
+SELECT client_order_id, price, qty, role, transact_time FROM mm_connector.fills ORDER BY id DESC LIMIT 4;
+SQL</pre><p class="exp"><b>Expected:</b> no more <code>market risk state is unavailable</code>; the IOC fills, the position appears and is closed; the connector tables show these orders and fills; the MM team confirms the hedge.</p><p class="stopif"><b>Stop</b> if the order is refused or the connector has no order rows: read the connector logs before step 8.</p></div>
+<div class="step" id="step8"><h2><span class="n">08</span>Wait for two clean reconciliation runs<span class="tag a">Dev</span></h2><p class="exp">One run every 10 minutes plus a 1-minute grace. Wait at least 25 minutes.</p><pre>psql "$PGURL" &lt;&lt;'SQL'
+SELECT kind, state, started_at, completed_at FROM mm_connector.reconciliation_runs ORDER BY started_at DESC LIMIT 6;
+SELECT market, count(*) FROM mm_connector.reconciliation_diffs
+WHERE created_at &gt; now() - interval '30 minutes' GROUP BY 1 ORDER BY 1;   <span class="c">-- expect 0 rows</span>
+SELECT market, consecutive_clean, frozen_owned FROM mm_connector.reconciliation_market_states ORDER BY market;
+SQL</pre><p class="exp"><b>Expected:</b> the latest runs are completed; no new differences in the last 30 minutes; <code>consecutive_clean</code> ≥ 2. BTC and ETH with <code>frozen_owned = t</code> turn OPEN on their own at 3.</p></div>
+<div class="step" id="step9"><h2><span class="n">09</span>Turn auto repair back on and record<span class="tag a">Dev</span></h2><p class="exp">Only if you ran step 3.</p><ol class="seq"><li><span>Open the PR that sets <code>auto_repair.enabled</code> back to <code>true</code> (command above).</span></li><li><span>Add a row to the UAT launch runbook execution log: time, step 0 and step 4 output, step 7 order ids, problems seen.</span></li><li><span>Update the delivery page and the Lark board.</span></li></ol><pre>cd neodax-apps-value &amp;&amp; git switch uat &amp;&amp; git pull &amp;&amp; git switch -c uat-mm-auto-repair-on
+sed -i '' '/^  auto_repair:/,/enabled:/ s/enabled: false/enabled: true/' neodax-nacos/uat/mm_connector/mm_connector.yaml
+git commit -am "uat(mm_connector): turn auto_repair back on" &amp;&amp; git push -u origin HEAD
+gh pr create -R layer-3/neodax-apps-value --base uat --fill</pre></div>
+<h2>Done when</h2><ul class="check"><li>Step 5 logs show no <code>mm_health</code>, <code>connection refused</code>, <code>UNAUTHORIZED</code> or <code>extra_mm_fill</code> for 5 minutes.</li><li>Orders on the 12 A-Book markets no longer return <code>market risk state is unavailable</code>; BTC and ETH are OPEN.</li><li>The small open and close succeeded, the connector has the orders and fills, and House positions are back to the baseline.</li><li>Two clean reconciliation runs in a row; <code>auto_repair</code> is back to <code>true</code>.</li><li>Orders on the nine XRP-quoted B-Book markets are unaffected.</li></ul>
+<nav class="pager"><span></span><a href="#newaddr"><span class="no">02</span>New MM address &rarr;</a></nav></article>
+<article class="panel" id="p-newaddr"><header><p class="eyebrow">Only if the MM moves to another host or port</p><h1>New MM address</h1><p class="lede">Change <code>mm_address</code> of the 12 A-Book markets in the PM Perp database, then restart PM Perp and the connector. UAT only: no migration, nothing in the seeds. The connector loads market addresses only at start.</p></header>
+<ol class="seq"><li><span>Set the 12 markets FROZEN in the admin dashboard.</span></li><li><span>Run the SQL below (needs UAT DB write access).</span></li><li><span>Restart the three PM Perp nodes, then the connector.</span></li><li><span>When the logs show only the new address, continue from step 5.</span></li></ol><pre>psql "$PGURL" -v ON_ERROR_STOP=1 --single-transaction &lt;&lt;'SQL'
+SELECT symbol, mm_address FROM portfolio_manager_perp.perps_markets WHERE execution_book = 'A_BOOK' ORDER BY symbol;
+UPDATE portfolio_manager_perp.perps_markets
+SET mm_address = '&lt;NEW_MM_URL&gt;', updated_at = now()
+WHERE execution_book = 'A_BOOK' AND mm_address = 'http://&lt;MM host&gt;:8090';   <span class="c">-- expect UPDATE 12</span>
+SELECT symbol, mm_address FROM portfolio_manager_perp.perps_markets WHERE execution_book = 'A_BOOK' ORDER BY symbol;
+SQL
+k rollout restart statefulset/neodax-portfolio-manager-perp
+k rollout status  statefulset/neodax-portfolio-manager-perp --timeout=600s
+k rollout restart deployment/neodax-mm-connector
+k rollout status  deployment/neodax-mm-connector --timeout=180s
+k logs "$(cpod)" --since=2m | grep -oE "mm_address=[^ ]+" | sort | uniq -c   <span class="c"># only the new address</span></pre><nav class="pager"><a href="#run">&larr;<span class="no">01</span>Steps</a><a href="#rollback"><span class="no">03</span>Rollback &rarr;</a></nav></article>
+<article class="panel" id="p-rollback"><header><p class="eyebrow">Goal: no trading, but no wrong bookings</p><h1>Rollback</h1></header><div class="tw"><table><thead><tr><th>Situation</th><th>Action</th></tr></thead><tbody><tr><td><code>extra_mm_fill</code> or positions do not match</td><td>Freeze the affected markets in the admin dashboard; if <code>auto_repair</code> is still on, run step 3; give <code>reconciliation_diffs</code> and <code>reconciliation_repairs</code> to the MM team. Do not edit balances by hand.</td></tr><tr><td>MM unstable, disconnects often</td><td>Nothing to do. When the connector is disconnected for over 15 seconds, PM refuses A-Book opening orders on its own.</td></tr><tr><td>Wrong key, or the key must be disabled</td><td>DevOps empties both keys with <code>vault kv patch</code>, force-syncs, and the connector is restarted.</td></tr><tr><td>The address was changed</td><td>Freeze the markets, restore <code>mm_address</code> from the SQL output taken before the change, restart PM Perp and the connector.</td></tr></tbody></table></div><nav class="pager"><a href="#newaddr">&larr;<span class="no">02</span>New MM address</a><a href="#bg"><span class="no">04</span>Background &rarr;</a></nav></article>
+<article class="panel" id="p-bg"><header><p class="eyebrow">Why these steps</p><h1>Background</h1></header>
+<h2>Current state (measured 2026-12-01 05:30 UTC)</h2><div class="tw"><table><thead><tr><th>Item</th><th>Result</th><th>Note</th></tr></thead><tbody><tr><td>Connector pod</td><td>Running</td><td><code>neodax-mm-connector</code>, 1 replica, <code>master-081e03ca</code></td></tr><tr><td>A-Book market address</td><td>Set</td><td>all 12 USDT perps use <code>http://MM_HOST:8090</code></td></tr><tr><td>UAT → 8090</td><td>refused</td><td>nothing listens on the port</td></tr><tr><td>UAT → 8080</td><td>401</td><td>the PROD MM; the UAT egress IP is allowed. Do not use</td></tr><tr><td>UAT MM keys</td><td>empty</td><td>both keys have length 0</td></tr><tr><td>Staging k8s, Vault</td><td>offline</td><td>tailscale node offline for 3 days; Vault times out</td></tr><tr><td>BTC, ETH USDT perps</td><td>FROZEN</td><td>the others OPEN, TRX INVISIBLE</td></tr></tbody></table></div>
+<h2>Why staging data must be isolated</h2><ul class="gate"><li style="padding-left:0">UAT reconciles in TRADE mode: it reads MM fills forward from the cursor saved in <code>mm_connector.reconciliation_cursors</code>. Once the MM is back, every staging-era fill comes back with them.</li><li style="padding-left:0">UAT has no record of those fills, so they become <code>extra_mm_fill</code>. With <code>auto_repair</code> on they are booked automatically; a run above 5 fills or 10,000 notional escalates the whole batch to an operator and freezes the market.</li><li style="padding-left:0">The connector cancels all orders on the MM and reconciles against its own order table. Two connectors on one MM cancel each other, so the staging key must be revoked.</li><li style="padding-left:0">No code change is needed: the UAT connector is newer than staging and the MM interface has not changed.</li></ul>
+<h2>Where the configuration lives</h2><div class="tw"><table><thead><tr><th>Config</th><th>Where</th><th>This time</th></tr></thead><tbody><tr><td>Helm values</td><td>apps-value <code>uat</code> branch, <code>neodax-mm-connector/uat/values.yaml</code></td><td>no change</td></tr><tr><td>Nacos</td><td><code>neodax-nacos/uat/mm_connector/mm_connector.yaml</code></td><td>only <code>auto_repair</code>, in steps 3 and 9</td></tr><tr><td>Keys</td><td>Vault <code>secret/neodax/uat/mm_connector</code> → ESO → <code>neodax-mm-connector-secret</code> → env vars</td><td>filled in step 2</td></tr><tr><td>Market address</td><td>PM Perp DB <code>perps_markets.mm_address</code>, loaded by the connector over gRPC at start</td><td>no change (see New MM address)</td></tr></tbody></table></div>
+<h2>MM endpoints the connector calls (for the MM team to check)</h2><p>The connector calls the MM; the MM never calls UAT. Requests are HMAC-signed with the header <code>X-Mm-Signature</code>.</p><div class="tw"><table><thead><tr><th>Method</th><th>Path</th><th>Use</th></tr></thead><tbody><tr><td class="mono">GET</td><td>/api/v1/health</td><td>every 5 s</td></tr><tr><td class="mono">GET</td><td>/api/v1/stream</td><td>order and fill stream, 15 s heartbeat timeout</td></tr><tr><td class="mono">POST / GET / DELETE</td><td>/api/v1/orders, /api/v1/orders/{id}</td><td>place, query, cancel</td></tr><tr><td class="mono">POST</td><td>/api/v1/orders/cancel-all</td><td>cancel all</td></tr><tr><td class="mono">GET</td><td>/api/v1/positions, /api/v1/trades, /api/v1/account</td><td>reconciliation and risk level</td></tr><tr><td class="mono">PUT</td><td>/api/v1/margins/{symbol}</td><td>hedge margin</td></tr></tbody></table></div>
+<nav class="pager"><a href="#rollback">&larr;<span class="no">03</span>Rollback</a><a href="#open"><span class="no">05</span>Open questions &rarr;</a></nav></article>
+<article class="panel" id="p-open"><header><p class="eyebrow">For the MM team or DevOps</p><h1>Open questions</h1></header><ol class="seq">
+<li><b>Can the MM come back on 8090?</b><span>If not, give the new address and use "New MM address".</span></li><li><b>Does the new key see only UAT's orders, fills and positions?</b><span>Yes → skip step 3.</span></li><li><b>Which Binance account hedged for staging, and will UAT keep using it?</b><span>Decides whether UAT shares hedge positions with another environment.</span></li><li><b>Is the staging connector really stopped?</b><span>An offline k8s control plane does not mean the pod stopped. The MM can check for requests from the staging egress IP.</span></li><li><b>Will the staging Vault come back?</b><span>Even if it does, use a new key for UAT.</span></li></ol><nav class="pager"><a href="#bg">&larr;<span class="no">04</span>Background</a><span></span></nav></article>
+</div><!-- main -->
+</div><!-- shell -->
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('#tabs a'));
+  var panels=[].slice.call(document.querySelectorAll('article.panel'));
+  var ids=tabs.map(function(a){return a.getAttribute('href').slice(1);});
+  function show(id,scroll){
+    if(ids.indexOf(id)<0) id=ids[0];
+    panels.forEach(function(p){p.hidden=p.id!=='p-'+id;});
+    tabs.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+id);});
+    if(scroll) window.scrollTo({top:0,behavior:'instant'});
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('a[href^="#"]');
+    if(!a) return;
+    var id=a.getAttribute('href').slice(1);
+    if(ids.indexOf(id)<0) return;
+    e.preventDefault();
+    history.replaceState(null,'','#'+id);
+    show(id,true);
+  });
+  window.addEventListener('hashchange',function(){show(location.hash.slice(1),true);});
+  show(location.hash.slice(1),false);
+})();
+</script>
+</body>
+</html>
