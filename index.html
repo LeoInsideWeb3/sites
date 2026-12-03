@@ -25,7 +25,7 @@ p.lede{color:var(--ink-2);margin:0 0 28px}
   <p class="lede">Design proposals and reports published from the NeoDAX engineering team. Most documents are available in English and Chinese, with a language switch inside the page.</p>
   <div class="card">
     <b>e2e Test Results: UAT, Round 1</b>
-    <span>First run of the black-box e2e harness against UAT: login, deposit, transfer, order, fill and close checked against independently computed expectations and a read-only DB. 20 passed, 6 skipped, 1 failed (a reproduced bug); 11 findings, including margin that stays locked after a closing fill in ONE_WAY mode, liquidation postings with no counter-leg, and rounded realised PnL. 2026-12-03.</span>
+    <span>Black-box e2e harness against UAT, updated 2026-12-04: 47 test items (45 passing) across B-Book and A-Book perps, spot, accounts and WebSocket, each checked against an independent oracle and a read-only DB. 22 findings: 2 with fix PRs (margin left locked after a closing fill, liquidation journals missing their counter-leg), 1 root-caused and accepted, 4 resolved, 15 open; the top open ones are an unsettled A-Book close fill and A-Book markets frozen after a connector restart.</span>
     <div class="tags"><a href="e2e-uat-report-2026-12-03.html">中文</a></div>
   </div>
   <div class="card">

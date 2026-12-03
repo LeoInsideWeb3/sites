@@ -101,20 +101,15 @@ details.fold .body{padding:0 0 20px;color:var(--ink2)}
 <body>
 <div class="topbar"><div class="logo">Yellow<i>.</i></div><div class="crumb">e2e 测试结果 ⌄</div><div class="sp"></div><div class="user">neodax ⌄</div></div>
 <div class="page">
-  <div class="title"><h1>e2e 测试结果：UAT</h1><div class="aux">2026-12-03 · 第一轮</div></div>
-  <div class="lead"><p>黑盒 e2e 框架在 UAT 上覆盖了约 40 条故事、5 条用户旅程和 1 条随机旅程，并用独立算出的期望值和只读 DB 核对。单一价位成交的账务精确相等，J01 的旅程总账精确守恒。需要后端关注的账务相关问题：成交后冻结不释放（F07）、强平流水找不到对手方入账（F10）、跨价位成交的已实现盈亏被取整（F11）、现货到永续划转的记录从不到 completed（F15）、一笔划转约 3 分钟后才入现货（F16）。</p></div>
+  <div class="title"><h1>e2e 测试结果：UAT</h1><div class="aux"> 2026-12-03 至 12-04 · 持续更新</div></div>
+  <div class="lead"><p>黑盒 e2e 框架已在 UAT 上覆盖 47 项用例：约 45 条用户故事、5 条用户旅程、1 条随机旅程，以及 A-Book 下单全流程（A01–A08），全部用独立算出的期望值和只读 DB 核对。单一价位成交的账务精确相等，新用户完整旅程精确守恒。共发现 22 个问题：2 个已有修复 PR（F07 冻结不释放、F10 强平缺对手腿），F11 原因已确认并接受，4 个已解决或归档，15 个待处理；其中最需要关注的是 A-Book 的成交未结算（F18）和重启后市场被冻结（F21）。</p></div>
   <details class="fold"><summary>任务概况</summary><div class="body">测试对象是 UAT（api / auth / faucet）。永续用例全部跑在 ETHXRP-PERP，用 XRP 作保证金，因为 USDT 市场被冻结。UAT 是共用环境，别人也在这个市场交易，所以期望值由测试按交易所返回的实际成交回放得出；盘口条件不满足时用例标记为跳过而不是失败。DB 检查使用只读会话。</div></details>
   <section class="doc">
     <h2>第一轮运行结果</h2>
-    <p class="meta">最近一次全量运行 full8，其后对 3 条失败的用例单独重跑。跳过的用例是盘口条件不满足，多次运行才能都跑到。</p>
-    <div class="chips"><span class="chip">UAT</span><span class="chip">ETHXRP-PERP</span><span class="chip">20 通过 / 6 跳过 / 1 失败（另有 MM 连通性核对 2 项）</span></div>
-    <p class="verdict">全量运行 full8 里有 3 条因 UAT 短暂波动失败（S15 返回 500、faucet 调用失败、S07 的杠杆设置没生效），单独重跑均通过；另有 1 条 S11b 因平仓单没成交而无结论，已改为跳过。账务本身：单一价位成交精确相等，旅程总账 J01 精确守恒，跨价位成交有微小取整（F11）。新增的三个问题都在划转和提现路径上（F14、F15、F16）。</p>
-    <div class="kpis">
-      <div class="kpi"><div class="k">通过</div><div class="v">35<small>条</small></div></div>
-      <div class="kpi"><div class="k">跳过</div><div class="v">6<small>条</small></div></div>
-      <div class="kpi"><div class="k">失败</div><div class="v">0<small>条</small></div></div>
-      <div class="kpi"><div class="k">发现问题</div><div class="v">22<small>个</small></div></div>
-    </div>
+    <p class="meta">用例结果来自多次运行（最近一次全量 full8，加 A-Book 专项运行 ab1–ab4）；UAT 是共用环境，部分用例在盘口条件不满足或市场冻结时会标为跳过，而不是失败。</p>
+    <div class="chips"><span class="chip">UAT</span><span class="chip">[B] ETHXRP-PERP</span><span class="chip">[A] USDT 永续</span><span class="chip">最后更新 2026-12-04</span></div>
+    <p class="verdict"><b>修复进展：</b>F07 的修复 neodax#1948 第 2 轮评审可以合并；F10 的修复 neodax#1953 已核实 prod 结算池、CI 全绿、可以合并，历史数据的修复方案在 neodax#1956；F11 确认是成交消息乱序（按 trade_uuid 分区）导致，暂不修复；F01 的 faucet 修复已上线。<b>待处理的重点：</b>F18（A-Book 平仓成交未结算，间歇）、F21（mm-connector 重启后市场停在 RECONCILING 被冻结）、F09（减保证金可推到 181 倍杠杆）、F15/F16（划转记录和到账时序）。尚未覆盖：强平、资金费、ADL 的受控验证，以及权限与越权测试。</p>
+    <div class="kpis"><div class="kpi"><div class="k">用例条目</div><div class="v">47<small>项，45 通过</small></div></div><div class="kpi"><div class="k">发现问题</div><div class="v">22<small>个</small></div></div><div class="kpi"><div class="k">已解决 / 已接受 / 有修复 PR</div><div class="v">7<small>个</small></div></div><div class="kpi"><div class="k">待处理</div><div class="v">15<small>个</small></div></div></div>
     <p class="scope">标题前的 <b>[A]</b> / <b>[B]</b> 表示问题属于 A-Book 或 B-Book 市场（<b>[A][B]</b> 两者都有），没有标签的与 Book 无关。永续用例都跑在 ETHXRP-PERP（B-Book）上。左侧先列发现的问题，再列通过的用例，最后是跳过和未做的部分。"通过"都对照了独立计算的期望值。</p>
   </section>
   <div class="split"><aside class="idx"><div class="hd"><span>目录索引</span><span id="cnt"></span></div><label class="search"><span>⌕</span><input id="q" placeholder="搜索条目..."></label><div id="list"></div></aside><main class="pane" id="pane"></main></div>
