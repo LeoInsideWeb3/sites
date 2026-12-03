@@ -25,7 +25,7 @@ p.lede{color:var(--ink-2);margin:0 0 28px}
   <p class="lede">Design proposals and reports published from the NeoDAX engineering team. Most documents are available in English and Chinese, with a language switch inside the page.</p>
   <div class="card">
     <b>e2e Test Results: UAT, Round 1</b>
-    <span>First run of the black-box e2e harness against UAT: login, deposit, transfer, order, fill and close checked against independently computed expectations and a read-only DB. 12 passed, 4 skipped, 0 failed; 6 environment or API findings, the main one being all USDT perp markets frozen. 2026-12-03.</span>
+    <span>First run of the black-box e2e harness against UAT: login, deposit, transfer, order, fill and close checked against independently computed expectations and a read-only DB. 20 passed, 6 skipped, 1 failed (a reproduced bug); 11 findings, including margin that stays locked after a closing fill in ONE_WAY mode, liquidation postings with no counter-leg, and rounded realised PnL. 2026-12-03.</span>
     <div class="tags"><a href="e2e-uat-report-2026-12-03.html">中文</a></div>
   </div>
   <div class="card">
