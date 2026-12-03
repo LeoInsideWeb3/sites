@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Reproduction scripts for the e2e findings (UAT). Usage:  python e2e-repro.py <finding>
-   findings: f01 f02 f03 f04 f05 f07 f11   (f09 is documented only: it liquidates positions)
+   findings: f01 f02 f03 f04 f05 f07 f11 f14   (f09 is documented only: it liquidates positions)
    pip install eth-account requests
 Each run creates fresh random wallets, funds them from the UAT faucet and prints what it sees.
 Nothing here touches existing accounts. Orders are placed on ETHXRP-PERP unless stated."""
@@ -153,6 +153,19 @@ def f05():
     print("  (a tier-0 trade is charged the second pair; see F07/S06 runs)")
 
 
+def f14():
+    print("F14 insufficient-funds withdrawals are reported as 500 or as negative-balance (nothing valid is ever sent)")
+    w = W().login()
+    for label, body in (("no chain_id", {"asset_symbol": "USDT", "amount": "10"}),
+                        ("zero amount", {"asset_symbol": "USDT", "amount": "0", "chain_id": 1}),
+                        ("more than the balance", {"asset_symbol": "USDT", "amount": "1000000", "chain_id": 1}),
+                        ("1 USDT, no balance", {"asset_symbol": "USDT", "amount": "1", "chain_id": 1}),
+                        ("unknown asset", {"asset_symbol": "NOPE", "amount": "1", "chain_id": 1})):
+        code, resp = w.call("POST", "/spot/withdrawal", dict(body, app_session_id=w.addr))
+        print(f"  {label:22s} -> {code} {str(resp)[:90]}")
+    print("  expected: 400 insufficient_balance / unsupported_asset; seen: 500 withdrawal_failed or 403 negative_balance_withdrawal_blocked ('the account has a negative balance', but the wallet is new)")
+
+
 def f03():
     print("F03 order body 'leverage' is ignored; the per-market setting is used")
     w = W().login(); w.fund("XRP", 50000); w.setup_market(leverage="5", mode="HEDGE")
@@ -237,6 +250,6 @@ def f11():
 
 if __name__ == "__main__":
     fn = globals().get(sys.argv[1] if len(sys.argv) > 1 else "")
-    if not fn or not callable(fn) or sys.argv[1] not in ("f01", "f02", "f03", "f04", "f05", "f07", "f11"):
+    if not fn or not callable(fn) or sys.argv[1] not in ("f01", "f02", "f03", "f04", "f05", "f07", "f11", "f14"):
         raise SystemExit(__doc__)
     fn()
