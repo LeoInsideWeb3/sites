@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>e2e 测试结果 · UAT · 2026-12-03</title>
+<style>
+/* audit — editorial review system. Warm off-white ground, serif display type,
+   hairline rules, almost no colour: red / amber / green / grey appear only as status. */
+:root{
+  --bg:#FBFAF7; --card:#FFFFFF; --ink:#16181D; --ink2:#4A4D55; --ink3:#8A8C92;
+  --rule:#16181D; --hair:#E4E2DB; --hair2:#EFEDE7; --chip:#F0EEE8;
+  --accent:#1F2A44;            /* selected-item bar, active tab underline */
+  --bad:#C0392B; --bad-bg:#F8E3E0;
+  --warn:#B46A1C; --ok:#2E7D4F; --info:#6A3FB5; --mute:#8A8C92;
+  --add-bg:#E9EEF8;
+  --serif:"Noto Serif SC","Songti SC","Source Han Serif SC","Source Han Serif CN",Georgia,"Times New Roman",serif;
+  --sans:Inter,"PingFang SC","Noto Sans SC","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 var(--sans)}
+a{color:inherit}
+.topbar{height:56px;display:flex;align-items:center;gap:20px;padding:0 32px;border-bottom:1px solid var(--hair);background:var(--bg)}
+.logo{font:600 24px var(--serif);letter-spacing:-.5px}
+.logo i{font-style:normal}
+.crumb{padding-left:20px;border-left:1px solid var(--hair);color:var(--ink2);font-size:14px}
+.topbar .sp{flex:1}
+.user{color:var(--ink2);font-size:14px}
+.page{max-width:1280px;margin:0 auto;padding:0 32px 80px}
+.title{display:flex;align-items:flex-end;justify-content:space-between;padding:28px 0 10px;border-bottom:2px solid var(--rule)}
+.title h1{margin:0;font:500 34px/1.25 var(--serif);letter-spacing:.5px}
+.title .aux{color:var(--ink2);font-size:14px}
+.lead{padding:26px 0 22px;display:flex;justify-content:space-between;gap:24px;align-items:flex-start;border-bottom:1px solid var(--hair)}
+.lead p{margin:0;max-width:760px;font-size:16px;color:var(--ink2)}
+.btns{display:flex;gap:10px;align-items:center;flex-shrink:0}
+.btn{border:1px solid var(--hair);background:var(--card);color:var(--ink);padding:6px 14px;border-radius:4px;font:14px var(--sans);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink3)}
+details.fold{border-bottom:1px solid var(--hair)}
+details.fold>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:18px 0;font-size:15px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"⌄";color:var(--ink2);font-size:18px}
+details.fold[open]>summary::after{content:"⌃"}
+details.fold .body{padding:0 0 20px;color:var(--ink2)}
+.doc{padding:34px 0 8px}
+.doc h2{margin:0 0 6px;font:500 28px/1.3 var(--serif)}
+.doc .meta{margin:0 0 16px;color:var(--ink3);font-size:14px}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.chip{background:var(--chip);border:1px solid var(--hair);border-radius:3px;padding:2px 11px;font:13px var(--mono);color:var(--ink2)}
+.verdict{margin:0 0 28px;max-width:860px;font-size:17px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:40px}
+.kpi{border-top:2px solid var(--rule);padding-top:14px}
+.kpi .k{font-size:14px;color:var(--ink2)}
+.kpi .v{font:500 36px/1.4 var(--serif);margin-top:6px}
+.kpi .v small{font:14px var(--serif);color:var(--ink2);margin-left:4px}
+.scope{margin:14px 0 24px;font-size:14px;color:var(--ink2)}
+.split{display:grid;grid-template-columns:340px 1fr;border-top:2px solid var(--rule);background:transparent;min-height:520px}
+.idx{border-right:1px solid var(--hair);padding:16px 14px;background:var(--bg)}
+.idx .hd{display:flex;justify-content:space-between;color:var(--ink3);font-size:13px;padding:0 6px 10px;border-bottom:1px solid var(--hair)}
+.search{margin:14px 0;border:1px solid var(--rule);border-radius:3px;background:var(--card);display:flex;align-items:center;gap:8px;padding:8px 10px}
+.search input{border:0;outline:0;background:transparent;font:14px var(--sans);width:100%}
+.item{display:block;width:100%;text-align:left;border:0;border-left:3px solid transparent;background:transparent;padding:12px 14px;cursor:pointer;font:inherit}
+.item b{display:block;font-weight:600;font-size:15px}
+.item span{display:flex;align-items:center;gap:8px;color:var(--ink2);font-size:13px;margin-top:3px}
+.item.on{background:var(--card);border-left-color:var(--accent);box-shadow:0 0 0 1px var(--hair)}
+.item:hover:not(.on){background:var(--hair2)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--mute)}
+.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}.dot.ok{background:var(--ok)}.dot.info{background:var(--info)}
+.pane{padding:24px 30px 40px}
+.pane .ph{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding-bottom:16px;border-bottom:1px solid var(--hair)}
+.pane h3{margin:0 0 6px;font:500 26px/1.3 var(--serif)}
+.pane .sub{display:flex;gap:12px;align-items:center;color:var(--ink2);font-size:13px}
+.pane .sub .sep{color:var(--hair)}
+.pane .text{padding:20px 0;max-width:880px}
+.pane .text p{margin:0 0 12px}
+.pane .text strong{font-weight:700}
+.law{font-size:13px;color:var(--ink2)}
+.law sup{font:12px var(--mono);color:var(--accent)}
+.two{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);background:var(--card)}
+.two>div{padding:16px 20px}
+.two>div+div{border-left:1px solid var(--hair)}
+.two .lbl{font-size:12px;color:var(--ink3);margin-bottom:6px}
+.two p{margin:0;font-size:14px;color:var(--ink)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin:22px 0 14px;gap:16px;flex-wrap:wrap}
+.legend{display:flex;gap:18px;align-items:center;font-size:13px;color:var(--ink2)}
+.u{background:var(--add-bg);border-bottom:2px solid var(--accent);padding:0 3px;font-weight:600;color:var(--ink)}
+.d{background:var(--bad-bg);color:var(--bad);text-decoration:line-through;padding:0 3px}
+.seg{display:inline-flex;border:1px solid var(--hair);border-radius:4px;background:var(--hair2);padding:3px}
+.seg button{border:0;background:transparent;padding:6px 16px;font:14px var(--sans);color:var(--ink2);cursor:pointer;border-bottom:2px solid transparent}
+.seg button.on{background:var(--card);color:var(--ink);border-bottom-color:var(--accent);border-radius:3px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.cmp .col h4{margin:0 0 10px;padding-bottom:8px;border-bottom:2px solid var(--rule);font:500 15px var(--sans)}
+.cmp .col pre,.single pre{margin:0;white-space:pre-wrap;word-break:break-word;font:13px/1.9 var(--mono)}
+.single{max-width:880px}
+.foot{margin-top:28px;border-top:1px solid var(--hair);padding-top:12px;color:var(--ink3);font-size:13px}
+@media(max-width:900px){.split{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.cmp,.two{grid-template-columns:1fr}.two>div+div{border-left:0;border-top:1px solid var(--hair)}}
+@media print{.topbar,.btns,.search{display:none}.split{border-top:1px solid #000}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="logo">Yellow<i>.</i></div><div class="crumb">e2e 测试结果 ⌄</div><div class="sp"></div><div class="user">neodax ⌄</div></div>
+<div class="page">
+  <div class="title"><h1>e2e 测试结果：UAT</h1><div class="aux">2026-12-03 · 第一轮</div></div>
+  <div class="lead"><p>黑盒 e2e 框架已能对 UAT 跑通登录、入金、划转、下单、成交、平仓，并用独立算出的期望值和只读 DB 核对账务：已覆盖的部分全部对得上，没有发现账务错误。发现 6 个环境或接口问题，最需要 DevOps 处理的是 USDT 市场被冻结（F04）。</p></div>
+  <details class="fold"><summary>任务概况</summary><div class="body">测试对象是 UAT（api / auth / faucet）。永续用例全部跑在 ETHXRP-PERP，用 XRP 作保证金，因为 USDT 市场被冻结。UAT 是共用环境，别人也在这个市场交易，所以期望值由测试按交易所返回的实际成交回放得出；盘口条件不满足时用例标记为跳过而不是失败。DB 检查使用只读会话。</div></details>
+  <section class="doc">
+    <h2>第一轮运行结果</h2>
+    <p class="meta">最近一次全量运行 full5，随后每条用例的结论以多次运行为准。</p>
+    <div class="chips"><span class="chip">UAT</span><span class="chip">ETHXRP-PERP</span><span class="chip">12 通过 / 4 跳过 / 0 失败</span></div>
+    <p class="verdict">账务部分（冻结、手续费、保证金、已实现盈亏、账本合计、借贷平衡）在已覆盖范围内全部精确相等。尚未覆盖资金费、强平、爆仓、保险池和 ADL，原因是 UAT 上没有可控价的市场。</p>
+    <div class="kpis">
+      <div class="kpi"><div class="k">通过</div><div class="v">12<small>条</small></div></div>
+      <div class="kpi"><div class="k">跳过</div><div class="v">4<small>条</small></div></div>
+      <div class="kpi"><div class="k">失败</div><div class="v">0<small>条</small></div></div>
+      <div class="kpi"><div class="k">发现问题</div><div class="v">6<small>个</small></div></div>
+    </div>
+    <p class="scope">左侧先列发现的问题，再列通过的用例，最后是跳过和未做的部分。"通过"都对照了独立计算的期望值。</p>
+  </section>
+  <div class="split"><aside class="idx"><div class="hd"><span>目录索引</span><span id="cnt"></span></div><label class="search"><span>⌕</span><input id="q" placeholder="搜索条目..."></label><div id="list"></div></aside><main class="pane" id="pane"></main></div>
+  <div class="foot">框架在 neodax 仓库的 <code>e2e/</code> 目录下（本地，尚未提交）。设计文档为内部文档。报告里不含任何账号凭据。</div>
+</div>
+<script>
+var ITEMS=[{"id": "F04", "title": "UAT 全部 USDT 永续市场下单返回 MARKET_FROZEN", "st": "bad", "stx": "需 DevOps 确认", "sev": "影响最大", "verdict": "<strong>6 个 USDT 计价永续市场全部拒单：</strong>ETH、SOL、SUI、XRP、LINK、1000PEPE，返回 503 <code>MARKET_FROZEN</code>；TRXUSDT-PERP 没有订单簿。<code>/perpetual/exchangeInfo</code> 仍把它们标为 TRADING。", "base": "拒单来自 <code>trading-api/perp/handler/market_cache.go:253-262</code>（运营状态为冻结，或路由状态不是 ACTIVE）。XRP 计价的市场可以下单。", "note": "请确认冻结是否有意（例如正在切换 A/B Book）。在解冻前，e2e 的永续用例全部跑在 ETHXRP-PERP（XRP 保证金）上。", "before": "", "after": "", "inline": "", "add": 0, "del": 0}, {"id": "F02", "title": "NVDAUSDT-PERP 在 UAT 交易接口中不存在", "st": "bad", "stx": "需 DevOps 处理", "sev": "影响大", "verdict": "设计文档把它当作\"UAT 唯一能控价的市场\"，但 <code>exchangeInfo</code> 共 16 个市场，没有它；<code>/orderbook?symbol=NVDAUSDT-PERP</code> 返回 <code>symbol_not_found</code>。faucet 价格模拟器页面仍然列着它。", "base": "<code>configs/nacos/quote.yaml:161</code>、<code>mm_connector.yaml:97-104</code> 把它描述为 UAT 的 A-Book 市场。MM 连接信息已交 DevOps 配置，完成后重新探测。", "note": "没有可控价的市场，资金费、强平、爆仓、ADL 这四类用例暂时无法开始。", "before": "", "after": "", "inline": "", "add": 0, "del": 0}, {"id": "F03", "title": "下单接口 body 里的 leverage 被忽略", "st": "warn", "stx": "待产品/后端判断", "sev": "中", "verdict": "<code>POST /perpetual/order</code> 的 <code>leverage</code> 在 openapi 中是必填，但冻结额不随它变化：ETHXRP-PERP 上同一个单，请求杠杆 2、5、10、20，都冻结 167.253（价格 ÷ 10，即默认杠杆）。先调 <code>POST /perpetual/leverage</code> 设为 5，再下单（body 写 3），冻结变成 334.506（价格 ÷ 5）。", "base": "杠杆实际取自按市场保存的设置（默认 10）。有挂单时改杠杆返回 400 <code>order_exists</code>，符合 S14 的规则。", "note": "如果是有意设计，openapi 不应标必填并要写明；按 body 传 5 倍的客户端，实际承担的是 10 倍。", "before": "", "after": "", "inline": "", "add": 0, "del": 0}, {"id": "F06", "title": "perps_trades 的 maker_fee_rate、taker_fee_rate 恒为 0", "st": "warn", "stx": "待后端判断", "sev": "中", "verdict": "只读查询 UAT 库：最近 2 小时 48 笔成交，这两列全部为 0；而 <code>maker_fee</code>、<code>taker_fee</code> 的金额是对的（例如名义额 1758.13、费用 0.6153455，对应 0.00035）。", "base": "账本里的 <code>FEE_D0_TOTAL</code> 与成交费用金额一致，所以用户被扣的钱没有问题。", "note": "按这两列做对账、报表或返佣的下游，会读到 0% 的费率。e2e 的 L2 改用\"手续费 ÷ 名义额\"反推费率并对照费率表。", "before": "", "after": "", "inline": "", "add": 0, "del": 0}, {"id": "F01", "title": "faucet 对小写地址返回成功但不入账", "st": "warn", "stx": "待确认", "sev": "低", "verdict": "<code>POST faucet/api/deposit</code> 传小写钱包地址，返回 200 <code>Deposit event published successfully</code>，但现货余额一直是 0（轮询 60 秒，两次）；同一个钱包换成校验和（大小写混合）地址，几秒内到账。", "base": "登录接口接受小写地址，并用校验和形式开户；faucet 却不做同样的规范化。", "note": "测试工具问题，影响低，但它是\"静默成功\"。请 faucet 对地址做规范化，或在不匹配时返回错误。", "before": "", "after": "", "inline": "", "add": 0, "del": 0}, {"id": "F05", "title": "exchangeInfo 里的 maker/taker 费率没人实际在付", "st": "info", "stx": "文档/接口澄清", "sev": "低", "verdict": "ETHXRP-PERP 的 <code>exchangeInfo</code> 写 maker 0.0002、taker 0.0005；档位 0 的新钱包实际是 0.0001 和 0.00035（成交 1755.15 的实收 0.175515 和 0.6143025）。", "base": "与 <code>/account/fee-tier</code>、<code>/perpetual/account/market-fee-rate</code>、<code>/account/fee-schedule</code> 档位 0 三处一致；费率优先级是档位高于市场默认，所以收费本身没错。", "note": "只是 <code>exchangeInfo</code> 会误导接口使用者。", "before": "", "after": "", "inline": "", "add": 0, "del": 0}, {"id": "S01/S03/S04", "title": "登录、faucet 入金、现货到永续划转", "st": "ok", "stx": "通过", "sev": "P0", "verdict": "自己实现的 EIP-191 签名可以登录；10000 USDT 入金后现货余额精确为 10000；划转 5000 后永续 5000、现货 5000。划转接口返回 202（异步受理），按轮询核对。", "base": "期望值：入金和划转金额与余额变化完全相等。", "note": "faucet 必须使用校验和地址（见 F01）。", "before": "", "after": "", "inline": "", "add": 0, "del": 0}, {"id": "S02", "title": "token 续期与登出", "st": "ok", "stx": "通过", "sev": "P0", "verdict": "续期得到新 token 可用；旧 refresh token 再用返回 401；登出后 access token 失效。", "base": "refresh 轮换，登出使会话失效。", "note": "", "before": "", "after": "", "inline": "", "add": 0, "del": 0}, {"id": "S05", "title": "挂单冻结与撤单解冻", "st": "ok", "stx": "通过", "sev": "P0", "verdict": "post_only 买单 1 张、价 1672.53、杠杆 5：冻结 334.506，等于独立计算的 floor(数量×价÷杠杆)；撤单后冻结归零。", "base": "<code>internal/perpmath/opening_margin.go:25-60</code> 的口径，引擎独立重写。", "note": "", "before": "", "after": "", "inline": "", "add": 0, "del": 0}, {"id": "S06", "title": "maker/taker 成交的费用、余额、保证金", "st": "ok", "stx": "通过", "sev": "P1", "verdict": "两账户对手成交：余额 = 初始 − 实收手续费；占用保证金 = 名义额 ÷ 杠杆（如 351.03 = 1755.15 ÷ 5）；冻结归零。手续费按档位费率（见 F05）。", "base": "引擎按实际成交回放，因为共用环境里别人会吃我们的挂单。", "note": "后续运行中有一次被别人先吃掉 0.081，系统行为正确：剩余 0.081 作为挂单冻结 28.535976，正好等于 0.081×1761.48÷5。最近一次全量运行因盘口条件不足被跳过。", "before": "", "after": "", "inline": "", "add": 0, "del": 0}, {"id": "S16", "title": "开仓到平仓：已实现盈亏、手续费", "st": "ok", "stx": "通过", "sev": "P1", "verdict": "两个账户开仓再平仓：已实现盈亏 ±0.01（双方互为相反数）、双方手续费、最终余额与独立回放逐位相等；保证金完全释放。", "base": "已实现盈亏 = (成交价 − 均价) × 数量，空头取反。", "note": "另一次运行：流水里手续费 0.6153455 与 0.175784、已实现盈亏 −0.29 同样与 API 余额对上。最近一次全量运行因盘口条件不足被跳过。", "before": "", "after": "", "inline": "", "add": 0, "del": 0}, {"id": "S08/S09", "title": "post_only 穿价、reduce_only 无仓位", "st": "ok", "stx": "通过", "sev": "P1", "verdict": "穿价的 post_only 不产生仓位、不冻结资金（接口先返回 200，异步拒绝）；无仓位的 reduce_only 返回 400 <code>no_position_to_close</code>。", "base": "不能反向开仓。", "note": "", "before": "", "after": "", "inline": "", "add": 0, "del": 0}, {"id": "S10", "title": "部分成交后撤单", "st": "ok", "stx": "通过", "sev": "P1", "verdict": "挂 2 张、成交 1 张：仓位 1、剩余挂单冻结与期望一致；撤单后冻结释放。", "base": "期望值取自实际成交之和（有别人参与时也成立）。", "note": "", "before": "", "after": "", "inline": "", "add": 0, "del": 0}, {"id": "S12/S13/S14", "title": "持仓模式、保证金模式、杠杆规则", "st": "ok", "stx": "通过", "sev": "P1", "verdict": "ONE_WAY/HEDGE 与 cross/isolated 都能切换；杠杆超过上限被拒；有挂单时改杠杆被拒、撤单后可改。", "base": "", "note": "", "before": "", "after": "", "inline": "", "add": 0, "del": 0}, {"id": "S44", "title": "IOC/FOK", "st": "ok", "stx": "通过", "sev": "P1", "verdict": "无法成交的 IOC 和 FOK 不留仓位、不留冻结。", "base": "", "note": "共用环境里盘口一边为空时该用例会跳过；最近一次全量运行跳过，之前的运行通过。", "before": "", "after": "", "inline": "", "add": 0, "del": 0}, {"id": "S19/S20", "title": "14 个查询接口", "st": "ok", "stx": "通过", "sev": "P1", "verdict": "订单、成交、仓位历史、流水、资金费、现货历史、充提记录、资产总览、费率档位、API key、子账户都返回 200 和合法 JSON。", "base": "", "note": "只验证了可用性和格式，内容比对在后续补上。", "before": "", "after": "", "inline": "", "add": 0, "del": 0}, {"id": "L1", "title": "账本合计等于余额", "st": "ok", "stx": "通过", "sev": "DB", "verdict": "每个测试钱包的 TOTAL 流水合计 = <code>perps_balances.total_balance</code>。", "base": "只读连接 UAT 库，会话强制只读。", "note": "", "before": "", "after": "", "inline": "", "add": 0, "del": 0}, {"id": "L2", "title": "手续费与账本一致", "st": "ok", "stx": "通过", "sev": "DB", "verdict": "每笔成交的手续费 ÷ 名义额属于费率表；账本里的 FEE 流水合计 = 成交手续费合计。", "base": "", "note": "表里的费率列是 0（F06），所以改用反推费率。", "before": "", "after": "", "inline": "", "add": 0, "del": 0}, {"id": "L3", "title": "凭证借贷平衡", "st": "ok", "stx": "通过", "sev": "DB", "verdict": "4 张凭证（不含划转）逐张合计为 0。划转的对手方在现货库，不在这张表里，已排除。", "base": "", "note": "", "before": "", "after": "", "inline": "", "add": 0, "del": 0}, {"id": "S39", "title": "站内转账 /accounts/send", "st": "mute", "stx": "跳过", "sev": "P5", "verdict": "接口返回 403 <code>access_denied</code>。前端不使用这个接口（改用 internal-allocation），可能只给 API key 使用。待确认调用方式后再测。", "base": "", "note": "", "before": "", "after": "", "inline": "", "add": 0, "del": 0}, {"id": "TODO", "title": "尚未开始的部分", "st": "mute", "stx": "未做", "sev": "—", "verdict": "<strong>未做：</strong>资金费、强平、爆仓、保险池、ADL（缺可控价市场）；WS 推送；现货交易和提现；API key、子账户；返佣；AI Agent；Privy 登录；按 traceId 查 Loki/Tempo（需要 Grafana 登录）；全局不变量里的保险池与结算池守恒。", "base": "设计文档 v4 的 61 条故事里，当前覆盖了约 14 条。", "note": "", "before": "", "after": "", "inline": "", "add": 0, "del": 0}];
+var cur='F04',mode='cmp';
+function esc(s){return s}
+function list(){
+  var q=document.getElementById('q').value.trim().toLowerCase();
+  var box=document.getElementById('list'),n=0;box.innerHTML='';
+  ITEMS.forEach(function(it){
+    if(q && (it.id+it.title+it.stx).toLowerCase().indexOf(q)<0) return;
+    n++;
+    var b=document.createElement('button');b.className='item'+(it.id===cur?' on':'');
+    b.innerHTML='<b>'+it.id+' · '+it.title+'</b><span><i class="dot '+(it.st==='mute'?'':it.st)+'"></i>'+it.stx+'</span>';
+    b.onclick=function(){cur=it.id;list();pane();};
+    box.appendChild(b);
+  });
+  document.getElementById('cnt').textContent=n+' 项';
+}
+function pane(){
+  var it=ITEMS.filter(function(x){return x.id===cur})[0];
+  var h='<div class="ph"><div><h3>'+it.title+'</h3><div class="sub"><span><i class="dot '+(it.st==='mute'?'':it.st)+'"></i> '+it.stx+'</span><span class="sep">·</span><span>'+it.sev+'</span></div></div><div class="btns"><button class="btn ghost">解释本项结论</button><button class="btn">更多操作 ⌄</button></div></div>';
+  h+='<div class="text"><p>'+it.verdict+'</p><p class="law">§ 本项依据 <sup>['+it.id+']</sup></p></div>';
+  h+='<div class="two"><div><div class="lbl">审查基准</div><p>'+it.base+'</p></div><div><div class="lbl">处理建议</div><p>'+it.note+'</p></div></div>';
+  if(it.before||it.after){
+    h+='<div class="toolbar"><div class="legend"><span><span class="u">下划线</span> 新增（'+it.add+'）</span><span><span class="d">删除线</span> 删改（'+it.del+'）</span></div>';
+    h+='<div class="seg"><button data-m="cmp" class="'+(mode==='cmp'?'on':'')+'">对照</button><button data-m="inl" class="'+(mode==='inl'?'on':'')+'">行内</button><button data-m="net" class="'+(mode==='net'?'on':'')+'">净稿</button></div></div>';
+    if(mode==='cmp') h+='<div class="cmp"><div class="col"><h4>现有写法</h4><pre>'+it.before+'</pre></div><div class="col"><h4>建议写法</h4><pre>'+it.after+'</pre></div></div>';
+    if(mode==='inl') h+='<div class="single"><pre>'+it.inline+'</pre></div>';
+    if(mode==='net') h+='<div class="single"><pre>'+it.after+'</pre></div>';
+  }
+  var p=document.getElementById('pane');p.innerHTML=h;
+  [].forEach.call(p.querySelectorAll('.seg button'),function(b){b.onclick=function(){mode=b.dataset.m;pane();};});
+}
+document.getElementById('q').oninput=list;
+list();pane();
+</script>
+</body>
+</html>
