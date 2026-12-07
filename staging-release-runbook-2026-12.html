@@ -179,6 +179,24 @@ table.wrap td{white-space:normal; overflow-wrap:anywhere; padding-right:18px}
 table.wrap td.mono{overflow-wrap:anywhere; min-width:150px}
 table.wrap td:first-child{white-space:nowrap; overflow-wrap:normal}
 table.wrap code{white-space:normal; overflow-wrap:anywhere}
+/* PR call-outs: one click from the step to the PR */
+.prbox{border:1px solid var(--line); border-left:4px solid var(--amber); background:var(--card); border-radius:10px; padding:14px 18px 16px; margin:20px 0; max-width:900px}
+.prbox h4{margin:0 0 2px; font-size:13.5px; font-weight:600; color:var(--ink)}
+.prbox p{margin:4px 0 0; font-size:13px; color:var(--ink-2,#4b5160)}
+.prbox pre{margin:10px 0 0}
+a.prc{display:flex; align-items:center; gap:12px; padding:10px 14px; margin-top:8px; border:1px solid var(--line-2); border-radius:8px; background:#fff; color:var(--ink); font-size:13.5px; line-height:1.45; text-decoration:none}
+a.prc:hover{border-color:var(--amber); background:var(--amber-bg); text-decoration:none}
+a.prc .n{font-family:"JetBrains Mono",monospace; font-weight:600; color:var(--amber-deep); white-space:nowrap}
+a.prc .t{flex:1}
+a.prc .go{font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--ink-3); white-space:nowrap}
+a.prc .tag{white-space:nowrap}
+.rail .prlist{margin:18px 0 0; padding:12px 0 0; border-top:1px solid var(--line)}
+.rail .prlist b{display:block; font-family:"JetBrains Mono",monospace; font-size:10.5px; letter-spacing:.08em; color:var(--amber-deep); margin-bottom:6px}
+.rail .prlist a{display:flex; gap:8px; align-items:baseline; padding:4px 0; font-size:12px; color:var(--ink); text-decoration:none}
+.rail .prlist a:hover{color:var(--amber-deep)}
+.rail .prlist a .n{font-family:"JetBrains Mono",monospace; font-weight:600; color:var(--amber-deep); white-space:nowrap}
+.rail .prlist a .w{color:var(--ink-3); font-size:11px; margin-left:auto; white-space:nowrap}
+@media(max-width:900px){.rail .prlist{display:none}}
 </style>
 </head>
 <body>
@@ -204,6 +222,15 @@ table.wrap code{white-space:normal; overflow-wrap:anywhere}
     <a href="#log"><span class="no">13</span>执行记录</a>
   </nav>
   <a class="lang" href="staging-release-runbook-2026-12.en.html" hreflang="en">English</a>
+  <div class="prlist"><b>本次发布的 PR</b>
+    <a href="https://github.com/layer-3/neodax-apps-value/pull/267" target="_blank" rel="noopener"><span class="n">#267</span>mm-connector<span class="w">发布前必须</span></a>
+    <a href="https://github.com/layer-3/neodax-apps-value/pull/268" target="_blank" rel="noopener"><span class="n">#268</span>开关写 false<span class="w">发布前必须</span></a>
+    <a href="https://github.com/layer-3/neodax-apps-value/pull/271" target="_blank" rel="noopener"><span class="n">#271</span>GOMEMLIMIT<span class="w">可选</span></a>
+    <a href="https://github.com/layer-3/neodax-apps-value/pull/269" target="_blank" rel="noopener"><span class="n">#269</span>pipelined<span class="w">验证通过后</span></a>
+    <a href="https://github.com/layer-3/neodax-apps-value/pull/270" target="_blank" rel="noopener"><span class="n">#270</span>F34 开关<span class="w">验证通过后</span></a>
+    <a href="https://github.com/layer-3/neodax/pull/1978" target="_blank" rel="noopener"><span class="n">#1978</span>F38<span class="w">代码</span></a>
+    <a href="https://github.com/layer-3/neodax/pull/1980" target="_blank" rel="noopener"><span class="n">#1980</span>F38 精简<span class="w">代码</span></a>
+  </div>
   <div class="foot">2026-12-07 · v1 草稿<br>事实核对：kubectl / git / 公开 API，均只读<br>标 <span class="tag a">TODO</span> 的项尚未核实或待决定</div>
 </aside>
 
@@ -223,6 +250,14 @@ table.wrap code{white-space:normal; overflow-wrap:anywhere}
   <b>3. <code>isolated_book_ioc</code>（F34）在 staging 开不开。</b>UAT 已开；prod 要等产品确认"剩余保证金退回用户、不收 taker 费"的规则。<br>
   <b>4. 谁执行写操作。</b>workflow 触发、apps-value 合并、ArgoCD sync、SQL 回填，都由人执行；AI 只做只读检查和核对。</p>
 </div>
+<section>
+  <h2>本次发布的全部 PR</h2>
+  <p>每个 PR 都是草稿，点击直接跳到 GitHub。左侧栏也有同一份清单，翻到哪一章都能点。操作时按分组从上到下。</p>
+  <div class="prbox"><h4>发布前合并（镜像号更新之前）</h4><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/267" target="_blank" rel="noopener"><span class="n">apps-value#267</span><span class="t">mm-connector 保持 0 副本</span><span class="tag stop">发布前必须</span><span class="go">打开 PR ↗</span></a><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/268" target="_blank" rel="noopener"><span class="n">apps-value#268</span><span class="t">[1/3] 六个新开关显式写成 false</span><span class="tag stop">发布前必须</span><span class="go">打开 PR ↗</span></a></div>
+  <div class="prbox"><h4>发布验证通过后，一次合并一个</h4><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/269" target="_blank" rel="noopener"><span class="n">apps-value#269</span><span class="t">[2/3] 打开 pipelined_reservation</span><span class="tag a">验证通过后</span><span class="go">打开 PR ↗</span></a><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/270" target="_blank" rel="noopener"><span class="n">apps-value#270</span><span class="t">[3/3] 打开 isolated_book_ioc（F34）</span><span class="tag a">验证通过后</span><span class="go">打开 PR ↗</span></a></div>
+  <div class="prbox"><h4>可选</h4><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/271" target="_blank" rel="noopener"><span class="n">apps-value#271</span><span class="t">trading-api 加 GOMEMLIMIT=900MiB</span><span class="tag keep">可选</span><span class="go">打开 PR ↗</span></a></div>
+  <div class="prbox"><h4>代码 PR（决定目标提交用）</h4><a class="prc" href="https://github.com/layer-3/neodax/pull/1978" target="_blank" rel="noopener"><span class="n">neodax#1978</span><span class="t">F38：B-Book 资金费守恒</span><span class="tag a">代码</span><span class="go">打开 PR ↗</span></a><a class="prc" href="https://github.com/layer-3/neodax/pull/1980" target="_blank" rel="noopener"><span class="n">neodax#1980</span><span class="t">F38 的精简方案（合进 #1978）</span><span class="tag a">代码</span><span class="go">打开 PR ↗</span></a></div>
+</section>
 <section>
   <h2>四条原则</h2>
   <div class="cards">
@@ -289,7 +324,7 @@ git diff --stat 860f8134..origin/master -- '**/migrations/**'</pre>
 <tr><td class="mono">F39</td><td>#1974</td><td>净空对冲仓的维持保证金取正值</td><td><b>部署前跑受影响账户查询</b>（第 5 章）；回归 S29N</td></tr>
 <tr><td class="mono">F37</td><td>#1975、#1976</td><td>困境平仓费封顶，封顶后的费用入国库</td><td>回归 S30</td></tr>
 <tr><td class="mono">F36</td><td>#1977</td><td>多市场全仓强平分录平衡</td><td>回归 J05</td></tr>
-<tr><td class="mono">F38</td><td>#1978 <span class="tag a">未合并</span></td><td>B-Book 资金费对结算池记对手分录</td><td>合并后才在范围内；用 FD1 复测</td></tr>
+<tr><td class="mono">F38</td><td><a href="https://github.com/layer-3/neodax/pull/1978" target="_blank" rel="noopener">#1978</a> <span class="tag a">未合并</span></td><td>B-Book 资金费对结算池记对手分录</td><td>合并后才在范围内；用 FD1 复测 · <a href="https://github.com/layer-3/neodax/pull/1980" target="_blank" rel="noopener">#1980</a></td></tr>
 </tbody></table></div>
 <h2>迁移（21 个文件）</h2>
 <div class="tw"><table class="wrap"><thead><tr><th>服务</th><th>数量</th><th>需要注意的</th></tr></thead><tbody>
@@ -438,6 +473,7 @@ curl -s https://api.staging.yellow.pro.neodax.app/spot/exchangeInfo      &gt; ba
   <li>A-Book 市场集合和 UAT 不重叠：对比两个环境的 <code>exchangeInfo</code>，同一个 symbol 不能在两边都是 <code>OPEN</code>。</li>
   <li>已通知做市商和 QA 发布时间窗。</li>
 </ul>
+<div class="prbox"><h4>这一条对应的 PR</h4><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/267" target="_blank" rel="noopener"><span class="n">apps-value#267</span><span class="t">mm-connector 保持 0 副本</span><span class="tag stop">发布前必须</span><span class="go">打开 PR ↗</span></a></div>
 <h2>5.4 数据基线（staging 数据库，只读）</h2>
 <p>这四个数在发布后会再查一次。查询由有库权限的人执行，结果只记数量，不记账户。</p>
 <details class="sql" open><summary>F39：净空的全仓对冲账户</summary>
@@ -486,7 +522,8 @@ git -C &lt;apps-value&gt; show origin/staging:neodax-nacos/staging/perp_trigger/
   | grep -oE '[0-9A-Z]+-PERP' | sort -u &gt; trigger.txt
 comm -23 live.txt trigger.txt        <span class="c"># 预期：没有输出</span></pre>
 <p class="small">2026-12-07 实测：接口里非 INVISIBLE 的有 9 个（8 个 OPEN、1 个 FROZEN），列表有 10 个。<span class="tag a">TODO</span> 合并 PR 当天重跑一次。</p>
-<h2>已准备好的 PR（都是草稿，目标分支 <code>staging</code>）</h2>
+<h2>已准备好的 PR（都是草稿，目标分支 <code>staging</code>）</h2><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/267" target="_blank" rel="noopener"><span class="n">apps-value#267</span><span class="t">mm-connector 保持 0 副本</span><span class="tag stop">发布前必须</span><span class="go">打开 PR ↗</span></a><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/268" target="_blank" rel="noopener"><span class="n">apps-value#268</span><span class="t">[1/3] 六个新开关显式写成 false</span><span class="tag stop">发布前必须</span><span class="go">打开 PR ↗</span></a><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/269" target="_blank" rel="noopener"><span class="n">apps-value#269</span><span class="t">[2/3] 打开 pipelined_reservation</span><span class="tag a">验证通过后</span><span class="go">打开 PR ↗</span></a><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/270" target="_blank" rel="noopener"><span class="n">apps-value#270</span><span class="t">[3/3] 打开 isolated_book_ioc（F34）</span><span class="tag a">验证通过后</span><span class="go">打开 PR ↗</span></a><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/271" target="_blank" rel="noopener"><span class="n">apps-value#271</span><span class="t">trading-api 加 GOMEMLIMIT=900MiB</span><span class="tag keep">可选</span><span class="go">打开 PR ↗</span></a>
+
 <div class="tw"><table class="wide wrap"><thead><tr><th>PR</th><th>内容</th><th>什么时候合并</th></tr></thead><tbody>
 <tr><td><a href="https://github.com/layer-3/neodax-apps-value/pull/267" target="_blank" rel="noopener">apps-value#267</a></td><td>mm-connector 的 <code>replicaCount</code> 从 1 改成 0，和线上实际一致</td><td><b>发布前必须合并。</b>先请 DevOps 确认 staging 的 connector 确实要保持停止</td></tr>
 <tr><td><a href="https://github.com/layer-3/neodax-apps-value/pull/268" target="_blank" rel="noopener">apps-value#268</a></td><td>[1/3] 把六个新开关显式写成 false（C2）</td><td>发布前，镜像 bump 之前</td></tr>
@@ -544,6 +581,8 @@ gh run watch $RID -R layer-3/neodax --exit-status --interval 45
 JID=$(gh run view $RID -R layer-3/neodax --json jobs --jq '.jobs[] | select(.name == "Built image tag") | .databaseId')
 gh api repos/layer-3/neodax/actions/jobs/$JID/logs | grep -oE 'release-v[0-9.]+-[a-f0-9]{8}' | head -1</pre>
 <p>预期：run 全绿；输出一个形如 <code>release-vX.Y-&lt;sha8&gt;</code> 的镜像号，后 8 位等于 <code>&lt;SHA&gt;</code> 的前 8 位。</p>
+<div class="prbox"><h4>开始 7.3 之前：这两个 PR 必须已经合并</h4><p>镜像号更新会在 <code>staging</code> 分支上再加一个提交，rollout 钉住的是那个提交。配置 PR 不在它前面，就不会跟着这次发布生效。#271 是可选的，要带就一起合并。</p><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/267" target="_blank" rel="noopener"><span class="n">apps-value#267</span><span class="t">mm-connector 保持 0 副本</span><span class="tag stop">发布前必须</span><span class="go">打开 PR ↗</span></a><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/268" target="_blank" rel="noopener"><span class="n">apps-value#268</span><span class="t">[1/3] 六个新开关显式写成 false</span><span class="tag stop">发布前必须</span><span class="go">打开 PR ↗</span></a><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/271" target="_blank" rel="noopener"><span class="n">apps-value#271</span><span class="t">trading-api 加 GOMEMLIMIT=900MiB</span><span class="tag keep">可选</span><span class="go">打开 PR ↗</span></a><p><b>确认已合并的命令</b></p><pre>for n in 267 268; do gh pr view $n -R layer-3/neodax-apps-value --json number,state,mergedAt \
+  --jq '"#\(.number) \(.state) \(.mergedAt)"'; done        <span class="c"># 预期两行都是: MERGED</span></pre></div>
 <h2>7.3 更新镜像号（只改 values，不部署）</h2>
 <pre>gh workflow run update-values.yml -R layer-3/neodax --ref master \
   -f environment=staging -f image_tag=release-vX.Y-&lt;sha8&gt;
@@ -630,6 +669,7 @@ gh run view $RID -R layer-3/neodax --json jobs \
   <li><b>提现错误码（F14 / F31）。</b>超额提现返回 4xx 而不是 500。staging 的 XRP 是主网，只测被拒绝的路径，不测真实出金。</li>
   <li><b>第 4 章差异表的每一行</b>都在 staging 上有一次对应的验证记录，写进第 13 章。</li>
 </ul>
+<div class="prbox"><h4>验证通过之后：按顺序合并开关 PR</h4><p>一次一个。每个合并后：同步 <code>staging-nacos-config</code> → 重启 PM Perp → 做 PR 说明里的验证，再合并下一个。#270 只有决定在 staging 演练 F34 才合并。</p><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/269" target="_blank" rel="noopener"><span class="n">apps-value#269</span><span class="t">[2/3] 打开 pipelined_reservation</span><span class="tag a">验证通过后</span><span class="go">打开 PR ↗</span></a><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/270" target="_blank" rel="noopener"><span class="n">apps-value#270</span><span class="t">[3/3] 打开 isolated_book_ioc（F34）</span><span class="tag a">验证通过后</span><span class="go">打开 PR ↗</span></a></div>
 <h2>8.5 e2e 回归（最终验收）</h2>
 <div class="note stop">
   <h4>前置：e2e 现在只能跑 UAT</h4>
@@ -772,10 +812,10 @@ E2E_ENV=staging E2E_FUNDING=verify ./run.sh    <span class="c"># 再验证</span
 <tr><td>2026-12-07</td><td>摸底（只读）</td><td>Claude Code</td><td>kubectl、apps-value 三个分支、staging 公开接口</td><td>staging 为 <code>release-v3.8-860f8134</code>，落后 master 101 个提交；永续 18 个市场（8 OPEN / 9 INVISIBLE / 1 FROZEN）；mm-connector 无 Pod；Finex 永续只有 perp-3</td></tr>
 <tr><td class="dim">—</td><td>5.1 冻结范围</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
 <tr><td class="dim">—</td><td>5.4 数据基线</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
-<tr><td class="dim">—</td><td>6.1 配置 PR</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
+<tr><td class="dim">—</td><td>6.1 配置 PR（#267、#268，可选 #271）</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
 <tr><td class="dim">—</td><td>7.1–7.5 发布</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
 <tr><td class="dim">—</td><td>8.1–8.5 验证</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
-<tr><td class="dim">—</td><td>6.2 开关</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
+<tr><td class="dim">—</td><td>6.2 开关（#269，然后 #270）</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
 <tr><td class="dim">—</td><td>第 9 章回填</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
 </tbody></table></div>
 <h2>待办汇总（本页所有 TODO）</h2>

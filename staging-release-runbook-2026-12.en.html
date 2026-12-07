@@ -179,6 +179,24 @@ table.wrap td{white-space:normal; overflow-wrap:anywhere; padding-right:18px}
 table.wrap td.mono{overflow-wrap:anywhere; min-width:150px}
 table.wrap td:first-child{white-space:nowrap; overflow-wrap:normal}
 table.wrap code{white-space:normal; overflow-wrap:anywhere}
+/* PR call-outs: one click from the step to the PR */
+.prbox{border:1px solid var(--line); border-left:4px solid var(--amber); background:var(--card); border-radius:10px; padding:14px 18px 16px; margin:20px 0; max-width:900px}
+.prbox h4{margin:0 0 2px; font-size:13.5px; font-weight:600; color:var(--ink)}
+.prbox p{margin:4px 0 0; font-size:13px; color:var(--ink-2,#4b5160)}
+.prbox pre{margin:10px 0 0}
+a.prc{display:flex; align-items:center; gap:12px; padding:10px 14px; margin-top:8px; border:1px solid var(--line-2); border-radius:8px; background:#fff; color:var(--ink); font-size:13.5px; line-height:1.45; text-decoration:none}
+a.prc:hover{border-color:var(--amber); background:var(--amber-bg); text-decoration:none}
+a.prc .n{font-family:"JetBrains Mono",monospace; font-weight:600; color:var(--amber-deep); white-space:nowrap}
+a.prc .t{flex:1}
+a.prc .go{font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--ink-3); white-space:nowrap}
+a.prc .tag{white-space:nowrap}
+.rail .prlist{margin:18px 0 0; padding:12px 0 0; border-top:1px solid var(--line)}
+.rail .prlist b{display:block; font-family:"JetBrains Mono",monospace; font-size:10.5px; letter-spacing:.08em; color:var(--amber-deep); margin-bottom:6px}
+.rail .prlist a{display:flex; gap:8px; align-items:baseline; padding:4px 0; font-size:12px; color:var(--ink); text-decoration:none}
+.rail .prlist a:hover{color:var(--amber-deep)}
+.rail .prlist a .n{font-family:"JetBrains Mono",monospace; font-weight:600; color:var(--amber-deep); white-space:nowrap}
+.rail .prlist a .w{color:var(--ink-3); font-size:11px; margin-left:auto; white-space:nowrap}
+@media(max-width:900px){.rail .prlist{display:none}}
 </style>
 </head>
 <body>
@@ -204,6 +222,15 @@ table.wrap code{white-space:normal; overflow-wrap:anywhere}
     <a href="#log"><span class="no">13</span>Execution log</a>
   </nav>
   <a class="lang" href="staging-release-runbook-2026-12.html" hreflang="zh">中文</a>
+  <div class="prlist"><b>PRS FOR THIS RELEASE</b>
+    <a href="https://github.com/layer-3/neodax-apps-value/pull/267" target="_blank" rel="noopener"><span class="n">#267</span>mm-connector<span class="w">before release</span></a>
+    <a href="https://github.com/layer-3/neodax-apps-value/pull/268" target="_blank" rel="noopener"><span class="n">#268</span>flags off<span class="w">before release</span></a>
+    <a href="https://github.com/layer-3/neodax-apps-value/pull/271" target="_blank" rel="noopener"><span class="n">#271</span>GOMEMLIMIT<span class="w">optional</span></a>
+    <a href="https://github.com/layer-3/neodax-apps-value/pull/269" target="_blank" rel="noopener"><span class="n">#269</span>pipelined<span class="w">after checks</span></a>
+    <a href="https://github.com/layer-3/neodax-apps-value/pull/270" target="_blank" rel="noopener"><span class="n">#270</span>F34 flag<span class="w">after checks</span></a>
+    <a href="https://github.com/layer-3/neodax/pull/1978" target="_blank" rel="noopener"><span class="n">#1978</span>F38<span class="w">code</span></a>
+    <a href="https://github.com/layer-3/neodax/pull/1980" target="_blank" rel="noopener"><span class="n">#1980</span>F38 minimal<span class="w">code</span></a>
+  </div>
   <div class="foot">2026-12-07 · draft v1<br>Facts checked with kubectl / git / public API, all read-only<br>Items tagged <span class="tag a">TODO</span> are unverified or undecided</div>
 </aside>
 
@@ -223,6 +250,14 @@ table.wrap code{white-space:normal; overflow-wrap:anywhere}
   <b>3. Whether <code>isolated_book_ioc</code> (F34) is on in staging.</b> It is on in UAT. Prod waits for product to confirm the rule "leftover margin goes back to the user, no taker fee".<br>
   <b>4. Who executes writes.</b> Workflow runs, apps-value merges, ArgoCD syncs and backfill SQL are executed by people. The AI only does read-only checks and comparisons.</p>
 </div>
+<section>
+  <h2>Every PR of this release</h2>
+  <p>All are drafts; each row opens the PR on GitHub. The same list sits in the left rail, so it is one click away from any chapter. Work through the groups from top to bottom.</p>
+  <div class="prbox"><h4>Merge before the release (ahead of the image bump)</h4><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/267" target="_blank" rel="noopener"><span class="n">apps-value#267</span><span class="t">Keep mm-connector at 0 replicas</span><span class="tag stop">before release</span><span class="go">open PR ↗</span></a><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/268" target="_blank" rel="noopener"><span class="n">apps-value#268</span><span class="t">[1/3] Six new flags written explicitly as false</span><span class="tag stop">before release</span><span class="go">open PR ↗</span></a></div>
+  <div class="prbox"><h4>After the release is verified, one at a time</h4><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/269" target="_blank" rel="noopener"><span class="n">apps-value#269</span><span class="t">[2/3] Turn on pipelined_reservation</span><span class="tag a">after checks</span><span class="go">open PR ↗</span></a><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/270" target="_blank" rel="noopener"><span class="n">apps-value#270</span><span class="t">[3/3] Turn on isolated_book_ioc (F34)</span><span class="tag a">after checks</span><span class="go">open PR ↗</span></a></div>
+  <div class="prbox"><h4>Optional</h4><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/271" target="_blank" rel="noopener"><span class="n">apps-value#271</span><span class="t">trading-api: GOMEMLIMIT=900MiB</span><span class="tag keep">optional</span><span class="go">open PR ↗</span></a></div>
+  <div class="prbox"><h4>Code PRs (for the target-commit decision)</h4><a class="prc" href="https://github.com/layer-3/neodax/pull/1978" target="_blank" rel="noopener"><span class="n">neodax#1978</span><span class="t">F38: B-Book funding conservation</span><span class="tag a">code</span><span class="go">open PR ↗</span></a><a class="prc" href="https://github.com/layer-3/neodax/pull/1980" target="_blank" rel="noopener"><span class="n">neodax#1980</span><span class="t">F38 minimal variant (merges into #1978)</span><span class="tag a">code</span><span class="go">open PR ↗</span></a></div>
+</section>
 <section>
   <h2>Four principles</h2>
   <div class="cards">
@@ -289,7 +324,7 @@ git diff --stat 860f8134..origin/master -- '**/migrations/**'</pre>
 <tr><td class="mono">F39</td><td>#1974</td><td>Positive maintenance margin for a net-short hedge pair</td><td><b>Run the affected-accounts query before the deploy</b> (chapter 5); regression S29N</td></tr>
 <tr><td class="mono">F37</td><td>#1975, #1976</td><td>Distressed closing fee is capped; the capped fee goes to the treasury</td><td>Regression S30</td></tr>
 <tr><td class="mono">F36</td><td>#1977</td><td>Multi-market cross liquidation journals balance</td><td>Regression J05</td></tr>
-<tr><td class="mono">F38</td><td>#1978 <span class="tag a">not merged</span></td><td>B-Book funding posts the opposite leg to the settlement pool</td><td>In scope only after it merges; retest with FD1</td></tr>
+<tr><td class="mono">F38</td><td><a href="https://github.com/layer-3/neodax/pull/1978" target="_blank" rel="noopener">#1978</a> <span class="tag a">not merged</span></td><td>B-Book funding posts the opposite leg to the settlement pool</td><td>In scope only after it merges; retest with FD1 · <a href="https://github.com/layer-3/neodax/pull/1980" target="_blank" rel="noopener">#1980</a></td></tr>
 </tbody></table></div>
 <h2>Migrations (21 files)</h2>
 <div class="tw"><table class="wrap"><thead><tr><th>Service</th><th>Count</th><th>Worth noting</th></tr></thead><tbody>
@@ -438,6 +473,7 @@ curl -s https://api.staging.yellow.pro.neodax.app/spot/exchangeInfo      &gt; ba
   <li>The A-Book market set does not overlap with UAT: compare <code>exchangeInfo</code> of both environments; no symbol is <code>OPEN</code> on both.</li>
   <li>The market maker and QA know the release window.</li>
 </ul>
+<div class="prbox"><h4>PR for this item</h4><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/267" target="_blank" rel="noopener"><span class="n">apps-value#267</span><span class="t">Keep mm-connector at 0 replicas</span><span class="tag stop">before release</span><span class="go">open PR ↗</span></a></div>
 <h2>5.4 Data baselines (staging database, read-only)</h2>
 <p>These four numbers are queried again after the release. A person with database access runs the queries; record counts only, not accounts.</p>
 <details class="sql" open><summary>F39: net-short cross hedge accounts</summary>
@@ -486,7 +522,8 @@ git -C &lt;apps-value&gt; show origin/staging:neodax-nacos/staging/perp_trigger/
   | grep -oE '[0-9A-Z]+-PERP' | sort -u &gt; trigger.txt
 comm -23 live.txt trigger.txt        <span class="c"># expected: no output</span></pre>
 <p class="small">Measured on 2026-12-07: the API has 9 markets that are not INVISIBLE (8 OPEN, 1 FROZEN); the list has 10. <span class="tag a">TODO</span> run it again on the day the PR merges.</p>
-<h2>PRs already prepared (all drafts, base branch <code>staging</code>)</h2>
+<h2>PRs already prepared (all drafts, base branch <code>staging</code>)</h2><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/267" target="_blank" rel="noopener"><span class="n">apps-value#267</span><span class="t">Keep mm-connector at 0 replicas</span><span class="tag stop">before release</span><span class="go">open PR ↗</span></a><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/268" target="_blank" rel="noopener"><span class="n">apps-value#268</span><span class="t">[1/3] Six new flags written explicitly as false</span><span class="tag stop">before release</span><span class="go">open PR ↗</span></a><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/269" target="_blank" rel="noopener"><span class="n">apps-value#269</span><span class="t">[2/3] Turn on pipelined_reservation</span><span class="tag a">after checks</span><span class="go">open PR ↗</span></a><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/270" target="_blank" rel="noopener"><span class="n">apps-value#270</span><span class="t">[3/3] Turn on isolated_book_ioc (F34)</span><span class="tag a">after checks</span><span class="go">open PR ↗</span></a><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/271" target="_blank" rel="noopener"><span class="n">apps-value#271</span><span class="t">trading-api: GOMEMLIMIT=900MiB</span><span class="tag keep">optional</span><span class="go">open PR ↗</span></a>
+
 <div class="tw"><table class="wide wrap"><thead><tr><th>PR</th><th>Content</th><th>When to merge</th></tr></thead><tbody>
 <tr><td><a href="https://github.com/layer-3/neodax-apps-value/pull/267" target="_blank" rel="noopener">apps-value#267</a></td><td>mm-connector <code>replicaCount</code> 1 → 0, matching the live state</td><td><b>Must merge before the release.</b> DevOps first confirms that the staging connector is meant to stay stopped</td></tr>
 <tr><td><a href="https://github.com/layer-3/neodax-apps-value/pull/268" target="_blank" rel="noopener">apps-value#268</a></td><td>[1/3] The six new flags written explicitly as false (C2)</td><td>Before the release, ahead of the image bump</td></tr>
@@ -544,6 +581,8 @@ gh run watch $RID -R layer-3/neodax --exit-status --interval 45
 JID=$(gh run view $RID -R layer-3/neodax --json jobs --jq '.jobs[] | select(.name == "Built image tag") | .databaseId')
 gh api repos/layer-3/neodax/actions/jobs/$JID/logs | grep -oE 'release-v[0-9.]+-[a-f0-9]{8}' | head -1</pre>
 <p>Expected: the run is green, and the output is an image tag of the form <code>release-vX.Y-&lt;sha8&gt;</code> whose last 8 characters are the first 8 of <code>&lt;SHA&gt;</code>.</p>
+<div class="prbox"><h4>Before 7.3: these two PRs must already be merged</h4><p>The image bump adds one more commit on <code>staging</code>, and the rollout pins that commit. A config PR that is not below it does not ship with this release. #271 is optional; merge it now if it should ship too.</p><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/267" target="_blank" rel="noopener"><span class="n">apps-value#267</span><span class="t">Keep mm-connector at 0 replicas</span><span class="tag stop">before release</span><span class="go">open PR ↗</span></a><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/268" target="_blank" rel="noopener"><span class="n">apps-value#268</span><span class="t">[1/3] Six new flags written explicitly as false</span><span class="tag stop">before release</span><span class="go">open PR ↗</span></a><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/271" target="_blank" rel="noopener"><span class="n">apps-value#271</span><span class="t">trading-api: GOMEMLIMIT=900MiB</span><span class="tag keep">optional</span><span class="go">open PR ↗</span></a><p><b>Command to confirm they are merged</b></p><pre>for n in 267 268; do gh pr view $n -R layer-3/neodax-apps-value --json number,state,mergedAt \
+  --jq '"#\(.number) \(.state) \(.mergedAt)"'; done        <span class="c"># expected on both lines: MERGED</span></pre></div>
 <h2>7.3 Bump the image tag (values only, no deploy)</h2>
 <pre>gh workflow run update-values.yml -R layer-3/neodax --ref master \
   -f environment=staging -f image_tag=release-vX.Y-&lt;sha8&gt;
@@ -630,6 +669,7 @@ gh run view $RID -R layer-3/neodax --json jobs \
   <li><b>Withdrawal error codes (F14 / F31).</b> An over-balance withdrawal returns 4xx, not 500. XRP on staging is mainnet: test only the rejected path, not a real withdrawal.</li>
   <li><b>Every row of the difference table in chapter 4</b> has one verification on staging, recorded in chapter 13.</li>
 </ul>
+<div class="prbox"><h4>After the checks pass: merge the flag PRs in order</h4><p>One at a time. After each merge: sync <code>staging-nacos-config</code> → restart PM Perp → run the check in the PR description, then merge the next. Merge #270 only if F34 is rehearsed on staging.</p><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/269" target="_blank" rel="noopener"><span class="n">apps-value#269</span><span class="t">[2/3] Turn on pipelined_reservation</span><span class="tag a">after checks</span><span class="go">open PR ↗</span></a><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/270" target="_blank" rel="noopener"><span class="n">apps-value#270</span><span class="t">[3/3] Turn on isolated_book_ioc (F34)</span><span class="tag a">after checks</span><span class="go">open PR ↗</span></a></div>
 <h2>8.5 e2e regression (final acceptance)</h2>
 <div class="note stop">
   <h4>Precondition: e2e can only run against UAT today</h4>
@@ -772,10 +812,10 @@ E2E_ENV=staging E2E_FUNDING=verify ./run.sh    <span class="c"># then verify</sp
 <tr><td>2026-12-07</td><td>Survey (read-only)</td><td>Claude Code</td><td>kubectl, the three apps-value branches, staging public API</td><td>Staging runs <code>release-v3.8-860f8134</code>, 101 commits behind master; 18 perps (8 OPEN / 9 INVISIBLE / 1 FROZEN); mm-connector has no pod; only Finex perp-3 runs</td></tr>
 <tr><td class="dim">—</td><td>5.1 Freeze the scope</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
 <tr><td class="dim">—</td><td>5.4 Data baselines</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
-<tr><td class="dim">—</td><td>6.1 Config PR</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
+<tr><td class="dim">—</td><td>6.1 Config PRs (#267, #268, optional #271)</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
 <tr><td class="dim">—</td><td>7.1–7.5 Release</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
 <tr><td class="dim">—</td><td>8.1–8.5 Checks</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
-<tr><td class="dim">—</td><td>6.2 Flags</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
+<tr><td class="dim">—</td><td>6.2 Flags (#269, then #270)</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
 <tr><td class="dim">—</td><td>Chapter 9 backfills</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
 </tbody></table></div>
 <h2>Open items (every TODO on this page)</h2>
