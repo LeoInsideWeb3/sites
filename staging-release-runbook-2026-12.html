@@ -203,6 +203,7 @@ table.wrap code{white-space:normal; overflow-wrap:anywhere}
     <a href="#prod"><span class="no">12</span>上 prod 的差异</a>
     <a href="#log"><span class="no">13</span>执行记录</a>
   </nav>
+  <a class="lang" href="staging-release-runbook-2026-12.en.html" hreflang="en">English</a>
   <div class="foot">2026-12-07 · v1 草稿<br>事实核对：kubectl / git / 公开 API，均只读<br>标 <span class="tag a">TODO</span> 的项尚未核实或待决定</div>
 </aside>
 
@@ -288,7 +289,7 @@ git diff --stat 860f8134..origin/master -- '**/migrations/**'</pre>
 <tr><td class="mono">F39</td><td>#1974</td><td>净空对冲仓的维持保证金取正值</td><td><b>部署前跑受影响账户查询</b>（第 5 章）；回归 S29N</td></tr>
 <tr><td class="mono">F37</td><td>#1975、#1976</td><td>困境平仓费封顶，封顶后的费用入国库</td><td>回归 S30</td></tr>
 <tr><td class="mono">F36</td><td>#1977</td><td>多市场全仓强平分录平衡</td><td>回归 J05</td></tr>
-<tr><td class="mono">F38</td><td>#1978 <span class="tag a">未合并</span></td><td>B-Book 资金费对结算池记对手分录</td><td>合并后才在范围内；<code>b_book_batch</code> 开关保持关</td></tr>
+<tr><td class="mono">F38</td><td>#1978 <span class="tag a">未合并</span></td><td>B-Book 资金费对结算池记对手分录</td><td>合并后才在范围内；用 FD1 复测</td></tr>
 </tbody></table></div>
 <h2>迁移（21 个文件）</h2>
 <div class="tw"><table class="wrap"><thead><tr><th>服务</th><th>数量</th><th>需要注意的</th></tr></thead><tbody>
@@ -309,7 +310,7 @@ git diff --stat 860f8134..origin/master -- '**/migrations/**'</pre>
 <tr><td class="mono">portfolio_manager_perp.cross_margin.scoped_margin_calls</td><td>追保通知带结算资产</td><td>关</td><td>未设置</td><td>未设置</td></tr>
 <tr><td class="mono">portfolio_manager_perp.lock.pipelined_reservation</td><td>下单锁入队即放行</td><td>开（12-01）</td><td>未设置</td><td>未设置</td></tr>
 <tr><td class="mono">portfolio_manager_perp.liquidation.isolated_book_ioc</td><td>F34：逐仓强平先走订单簿</td><td>开（12-07）</td><td>未设置</td><td>未设置</td></tr>
-<tr><td class="mono">portfolio_manager_perp.funding.b_book_batch</td><td>F38：资金费批量命令（#1978 合并后才有）</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td class="mono">portfolio_manager_perp.funding.b_book_batch</td><td>F38：资金费批量命令。只有 #1978 按当前形式合并才会有；#1980 提议去掉它</td><td>—</td><td>—</td><td>—</td></tr>
 <tr><td class="mono">cage.binance_funding_profile_enabled / _execution_enabled</td><td>Binance 金库</td><td>未设置</td><td>未设置</td><td>未设置</td></tr>
 </tbody></table></div>
 <nav class="pager"><a href="#scope">&larr;<span class="no">01</span>结论与范围</a><a href="#lessons"><span class="no">03</span>教训与规则 &rarr;</a></nav>
@@ -494,7 +495,7 @@ comm -23 live.txt trigger.txt        <span class="c"># 预期：没有输出</sp
 <tr><td>4</td><td class="mono">cross_liquidation.settlement_asset_locks</td></tr>
 <tr><td>5</td><td class="mono">cross_margin.multi_settlement_asset</td></tr>
 <tr><td>—</td><td class="mono">cross_margin.scoped_margin_calls</td><td>不开</td><td>前端要先读 <code>MARGIN_CALL.settlement_asset</code></td><td>—</td></tr>
-<tr><td>—</td><td class="mono">funding.b_book_batch</td><td>不开</td><td>#1978 合并；F6（历史记录队列）有结论；所有副本升级完</td><td>—</td></tr>
+<tr><td>—</td><td class="mono">funding.b_book_batch</td><td>不开（#1980 被接受的话就不存在了）</td><td>#1978 按批量形式合并；所有副本升级完</td><td>—</td></tr>
 <tr><td>—</td><td class="mono">cage.binance_funding_*</td><td>不开</td><td>不在本次范围</td><td>—</td></tr>
 </tbody></table></div>
 <div class="note stop">

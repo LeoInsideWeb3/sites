@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeoDAX · Staging Full-Release Runbook (2026-12)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Noto+Sans+SC:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --paper:#FAF9F5; --card:#FFFFFF;
+  --ink:#1B1E24; --ink-2:#575D68; --ink-3:#9AA1AC;
+  --line:#E7E4DC; --line-2:#D2CFC5;
+  --amber:#97690A; --amber-deep:#7A5406; --amber-bg:#F6EFDC; --amber-line:#E3D3A6;
+  --green:#136F4C; --green-bg:#E7F1EA; --red:#B8433F; --red-bg:#F5E4E3;
+  --term:#16181F; --term-ink:#D7DCE5; --term-dim:#7C8494;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB",-apple-system,"Segoe UI",sans-serif;
+  font-size:15.5px; line-height:1.85;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+.shell{max-width:1240px; margin:0 auto; padding:0 24px 90px;
+  display:grid; grid-template-columns:220px minmax(0,1fr); gap:52px; align-items:start}
+.rail{position:sticky; top:0; padding-top:40px; max-height:100vh; overflow-y:auto}
+.rail .kicker{font-family:"JetBrains Mono",monospace; font-size:10.5px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--amber); margin-bottom:6px}
+.rail .doc{font-family:"Space Grotesk","Noto Sans SC",sans-serif; font-weight:600; font-size:16px; line-height:1.35; margin-bottom:4px}
+.rail .sub{font-size:12.5px; color:var(--ink-3); margin:0 0 22px; line-height:1.6}
+.rail nav a{display:block; padding:6px 0 6px 14px; color:var(--ink-2); text-decoration:none;
+  font-size:13.5px; line-height:1.5; border-left:2px solid var(--line)}
+.rail nav a .no{font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--ink-3); margin-right:8px}
+.rail nav a:hover{color:var(--ink); text-decoration:none}
+.rail nav a.on{color:var(--amber-deep); border-left-color:var(--amber); font-weight:500}
+.rail .lang{display:inline-block; margin:22px 0 0 16px; font-size:12px; padding:3px 10px;
+  border:1px solid var(--line-2); border-radius:6px; color:var(--ink-2); text-decoration:none}
+.rail .lang:hover{border-color:var(--amber); color:var(--amber-deep); text-decoration:none}
+.rail .foot{margin-top:18px; padding-left:16px; font-size:11.5px; color:var(--ink-3); line-height:1.8}
+.main{padding-top:34px; min-width:0}
+section{margin:40px 0 0}
+h1{font-family:"Space Grotesk","Noto Sans SC",sans-serif; font-weight:600;
+  font-size:clamp(26px,3.6vw,34px); line-height:1.2; letter-spacing:.005em; margin:0 0 12px}
+.eyebrow{font-family:"JetBrains Mono",monospace; font-size:11px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--amber); margin:0 0 8px}
+.lede{font-size:16px; color:var(--ink-2); max-width:72ch; margin:0 0 8px}
+.lede strong{color:var(--ink); font-weight:600}
+h2{font-size:18px; font-weight:600; margin:40px 0 12px; letter-spacing:.01em}
+h3{font-size:15px; font-weight:600; margin:28px 0 10px}
+p{max-width:72ch; margin:0 0 12px}
+code,.mono{font-family:"JetBrains Mono","SF Mono",monospace; font-size:.86em}
+p code,td code,li code,.note code,.card code{background:var(--amber-bg); color:var(--amber-deep);
+  padding:1px 5px; border-radius:4px; overflow-wrap:anywhere}
+a{color:var(--amber-deep); text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--amber); outline-offset:2px; border-radius:4px}
+.small{font-size:12.5px; color:var(--ink-3)}
+.lede code{white-space:nowrap; overflow-wrap:normal}
+
+/* cards */
+.cards{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:20px 0; max-width:900px}
+.card{background:var(--card); border:1px solid var(--line); border-left:3px solid var(--ink-3);
+  border-radius:10px; padding:14px 18px; box-shadow:0 1px 2px rgba(27,30,36,.04);
+  font-size:13.5px; line-height:1.8; color:var(--ink-2)}
+.card b{display:block; color:var(--ink); font-family:"Space Grotesk","Noto Sans SC",sans-serif;
+  font-weight:600; font-size:15px; margin-bottom:6px}
+.card.src{border-left-color:var(--ink)} .card.hot{border-left-color:var(--amber)}
+.card.evt{border-left-color:var(--green)} .card.risk{border-left-color:var(--red)}
+
+/* tables */
+.tw{overflow-x:auto; margin:18px 0; background:var(--card); border:1px solid var(--line);
+  border-radius:10px; padding:12px 16px 4px}
+table{border-collapse:collapse; width:100%; font-size:13px; line-height:1.6}
+table.wide{min-width:1040px}
+th{text-align:left; font-weight:600; font-size:11.5px; color:var(--ink-3);
+  padding:0 14px 9px 0; border-bottom:1px solid var(--line-2); white-space:nowrap}
+td{padding:9px 14px 9px 0; border-bottom:1px solid var(--line); vertical-align:top; white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:none}
+td.mono{font-family:"JetBrains Mono",monospace; font-size:12px; color:var(--ink)}
+tbody tr:hover td{background:#FCFBF7}
+table.wide th:first-child,table.wide td:first-child{position:sticky; left:0; z-index:1; background:var(--card);
+  box-shadow:1px 0 0 var(--line)}
+table.wide tbody tr:hover td:first-child{background:#FCFBF7}
+
+/* callouts */
+.note{background:var(--card); border:1px solid var(--line); border-left:3px solid var(--amber);
+  border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0; max-width:86ch;
+  font-size:13.5px; line-height:1.8; color:var(--ink-2)}
+.note.stop{border-left-color:var(--red); background:linear-gradient(90deg,var(--red-bg),var(--card) 60%)}
+.note.ok{border-left-color:var(--green)}
+.note h4{margin:0 0 6px; font-size:14px; font-weight:600; color:var(--ink)}
+.note p{margin:0; font-size:13.5px; color:var(--ink-2); max-width:none}
+.note p+p{margin-top:8px}
+.note b{color:var(--ink); font-weight:600}
+.note pre{margin:10px 0 8px; white-space:pre-wrap; overflow-wrap:anywhere}
+
+/* terminal */
+pre{background:var(--term); color:var(--term-ink); border-radius:10px;
+  padding:16px 20px; overflow-x:auto; margin:16px 0; max-width:100%;
+  font-family:"JetBrains Mono",monospace; font-size:12.5px; line-height:1.75}
+pre .c{color:var(--term-dim)} pre .k{color:#8FBF7A} pre .t{color:#E0B568}
+pre.tall{max-height:520px; overflow:auto}
+details.sql{margin:16px 0; border:1px solid var(--line); border-radius:10px; background:var(--card)}
+details.sql summary{cursor:pointer; padding:11px 18px; font-size:13.5px; font-weight:500; color:var(--ink);
+  list-style:none; display:flex; align-items:center; gap:10px}
+details.sql summary::-webkit-details-marker{display:none}
+details.sql summary::before{content:"+"; font-family:"JetBrains Mono",monospace; color:var(--amber); width:12px}
+details.sql[open] summary::before{content:"\2212"}
+details.sql summary .small{margin-left:auto}
+details.sql pre{margin:0; border-radius:0 0 10px 10px}
+
+/* steps */
+ol.seq{list-style:none; margin:20px 0; padding:0; counter-reset:step; max-width:86ch}
+ol.seq li{counter-increment:step; position:relative; padding:15px 0 13px 44px; border-top:1px solid var(--line)}
+ol.seq li:last-child{border-bottom:1px solid var(--line)}
+ol.seq li::before{content:counter(step,decimal-leading-zero);
+  position:absolute; left:0; top:17px; font-family:"JetBrains Mono",monospace;
+  font-size:11.5px; color:var(--amber)}
+ol.seq b{display:block; font-weight:600; margin-bottom:4px}
+ol.seq span{display:block; font-size:13.5px; color:var(--ink-2)}
+
+/* gate list */
+ul.gate{list-style:none; margin:18px 0; padding:0; max-width:86ch}
+ul.gate li{position:relative; padding:10px 0 10px 74px; border-top:1px solid var(--line);
+  font-size:13.5px; color:var(--ink-2)}
+ul.gate li:last-child{border-bottom:1px solid var(--line)}
+ul.gate li .tag{position:absolute; left:0; top:13px}
+ul.check{list-style:none; margin:18px 0; padding:0; max-width:86ch}
+ul.check li{position:relative; padding:10px 0 10px 30px; border-top:1px solid var(--line);
+  font-size:13.5px; color:var(--ink-2)}
+ul.check li:last-child{border-bottom:1px solid var(--line)}
+ul.check li::before{content:""; position:absolute; left:2px; top:16px; width:12px; height:12px;
+  border:1.5px solid var(--line-2); border-radius:3px; background:var(--card)}
+
+/* PR chips */
+.prs{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px}
+a.pr{display:inline-flex; align-items:center; gap:8px; font-size:12.5px; line-height:1.4;
+  padding:4px 10px; border:1px solid var(--amber-line); border-radius:6px; background:var(--amber-bg);
+  color:var(--amber-deep); text-decoration:none}
+a.pr:hover{border-color:var(--amber); text-decoration:none}
+a.pr .n{font-family:"JetBrains Mono",monospace; font-weight:500}
+a.pr .st{font-family:"JetBrains Mono",monospace; font-size:10.5px; color:var(--ink-3)}
+span.pr-todo{display:inline-block; font-size:12.5px; padding:4px 10px; border:1px dashed var(--line-2);
+  border-radius:6px; color:var(--ink-3)}
+ol.seq span.prs{display:flex}
+.prtable td{white-space:normal; vertical-align:middle}
+td.dim{color:var(--ink-2)}
+
+/* tags */
+.tag{display:inline-block; font-family:"JetBrains Mono",monospace; font-size:10.5px; font-weight:500;
+  padding:1px 8px; border-radius:5px; vertical-align:1px; white-space:nowrap}
+.tag.a{background:var(--amber-bg); color:var(--amber-deep)}
+.tag.keep{background:var(--green-bg); color:var(--green)}
+.tag.stop{background:var(--red-bg); color:var(--red)}
+
+.pager{display:flex; justify-content:space-between; gap:16px; margin-top:56px; padding-top:18px;
+  border-top:1px solid var(--line); font-size:13.5px}
+.pager a{color:var(--ink-2)} .pager a:hover{color:var(--amber-deep)}
+.pager .no{font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--ink-3); margin:0 6px}
+
+@media(max-width:900px){
+  .shell{grid-template-columns:1fr; gap:8px; padding:0 18px 60px}
+  .rail{position:static; padding-top:26px; max-height:none}
+  .rail nav{display:flex; overflow-x:auto; gap:2px; padding-bottom:4px}
+  .rail nav a{white-space:nowrap; border-left:0; border-bottom:2px solid transparent; padding:6px 10px}
+  .rail nav a.on{border-bottom-color:var(--amber)}
+  .rail .foot{display:none}
+  .cards{grid-template-columns:1fr}
+}
+@media print{
+  .rail,.pager{display:none} .shell{display:block} article.panel{display:block!important}
+}
+/* prose tables: wrap text instead of scrolling sideways */
+table.wrap{min-width:0; table-layout:auto}
+table.wrap td{white-space:normal; overflow-wrap:anywhere; padding-right:18px}
+table.wrap td.mono{overflow-wrap:anywhere; min-width:150px}
+table.wrap td:first-child{white-space:nowrap; overflow-wrap:normal}
+table.wrap code{white-space:normal; overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<aside class="rail">
+  <div class="kicker">NeoDAX · staging · release v3.8 → master</div>
+  <div class="doc">Staging Full-Release<br>Runbook</div>
+  <p class="sub">2026-12 · 101 commits · full rehearsal before prod</p>
+  <nav id="tabs">
+    <a href="#scope"><span class="no">01</span>Summary and scope</a>
+    <a href="#content"><span class="no">02</span>What this release carries</a>
+    <a href="#lessons"><span class="no">03</span>Lessons and rules</a>
+    <a href="#env"><span class="no">04</span>Environment differences</a>
+    <a href="#gates"><span class="no">05</span>Pre-flight gates</a>
+    <a href="#config"><span class="no">06</span>Config changes</a>
+    <a href="#deploy"><span class="no">07</span>Release steps</a>
+    <a href="#verify"><span class="no">08</span>Post-deploy checks</a>
+    <a href="#data"><span class="no">09</span>Data backfills</a>
+    <a href="#xrp"><span class="no">10</span>XRP perps (optional)</a>
+    <a href="#rollback"><span class="no">11</span>Rollback</a>
+    <a href="#prod"><span class="no">12</span>Differences for prod</a>
+    <a href="#log"><span class="no">13</span>Execution log</a>
+  </nav>
+  <a class="lang" href="staging-release-runbook-2026-12.html" hreflang="zh">中文</a>
+  <div class="foot">2026-12-07 · draft v1<br>Facts checked with kubectl / git / public API, all read-only<br>Items tagged <span class="tag a">TODO</span> are unverified or undecided</div>
+</aside>
+
+<div class="main">
+
+<!-- ═══ 01 scope ═══ -->
+<article class="panel" id="p-scope">
+<header>
+  <p class="eyebrow">Staging rehearsal · prod follows the same page</p>
+  <h1>Staging Full-Release Runbook</h1>
+  <p class="lede">Staging runs <code>release-v3.8-860f8134</code> (2026-11-18). The target is master at <code>45048a81</code> or later: <strong>101 commits, 21 migration files and 9 new flags</strong>. This is a full release, not only the e2e fixes. This page turns every problem we hit on UAT in three weeks into a step with a command and an expected result. Once staging is done, prod follows the same steps with the differences in chapter 12.</p>
+</header>
+<div class="note stop">
+  <h4>Four decisions needed before starting</h4>
+  <p><b>1. Target commit.</b> Recommended: cut the release after #1978 (F38, funding not conserved) merges. Otherwise use <code>45048a81</code> and leave F38 for the next release.<br>
+  <b>2. Whether staging lists the XRP-quoted perps.</b> The code ships either way; listing markets is a separate phase (chapter 10). Staging has no USDT leg feeds for ETH, SOL, SUI, LINK and 1000PEPE, and its mark price oracle is off, so the nine markets cannot be copied as they are.<br>
+  <b>3. Whether <code>isolated_book_ioc</code> (F34) is on in staging.</b> It is on in UAT. Prod waits for product to confirm the rule "leftover margin goes back to the user, no taker fee".<br>
+  <b>4. Who executes writes.</b> Workflow runs, apps-value merges, ArgoCD syncs and backfill SQL are executed by people. The AI only does read-only checks and comparisons.</p>
+</div>
+<section>
+  <h2>Four principles</h2>
+  <div class="cards">
+    <div class="card src"><b>Every step is verified</b>Each step has a command, the expected output and what to do on failure. If the expected output is not there, stop.</div>
+    <div class="card hot"><b>Merged is not live</b>A merged PR, a bumped image tag, an ArgoCD sync and a pod restart are four separate things. Confirm each one.</div>
+    <div class="card risk"><b>New code everywhere first, flags after</b>Turn a new flag on only after every replica runs the new code and the checks pass. A flag can be turned off again; a binary cannot always be rolled back.</div>
+    <div class="card evt"><b>Accept on ledger regression</b>A Ready pod only proves the process started. The acceptance criterion is a passing e2e regression with a balanced ledger.</div>
+  </div>
+</section>
+<section>
+  <h2>Overall order</h2>
+  <ol class="seq">
+    <li><b>Gates (chapter 5)</b><span>Freeze the scope, record baselines, confirm no ArgoCD operation is in flight. All read-only.</span></li>
+    <li><b>Config PR (chapter 6)</b><span>Merge config into the apps-value <code>staging</code> branch. No new flag is turned on at this point.</span></li>
+    <li><b>Release (chapter 7)</b><span>Push the release branch → wait for the image → bump values → dry run → ordered rollout.</span></li>
+    <li><b>Verify (chapter 8)</b><span>Image consistency, migrations, smoke test, e2e regression, a retest of each fix.</span></li>
+    <li><b>Flags (order table in chapter 6)</b><span>One at a time; observe before the next.</span></li>
+    <li><b>Backfills (chapter 9)</b><span>F15, F06 and the one-legged liquidation journals. The item that moves a balance is called out.</span></li>
+    <li><b>XRP perps (chapter 10, optional)</b><span>Follow the existing launch runbook; this page only lists what differs on staging.</span></li>
+    <li><b>Log (chapter 13)</b><span>One row per write: time, operator, source, result.</span></li>
+  </ol>
+</section>
+<nav class="pager"><span></span><a href="#content"><span class="no">02</span>What this release carries &rarr;</a></nav>
+</article>
+
+<!-- ═══ 02 content ═══ -->
+<article class="panel" id="p-content">
+<header>
+  <h1>What this release carries</h1>
+  <p class="lede">The range is <code>git log 860f8134..origin/master</code>. The groups below are sorted by whether the release needs an extra action. Commits that need none are not listed one by one.</p>
+</header>
+<pre>cd &lt;neodax repo&gt; &amp;&amp; git fetch origin master
+git rev-list --count 860f8134..origin/master        <span class="c"># 2026-12-07: 101</span>
+git log --format='%h %ad %s' --date=short 860f8134..origin/master
+git diff --stat 860f8134..origin/master -- '**/migrations/**'</pre>
+<h2>Feature groups</h2>
+<div class="tw"><table class="wide wrap"><thead><tr><th>Group</th><th>Main PRs</th><th>Extra action at release</th></tr></thead><tbody>
+<tr><td>Multiple settlement assets / XRP-quoted perps</td><td>#1889–#1892, #1905–#1913, #1898–#1903, #1915–#1921, #1926, #1927, #1930</td><td>Code ships with the image. Listing markets is a separate phase, see chapter 10. Three flags default to off.</td></tr>
+<tr><td>Order lock path</td><td>#1932, #1934, #1935–#1940</td><td>None required. <code>pipelined_reservation</code> is optional and off by default. Check snapshot time after the deploy (chapter 8).</td></tr>
+<tr><td>Withdrawal risk controls</td><td>#1775, #1885</td><td>Migrations create the tables and admin permissions. No policy exists by default, so nothing is held. <span class="tag a">TODO</span> decide whether staging configures one policy as a drill.</td></tr>
+<tr><td>Binance treasury</td><td>#1868 and follow-ups</td><td>Two Cage flags and two admin settings default to off. Not enabled in this release.</td></tr>
+<tr><td>Admin menus and permissions</td><td>#1873, #1881, #1886–#1888, #1896, #1924</td><td>13 admin migrations. Log in to the admin dashboard after the deploy and check the menus.</td></tr>
+<tr><td>B-Book risk</td><td>#1915 (open interest cap), #1916 (settlement pool guard)</td><td>Default is measure only. UAT has no config for them either and runs on code defaults.</td></tr>
+<tr><td>e2e fixes (F series)</td><td>See the next table</td><td>Retest each one; three need a backfill of old data.</td></tr>
+<tr><td>CI / release pipeline</td><td>#1947–#1952, #1954, #1929</td><td>Rollout uses <code>argocd-rollout@v4</code>; base image is Go 1.27.4 on Debian 13.</td></tr>
+</tbody></table></div>
+<h2>e2e fixes</h2>
+<div class="tw"><table class="wide wrap"><thead><tr><th>Finding</th><th>PR</th><th>What changed</th><th>To do on staging</th></tr></thead><tbody>
+<tr><td class="mono">F07</td><td>#1948</td><td>Release quote locks after a net close in one-way mode</td><td>Regression S11b</td></tr>
+<tr><td class="mono">F10</td><td>#1953</td><td>Isolated liquidation journals get their settlement-pool leg</td><td>Regression LQ1; old one-legged journals in chapter 9</td></tr>
+<tr><td class="mono">F26 / F27</td><td>#1957 / #1959</td><td>Fee unit in the WS trade push; private trade push for A-Book</td><td>Regression WS2</td></tr>
+<tr><td class="mono">F20</td><td>#1961</td><td>A-Book defaults to isolated on the first lock</td><td>A-Book regression cases</td></tr>
+<tr><td class="mono">F23</td><td>#1962</td><td>Transfers verify session ownership</td><td>Regression SEC</td></tr>
+<tr><td class="mono">F19</td><td>#1963</td><td>Market orders check min notional at the mark</td><td>Regression A05</td></tr>
+<tr><td class="mono">F15</td><td>#1964</td><td>Source transfer rows reach <code>dest_completed</code></td><td>Regression L5; <b>backfill old rows</b></td></tr>
+<tr><td class="mono">F14 / F31</td><td>#1965 / #1970</td><td>Withdrawal rejections are classified; transient errors return 503</td><td>Withdrawal regression cases</td></tr>
+<tr><td class="mono">F09</td><td>#1966</td><td>A margin reduce above the cap is rejected</td><td>Regression S15</td></tr>
+<tr><td class="mono">F06</td><td>#1967</td><td>Trades store maker / taker fee rates</td><td>Regression L4; <b>backfill old rows</b></td></tr>
+<tr><td class="mono">F25</td><td>#1968</td><td>A rejected perps-to-spot request leaves a FAILED record</td><td>Regression L6</td></tr>
+<tr><td class="mono">F30</td><td>#1969</td><td>No duplicate A-Book 1m candles</td><td>Regression PD2</td></tr>
+<tr><td class="mono">F32</td><td>#1971</td><td>Liquidation price rounded to the market precision</td><td>Regression LQ1</td></tr>
+<tr><td class="mono">F35</td><td>#1972</td><td>Hedge legs show a liquidation price based on net exposure</td><td>Regression S29</td></tr>
+<tr><td class="mono">F34</td><td>#1973</td><td>Isolated liquidation goes through the book before takeover (<b>behind a flag</b>)</td><td>Flag decision in chapter 6</td></tr>
+<tr><td class="mono">F39</td><td>#1974</td><td>Positive maintenance margin for a net-short hedge pair</td><td><b>Run the affected-accounts query before the deploy</b> (chapter 5); regression S29N</td></tr>
+<tr><td class="mono">F37</td><td>#1975, #1976</td><td>Distressed closing fee is capped; the capped fee goes to the treasury</td><td>Regression S30</td></tr>
+<tr><td class="mono">F36</td><td>#1977</td><td>Multi-market cross liquidation journals balance</td><td>Regression J05</td></tr>
+<tr><td class="mono">F38</td><td>#1978 <span class="tag a">not merged</span></td><td>B-Book funding posts the opposite leg to the settlement pool</td><td>In scope only after it merges; retest with FD1</td></tr>
+</tbody></table></div>
+<h2>Migrations (21 files)</h2>
+<div class="tw"><table class="wrap"><thead><tr><th>Service</th><th>Count</th><th>Worth noting</th></tr></thead><tbody>
+<tr><td>admin</td><td>13</td><td>Menus, permissions, Binance treasury tables. Small data.</td></tr>
+<tr><td>cage</td><td>2</td><td>Binance treasury tables.</td></tr>
+<tr><td>portfolio_manager</td><td>3</td><td>Two new withdrawal-risk tables; a partial index on <code>spot_transactions</code> built with <code>CREATE INDEX CONCURRENTLY</code>. A failed build leaves an INVALID index, checked after the deploy (chapter 8).</td></tr>
+<tr><td>portfolio_manager_perp</td><td>3</td><td><code>perps_assets</code> gets settlement-state columns and a backfill; <code>perps_orders</code> gets a nullable column <code>source_reference</code> (no default, no table rewrite); <code>perps_markets</code> gets <code>max_open_interest</code> with a <code>NOT VALID</code> constraint.</td></tr>
+</tbody></table></div>
+<div class="note">
+  <h4>Migrations run by themselves; seeds do not</h4>
+  <p>Migrations run in the db-migrate batch of the rollout and need no manual step. Market seeds (<code>portfolio_manager_perp/seeds/</code>) are not applied by a deploy: a person runs each one once per environment.</p>
+</div>
+<h2>New flags (all default to off)</h2>
+<div class="tw"><table class="wide wrap"><thead><tr><th>Flag</th><th>Purpose</th><th>UAT</th><th>staging now</th><th>prod now</th></tr></thead><tbody>
+<tr><td class="mono">portfolio_manager_perp.cross_liquidation.batch_cancels</td><td>Batch cancels in cross liquidation</td><td>on</td><td>not set</td><td>not set</td></tr>
+<tr><td class="mono">portfolio_manager_perp.cross_liquidation.settlement_asset_locks</td><td>Cross liquidation locks only the settlement asset involved</td><td>on</td><td>not set</td><td>not set</td></tr>
+<tr><td class="mono">portfolio_manager_perp.cross_margin.multi_settlement_asset</td><td>Cross margin in more than one settlement asset per account</td><td>on</td><td>not set</td><td>not set</td></tr>
+<tr><td class="mono">portfolio_manager_perp.cross_margin.scoped_margin_calls</td><td>Margin calls carry the settlement asset</td><td>off</td><td>not set</td><td>not set</td></tr>
+<tr><td class="mono">portfolio_manager_perp.lock.pipelined_reservation</td><td>Order lock is released once queued</td><td>on (12-01)</td><td>not set</td><td>not set</td></tr>
+<tr><td class="mono">portfolio_manager_perp.liquidation.isolated_book_ioc</td><td>F34: isolated liquidation goes through the book first</td><td>on (12-07)</td><td>not set</td><td>not set</td></tr>
+<tr><td class="mono">portfolio_manager_perp.funding.b_book_batch</td><td>F38: batched funding command. Exists only if #1978 merges in its current form; #1980 proposes removing it</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td class="mono">cage.binance_funding_profile_enabled / _execution_enabled</td><td>Binance treasury</td><td>not set</td><td>not set</td><td>not set</td></tr>
+</tbody></table></div>
+<nav class="pager"><a href="#scope">&larr;<span class="no">01</span>Summary and scope</a><a href="#lessons"><span class="no">03</span>Lessons and rules &rarr;</a></nav>
+</article>
+<!-- ═══ 03 lessons ═══ -->
+<article class="panel" id="p-lessons">
+<header>
+  <h1>Lessons and rules</h1>
+  <p class="lede">Every row happened on UAT between 27 November and 7 December. The last column names the step on this page that guards against it.</p>
+</header>
+<h2>Release pipeline</h2>
+<div class="tw"><table class="wide wrap"><thead><tr><th>#</th><th>What happened</th><th>Rule</th><th>Guarded by</th></tr></thead><tbody>
+<tr><td class="mono">L1</td><td>UAT, 11-27: the image bump succeeded but the rollout failed in batch 3 (<code>uat-neodax-db-migrate: another operation is already in progress</code>). The services stayed on the old image for almost a day and nobody noticed.</td><td>A green bump is not a deploy. Check the conclusion of the rollout job, then check every pod's image with kubectl. On failure, clear the stuck ArgoCD operation first, then <code>gh run rerun --failed</code>.</td><td>7.5, 8.1</td></tr>
+<tr><td class="mono">L2</td><td>UAT, 12-07: the config PR for a flag was merged, but the Nacos ArgoCD app syncs manually, so the flag did not take effect.</td><td>After a config PR merges, confirm the Nacos app is <code>Synced</code> at the right commit. A sync only pushes files to Nacos; it restarts nothing.</td><td>6.3, 7.6</td></tr>
+<tr><td class="mono">L3</td><td>UAT, 11-27: the pods had started before the seed and the Nacos sync, so quote never served prices for the XRP markets.</td><td>Config that is read only at start needs a restart. Check that each pod started after the config sync.</td><td>8.1</td></tr>
+<tr><td class="mono">L4</td><td>UAT, 11-27: config was merged before the seed; the markets showed in the API with no rows in the database.</td><td>The order is fixed: seed → config → restart. A deploy does not run seeds.</td><td>Chapter 10</td></tr>
+<tr><td class="mono">L5</td><td>After UAT went fully A-Book, the Finex perp shards were scaled to 0 and removed from the rollout; later a rollout waited on 0-replica shards until it timed out. Helm also renders <code>replicaCount: 0</code> as 1.</td><td>Every app in the rollout list must have at least one Ready replica, or be removed first. A shard's <code>configured_markets</code> must not contain a market that is not B-Book, or the shard crashes at start.</td><td>5.3, chapter 10</td></tr>
+<tr><td class="mono">L6</td><td>The rollout order file is pinned in neodax's <code>_deploy.yml</code>. A change merged in gh-actions had no effect because neodax still pinned the old version.</td><td>Before a release, read the version pinned in <code>_deploy.yml</code> and confirm it is the one you want.</td><td>5.1</td></tr>
+</tbody></table></div>
+<h2>Config and flags</h2>
+<div class="tw"><table class="wide wrap"><thead><tr><th>#</th><th>What happened</th><th>Rule</th><th>Guarded by</th></tr></thead><tbody>
+<tr><td class="mono">L7</td><td>F33: perp-trigger's <code>perp_markets</code> missed markets. TP/SL orders were accepted but never fired, with no error.</td><td>The list must contain every tradable perp market of the environment. It is read only at start, so restart perp-trigger after changing it.</td><td>6.1, 8.4</td></tr>
+<tr><td class="mono">L8</td><td>F34: the new isolated liquidation path changes how much the user gets back and needs product sign-off.</td><td>A fix that changes what a user receives goes behind a flag. The flag needs written product confirmation before it is turned on in prod.</td><td>6.2</td></tr>
+<tr><td class="mono">L9</td><td>#1978: an older replica applies a new Raft command as a no-op and its state diverges silently.</td><td>A flag that involves a Raft command or the snapshot format is turned on only after every replica is upgraded. Once it has been on, turn the flag off instead of rolling the binary back.</td><td>6.2, chapter 11</td></tr>
+<tr><td class="mono">L10</td><td>F28: UAT trading-api had a 512Mi memory limit and was OOM-killed 60 times in three days. Each kill dropped the API for 10 to 60 seconds and made test results flaky.</td><td>Record every pod's restart count before and after the release. A non-zero count is investigated before any regression run.</td><td>5.2, 8.1</td></tr>
+<tr><td class="mono">L11</td><td>Several UAT settings differ from staging and prod, so a path tested on UAT is not always the path staging takes.</td><td>Every difference listed in chapter 4 is verified once on staging.</td><td>Chapter 4, 8.4</td></tr>
+</tbody></table></div>
+<h2>Data</h2>
+<div class="tw"><table class="wide wrap"><thead><tr><th>#</th><th>What happened</th><th>Rule</th><th>Guarded by</th></tr></thead><tbody>
+<tr><td class="mono">L12</td><td>The fixes for F15, F06 and F10 only cover new data. UAT was left with 2,586 transfer rows, 95,162 trades and 109 one-legged journals.</td><td>For every fix, ask what happens to old data. Count the affected rows before the deploy, backfill after it, count again.</td><td>5.4, chapter 9</td></tr>
+<tr><td class="mono">L13</td><td>F39: the fix makes some accounts liquidate on the first scan after the deploy.</td><td>For a fix that changes the liquidation condition, find the accounts between the old and the new threshold before the deploy and decide whether to notify them.</td><td>5.4</td></tr>
+<tr><td class="mono">L14</td><td>PM reloads market definitions from the database every minute. A check right after a change sees the old value.</td><td>After editing a market row directly, wait 70 seconds before verifying.</td><td>Chapter 10</td></tr>
+<tr><td class="mono">L15</td><td>UAT, 11-30: Raft snapshots stalled the FSM for about 25 seconds. Order locks leaked, two positions could not be closed and had to be repaired by hand.</td><td>After every deploy, check snapshot time and the <code>uncertain perp lock</code> log lines.</td><td>8.3</td></tr>
+</tbody></table></div>
+<h2>Environment and testing</h2>
+<div class="tw"><table class="wide wrap"><thead><tr><th>#</th><th>What happened</th><th>Rule</th><th>Guarded by</th></tr></thead><tbody>
+<tr><td class="mono">L16</td><td>I recorded a hostname that resolved as the staging Grafana address. Staging and UAT actually share one Grafana.</td><td>An environment address is verified against the running system or with DevOps. An unverified one is marked "unverified" in the document.</td><td>Chapter 4</td></tr>
+<tr><td class="mono">L17</td><td>There is one market-maker system. If UAT and staging both open the same A-Book market, reconciliation breaks.</td><td>The A-Book market sets of the two environments must not overlap. <code>INVISIBLE</code> is intentional, not a fault.</td><td>5.3</td></tr>
+<tr><td class="mono">L18</td><td>On price-controlled markets quote republishes the mark every 3 seconds from the last trade price, which overrides a mark injected by a test. S30 failed about one run in four.</td><td>A case that needs an exact mark first prints a trade at that price. When a test fails now and then, check the test first.</td><td>8.5</td></tr>
+<tr><td class="mono">L19</td><td>PM pod logs reach back only a few minutes. By the time a failure is investigated they are gone.</td><td>While running liquidation and funding cases, keep <code>kubectl logs -f</code> writing to a file.</td><td>8.5</td></tr>
+<tr><td class="mono">L20</td><td>The environment is shared and other people trade on the same markets. The faucet is a test aid, not a source of truth.</td><td>Expected values are computed only from a replay of our own accounts' fills. Global checks look at journal balance and postings, not at changes in system account balances.</td><td>8.5</td></tr>
+</tbody></table></div>
+<nav class="pager"><a href="#content">&larr;<span class="no">02</span>What this release carries</a><a href="#env"><span class="no">04</span>Environment differences &rarr;</a></nav>
+</article>
+
+<!-- ═══ 04 env ═══ -->
+<article class="panel" id="p-env">
+<header>
+  <h1>Environment differences</h1>
+  <p class="lede">From read-only checks on 2026-12-07: <code>kubectl get pods</code>, the <code>uat</code> / <code>staging</code> / <code>aws</code> branches of apps-value, and the staging public API.</p>
+</header>
+<h2>Staging constants</h2>
+<div class="tw"><table class="wrap"><thead><tr><th>Item</th><th>Value</th><th>How it was verified</th></tr></thead><tbody>
+<tr><td>k8s context</td><td class="mono">neodax-k8s-uat.tail0d5e6d.ts.net</td><td>Verified. Staging and UAT share one cluster; the old <code>neodax-k8s-staging…</code> context times out, do not use it.</td></tr>
+<tr><td>namespace</td><td class="mono">staging</td><td>Verified</td></tr>
+<tr><td>Public API</td><td class="mono">https://api.staging.yellow.pro.neodax.app</td><td>Verified: <code>/perpetual/exchangeInfo</code> returns 200 with 18 perps (8 OPEN, 9 INVISIBLE, 1 FROZEN)</td></tr>
+<tr><td>Current image</td><td class="mono">release-v3.8-860f8134</td><td>Verified, identical on all neodax containers</td></tr>
+<tr><td>Values branch</td><td class="mono">neodax-apps-value @ staging</td><td>Verified, HEAD <code>4dcd93217</code></td></tr>
+<tr><td>Nacos config directory</td><td class="mono">neodax-nacos/staging/&lt;tenant&gt;/&lt;data_id&gt;.yaml</td><td>Verified</td></tr>
+<tr><td>Nacos ArgoCD app</td><td class="mono">staging-nacos-config</td><td>Taken from the XRP launch runbook. <span class="tag a">TODO</span> DevOps to confirm the name</td></tr>
+<tr><td>Rollout</td><td><code>deploy-staging.yml</code>, on <code>neodax-uat-runners</code> as the <code>staging-ci</code> account, <code>argocd-rollout@v4</code></td><td>Verified (workflow file)</td></tr>
+<tr><td>Grafana</td><td>Shared with UAT, split by the namespace label</td><td>Confirmed by DevOps</td></tr>
+<tr><td>Kafka</td><td>In-cluster Strimzi, <code>neodax-staging-kafka-bootstrap.staging.svc:9093</code></td><td>Verified (Nacos common)</td></tr>
+<tr><td>Main database</td><td>Config points at the secret path <code>neodax/stg/managed/rds</code></td><td><span class="tag a">TODO</span> DevOps to confirm whether the main database is RDS or the in-cluster <code>timescaledb-0</code></td></tr>
+</tbody></table></div>
+<h2>Current state: three things to clear up before the release</h2>
+<ul class="gate">
+  <li><span class="tag a">CHECK</span><b>mm-connector has no pod.</b> Its values say 1 replica, but it is not in the pod list of 12-07. The release app list (<code>app-sets.json</code>) includes mm-connector and the rollout waits for it to be Ready. Find out whether it was scaled to 0 by hand or something else happened.</li>
+  <li><span class="tag a">CHECK</span><b>Only Finex perp-3 is running</b> (placeholder market TBTCUSDT-PERP). perp-1 and perp-2 have 0 replicas but are both in the release app list.</li>
+  <li><span class="tag a">CHECK</span><b>Four pods have restarted once</b>: finex-perp-3, finex-spot-1, finex-spot-2, portfolio-manager-perp-1. Record the cause before releasing.</li>
+</ul>
+<h2>Tested on UAT, but staging takes a different path</h2>
+<p>These settings have different values on UAT and staging. The e2e regression passed with the UAT value; the staging path has not been verified.</p>
+<div class="tw"><table class="wide wrap"><thead><tr><th>Setting</th><th>UAT</th><th>staging</th><th>prod</th><th>Effect</th></tr></thead><tbody>
+<tr><td class="mono">perp_trigger trigger_mode</td><td>not set (the comment says latest_price)</td><td>mark_price, max age 10 s</td><td>same as staging</td><td>TP/SL fire on a different price. Trigger firing is tested separately on staging.</td></tr>
+<tr><td class="mono">open_orders.read_mode</td><td>redis</td><td>postgres</td><td>postgres</td><td>Open-order queries use a different store.</td></tr>
+<tr><td class="mono">lock_reconcile.enabled (spot PM)</td><td>true</td><td>false</td><td>false</td><td>The lock reconcile job does not run on staging.</td></tr>
+<tr><td class="mono">trading_api.open_order_limit</td><td>on, limit 30000</td><td>off; tiered limits 100 / 200 / 500</td><td>same as staging</td><td>Different open-order limits; random cases may hit the cap.</td></tr>
+<tr><td class="mono">order_rate_limit</td><td>none</td><td>20 per second</td><td>20 per second</td><td>Concurrent e2e orders may be throttled (429).</td></tr>
+<tr><td class="mono">auth rate_limit_enabled</td><td>false</td><td>true</td><td>true</td><td>Each e2e run logs in a batch of new wallets and may be throttled.</td></tr>
+<tr><td class="mono">quote mark_price_oracle.enabled</td><td>true</td><td><b>false</b> (turned off 11-10 after SAFE_MODE outages)</td><td>true</td><td>The XRP perps' internal last-price mark depends on this module; with it off there is no price. See chapter 10.</td></tr>
+<tr><td class="mono">kafka consumer.initial_offset</td><td>-1 (newest)</td><td>-2 (oldest)</td><td>-1</td><td>A consumer group that is new in this release starts from the oldest message. Watch consumer lag after the deploy.</td></tr>
+<tr><td class="mono">Fee tiers</td><td>taker 0.3–0.5 bps lower; negative maker on tiers 5 and 6</td><td>standard</td><td>standard</td><td>e2e reads fee rates from the API and is not affected; do not use UAT numbers in manual checks.</td></tr>
+<tr><td class="mono">mm_connector auto_repair</td><td>true</td><td>false</td><td>true</td><td>Reconciliation differences on staging are not repaired automatically.</td></tr>
+<tr><td class="mono">fireblocks_xrpl_network</td><td>testnet</td><td>mainnet</td><td>mainnet</td><td>XRP deposits and withdrawals on staging are real mainnet. Do not test them.</td></tr>
+</tbody></table></div>
+<h2>Resources</h2>
+<div class="tw"><table class="wrap"><thead><tr><th>Service</th><th>UAT</th><th>staging</th><th>prod</th></tr></thead><tbody>
+<tr><td>trading-api memory limit / request</td><td>1Gi / 512Mi (changed 12-07)</td><td>1Gi / 384Mi</td><td>1Gi / 384Mi, 3 replicas</td></tr>
+<tr><td>PM Perp memory limit</td><td>3Gi</td><td>8Gi</td><td>10Gi</td></tr>
+<tr><td>quote memory limit</td><td>2Gi</td><td>1Gi</td><td>1Gi</td></tr>
+<tr><td><code>GOMEMLIMIT</code></td><td>not set</td><td>not set</td><td>not set</td></tr>
+</tbody></table></div>
+<p class="small">The staging trading-api limit is already 1Gi, so the direct cause of F28 does not exist on staging. <code>GOMEMLIMIT=900MiB</code> is a recommendation; none of the three environments has it yet.</p>
+<nav class="pager"><a href="#lessons">&larr;<span class="no">03</span>Lessons and rules</a><a href="#gates"><span class="no">05</span>Pre-flight gates &rarr;</a></nav>
+</article>
+
+<!-- ═══ 05 gates ═══ -->
+<article class="panel" id="p-gates">
+<header>
+  <h1>Pre-flight gates</h1>
+  <p class="lede">All read-only. If any item fails, stop and resolve it first. In the commands below, <code>K</code> stands for <code>kubectl --context neodax-k8s-uat.tail0d5e6d.ts.net -n staging</code>.</p>
+</header>
+<h2>5.1 Freeze the scope</h2>
+<pre>cd &lt;neodax repo&gt; &amp;&amp; git fetch origin master
+git log origin/master --oneline -5
+gh run list -R layer-3/neodax --branch master --limit 1        <span class="c"># must be completed / success</span>
+grep -n 'argocd-rollout@' .github/workflows/_deploy.yml        <span class="c"># 2026-12-07: @v4 in all three places</span></pre>
+<ul class="gate">
+  <li><span class="tag stop">STOP</span>Master CI for the target commit is not fully green.</li>
+  <li><span class="tag stop">STOP</span>The target commit has not had one full e2e regression on UAT.</li>
+  <li><span class="tag keep">PASS</span>Record the target commit <code>&lt;SHA&gt;</code> and the id and result of its UAT regression. <code>45048a81</code> is RG5: 106 passed, 4 failed (RF1, RF2 and G1 are known; S30 was a test problem, since fixed).</li>
+</ul>
+<h2>5.2 Record baselines</h2>
+<pre>K get pods -o custom-columns='NAME:.metadata.name,READY:.status.containerStatuses[0].ready,RESTARTS:.status.containerStatuses[0].restartCount,START:.status.startTime,IMAGE:.spec.containers[0].image' \
+  &gt; baseline-pods-$(date -u +%Y%m%dT%H%MZ).txt
+curl -s https://api.staging.yellow.pro.neodax.app/perpetual/exchangeInfo &gt; baseline-exchangeinfo.json
+curl -s https://api.staging.yellow.pro.neodax.app/spot/exchangeInfo      &gt; baseline-spot-exchangeinfo.json</pre>
+<p>Expected: every neodax container runs <code>release-v3.8-860f8134</code>; 18 perp markets. Keep both files for the comparison after the release.</p>
+<h2>5.3 Environment state</h2>
+<ul class="check">
+  <li>The replica counts of mm-connector, finex-perp-1 and finex-perp-2 are understood against the release app list (chapter 4). A 0-replica app is either restored first, or <code>argocd-rollout@v4</code> is confirmed to skip it. <span class="tag a">TODO</span> DevOps to confirm how v4 treats a 0-replica app.</li>
+  <li>No staging app in ArgoCD has an operation in flight, in particular <code>staging-neodax-db-migrate</code>.</li>
+  <li>All three PM Perp nodes are Ready; note which one is the leader (<code>marketctl --perp-pm-addr &lt;addr&gt; pm-status</code>).</li>
+  <li>The A-Book market set does not overlap with UAT: compare <code>exchangeInfo</code> of both environments; no symbol is <code>OPEN</code> on both.</li>
+  <li>The market maker and QA know the release window.</li>
+</ul>
+<h2>5.4 Data baselines (staging database, read-only)</h2>
+<p>These four numbers are queried again after the release. A person with database access runs the queries; record counts only, not accounts.</p>
+<details class="sql" open><summary>F39: net-short cross hedge accounts</summary>
+<pre>SELECT perps_account_id, market,
+       SUM(amount) FILTER (WHERE direction = 'long')  AS long_qty,
+       SUM(amount) FILTER (WHERE direction = 'short') AS short_qty
+FROM portfolio_manager_perp.perps_positions
+WHERE closed_at IS NULL AND amount &gt; 0
+  AND COALESCE(NULLIF(margin_mode, ''), 'cross') = 'cross'
+GROUP BY perps_account_id, market
+HAVING SUM(amount) FILTER (WHERE direction = 'long') &gt; 0
+   AND SUM(amount) FILTER (WHERE direction = 'short') &gt; SUM(amount) FILTER (WHERE direction = 'long');</pre></details>
+<p>Zero rows: no account is affected. Any row: that account may be liquidated on the first scan after the deploy. For each one, compare its cross stress equity with the corrected maintenance margin (net short quantity × mark × MMR) and decide whether to notify the user first. Source: the description of #1974.</p>
+<details class="sql"><summary>F15: transfer rows stuck at <code>source_completed</code></summary>
+<pre>SELECT 'spot-&gt;perps' AS dir, count(*) FROM portfolio_manager.account_transfers
+ WHERE state = 'source_completed' AND source_type = 'spot' AND dest_type = 'perps'
+UNION ALL
+SELECT 'perps-&gt;spot', count(*) FROM portfolio_manager_perp.account_transfers
+ WHERE state = 'source_completed' AND source_type = 'perps' AND dest_type = 'spot';</pre></details>
+<details class="sql"><summary>F06: trades with a fee but a zero fee rate</summary>
+<pre>SELECT count(*) FROM portfolio_manager_perp.perps_trades
+WHERE (maker_fee &lt;&gt; 0 AND maker_fee_rate = 0) OR (taker_fee &lt;&gt; 0 AND taker_fee_rate = 0);</pre></details>
+<details class="sql"><summary>F10: one-legged isolated liquidation journals</summary>
+<pre><span class="c">-- Query 1 of docs/runbooks/one-legged-isolated-liquidations.md, with the cut-over set to now</span></pre></details>
+<div class="note">
+  <h4>Reference numbers from UAT</h4>
+  <p>F15: 2,586 rows. F06: 95,162 rows. F10: 109 journals (18 of them have the opposite sign and are outside the repair). The staging numbers are <span class="tag a">TODO</span>.</p>
+</div>
+<nav class="pager"><a href="#env">&larr;<span class="no">04</span>Environment differences</a><a href="#config"><span class="no">06</span>Config changes &rarr;</a></nav>
+</article>
+<!-- ═══ 06 config ═══ -->
+<article class="panel" id="p-config">
+<header>
+  <h1>Config changes</h1>
+  <p class="lede">Every config change is a PR to <code>layer-3/neodax-apps-value</code> with base branch <code>staging</code>. The config PR merges before the image bump, so the commit the rollout pins contains both the config and the image tag.</p>
+</header>
+<h2>6.1 Required with this release</h2>
+<div class="tw"><table class="wide wrap"><thead><tr><th>#</th><th>File</th><th>Change</th><th>Reason</th></tr></thead><tbody>
+<tr><td class="mono">C1</td><td class="mono">neodax-nacos/staging/perp_trigger/perp_trigger.yaml</td><td>Check <code>perp_markets</code>: it must contain every perp market on staging that is not INVISIBLE. It has 10 today (BTC, BNB, DOGE, TAO, TBTC, HYPE, XAU, ARB, AAVE, GOOGL).</td><td>F33 / L7. TP/SL never fire on a market that is missing.</td></tr>
+<tr><td class="mono">C2</td><td class="mono">neodax-nacos/staging/portfolio_manager_perp/portfolio_manager_perp_common.yaml</td><td>Under <code>feature_flags</code>, write the flags of table 6.2 <b>explicitly as false</b>.</td><td>"Off" becomes a state written in config; turning a flag on later is a one-word change.</td></tr>
+</tbody></table></div>
+<p>Command to check C1 (public API, read-only):</p>
+<pre>curl -s https://api.staging.yellow.pro.neodax.app/perpetual/exchangeInfo \
+  | jq -r '.perp.symbols[] | select(.operational_state != "INVISIBLE") | .symbol' | sort &gt; live.txt
+git -C &lt;apps-value&gt; show origin/staging:neodax-nacos/staging/perp_trigger/perp_trigger.yaml \
+  | grep -oE '[0-9A-Z]+-PERP' | sort -u &gt; trigger.txt
+comm -23 live.txt trigger.txt        <span class="c"># expected: no output</span></pre>
+<p class="small">Measured on 2026-12-07: the API has 9 markets that are not INVISIBLE (8 OPEN, 1 FROZEN); the list has 10. <span class="tag a">TODO</span> run it again on the day the PR merges.</p>
+<h2>6.2 Flags: who turns them on, and when</h2>
+<p>All stay off during the deploy. After chapter 8 passes, turn them on from top to bottom, one at a time. For each one: merge the PR → sync the Nacos app → restart PM Perp (flags are read at start) → run its check.</p>
+<div class="tw"><table class="wide wrap"><thead><tr><th>Order</th><th>Flag</th><th>Recommendation for staging</th><th>Precondition</th><th>Check after turning on</th></tr></thead><tbody>
+<tr><td>1</td><td class="mono">lock.pipelined_reservation</td><td>On. UAT has had it on since 12-01</td><td><code>writes.idempotency</code> is true (already the case on staging)</td><td>Order P95; number of <code>lock_busy</code> (HTTP 429); how the market maker handles 429</td></tr>
+<tr><td>2</td><td class="mono">liquidation.isolated_book_ioc</td><td>On, as a drill. <span class="tag a">your call</span></td><td>None</td><td>e2e LQ cases; a liquidation fills on the book first and only the rest is taken over</td></tr>
+<tr><td>3</td><td class="mono">cross_liquidation.batch_cancels</td><td rowspan="3">Only if staging lists the XRP perps (chapter 10)</td><td rowspan="3">Fixed order: batch_cancels → settlement_asset_locks → multi_settlement_asset</td><td rowspan="3">Release gates of the XRP launch runbook</td></tr>
+<tr><td>4</td><td class="mono">cross_liquidation.settlement_asset_locks</td></tr>
+<tr><td>5</td><td class="mono">cross_margin.multi_settlement_asset</td></tr>
+<tr><td>—</td><td class="mono">cross_margin.scoped_margin_calls</td><td>Off</td><td>The front end must read <code>MARGIN_CALL.settlement_asset</code> first</td><td>—</td></tr>
+<tr><td>—</td><td class="mono">funding.b_book_batch</td><td>Off (and gone if #1980 is accepted)</td><td>#1978 merged in its batched form; every replica upgraded</td><td>—</td></tr>
+<tr><td>—</td><td class="mono">cage.binance_funding_*</td><td>Off</td><td>Out of scope</td><td>—</td></tr>
+</tbody></table></div>
+<div class="note stop">
+  <h4>Flags you do not turn back off</h4>
+  <p>While an account holds USDT and XRP cross positions at the same time, do not turn off <code>settlement_asset_locks</code> and do not roll PM Perp back below #1913. Once <code>b_book_batch</code> has been on, the binary cannot be rolled back; only the flag can be turned off.</p>
+</div>
+<h2>6.3 After the config PR merges</h2>
+<ol class="seq">
+  <li><b>Confirm the PR's base branch is <code>staging</code></b><span>The <code>master</code> branch only has the UAT directory. A merge into the wrong branch raises no error and has no effect.</span></li>
+  <li><b>Record the merge commit</b><span><code>git -C &lt;apps-value&gt; fetch origin staging &amp;&amp; git -C &lt;apps-value&gt; rev-parse origin/staging</code></span></li>
+  <li><b>No manual Nacos sync at this point</b><span>The rollout of chapter 7 syncs it together with this commit. Step 7.6 confirms it is <code>Synced</code>. Only a config-only release, such as turning a flag on later, needs a manual sync.</span></li>
+</ol>
+<h2>6.4 Recommended (does not block this release)</h2>
+<ul class="check">
+  <li>Add <code>GOMEMLIMIT: "900MiB"</code> to trading-api (<code>envFromPlainText</code> in <code>neodax-trading-api/staging/values.yaml</code>), so the GC collects harder before the limit.</li>
+  <li>Raise the trading-api memory request from 384Mi to 512Mi to match real usage.</li>
+</ul>
+<nav class="pager"><a href="#gates">&larr;<span class="no">05</span>Pre-flight gates</a><a href="#deploy"><span class="no">07</span>Release steps &rarr;</a></nav>
+</article>
+
+<!-- ═══ 07 deploy ═══ -->
+<article class="panel" id="p-deploy">
+<header>
+  <h1>Release steps</h1>
+  <p class="lede">Six steps, each with an expected result. Workflows are started by a person with permission. <code>&lt;SHA&gt;</code> is the neodax commit frozen in 5.1; <code>vX.Y</code> is the new release version.</p>
+</header>
+<h2>7.1 Push the release branch</h2>
+<pre>git push origin &lt;SHA&gt;:refs/heads/release/vX.Y</pre>
+<p>The newest existing branch is <code>release/v3.8</code>. <span class="tag a">TODO</span> DevOps / Yehor to set the version (suggested <code>v3.9</code>). The push is an exact commit, so every PR to ship must already be on master.</p>
+<h2>7.2 Wait for the image build and read the tag</h2>
+<pre>RID=$(gh run list -R layer-3/neodax --branch release/vX.Y --limit 1 --json databaseId --jq '.[0].databaseId')
+gh run watch $RID -R layer-3/neodax --exit-status --interval 45
+JID=$(gh run view $RID -R layer-3/neodax --json jobs --jq '.jobs[] | select(.name == "Built image tag") | .databaseId')
+gh api repos/layer-3/neodax/actions/jobs/$JID/logs | grep -oE 'release-v[0-9.]+-[a-f0-9]{8}' | head -1</pre>
+<p>Expected: the run is green, and the output is an image tag of the form <code>release-vX.Y-&lt;sha8&gt;</code> whose last 8 characters are the first 8 of <code>&lt;SHA&gt;</code>.</p>
+<h2>7.3 Bump the image tag (values only, no deploy)</h2>
+<pre>gh workflow run update-values.yml -R layer-3/neodax --ref master \
+  -f environment=staging -f image_tag=release-vX.Y-&lt;sha8&gt;
+gh run list -R layer-3/neodax --workflow update-values.yml --limit 1
+
+git -C &lt;apps-value&gt; fetch origin staging
+git -C &lt;apps-value&gt; log origin/staging -3 --format='%H %s'</pre>
+<p>Expected: the newest commit on <code>staging</code> is <code>ci(staging): bump neodax image tags to release-vX.Y-&lt;sha8&gt;</code>, with the config PR of 6.1 below it. Record this commit as <code>&lt;VALUES_SHA&gt;</code>.</p>
+<h2>7.4 Dry run first</h2>
+<pre>gh workflow run deploy-staging.yml -R layer-3/neodax --ref master \
+  -f values_sha=&lt;VALUES_SHA&gt; -f dry_run=true</pre>
+<p>Expected: it prints the wave plan and syncs nothing. Check three things:</p>
+<ul class="check">
+  <li>Every app in the plan exists on staging and has at least one replica (L5).</li>
+  <li>db-migrate comes before the business services.</li>
+  <li>Finex comes before PM Perp, and PM Perp before ledger and quote.</li>
+</ul>
+<h2>7.5 The rollout</h2>
+<pre>gh workflow run deploy-staging.yml -R layer-3/neodax --ref master -f values_sha=&lt;VALUES_SHA&gt;
+RID=$(gh run list -R layer-3/neodax --workflow deploy-staging.yml --limit 1 --json databaseId --jq '.[0].databaseId')
+gh run watch $RID -R layer-3/neodax --exit-status --interval 45
+gh run view $RID -R layer-3/neodax --json jobs \
+  --jq '.jobs[] | select(.name | test("ordered ArgoCD rollout")) | "\(.name) \(.conclusion)"'</pre>
+<p>Expected: <code>ordered ArgoCD rollout (staging) success</code>.</p>
+<div class="note stop">
+  <h4>If the rollout fails</h4>
+  <p>No app after the failed batch was synced, so the environment is a mix of old and new.<br>
+  1. Read the cause: <code>gh run view $RID -R layer-3/neodax --log-failed | tail -40</code>.<br>
+  2. <code>another operation is already in progress</code>: open the named app in ArgoCD and wait for its operation to finish, or terminate it.<br>
+  3. Re-run only the failed job: <code>gh run rerun $RID -R layer-3/neodax --failed</code>. It reuses the same <code>values_sha</code>.<br>
+  4. Timeout waiting for an app to be Healthy: read that pod's log first; do not just re-run.<br>
+  5. A failed migration: stop. Do not re-run. Read the db-migrate log and decide between a fix and a rollback (chapter 11).</p>
+</div>
+<h2>7.6 Confirm the config is synced</h2>
+<ul class="check">
+  <li>In ArgoCD, <code>staging-nacos-config</code> shows <code>Synced</code> at revision <code>&lt;VALUES_SHA&gt;</code> and its last operation <code>Succeeded</code>. If not, sync it by hand once.</li>
+  <li>The perp-trigger pod started after the Nacos sync. If it started before, restart it: <code>K rollout restart statefulset/neodax-perp-trigger</code>.</li>
+</ul>
+<nav class="pager"><a href="#config">&larr;<span class="no">06</span>Config changes</a><a href="#verify"><span class="no">08</span>Post-deploy checks &rarr;</a></nav>
+</article>
+
+<!-- ═══ 08 verify ═══ -->
+<article class="panel" id="p-verify">
+<header>
+  <h1>Post-deploy checks</h1>
+  <p class="lede">In this order. 8.1 to 8.3 apply to any release, 8.4 is specific to this one, 8.5 is the final acceptance.</p>
+</header>
+<h2>8.1 Images, restart counts, start times</h2>
+<pre>K get pods -o custom-columns='NAME:.metadata.name,READY:.status.containerStatuses[0].ready,RESTARTS:.status.containerStatuses[0].restartCount,START:.status.startTime,IMAGE:.spec.containers[0].image' \
+  | grep neodax | grep -v -E 'faucet|dashboard|staging-dual-role|entity-operator'</pre>
+<ul class="gate">
+  <li><span class="tag keep">PASS</span>Every row has image <code>release-vX.Y-&lt;sha8&gt;</code>, READY true, RESTARTS 0 and a START later than the start of the rollout.</li>
+  <li><span class="tag stop">STOP</span>Any pod still on the old image: the rollout did not finish, go back to 7.5.</li>
+  <li><span class="tag stop">STOP</span>RESTARTS is not 0: read <code>Last State</code> in <code>K describe pod &lt;name&gt;</code>. Handle <code>OOMKilled</code> as in F28 (raise the memory limit); for anything else read the log.</li>
+</ul>
+<p>Run the same command again after 30 minutes and confirm RESTARTS is still 0.</p>
+<h2>8.2 Migrations</h2>
+<ul class="check">
+  <li>The db-migrate Job finished: <code>K get pods | grep db-migrate</code> shows Completed; <code>K logs &lt;db-migrate pod&gt; --tail=50</code> has no error.</li>
+  <li>No INVALID index is left behind (run by a person with database access):
+<pre>SELECT c.relname FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid WHERE NOT i.indisvalid;
+<span class="c">-- expected: 0 rows. idx_spot_transactions_withdrawal_source_ref here means the CONCURRENTLY build failed part-way</span></pre></li>
+  <li>The settlement state of <code>perps_assets</code> was backfilled correctly:
+<pre>SELECT symbol, is_stablecoin, settlement_state FROM portfolio_manager_perp.perps_assets ORDER BY symbol;
+<span class="c">-- expected: stablecoins enabled, everything else disabled (if XRP exists, it stays that way until the XRP perps phase)</span></pre></li>
+</ul>
+<h2>8.3 Service health</h2>
+<div class="tw"><table class="wide wrap"><thead><tr><th>Check</th><th>How</th><th>Expected</th></tr></thead><tbody>
+<tr><td>Market list unchanged</td><td>diff <code>curl …/perpetual/exchangeInfo</code> against the 5.2 baseline</td><td>Same symbol set and <code>operational_state</code>; new fields are fine</td></tr>
+<tr><td>Prices move</td><td><code>curl "…/perpetual/funding-rates/current?symbols=BTCUSDT-PERP,BNBUSDT-PERP"</code> twice, 10 seconds apart</td><td>The mark changes and funding has a value</td></tr>
+<tr><td>PM Perp leader</td><td><code>marketctl --perp-pm-addr &lt;addr&gt; pm-status</code></td><td>Exactly one leader; all three nodes caught up</td></tr>
+<tr><td>Settlement pool guard</td><td><code>K logs neodax-portfolio-manager-perp-&lt;leader&gt; | grep 'settlement pool guard started'</code></td><td>The line is there and <code>reduce_only_deficit</code> is empty (measure only)</td></tr>
+<tr><td>Snapshot time (L15)</td><td>Grafana: <code>raft_fsm_snapshot</code> (namespace=staging); PM Perp log <code>slow FSM snapshot</code></td><td>Well under 1 second; no slow line</td></tr>
+<tr><td>Order locks</td><td>trading-api log <code>uncertain perp lock</code></td><td>None, or all ending in <code>released</code> / <code>no lock held</code>. <code>repair with perpctl</code> needs action at once</td></tr>
+<tr><td>Kafka consumers</td><td>Service logs for <code>consumer group error</code>; consumer lag in Grafana</td><td>Lag returns to 0. Staging's initial offset is "oldest", so a new group first works through history</td></tr>
+<tr><td>A-Book connection</td><td>mm-connector log (if it is running)</td><td>Every A-Book market authenticates and finishes its snapshot resync; no <code>extra_mm_fill</code></td></tr>
+<tr><td>Admin</td><td>Log in to the admin dashboard</td><td>Perps Manage, Platform Manage and the withdrawal risk menus are there</td></tr>
+<tr><td>Smoke order</td><td>With a test account on an OPEN market: rest a post-only order far from the book → confirm it rests → cancel</td><td>After the cancel there are no open orders and the locked balance is back to 0</td></tr>
+</tbody></table></div>
+<h2>8.4 Checks specific to this release</h2>
+<ul class="check">
+  <li><b>TP/SL really fire (F33; staging runs in mark_price mode).</b> On at least one OPEN market: open a small position, place a stop close to the mark, wait until it fires and fills. Placing the order without waiting for the trigger does not count.</li>
+  <li><b>F39 accounts.</b> For the accounts found in 5.4, watch the cross liquidation count and the insurance fund balance over the first few scans after the deploy.</li>
+  <li><b>Withdrawal error codes (F14 / F31).</b> An over-balance withdrawal returns 4xx, not 500. XRP on staging is mainnet: test only the rejected path, not a real withdrawal.</li>
+  <li><b>Every row of the difference table in chapter 4</b> has one verification on staging, recorded in chapter 13.</li>
+</ul>
+<h2>8.5 e2e regression (final acceptance)</h2>
+<div class="note stop">
+  <h4>Precondition: e2e can only run against UAT today</h4>
+  <p>The harness hard-codes the UAT addresses in <code>e2e/internal/client/client.go</code>, and <code>run.sh</code> only reads the UAT database password. Running it on staging needs three things that are not done yet:<br>
+  1. Make the code switchable by environment (API, auth and faucet addresses, database connection, kube namespace). <span class="tag a">waiting for a go</span><br>
+  2. A working staging faucet (its Kafka connection was fixed on 12-03, <span class="tag a">TODO</span> not re-verified) that supports <code>simulate-mark-price</code>.<br>
+  3. A price-controllable B-Book market on staging. UAT uses SUIXRP-PERP and TAOXRP-PERP; the only B-Book market on staging today is the placeholder TBTCUSDT-PERP. Without one, the liquidation, funding and ADL groups cannot run on staging.</p>
+</div>
+<p>Once the three are in place:</p>
+<pre>cd &lt;neodax repo&gt;/e2e
+E2E_ENV=staging ./run.sh                       <span class="c"># regular cases + ledger invariants, about 50 minutes</span>
+E2E_ENV=staging E2E_LIQ=1 ./run.sh             <span class="c"># plus the liquidation cases (injects marks)</span>
+E2E_ENV=staging E2E_FUNDING=open ./run.sh      <span class="c"># funding: open positions, wait for one settlement,</span>
+E2E_ENV=staging E2E_FUNDING=verify ./run.sh    <span class="c"># then verify</span></pre>
+<p class="small"><code>E2E_ENV</code> is the planned variable name; the code decides the final one.</p>
+<ul class="gate">
+  <li><span class="tag keep">PASS</span>At least as many passes as the same commit had on UAT; the only failures allowed are the known ones (RF1, RF2: referral attribution pending with its owners; G1: locked-amount field on old orders).</li>
+  <li><span class="tag stop">STOP</span>Any ledger case fails (L1–L6, G2, G3, an unbalanced journal). Such a failure does not go to prod.</li>
+  <li><span class="tag a">NOTE</span>While running liquidation and funding cases, keep <code>K logs -f neodax-portfolio-manager-perp-&lt;leader&gt; &gt; pm.log</code> running (L19). A case that needs an exact mark first prints an anchor trade (L18). On a 429, check the rate limits of chapter 4 before calling it a defect.</li>
+</ul>
+<p>Until e2e can run on staging, the minimum substitute is: 8.1 to 8.4 all pass, plus QA's manual regression. This substitute does not cover ledger conservation, and chapter 13 must say so.</p>
+<nav class="pager"><a href="#deploy">&larr;<span class="no">07</span>Release steps</a><a href="#data"><span class="no">09</span>Data backfills &rarr;</a></nav>
+</article>
+<!-- ═══ 09 data ═══ -->
+<article class="panel" id="p-data">
+<header>
+  <h1>Data backfills</h1>
+  <p class="lede">Three fixes only cover new data. Backfills run after chapter 8 passes, on the primary, by a person with write access. Each one is: count → backfill → count again.</p>
+</header>
+<div class="tw"><table class="wide wrap"><thead><tr><th>Item</th><th>What changes</th><th>Moves a balance?</th><th>Based on</th><th>Status</th></tr></thead><tbody>
+<tr><td class="mono">F15</td><td>Source transfer rows go from <code>source_completed</code> to <code>dest_completed</code>, with the completion time filled in</td><td>No. Three state columns only; no event is published</td><td><code>docs/runbooks/backfill-transfer-source-completed.md</code> (neodax repo)</td><td>Runbook exists; safe to repeat</td></tr>
+<tr><td class="mono">F06</td><td>Old trades get <code>maker_fee_rate</code> / <code>taker_fee_rate</code> set from fee ÷ notional instead of 0</td><td>No</td><td><span class="tag a">TODO</span> no runbook yet</td><td>The SQL has to be written and tried on UAT first</td></tr>
+<tr><td class="mono">F10</td><td>One-legged isolated liquidation journals get their settlement-pool leg</td><td><b>Yes</b>: the settlement pool balance goes up</td><td><code>docs/runbooks/one-legged-isolated-liquidations.md</code></td><td>Needs a new perpctl command (<code>AdminAdjustPerpBalance</code> cannot link journals), <span class="tag a">TODO</span> not built yet</td></tr>
+</tbody></table></div>
+<h2>F15 in short</h2>
+<ol class="seq">
+  <li><b>Inspect (read-only)</b><span>Step 1 of the runbook counts the rows on both sides. Compare with the 5.4 baseline; after the deploy the number must stop growing.</span></li>
+  <li><b>Backfill (primary, by a person)</b><span>Step 2 of the runbook. The update is guarded by <code>state = 'source_completed'</code>, so running it twice is safe.</span></li>
+  <li><b>Re-check</b><span>Run Step 1 again. Expected: 0 rows, or only rows whose destination side really did not complete.</span></li>
+</ol>
+<div class="note">
+  <h4>For prod</h4>
+  <p>The F15 inspection joins the two transfer tables with a full scan. The prod read replica is small (2 vCPU / 4 GB) and had a CPU incident on 11-27. Agree a time before running it on prod and split it by time range. F06 on prod will have far more rows than UAT's 95,162 and is batched too.</p>
+</div>
+<nav class="pager"><a href="#verify">&larr;<span class="no">08</span>Post-deploy checks</a><a href="#xrp"><span class="no">10</span>XRP perps (optional) &rarr;</a></nav>
+</article>
+
+<!-- ═══ 10 xrp ═══ -->
+<article class="panel" id="p-xrp">
+<header>
+  <h1>XRP-quoted perps (optional phase)</h1>
+  <p class="lede">The full procedure is <code>docs/runbooks/xrp-quoted-perps-launch.md</code> in the neodax repo. UAT went through it and its execution log is in that file. This chapter only lists what differs on staging. Whether staging does this phase is a decision still to be made.</p>
+</header>
+<div class="note stop">
+  <h4>Three reasons staging cannot copy UAT as it is</h4>
+  <p><b>1. The mark price oracle is off.</b> Staging has <code>mark_price_oracle.enabled: false</code> (turned off on 11-10 after SAFE_MODE outages; the comment says re-enabling also needs a hot Nacos override removed). Confirmed in code: <code>quote/service.go</code> builds the aggregator only when <code>mark_price_oracle.enabled</code> is true, so with it off the internal last-price mark does nothing. Staging must re-enable the oracle, and solve the backlog problem it was turned off for, before it can list XRP perps.<br>
+  <b>2. Leg feeds are missing.</b> XRP perp funding is the difference of two USDT legs. Staging's Binance perp feeds cover BTC, BNB, DOGE, TAO, HYPE, XAU, AAVE and GOOGL only: no ETH, SOL, SUI, LINK or 1000PEPE, and no XRPUSDT (delisted from staging on 12-03 and kept on UAT). Only BTC, BNB, DOGE and TAO have their base leg ready, and every market still needs the XRPUSDT feed added back.<br>
+  <b>3. Finex perp shards 1 and 2 have 0 replicas.</b> They can start only after the seed, and their place in the rollout has to be settled first.</p>
+</div>
+<h2>Recommendation</h2>
+<p>List only <b>BTCXRP, BNBXRP, DOGEXRP and TAOXRP</b> on staging and keep them INVISIBLE, visible only to test accounts and the market maker account. That rehearses the whole procedure and also gives e2e a price-controllable B-Book market (TAOXRP-PERP has this role on UAT). The other five go straight to prod, where every USDT leg is live.</p>
+<h2>Staging against the launch runbook</h2>
+<div class="tw"><table class="wide wrap"><thead><tr><th>Launch runbook step</th><th>What UAT did</th><th>What differs on staging</th></tr></thead><tbody>
+<tr><td>Prerequisite: XRPUSDT spot</td><td>Configured 12-01</td><td>XRPUSDT is in staging's spot list. <span class="tag a">TODO</span> confirm it has liquidity</td></tr>
+<tr><td>1. XRP asset</td><td>Existed, 6 decimals</td><td>Check whether <code>perps_assets</code> has an XRP row; the migration sets non-stablecoins to <code>disabled</code></td></tr>
+<tr><td>2.1 Seed</td><td>Nine markets in one insert</td><td>The seed file has all nine. Listing four needs a trimmed seed, <span class="tag a">TODO</span> to be reviewed</td></tr>
+<tr><td>2.2 Finex shards</td><td>Two shards, restored to 1 replica by #241</td><td>Staging has three shards. Four markets fit on one; keep the others at 0. <code>configured_markets</code> must not keep a market that is not B-Book</td></tr>
+<tr><td>2.3 Nacos and Kafka topics</td><td>#240</td><td>Apply #240 to the staging directories of quote, ledger, trading_api and topic provision, plus <b>perp_trigger's <code>perp_markets</code></b> (#240 missed it; #263 added it later) and the feeds for the four USDT legs and XRPUSDT</td></tr>
+<tr><td>2.3 Flags</td><td>All three on</td><td>Order 3 → 4 → 5 of table 6.2</td></tr>
+<tr><td>2.5 Restart order</td><td>Finex → quote → ledger → PM Perp</td><td>Same. Every pod must start after the seed and the Nacos sync</td></tr>
+<tr><td>3. Bootstrap prices</td><td>Generated by the script</td><td>Same; generate right before the merge</td></tr>
+<tr><td>5. Market maker</td><td>The market maker account quotes</td><td><span class="tag a">TODO</span> is there a market maker quoting XRP markets on staging; if not, test accounts rest both sides themselves</td></tr>
+<tr><td>7. Open to users</td><td>OPEN on UAT</td><td>Stay INVISIBLE on staging. The front end does not support a perp account holding XRP yet</td></tr>
+</tbody></table></div>
+<nav class="pager"><a href="#data">&larr;<span class="no">09</span>Data backfills</a><a href="#rollback"><span class="no">11</span>Rollback &rarr;</a></nav>
+</article>
+
+<!-- ═══ 11 rollback ═══ -->
+<article class="panel" id="p-rollback">
+<header>
+  <h1>Rollback</h1>
+  <p class="lede">First work out how far the release got. The further it got, the less can be rolled back.</p>
+</header>
+<div class="tw"><table class="wide wrap"><thead><tr><th>How far</th><th>How to roll back</th><th>Limits</th></tr></thead><tbody>
+<tr><td>Config PR merged, no rollout yet</td><td>Revert the config PR</td><td>None</td></tr>
+<tr><td>Image tag bumped, no rollout yet</td><td>Nothing to roll back. Without a rollout it has no effect</td><td>Make sure nobody else picks this commit for a rollout</td></tr>
+<tr><td>Rollout failed part-way</td><td>Prefer to fix and <code>rerun --failed</code> to finish. Keep the time with mixed versions short</td><td>If migrations already ran, see the next row for going back</td></tr>
+<tr><td>Rollout done, no flag turned on</td><td>Run <code>deploy-staging.yml</code> again with the old values commit: <code>-f values_sha=&lt;staging commit before the release&gt;</code></td><td>Migrations are not rolled back. This release only adds tables, nullable columns and indexes, so the old version can run on the new schema. <span class="tag a">TODO</span> prove this once on staging: after the release go back to v3.8, run the smoke test, then upgrade again</td></tr>
+<tr><td><code>pipelined_reservation</code> or <code>isolated_book_ioc</code> turned on</td><td>Set the flag back to false → sync Nacos → restart PM Perp</td><td>Liquidations that already happened keep their result</td></tr>
+<tr><td>The three multi-settlement-asset flags are on and an account holds USDT and XRP cross positions</td><td>Do not roll back the flags or the binary. Set the XRP markets to <code>REDUCE_ONLY</code> and let the positions close</td><td>See #1913</td></tr>
+<tr><td><code>b_book_batch</code> turned on</td><td>Turn only the flag off</td><td>No rollback to a binary that does not know the new command and snapshot format</td></tr>
+<tr><td>Backfills done</td><td>F15 and F06 need no rollback (state and display columns only). F10's added legs are reversed with opposite postings</td><td>Before running F10, save the list of journals it will add to</td></tr>
+</tbody></table></div>
+<div class="note">
+  <h4>A rollback is verified too</h4>
+  <p>A rollback is a new release. Run 8.1 to 8.3 again afterwards.</p>
+</div>
+<nav class="pager"><a href="#xrp">&larr;<span class="no">10</span>XRP perps (optional)</a><a href="#prod"><span class="no">12</span>Differences for prod &rarr;</a></nav>
+</article>
+
+<!-- ═══ 12 prod ═══ -->
+<article class="panel" id="p-prod">
+<header>
+  <h1>Differences for prod</h1>
+  <p class="lede">Prod follows this page in the same order. Only the differences are listed here. On prod the AI is read-only and every write is executed by a person.</p>
+</header>
+<div class="tw"><table class="wide wrap"><thead><tr><th>Item</th><th>staging</th><th>prod</th></tr></thead><tbody>
+<tr><td>Values branch</td><td><code>staging</code></td><td><code>aws</code>. There is no automatic bump; the operator edits the image tags on <code>aws</code> directly</td></tr>
+<tr><td>Rollout</td><td><code>deploy-staging.yml</code></td><td><code>deploy-prod.yml</code>; only allowlisted accounts pass the authorization (today <code>v-0-0</code> and <code>ec</code>)</td></tr>
+<tr><td>Nacos ArgoCD app</td><td><code>staging-nacos-config</code></td><td><code>neodax-nacos-config</code></td></tr>
+<tr><td>perp_trigger <code>perp_markets</code></td><td>10, matching the listed markets</td><td>21 USDT markets. <b>The nine <code>*XRP-PERP</code> markets must be added when the XRP perps launch</b> (F33), followed by a perp-trigger restart</td></tr>
+<tr><td><code>isolated_book_ioc</code> (F34)</td><td>May be on, as a drill</td><td><b>Stays off</b> until product confirms the rule</td></tr>
+<tr><td>F39</td><td>Query once; expect few rows</td><td>The query is mandatory before the deploy. If accounts are affected, decide whether to notify them and write it in the release notes</td></tr>
+<tr><td>trading-api</td><td>1 replica</td><td>3 replicas with HPA. Old and new versions run side by side during the rolling update; watch the error rate</td></tr>
+<tr><td>Finex perp shards</td><td>Only perp-3 runs</td><td>All three have 0 replicas, and <code>configured_markets</code> still lists USDT markets that moved to A-Book. Replace them all before the XRP perps launch, or the shards crash at start</td></tr>
+<tr><td>Database</td><td>—</td><td>The read replica is small. Queries carry a LIMIT and indexed predicates, never run in parallel, and a full scan is agreed in advance. <code>perps_orders</code> has about 186 million rows</td></tr>
+<tr><td>Migrations</td><td>Small data</td><td><code>CREATE INDEX CONCURRENTLY</code> on <code>spot_transactions</code> takes long on a large table; do not restart db-migrate while it runs. Adding the column to <code>perps_orders</code> needs only a brief table lock, but it queues behind long transactions, so avoid long queries in the release window</td></tr>
+<tr><td>Backfills</td><td>Few rows</td><td>In batches, watching primary load between them</td></tr>
+<tr><td>Market maker</td><td>Notice optional</td><td>Announce the window in advance. Orders fail and are retried while PM Perp restarts</td></tr>
+<tr><td>Acceptance</td><td>e2e regression</td><td>No e2e that writes data on prod. Acceptance is 8.1 to 8.4, read-only ledger invariant queries (at an agreed time) and the market maker's confirmation</td></tr>
+</tbody></table></div>
+<h2>After staging, before prod: what to bring back into this page</h2>
+<ul class="check">
+  <li>Every TODO on this page has an answer and has been rewritten as a fact.</li>
+  <li>The execution log of chapter 13 is complete: real duration of each step, deviations, how they were handled.</li>
+  <li>New problems found on staging are added to chapter 3, each with the step that guards against it.</li>
+  <li>The rollback drill has been done once (chapter 11).</li>
+  <li>Every prod difference has an owner and a time.</li>
+</ul>
+<nav class="pager"><a href="#rollback">&larr;<span class="no">11</span>Rollback</a><a href="#log"><span class="no">13</span>Execution log &rarr;</a></nav>
+</article>
+
+<!-- ═══ 13 log ═══ -->
+<article class="panel" id="p-log">
+<header>
+  <h1>Execution log</h1>
+  <p class="lede">One row per write, filled in right after it runs. The conclusion of a read-only check goes in the row of its step.</p>
+</header>
+<div class="tw"><table class="wide wrap"><thead><tr><th>Time (UTC)</th><th>Step</th><th>Executed by</th><th>Source (commit / PR / run)</th><th>Result</th></tr></thead><tbody>
+<tr><td>2026-12-07</td><td>Survey (read-only)</td><td>Claude Code</td><td>kubectl, the three apps-value branches, staging public API</td><td>Staging runs <code>release-v3.8-860f8134</code>, 101 commits behind master; 18 perps (8 OPEN / 9 INVISIBLE / 1 FROZEN); mm-connector has no pod; only Finex perp-3 runs</td></tr>
+<tr><td class="dim">—</td><td>5.1 Freeze the scope</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
+<tr><td class="dim">—</td><td>5.4 Data baselines</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
+<tr><td class="dim">—</td><td>6.1 Config PR</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
+<tr><td class="dim">—</td><td>7.1–7.5 Release</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
+<tr><td class="dim">—</td><td>8.1–8.5 Checks</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
+<tr><td class="dim">—</td><td>6.2 Flags</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
+<tr><td class="dim">—</td><td>Chapter 9 backfills</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
+</tbody></table></div>
+<h2>Open items (every TODO on this page)</h2>
+<div class="tw"><table class="wide wrap"><thead><tr><th>#</th><th>Item</th><th>Who answers</th></tr></thead><tbody>
+<tr><td>1</td><td>Target commit: wait for #1978 or not</td><td>Leo</td></tr>
+<tr><td>2</td><td>Whether staging lists XRP perps, and whether only four</td><td>Leo / Yehor</td></tr>
+<tr><td>3</td><td>Whether <code>isolated_book_ioc</code> is on in staging</td><td>Leo</td></tr>
+<tr><td>4</td><td>Release version number</td><td>DevOps / Yehor</td></tr>
+<tr><td>5</td><td>Why mm-connector has no pod; how <code>argocd-rollout@v4</code> treats a 0-replica app</td><td>DevOps</td></tr>
+<tr><td>6</td><td>Whether the staging main database is RDS or in-cluster; the exact name of the Nacos app</td><td>DevOps</td></tr>
+<tr><td>7</td><td>Whether staging's mark price oracle can be re-enabled (precondition for XRP perps; confirmed in code that the internal last-price mark does nothing while it is off)</td><td>DevOps / developers</td></tr>
+<tr><td>8</td><td>e2e support for staging (code change); whether the staging faucet works</td><td>Claude Code, after a go from Leo</td></tr>
+<tr><td>9</td><td>F06 backfill SQL; the perpctl command for the F10 repair</td><td>Developers</td></tr>
+<tr><td>10</td><td>The four data baseline numbers on staging</td><td>A person with database access</td></tr>
+<tr><td>11</td><td>Whether staging configures a withdrawal risk policy as a drill</td><td>Leo / product</td></tr>
+<tr><td>12</td><td>Rollback drill (back to v3.8 after the release, then forward again)</td><td>DevOps, once on staging</td></tr>
+</tbody></table></div>
+<nav class="pager"><a href="#prod">&larr;<span class="no">12</span>Differences for prod</a><span></span></nav>
+</article>
+</div><!-- main -->
+</div><!-- shell -->
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('#tabs a'));
+  var panels=[].slice.call(document.querySelectorAll('article.panel'));
+  var ids=tabs.map(function(a){return a.getAttribute('href').slice(1);});
+  function show(id,scroll){
+    if(ids.indexOf(id)<0) id=ids[0];
+    panels.forEach(function(p){p.hidden=p.id!=='p-'+id;});
+    tabs.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+id);});
+    if(scroll) window.scrollTo({top:0,behavior:'instant'});
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('a[href^="#"]');
+    if(!a) return;
+    var id=a.getAttribute('href').slice(1);
+    if(ids.indexOf(id)<0) return;
+    e.preventDefault();
+    history.replaceState(null,'','#'+id);
+    show(id,true);
+  });
+  window.addEventListener('hashchange',function(){show(location.hash.slice(1),true);});
+  show(location.hash.slice(1),false);
+})();
+</script>
+</body>
+</html>
