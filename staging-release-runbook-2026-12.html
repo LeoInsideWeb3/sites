@@ -378,7 +378,7 @@ git diff --stat 860f8134..origin/master -- '**/migrations/**'</pre>
 </tbody></table></div>
 <h2>当前运行状态（上线前要先弄清的三处）</h2>
 <ul class="gate">
-  <li><span class="tag a">查</span><b>mm-connector 没有 Pod。</b>values 写的是 1 副本，但 12-07 的 Pod 列表里没有它。发布清单（<code>app-sets.json</code>）包含 mm-connector，rollout 会等它 Ready。发布前要确认它是被人工缩到 0 还是别的原因。</li>
+  <li><span class="tag a">查</span><b>mm-connector 是 0 副本，但 values 写的是 1。</b>线上 Deployment 的副本数是 0（12-07 用 kubectl 核实），apps-value 里还是 <code>replicaCount: 1</code>。rollout 同步时会把它重新拉起来，接上和 UAT 共用的做市商。修正见 <a href="https://github.com/layer-3/neodax-apps-value/pull/267" target="_blank" rel="noopener">apps-value#267</a>，发布前必须合并。</li>
   <li><span class="tag a">查</span><b>Finex 永续分片只有 perp-3 在跑</b>（占位市场 TBTCUSDT-PERP）。perp-1、perp-2 是 0 副本，但都在发布清单里。</li>
   <li><span class="tag a">查</span><b>四个 Pod 各重启过 1 次</b>：finex-perp-3、finex-spot-1、finex-spot-2、portfolio-manager-perp-1。记录原因后再发布。</li>
 </ul>
@@ -486,6 +486,19 @@ git -C &lt;apps-value&gt; show origin/staging:neodax-nacos/staging/perp_trigger/
   | grep -oE '[0-9A-Z]+-PERP' | sort -u &gt; trigger.txt
 comm -23 live.txt trigger.txt        <span class="c"># 预期：没有输出</span></pre>
 <p class="small">2026-12-07 实测：接口里非 INVISIBLE 的有 9 个（8 个 OPEN、1 个 FROZEN），列表有 10 个。<span class="tag a">TODO</span> 合并 PR 当天重跑一次。</p>
+<h2>已准备好的 PR（都是草稿，目标分支 <code>staging</code>）</h2>
+<div class="tw"><table class="wide wrap"><thead><tr><th>PR</th><th>内容</th><th>什么时候合并</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/layer-3/neodax-apps-value/pull/267" target="_blank" rel="noopener">apps-value#267</a></td><td>mm-connector 的 <code>replicaCount</code> 从 1 改成 0，和线上实际一致</td><td><b>发布前必须合并。</b>先请 DevOps 确认 staging 的 connector 确实要保持停止</td></tr>
+<tr><td><a href="https://github.com/layer-3/neodax-apps-value/pull/268" target="_blank" rel="noopener">apps-value#268</a></td><td>[1/3] 把六个新开关显式写成 false（C2）</td><td>发布前，镜像 bump 之前</td></tr>
+<tr><td><a href="https://github.com/layer-3/neodax-apps-value/pull/269" target="_blank" rel="noopener">apps-value#269</a></td><td>[2/3] 打开 <code>pipelined_reservation</code></td><td>发布验证通过之后</td></tr>
+<tr><td><a href="https://github.com/layer-3/neodax-apps-value/pull/270" target="_blank" rel="noopener">apps-value#270</a></td><td>[3/3] 打开 <code>isolated_book_ioc</code>（F34）</td><td>发布验证通过之后，且决定在 staging 演练 F34</td></tr>
+<tr><td><a href="https://github.com/layer-3/neodax-apps-value/pull/271" target="_blank" rel="noopener">apps-value#271</a></td><td>trading-api 加 <code>GOMEMLIMIT=900MiB</code></td><td>可选，随本次发布或之后都行</td></tr>
+</tbody></table></div>
+<div class="note stop">
+  <h4>不合并 #267 的后果</h4>
+  <p>staging 的 mm-connector 现在是人工缩到 0 的，但 values 里写的是 1。有序 rollout 会按 values 同步每个应用，connector 会被重新拉起来。UAT 和 staging 共用一把做市商密钥，UAT 的 A-Book 市场正在用它，staging 的 connector 一启动就会把 staging 的 A-Book 市场接到同一个做市商上，两边对账都会出错。</p>
+</div>
+<p>C1（perp_trigger 的市场列表）目前不需要改：列表 10 个，已经覆盖接口里 9 个非 INVISIBLE 的市场。XRP 永续相关的配置 PR 还没准备，要等第 10 章的决定和 oracle 的结论。</p>
 <h2>6.2 开关：谁开、什么时候开</h2>
 <p>部署时全部保持关闭。第 8 章验证通过后，按下表从上到下一次开一个。每开一个都要：合并 PR → 同步 Nacos 应用 → 重启 PM Perp（开关在启动时读取）→ 做对应的验证。</p>
 <div class="tw"><table class="wide wrap"><thead><tr><th>顺序</th><th>开关</th><th>staging 建议</th><th>前提</th><th>开后验证</th></tr></thead><tbody>
@@ -771,7 +784,7 @@ E2E_ENV=staging E2E_FUNDING=verify ./run.sh    <span class="c"># 再验证</span
 <tr><td>2</td><td>staging 要不要上 XRP 永续；上的话是不是只上四个</td><td>你 / Yehor</td></tr>
 <tr><td>3</td><td><code>isolated_book_ioc</code> 在 staging 开不开</td><td>你</td></tr>
 <tr><td>4</td><td>release 版本号</td><td>DevOps / Yehor</td></tr>
-<tr><td>5</td><td>mm-connector 为什么没有 Pod；<code>argocd-rollout@v4</code> 怎么处理 0 副本应用</td><td>DevOps</td></tr>
+<tr><td>5</td><td>确认 staging 的 mm-connector 要保持停止（<a href="https://github.com/layer-3/neodax-apps-value/pull/267" target="_blank" rel="noopener">apps-value#267</a>）；rollout 的应用分批登记在 <code>neodax-infra-value</code>，我没有权限看，请确认 staging 的 0 副本应用不会卡住 rollout</td><td>DevOps</td></tr>
 <tr><td>6</td><td>staging 主库是 RDS 还是集群内；Nacos 应用的确切名称</td><td>DevOps</td></tr>
 <tr><td>7</td><td>staging 的 mark price oracle 能否重新打开（上 XRP 永续的前提；代码已确认关着时内部成交价 mark 不生效）</td><td>DevOps / 开发</td></tr>
 <tr><td>8</td><td>e2e 支持 staging（代码改动）；staging faucet 是否可用</td><td>我做，等你说开始</td></tr>

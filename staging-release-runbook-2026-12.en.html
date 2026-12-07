@@ -378,7 +378,7 @@ git diff --stat 860f8134..origin/master -- '**/migrations/**'</pre>
 </tbody></table></div>
 <h2>Current state: three things to clear up before the release</h2>
 <ul class="gate">
-  <li><span class="tag a">CHECK</span><b>mm-connector has no pod.</b> Its values say 1 replica, but it is not in the pod list of 12-07. The release app list (<code>app-sets.json</code>) includes mm-connector and the rollout waits for it to be Ready. Find out whether it was scaled to 0 by hand or something else happened.</li>
+  <li><span class="tag a">CHECK</span><b>mm-connector runs 0 replicas, but values say 1.</b> The live Deployment has 0 replicas (checked with kubectl on 12-07) while apps-value still has <code>replicaCount: 1</code>. A rollout sync would start it again and connect it to the market maker shared with UAT. The fix is <a href="https://github.com/layer-3/neodax-apps-value/pull/267" target="_blank" rel="noopener">apps-value#267</a>, which must merge before the release.</li>
   <li><span class="tag a">CHECK</span><b>Only Finex perp-3 is running</b> (placeholder market TBTCUSDT-PERP). perp-1 and perp-2 have 0 replicas but are both in the release app list.</li>
   <li><span class="tag a">CHECK</span><b>Four pods have restarted once</b>: finex-perp-3, finex-spot-1, finex-spot-2, portfolio-manager-perp-1. Record the cause before releasing.</li>
 </ul>
@@ -486,6 +486,19 @@ git -C &lt;apps-value&gt; show origin/staging:neodax-nacos/staging/perp_trigger/
   | grep -oE '[0-9A-Z]+-PERP' | sort -u &gt; trigger.txt
 comm -23 live.txt trigger.txt        <span class="c"># expected: no output</span></pre>
 <p class="small">Measured on 2026-12-07: the API has 9 markets that are not INVISIBLE (8 OPEN, 1 FROZEN); the list has 10. <span class="tag a">TODO</span> run it again on the day the PR merges.</p>
+<h2>PRs already prepared (all drafts, base branch <code>staging</code>)</h2>
+<div class="tw"><table class="wide wrap"><thead><tr><th>PR</th><th>Content</th><th>When to merge</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/layer-3/neodax-apps-value/pull/267" target="_blank" rel="noopener">apps-value#267</a></td><td>mm-connector <code>replicaCount</code> 1 → 0, matching the live state</td><td><b>Must merge before the release.</b> DevOps first confirms that the staging connector is meant to stay stopped</td></tr>
+<tr><td><a href="https://github.com/layer-3/neodax-apps-value/pull/268" target="_blank" rel="noopener">apps-value#268</a></td><td>[1/3] The six new flags written explicitly as false (C2)</td><td>Before the release, ahead of the image bump</td></tr>
+<tr><td><a href="https://github.com/layer-3/neodax-apps-value/pull/269" target="_blank" rel="noopener">apps-value#269</a></td><td>[2/3] Turn on <code>pipelined_reservation</code></td><td>After the release is verified</td></tr>
+<tr><td><a href="https://github.com/layer-3/neodax-apps-value/pull/270" target="_blank" rel="noopener">apps-value#270</a></td><td>[3/3] Turn on <code>isolated_book_ioc</code> (F34)</td><td>After the release is verified, and only if F34 is rehearsed on staging</td></tr>
+<tr><td><a href="https://github.com/layer-3/neodax-apps-value/pull/271" target="_blank" rel="noopener">apps-value#271</a></td><td>trading-api gets <code>GOMEMLIMIT=900MiB</code></td><td>Optional; with this release or later</td></tr>
+</tbody></table></div>
+<div class="note stop">
+  <h4>What happens without #267</h4>
+  <p>The staging mm-connector was scaled to 0 by hand, but values still say 1. The ordered rollout syncs every app to its values, so the connector would start again. UAT and staging share one market maker key and UAT's A-Book markets use it; a running staging connector attaches staging's A-Book markets to the same market maker and reconciliation breaks on both sides.</p>
+</div>
+<p>C1 (the perp_trigger market list) needs no change today: the list has 10 markets and covers the 9 markets in the API that are not INVISIBLE. The config PRs for the XRP perps are not prepared yet; they wait for the decision of chapter 10 and the answer on the oracle.</p>
 <h2>6.2 Flags: who turns them on, and when</h2>
 <p>All stay off during the deploy. After chapter 8 passes, turn them on from top to bottom, one at a time. For each one: merge the PR → sync the Nacos app → restart PM Perp (flags are read at start) → run its check.</p>
 <div class="tw"><table class="wide wrap"><thead><tr><th>Order</th><th>Flag</th><th>Recommendation for staging</th><th>Precondition</th><th>Check after turning on</th></tr></thead><tbody>
@@ -771,7 +784,7 @@ E2E_ENV=staging E2E_FUNDING=verify ./run.sh    <span class="c"># then verify</sp
 <tr><td>2</td><td>Whether staging lists XRP perps, and whether only four</td><td>Leo / Yehor</td></tr>
 <tr><td>3</td><td>Whether <code>isolated_book_ioc</code> is on in staging</td><td>Leo</td></tr>
 <tr><td>4</td><td>Release version number</td><td>DevOps / Yehor</td></tr>
-<tr><td>5</td><td>Why mm-connector has no pod; how <code>argocd-rollout@v4</code> treats a 0-replica app</td><td>DevOps</td></tr>
+<tr><td>5</td><td>Confirm the staging mm-connector stays stopped (<a href="https://github.com/layer-3/neodax-apps-value/pull/267" target="_blank" rel="noopener">apps-value#267</a>); the rollout batches are registered in <code>neodax-infra-value</code>, which I cannot read, so please confirm that staging's 0-replica apps do not stall the rollout</td><td>DevOps</td></tr>
 <tr><td>6</td><td>Whether the staging main database is RDS or in-cluster; the exact name of the Nacos app</td><td>DevOps</td></tr>
 <tr><td>7</td><td>Whether staging's mark price oracle can be re-enabled (precondition for XRP perps; confirmed in code that the internal last-price mark does nothing while it is off)</td><td>DevOps / developers</td></tr>
 <tr><td>8</td><td>e2e support for staging (code change); whether the staging faucet works</td><td>Claude Code, after a go from Leo</td></tr>
