@@ -125,21 +125,69 @@ details.fold .body{padding:0 0 20px;color:var(--ink2)}
 .empty{padding:24px 8px;color:var(--ink3);font-size:13px}
 .badge{display:inline-block;font:12px var(--mono);border:1px solid var(--hair);border-radius:3px;padding:0 6px;color:var(--ink2);background:var(--chip);margin-right:8px}
 @media(max-width:900px){.split{height:auto}.idx #list{max-height:60vh}}
+.lead{display:block}
+.lead p{max-width:none}
+.must{margin:18px 0 0;padding:14px 18px;border:1px solid var(--hair);border-left:3px solid #b42318;background:#fff;border-radius:3px}
+.must h3{margin:0 0 8px;font:600 14px/1.4 var(--sans,inherit);color:#b42318;letter-spacing:.3px}
+.must ol{margin:0;padding-left:20px;font-size:15px;color:var(--ink)}
+.must li{margin:4px 0}
+.must li b{font-weight:600}
+.sum{margin:30px 0 20px;border-top:1px solid var(--hair)}
+.sum .row{display:grid;grid-template-columns:150px 1fr;gap:24px;padding:13px 0;border-bottom:1px solid var(--hair);font-size:15px;align-items:start}
+.sum .lb{font-weight:600;color:var(--ink)}
+.sum .lb small{display:block;font-weight:400;color:var(--ink3);font-size:12.5px;margin-top:2px}
+.sum ul{margin:0;padding-left:18px}
+.sum li{margin:3px 0}
+.sum .fx{display:grid;grid-template-columns:150px 1fr;gap:4px 16px;align-items:baseline}
+.sum .fx code{font:12.5px var(--mono);color:var(--ink2)}
+.sum .none{color:var(--ink3)}
+@media(max-width:900px){.sum .row{grid-template-columns:1fr;gap:4px}.sum .fx{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="topbar"><div class="logo">Yellow<i>.</i></div><div class="crumb">e2e 测试结果 ⌄</div><div class="sp"></div><div class="user"><a href="e2e-uat-report-2026-12-03.en.html" style="color:inherit;margin-right:14px">English</a>neodax ⌄</div></div>
 <div class="page">
   <div class="title"><h1>e2e 测试结果：UAT</h1><div class="aux"> 2026-12-03 至 12-07 · 持续更新</div></div>
-  <div class="lead"><p>黑盒 e2e 框架在 UAT（master-45048a81）上覆盖 106 项用例：用户故事、旅程、参数矩阵、随机旅程、A-Book、现货、安全、WS 推送、全局账本、AI Agent，以及控价的强平、接管、ADL、预警、条件单触发和资金费结算。全部用独立算出的期望值和只读 DB 核对：100 项通过、5 项有问题、0 项失败、1 项暂不处理。共 39 个发现：25 个已修复并在 UAT 验证、7 个已接受（按设计、环境或运维原因）、1 个有修复 PR 在评审（F38，#1978）、6 个观察或归档项、0 个待处理。<b>上生产前必须处理：</b>F33（prod 的 perp-trigger 要加入 XRP 计价市场，否则止盈止损不触发）和 F39（净空头对冲仓位强平过晚，#1974 已在 UAT 验证；prod 发布前先统计受影响账户，新旧阈值之间的账户会在发布后第一次扫描时被强平）。最近一次全量回归是 RG5。打开页面默认显示「待处理」的发现（没有待处理时显示「有修复 PR」的），可在左侧切换类型和状态。</p></div>
-  <details class="fold"><summary>任务概况</summary><div class="body">测试对象是 UAT（api / auth / faucet），当前版本 master-45048a81。B-Book 永续用例跑在 ETHXRP-PERP（XRP 作保证金）；A-Book 用例跑在 6 个 USDT 永续（ETH、SOL、SUI、LINK、XRP、1000PEPE）；强平、ADL、预警和条件单触发跑在 SUIXRP-PERP 和 TAOXRP-PERP，用 faucet 的模拟价格接口控制 mark（这两个市场没有其他用户持仓；quote 服务仍会按最新成交价每 3 秒重发标记价，所以控价用例会先打一笔成交把价格对齐）。UAT 是共用环境，别人也在交易，所以期望值由测试按交易所返回的实际成交回放得出；盘口只有一侧时用 mark 补出另一侧，不再跳过。DB 检查使用只读会话。暂不测试的范围（按安排）：Privy 内嵌钱包用户、邀请人/KOL/Partner、竞赛、staging。</div></details>
+  <div class="lead"><p>黑盒 e2e 在 UAT（master-45048a81）上跑了 106 项用例，全部用独立算出的期望值和只读 DB 核对：<b>100 项通过、5 项有问题、0 项失败</b>，1 项暂不处理。共 39 个发现：<b>25 个已修复并在 UAT 验证</b>、7 个已接受、1 个修复在评审（F38）、6 个观察或归档，没有待处理项。最近一次全量回归是 RG5。</p>
+  <div class="must"><h3>上生产前必须处理</h3><ol>
+    <li><b>F33：</b>prod 的 perp_trigger 加入 XRP 计价市场并重启，否则这些市场的止盈止损不触发。</li>
+    <li><b>F39：</b>#1974 发布到 prod 前，先用 PR 描述里的只读 SQL 统计受影响账户。处在新旧阈值之间的净空头对冲账户，会在发布后第一次扫描时被强平。</li>
+    <li><b>F34：</b>开关在 prod 保持关闭，等产品确认"成交价好于破产价时，剩余保证金退还用户、不收手续费"。</li>
+  </ol></div></div>
+  <details class="fold"><summary>任务概况</summary><div class="body">用例范围：用户故事、旅程、参数矩阵、随机旅程、A-Book、现货、安全、WS 推送、全局账本、AI Agent，以及控价的强平、接管、ADL、预警、条件单触发和资金费结算。测试对象是 UAT（api / auth / faucet），当前版本 master-45048a81。B-Book 永续用例跑在 ETHXRP-PERP（XRP 作保证金）；A-Book 用例跑在 6 个 USDT 永续（ETH、SOL、SUI、LINK、XRP、1000PEPE）；强平、ADL、预警和条件单触发跑在 SUIXRP-PERP 和 TAOXRP-PERP，用 faucet 的模拟价格接口控制 mark（这两个市场没有其他用户持仓；quote 服务仍会按最新成交价每 3 秒重发标记价，所以控价用例会先打一笔成交把价格对齐）。UAT 是共用环境，别人也在交易，所以期望值由测试按交易所返回的实际成交回放得出；盘口只有一侧时用 mark 补出另一侧，不再跳过。DB 检查使用只读会话。暂不测试的范围（按安排）：Privy 内嵌钱包用户、邀请人/KOL/Partner、竞赛、staging。</div></details>
   <section class="doc">
     <h2>运行结果（截至 2026-12-07）</h2>
     <p class="meta">用例结果来自多次运行：全量回归 RG1（c52ecae2）、RG2（1d6b34dc）、RG3（de1021ee）、RG4（81a0be2a）、RG5（45048a81，12-07，含强平、接管、ADL、预警、条件单、多市场、多结算资产、对冲净多和净空、Agent 边界），加 12-07 08:00Z 的资金费结算校验。每个条目写明了最近一次验证的日期和版本。</p>
     <div class="chips"><span class="chip">UAT</span><span class="chip">master-45048a81</span><span class="chip">[B] ETHXRP-PERP</span><span class="chip">[A] USDT 永续 ×6</span><span class="chip">控价：SUIXRP / TAOXRP</span><span class="chip">最后更新 2026-12-07</span></div>
-    <p class="verdict"><b>修复进展：</b>12-04 至 12-07 共上线 18 个修复，全部在 UAT 复测通过：F20、F23、F26、F27（c52ecae2），F06、F09、F14、F15、F19（1d6b34dc），F25、F30（de1021ee），F31、F32、F34（81a0be2a），F35、F36、F37、F39（45048a81）；F33 的 UAT 配置已修。F07、F10 已验证。<b>评审中的修复：</b>F38（#1978，资金费由结算池承担净额，第 1 轮评审已发）。<b>遗留回填：</b>F15 积压 2,586 笔划转、F06 旧成交 95,162 笔费率为 0。<b>上生产前待办：</b><span style="color:#b42318">F33：prod 的 perp_trigger 加入 XRP 计价市场并重启；F39：#1974 发布到 prod 前先用只读 SQL 统计受影响账户</span>；F34 的开关在 prod 保持关闭，等产品确认"成交价好于破产价时剩余保证金退还用户、不收手续费"。<b>待处理：</b>无。<b>转入观察/归档（12-07）：</b>F28（trading-api 内存：UAT 上限已调到 1Gi，GOMEMLIMIT 未设，24 小时后复查）、F29（返佣，等负责方确认）、F33（UAT 已修复；prod 配置见上面的上生产前待办）。<b>待产品确认：</b>止盈触发后独立的止损单不随仓位撤销。<b>尚未覆盖：</b>AI Agent 改只读与撤销连接、UI 主流程（需人工配合；Agent 的额度上限和暂停属 Phase 1，未实现）；A-Book 穿仓负余额。暂不处理：Privy 内嵌钱包、邀请人/KOL/Partner、竞赛、staging。</p>
     <div class="kpis"><div class="kpi"><div class="k">测试用例</div><div class="v"><span id="k1"></span><small id="k1s"></small></div></div><div class="kpi"><div class="k">发现问题</div><div class="v"><span id="k2"></span><small>个</small></div></div><div class="kpi"><div class="k">已修复 / 已接受 / 有修复 PR</div><div class="v"><span id="k3"></span><small id="k3s"></small></div></div><div class="kpi"><div class="k">待处理</div><div class="v"><span id="k4"></span><small>个</small></div></div></div>
-    <p class="scope">标题前的 <b>[A]</b> / <b>[B]</b> 表示问题属于 A-Book 或 B-Book 市场（<b>[A][B]</b> 两者都有），没有标签的与 Book 无关。B-Book 用例跑在 ETHXRP-PERP，控价类（强平、条件单触发）跑在 SUIXRP-PERP。左侧可以按「发现问题 / 测试用例」切换，再按状态筛选（发现：待处理、有修复 PR、已修复、已接受、观察；用例：通过、有问题、失败、跳过）；条目按类别分组、组内按编号排序，组标题可折叠。左右两栏各自滚动，点击后右侧直接显示。链接带 #编号 可直接定位到某一条。"通过"都对照了独立计算的期望值。</p>
+    <div class="sum">
+      <div class="row"><div class="lb">已上线的修复<small>18 个，全部在 UAT 复测通过</small></div><div class="fx">
+        <code>c52ecae2</code><span>F20、F23、F26、F27</span>
+        <code>1d6b34dc</code><span>F06、F09、F14、F15、F19</span>
+        <code>de1021ee</code><span>F25、F30</span>
+        <code>81a0be2a</code><span>F31、F32、F34</span>
+        <code>45048a81</code><span>F35、F36、F37、F39</span>
+        <code>配置 / 更早</code><span>F33 的 UAT 配置已修；F07、F10 已验证</span>
+      </div></div>
+      <div class="row"><div class="lb">评审中的修复</div><div>F38（#1978）：资金费净额由结算池承担。第 1 轮评审已发，可以合并。</div></div>
+      <div class="row"><div class="lb">待处理</div><div class="none">无</div></div>
+      <div class="row"><div class="lb">观察 / 归档<small>12-07 转入</small></div><div><ul>
+        <li>F28：trading-api 内存。UAT 上限已调到 1Gi，之后 0 次重启；GOMEMLIMIT 未设，24 小时后复查。</li>
+        <li>F29：返佣不产生，等返佣负责方确认。</li>
+        <li>F33：UAT 已修复；prod 配置见上方"上生产前必须处理"。</li>
+      </ul></div></div>
+      <div class="row"><div class="lb">遗留回填</div><div><ul>
+        <li>F15：修复前积压的 2,586 笔划转。</li>
+        <li>F06：95,162 笔旧成交的费率为 0。</li>
+      </ul></div></div>
+      <div class="row"><div class="lb">待产品确认</div><div>止盈触发后，独立的止损单不随仓位撤销。</div></div>
+      <div class="row"><div class="lb">尚未覆盖</div><div><ul>
+        <li>需人工配合：AI Agent 改只读与撤销连接、UI 主流程。Agent 的额度上限和暂停属 Phase 1，未实现。</li>
+        <li>构造困难：A-Book 穿仓负余额。</li>
+      </ul></div></div>
+      <div class="row"><div class="lb">暂不处理<small>按安排</small></div><div>Privy 内嵌钱包、邀请人 / KOL / Partner、竞赛、staging。</div></div>
+    </div>
+    <p class="scope">打开页面默认显示「待处理」的发现；没有待处理时显示「有修复 PR」的。标题前的 <b>[A]</b> / <b>[B]</b> 表示问题属于 A-Book 或 B-Book 市场（<b>[A][B]</b> 两者都有），没有标签的与 Book 无关。B-Book 用例跑在 ETHXRP-PERP，控价类（强平、条件单触发）跑在 SUIXRP-PERP。左侧可以按「发现问题 / 测试用例」切换，再按状态筛选（发现：待处理、有修复 PR、已修复、已接受、观察；用例：通过、有问题、失败、跳过）；条目按类别分组、组内按编号排序，组标题可折叠。左右两栏各自滚动，点击后右侧直接显示。链接带 #编号 可直接定位到某一条。"通过"都对照了独立计算的期望值。</p>
   </section>
   <div class="split" id="split"><aside class="idx"><div class="top"><div class="hd" style="padding:0 2px 10px;border:0"><span>目录索引</span><span id="cnt"></span></div><div class="tabs" id="kinds"></div><label class="search"><span>⌕</span><input id="q" placeholder="搜索编号、标题、状态..."></label><div class="fchips" id="sts"></div></div><div id="list"></div></aside><main class="pane" id="pane"></main></div>
   <div class="foot">框架在 neodax 仓库的 <code>e2e/</code> 目录下（本地，尚未提交）。设计文档为内部文档。报告里不含任何账号凭据。</div>

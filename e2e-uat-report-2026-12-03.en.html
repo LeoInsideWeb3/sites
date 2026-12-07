@@ -125,21 +125,69 @@ details.fold .body{padding:0 0 20px;color:var(--ink2)}
 .empty{padding:24px 8px;color:var(--ink3);font-size:13px}
 .badge{display:inline-block;font:12px var(--mono);border:1px solid var(--hair);border-radius:3px;padding:0 6px;color:var(--ink2);background:var(--chip);margin-right:8px}
 @media(max-width:900px){.split{height:auto}.idx #list{max-height:60vh}}
+.lead{display:block}
+.lead p{max-width:none}
+.must{margin:18px 0 0;padding:14px 18px;border:1px solid var(--hair);border-left:3px solid #b42318;background:#fff;border-radius:3px}
+.must h3{margin:0 0 8px;font:600 14px/1.4 var(--sans,inherit);color:#b42318;letter-spacing:.3px}
+.must ol{margin:0;padding-left:20px;font-size:15px;color:var(--ink)}
+.must li{margin:4px 0}
+.must li b{font-weight:600}
+.sum{margin:30px 0 20px;border-top:1px solid var(--hair)}
+.sum .row{display:grid;grid-template-columns:150px 1fr;gap:24px;padding:13px 0;border-bottom:1px solid var(--hair);font-size:15px;align-items:start}
+.sum .lb{font-weight:600;color:var(--ink)}
+.sum .lb small{display:block;font-weight:400;color:var(--ink3);font-size:12.5px;margin-top:2px}
+.sum ul{margin:0;padding-left:18px}
+.sum li{margin:3px 0}
+.sum .fx{display:grid;grid-template-columns:150px 1fr;gap:4px 16px;align-items:baseline}
+.sum .fx code{font:12.5px var(--mono);color:var(--ink2)}
+.sum .none{color:var(--ink3)}
+@media(max-width:900px){.sum .row{grid-template-columns:1fr;gap:4px}.sum .fx{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="topbar"><div class="logo">Yellow<i>.</i></div><div class="crumb">e2e Test Results ⌄</div><div class="sp"></div><div class="user"><a href="e2e-uat-report-2026-12-03.html" style="color:inherit;margin-right:14px">中文</a>neodax ⌄</div></div>
 <div class="page">
   <div class="title"><h1>e2e Test Results: UAT</h1><div class="aux"> 2026-12-03 to 12-07 · updated continuously</div></div>
-  <div class="lead"><p>The black-box e2e harness covers 106 test items on UAT (master-45048a81): user stories, journeys, a parameter matrix, random journeys, A-Book, spot, security, WS pushes, global ledger checks, the AI Agent, and price-controlled liquidation, takeover, ADL, margin-call, trigger-order and funding-settlement runs. Every result is checked against independently computed expected values and a read-only DB: 100 pass, 5 have an issue, none fails and 1 is out of scope for now. There are 39 findings: 25 fixed and verified on UAT, 7 accepted (by design, environmental or operational), 1 with a fix PR in review (F38, #1978), 6 observations or archived items and none open. <b>Must be handled before the prod launch:</b> F33 (add the XRP-quoted markets to the prod perp-trigger, or TP/SL orders there never fire) and F39 (net-short hedge pairs were liquidated too late; #1974 is verified on UAT. Count the affected accounts before the prod deploy: accounts between the old and the new threshold are liquidated on the first scan after it). The latest full regression is RG5. The page opens on the open findings, or on those with a fix PR when none is open; use the left panel to switch type and status.</p></div>
-  <details class="fold"><summary>Scope</summary><div class="body">The target is UAT (api / auth / faucet), currently master-45048a81. B-Book perps cases run on ETHXRP-PERP with XRP as margin. A-Book cases run on 6 USDT perps (ETH, SOL, SUI, LINK, XRP, 1000PEPE). Liquidation, ADL, margin-call and trigger cases run on SUIXRP-PERP and TAOXRP-PERP, where the mark is set through the faucet price simulator; no other user holds positions there. The quote service still republishes the mark every 3 s from the last trade price, so price-controlled cases print a trade first to align the two. UAT is shared, so expected values are computed by replaying the actual fills returned by the exchange; when the book has only one side the other side is derived from the mark instead of skipping. DB checks use a read-only session. Out of scope for now: Privy embedded-wallet users, referrers/KOL/partners, competitions and staging.</div></details>
+  <div class="lead"><p>The black-box e2e harness ran 106 test items on UAT (master-45048a81), each checked against independently computed expected values and a read-only DB: <b>100 pass, 5 have an issue, none fails</b>, and 1 is out of scope for now. There are 39 findings: <b>25 fixed and verified on UAT</b>, 7 accepted, 1 with a fix in review (F38), 6 observations or archived items, and none open. The latest full regression is RG5.</p>
+  <div class="must"><h3>Must be handled before the prod launch</h3><ol>
+    <li><b>F33:</b> add the XRP-quoted markets to the prod perp_trigger and restart it; otherwise TP/SL orders on those markets never fire.</li>
+    <li><b>F39:</b> before #1974 is deployed to prod, run the read-only query in the PR description to count the affected accounts. Net-short hedge accounts between the old and the new threshold are liquidated on the first scan after the deploy.</li>
+    <li><b>F34:</b> the flag stays off in prod until product confirms that the leftover margin goes back to the user with no fee when the book fills better than bankruptcy.</li>
+  </ol></div></div>
+  <details class="fold"><summary>Scope</summary><div class="body">Coverage: user stories, journeys, a parameter matrix, random journeys, A-Book, spot, security, WS pushes, global ledger checks, the AI Agent, and price-controlled liquidation, takeover, ADL, margin-call, trigger-order and funding-settlement runs. The target is UAT (api / auth / faucet), currently master-45048a81. B-Book perps cases run on ETHXRP-PERP with XRP as margin. A-Book cases run on 6 USDT perps (ETH, SOL, SUI, LINK, XRP, 1000PEPE). Liquidation, ADL, margin-call and trigger cases run on SUIXRP-PERP and TAOXRP-PERP, where the mark is set through the faucet price simulator; no other user holds positions there. The quote service still republishes the mark every 3 s from the last trade price, so price-controlled cases print a trade first to align the two. UAT is shared, so expected values are computed by replaying the actual fills returned by the exchange; when the book has only one side the other side is derived from the mark instead of skipping. DB checks use a read-only session. Out of scope for now: Privy embedded-wallet users, referrers/KOL/partners, competitions and staging.</div></details>
   <section class="doc">
     <h2>Results (as of 2026-12-07)</h2>
     <p class="meta">Results come from several runs: the full regressions RG1 (c52ecae2), RG2 (1d6b34dc), RG3 (de1021ee), RG4 (81a0be2a) and RG5 (45048a81, 12-07, including liquidation, takeover, ADL, margin call, triggers, multi-market, multi-asset, net-long and net-short hedge pairs and the Agent boundary), plus the funding settlement check at 08:00Z on 12-07. Each item states the date and build of its latest verification.</p>
     <div class="chips"><span class="chip">UAT</span><span class="chip">master-45048a81</span><span class="chip">[B] ETHXRP-PERP</span><span class="chip">[A] USDT perps x6</span><span class="chip">Price-controlled: SUIXRP / TAOXRP</span><span class="chip">Last updated 2026-12-07</span></div>
-    <p class="verdict"><b>Fix progress:</b> 18 fixes were released between 12-04 and 12-07 and all passed their UAT retests: F20, F23, F26, F27 (c52ecae2); F06, F09, F14, F15, F19 (1d6b34dc); F25, F30 (de1021ee); F31, F32, F34 (81a0be2a); F35, F36, F37, F39 (45048a81). The UAT config for F33 is fixed. F07 and F10 are verified. <b>Fix in review:</b> F38 (#1978, the settlement pool absorbs net funding; review round 1 posted). <b>Backfills pending:</b> 2,586 transfer rows (F15) and 95,162 trades with a zero fee rate (F06). <b>To do before prod:</b> <span style="color:#b42318">F33: add the XRP-quoted markets to the prod perp_trigger and restart it; F39: run the read-only query for affected accounts before #1974 is deployed to prod</span>; the F34 flag stays off in prod until product confirms that the leftover margin goes back to the user with no fee when the book fills better than bankruptcy. <b>Open:</b> none. <b>Moved to observation or archive (12-07):</b> F28 (trading-api memory: the UAT limit is now 1Gi, GOMEMLIMIT is not set, recheck after 24 h), F29 (referral commission, with its owners), F33 (fixed on UAT; the prod config is in the pre-launch to-do above). <b>Product to confirm:</b> a standalone stop-loss is not cancelled when the take-profit closes the position. <b>Not covered yet:</b> AI Agent switch to read-only and revoke, UI main flow (need a person; Agent limits and pause are Phase 1 and not built); A-Book negative balance. Out of scope for now: Privy embedded wallet, referrers/KOL/partners, competitions, staging.</p>
     <div class="kpis"><div class="kpi"><div class="k">Test cases</div><div class="v"><span id="k1"></span><small id="k1s"></small></div></div><div class="kpi"><div class="k">Findings</div><div class="v"><span id="k2"></span><small></small></div></div><div class="kpi"><div class="k">Fixed / accepted / fix PR</div><div class="v"><span id="k3"></span><small id="k3s"></small></div></div><div class="kpi"><div class="k">Open</div><div class="v"><span id="k4"></span><small></small></div></div></div>
-    <p class="scope"><b>[A]</b> / <b>[B]</b> before a title means the item belongs to an A-Book or a B-Book market (<b>[A][B]</b> for both); items without a tag are not book-specific. B-Book cases run on ETHXRP-PERP; price-controlled cases (liquidation, trigger firing) run on SUIXRP-PERP. On the left you can switch between findings and test cases and then filter by status (findings: open, fix PR, fixed, accepted, observation; cases: pass, issue, fail, skipped). Items are grouped by category and sorted by id within a group, and group headers can be collapsed. The two columns scroll independently; clicking an item shows it on the right. A link with #id jumps straight to that item. Every "pass" was checked against independently computed expected values.</p>
+    <div class="sum">
+      <div class="row"><div class="lb">Fixes released<small>18, all retested on UAT</small></div><div class="fx">
+        <code>c52ecae2</code><span>F20, F23, F26, F27</span>
+        <code>1d6b34dc</code><span>F06, F09, F14, F15, F19</span>
+        <code>de1021ee</code><span>F25, F30</span>
+        <code>81a0be2a</code><span>F31, F32, F34</span>
+        <code>45048a81</code><span>F35, F36, F37, F39</span>
+        <code>config / earlier</code><span>The UAT config for F33 is fixed; F07 and F10 are verified</span>
+      </div></div>
+      <div class="row"><div class="lb">Fix in review</div><div>F38 (#1978): the settlement pool absorbs net funding. Review round 1 is posted; safe to merge.</div></div>
+      <div class="row"><div class="lb">Open</div><div class="none">None</div></div>
+      <div class="row"><div class="lb">Observation / archived<small>moved on 12-07</small></div><div><ul>
+        <li>F28: trading-api memory. The UAT limit is now 1Gi with 0 restarts since; GOMEMLIMIT is not set, recheck after 24 h.</li>
+        <li>F29: no referral commission accrues; with the referral owners.</li>
+        <li>F33: fixed on UAT; the prod config is in the pre-launch list above.</li>
+      </ul></div></div>
+      <div class="row"><div class="lb">Backfills pending</div><div><ul>
+        <li>F15: 2,586 transfer rows stuck before the fix.</li>
+        <li>F06: 95,162 old trades with a zero fee rate.</li>
+      </ul></div></div>
+      <div class="row"><div class="lb">Product to confirm</div><div>A standalone stop-loss is not cancelled when the take-profit closes the position.</div></div>
+      <div class="row"><div class="lb">Not covered yet</div><div><ul>
+        <li>Needs a person: AI Agent switch to read-only and revoke, and the UI main flow. Agent limits and pause are Phase 1 and not built.</li>
+        <li>Hard to construct: A-Book negative balance.</li>
+      </ul></div></div>
+      <div class="row"><div class="lb">Out of scope<small>by instruction</small></div><div>Privy embedded wallet, referrers / KOL / partners, competitions, staging.</div></div>
+    </div>
+    <p class="scope">The page opens on the open findings, or on those with a fix PR when none is open. <b>[A]</b> / <b>[B]</b> before a title means the item belongs to an A-Book or a B-Book market (<b>[A][B]</b> for both); items without a tag are not book-specific. B-Book cases run on ETHXRP-PERP; price-controlled cases (liquidation, trigger firing) run on SUIXRP-PERP. On the left you can switch between findings and test cases and then filter by status (findings: open, fix PR, fixed, accepted, observation; cases: pass, issue, fail, skipped). Items are grouped by category and sorted by id within a group, and group headers can be collapsed. The two columns scroll independently; clicking an item shows it on the right. A link with #id jumps straight to that item. Every "pass" was checked against independently computed expected values.</p>
   </section>
   <div class="split" id="split"><aside class="idx"><div class="top"><div class="hd" style="padding:0 2px 10px;border:0"><span>Index</span><span id="cnt"></span></div><div class="tabs" id="kinds"></div><label class="search"><span>⌕</span><input id="q" placeholder="Search id, title, status..."></label><div class="fchips" id="sts"></div></div><div id="list"></div></aside><main class="pane" id="pane"></main></div>
   <div class="foot">The harness lives in the <code>e2e/</code> directory of the neodax repository (local, not committed yet). The design doc is internal. This report contains no account credentials.</div>
