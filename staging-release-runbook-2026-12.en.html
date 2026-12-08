@@ -228,8 +228,8 @@ a.prc .tag{white-space:nowrap}
     <a href="https://github.com/layer-3/neodax-apps-value/pull/271" target="_blank" rel="noopener"><span class="n">#271</span>GOMEMLIMIT<span class="w">optional</span></a>
     <a href="https://github.com/layer-3/neodax-apps-value/pull/269" target="_blank" rel="noopener"><span class="n">#269</span>pipelined<span class="w">after checks</span></a>
     <a href="https://github.com/layer-3/neodax-apps-value/pull/270" target="_blank" rel="noopener"><span class="n">#270</span>F34 flag<span class="w">after checks</span></a>
-    <a href="https://github.com/layer-3/neodax/pull/1978" target="_blank" rel="noopener"><span class="n">#1978</span>F38<span class="w">code</span></a>
-    <a href="https://github.com/layer-3/neodax/pull/1980" target="_blank" rel="noopener"><span class="n">#1980</span>F38 minimal<span class="w">code</span></a>
+    <a href="https://github.com/layer-3/neodax/pull/1979" target="_blank" rel="noopener"><span class="n">#1979</span>F38<span class="w">code</span></a>
+    <a href="https://github.com/layer-3/neodax/pull/1981" target="_blank" rel="noopener"><span class="n">#1981</span>F38 boundary<span class="w">code</span></a>
   </div>
   <div class="foot">2026-12-07 · draft v1<br>Facts checked with kubectl / git / public API, all read-only<br>Items tagged <span class="tag a">TODO</span> are unverified or undecided</div>
 </aside>
@@ -245,7 +245,7 @@ a.prc .tag{white-space:nowrap}
 </header>
 <div class="note stop">
   <h4>Four decisions needed before starting</h4>
-  <p><b>1. Target commit.</b> Recommended: cut the release after #1978 (F38, funding not conserved) merges. Otherwise use <code>45048a81</code> and leave F38 for the next release.<br>
+  <p><b>1. Target commit.</b> Recommended: cut the release after #1979 and #1981 (F38, funding not conserved; merge both together) merge. Otherwise use <code>45048a81</code> and leave F38 for the next release.<br>
   <b>2. Whether staging lists the XRP-quoted perps.</b> The code ships either way; listing markets is a separate phase (chapter 10). Staging has no USDT leg feeds for ETH, SOL, SUI, LINK and 1000PEPE, and its mark price oracle is off, so the nine markets cannot be copied as they are.<br>
   <b>3. Whether <code>isolated_book_ioc</code> (F34) is on in staging.</b> It is on in UAT. Prod waits for product to confirm the rule "leftover margin goes back to the user, no taker fee".<br>
   <b>4. Who executes writes.</b> Workflow runs, apps-value merges, ArgoCD syncs and backfill SQL are executed by people. The AI only does read-only checks and comparisons.</p>
@@ -256,7 +256,7 @@ a.prc .tag{white-space:nowrap}
   <div class="prbox"><h4>Merge before the release (ahead of the image bump)</h4><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/267" target="_blank" rel="noopener"><span class="n">apps-value#267</span><span class="t">Keep mm-connector at 0 replicas</span><span class="tag stop">before release</span><span class="go">open PR ↗</span></a><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/268" target="_blank" rel="noopener"><span class="n">apps-value#268</span><span class="t">[1/3] Six new flags written explicitly as false</span><span class="tag stop">before release</span><span class="go">open PR ↗</span></a></div>
   <div class="prbox"><h4>After the release is verified, one at a time</h4><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/269" target="_blank" rel="noopener"><span class="n">apps-value#269</span><span class="t">[2/3] Turn on pipelined_reservation</span><span class="tag a">after checks</span><span class="go">open PR ↗</span></a><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/270" target="_blank" rel="noopener"><span class="n">apps-value#270</span><span class="t">[3/3] Turn on isolated_book_ioc (F34)</span><span class="tag a">after checks</span><span class="go">open PR ↗</span></a></div>
   <div class="prbox"><h4>Optional</h4><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/271" target="_blank" rel="noopener"><span class="n">apps-value#271</span><span class="t">trading-api: GOMEMLIMIT=900MiB</span><span class="tag keep">optional</span><span class="go">open PR ↗</span></a></div>
-  <div class="prbox"><h4>Code PRs (for the target-commit decision)</h4><a class="prc" href="https://github.com/layer-3/neodax/pull/1978" target="_blank" rel="noopener"><span class="n">neodax#1978</span><span class="t">F38: B-Book funding conservation</span><span class="tag a">code</span><span class="go">open PR ↗</span></a><a class="prc" href="https://github.com/layer-3/neodax/pull/1980" target="_blank" rel="noopener"><span class="n">neodax#1980</span><span class="t">F38 minimal variant (merges into #1978)</span><span class="tag a">code</span><span class="go">open PR ↗</span></a></div>
+  <div class="prbox"><h4>Code PRs (for the target-commit decision)</h4><a class="prc" href="https://github.com/layer-3/neodax/pull/1979" target="_blank" rel="noopener"><span class="n">neodax#1979</span><span class="t">F38: B-Book funding conservation</span><span class="tag a">code</span><span class="go">open PR ↗</span></a><a class="prc" href="https://github.com/layer-3/neodax/pull/1981" target="_blank" rel="noopener"><span class="n">neodax#1981</span><span class="t">F38: settle once per scheduled boundary (stacked on #1979)</span><span class="tag a">code</span><span class="go">open PR ↗</span></a></div>
 </section>
 <section>
   <h2>Four principles</h2>
@@ -324,7 +324,7 @@ git diff --stat 860f8134..origin/master -- '**/migrations/**'</pre>
 <tr><td class="mono">F39</td><td>#1974</td><td>Positive maintenance margin for a net-short hedge pair</td><td><b>Run the affected-accounts query before the deploy</b> (chapter 5); regression S29N</td></tr>
 <tr><td class="mono">F37</td><td>#1975, #1976</td><td>Distressed closing fee is capped; the capped fee goes to the treasury</td><td>Regression S30</td></tr>
 <tr><td class="mono">F36</td><td>#1977</td><td>Multi-market cross liquidation journals balance</td><td>Regression J05</td></tr>
-<tr><td class="mono">F38</td><td><a href="https://github.com/layer-3/neodax/pull/1978" target="_blank" rel="noopener">#1978</a> <span class="tag a">not merged</span></td><td>B-Book funding posts the opposite leg to the settlement pool</td><td>In scope only after it merges; retest with FD1 · <a href="https://github.com/layer-3/neodax/pull/1980" target="_blank" rel="noopener">#1980</a></td></tr>
+<tr><td class="mono">F38</td><td><a href="https://github.com/layer-3/neodax/pull/1979" target="_blank" rel="noopener">#1979</a> <span class="tag a">not merged</span></td><td>B-Book funding posts the opposite leg to the settlement pool</td><td>In scope only after both PRs merge; retest with FD1. Before the release, confirm the three settlement pool perp accounts exist and are active, otherwise every funding payment of their markets fails each round · <a href="https://github.com/layer-3/neodax/pull/1981" target="_blank" rel="noopener">#1981</a></td></tr>
 </tbody></table></div>
 <h2>Migrations (21 files)</h2>
 <div class="tw"><table class="wrap"><thead><tr><th>Service</th><th>Count</th><th>Worth noting</th></tr></thead><tbody>
@@ -345,7 +345,6 @@ git diff --stat 860f8134..origin/master -- '**/migrations/**'</pre>
 <tr><td class="mono">portfolio_manager_perp.cross_margin.scoped_margin_calls</td><td>Margin calls carry the settlement asset</td><td>off</td><td>not set</td><td>not set</td></tr>
 <tr><td class="mono">portfolio_manager_perp.lock.pipelined_reservation</td><td>Order lock is released once queued</td><td>on (12-01)</td><td>not set</td><td>not set</td></tr>
 <tr><td class="mono">portfolio_manager_perp.liquidation.isolated_book_ioc</td><td>F34: isolated liquidation goes through the book first</td><td>on (12-07)</td><td>not set</td><td>not set</td></tr>
-<tr><td class="mono">portfolio_manager_perp.funding.b_book_batch</td><td>F38: batched funding command. Exists only if #1978 merges in its current form; #1980 proposes removing it</td><td>—</td><td>—</td><td>—</td></tr>
 <tr><td class="mono">cage.binance_funding_profile_enabled / _execution_enabled</td><td>Binance treasury</td><td>not set</td><td>not set</td><td>not set</td></tr>
 </tbody></table></div>
 <nav class="pager"><a href="#scope">&larr;<span class="no">01</span>Summary and scope</a><a href="#lessons"><span class="no">03</span>Lessons and rules &rarr;</a></nav>
@@ -369,7 +368,7 @@ git diff --stat 860f8134..origin/master -- '**/migrations/**'</pre>
 <div class="tw"><table class="wide wrap"><thead><tr><th>#</th><th>What happened</th><th>Rule</th><th>Guarded by</th></tr></thead><tbody>
 <tr><td class="mono">L7</td><td>F33: perp-trigger's <code>perp_markets</code> missed markets. TP/SL orders were accepted but never fired, with no error.</td><td>The list must contain every tradable perp market of the environment. It is read only at start, so restart perp-trigger after changing it.</td><td>6.1, 8.4</td></tr>
 <tr><td class="mono">L8</td><td>F34: the new isolated liquidation path changes how much the user gets back and needs product sign-off.</td><td>A fix that changes what a user receives goes behind a flag. The flag needs written product confirmation before it is turned on in prod.</td><td>6.2</td></tr>
-<tr><td class="mono">L9</td><td>#1978: an older replica applies a new Raft command as a no-op and its state diverges silently.</td><td>A flag that involves a Raft command or the snapshot format is turned on only after every replica is upgraded. Once it has been on, turn the flag off instead of rolling the binary back.</td><td>6.2, chapter 11</td></tr>
+<tr><td class="mono">L9</td><td>#1978 (closed, replaced by #1979 + #1981): an older replica applies a new Raft command as a no-op and its state diverges silently.</td><td>A flag that involves a Raft command or the snapshot format is turned on only after every replica is upgraded. Once it has been on, turn the flag off instead of rolling the binary back.</td><td>6.2, chapter 11</td></tr>
 <tr><td class="mono">L10</td><td>F28: UAT trading-api had a 512Mi memory limit and was OOM-killed 60 times in three days. Each kill dropped the API for 10 to 60 seconds and made test results flaky.</td><td>Record every pod's restart count before and after the release. A non-zero count is investigated before any regression run.</td><td>5.2, 8.1</td></tr>
 <tr><td class="mono">L11</td><td>Several UAT settings differ from staging and prod, so a path tested on UAT is not always the path staging takes.</td><td>Every difference listed in chapter 4 is verified once on staging.</td><td>Chapter 4, 8.4</td></tr>
 </tbody></table></div>
@@ -545,12 +544,11 @@ comm -23 live.txt trigger.txt        <span class="c"># expected: no output</span
 <tr><td>4</td><td class="mono">cross_liquidation.settlement_asset_locks</td></tr>
 <tr><td>5</td><td class="mono">cross_margin.multi_settlement_asset</td></tr>
 <tr><td>—</td><td class="mono">cross_margin.scoped_margin_calls</td><td>Off</td><td>The front end must read <code>MARGIN_CALL.settlement_asset</code> first</td><td>—</td></tr>
-<tr><td>—</td><td class="mono">funding.b_book_batch</td><td>Off (and gone if #1980 is accepted)</td><td>#1978 merged in its batched form; every replica upgraded</td><td>—</td></tr>
 <tr><td>—</td><td class="mono">cage.binance_funding_*</td><td>Off</td><td>Out of scope</td><td>—</td></tr>
 </tbody></table></div>
 <div class="note stop">
   <h4>Flags you do not turn back off</h4>
-  <p>While an account holds USDT and XRP cross positions at the same time, do not turn off <code>settlement_asset_locks</code> and do not roll PM Perp back below #1913. Once <code>b_book_batch</code> has been on, the binary cannot be rolled back; only the flag can be turned off.</p>
+  <p>While an account holds USDT and XRP cross positions at the same time, do not turn off <code>settlement_asset_locks</code> and do not roll PM Perp back below #1913.</p>
 </div>
 <h2>6.3 After the config PR merges</h2>
 <ol class="seq">
@@ -760,7 +758,6 @@ E2E_ENV=staging E2E_FUNDING=verify ./run.sh    <span class="c"># then verify</sp
 <tr><td>Rollout done, no flag turned on</td><td>Run <code>deploy-staging.yml</code> again with the old values commit: <code>-f values_sha=&lt;staging commit before the release&gt;</code></td><td>Migrations are not rolled back. This release only adds tables, nullable columns and indexes, so the old version can run on the new schema. <span class="tag a">TODO</span> prove this once on staging: after the release go back to v3.8, run the smoke test, then upgrade again</td></tr>
 <tr><td><code>pipelined_reservation</code> or <code>isolated_book_ioc</code> turned on</td><td>Set the flag back to false → sync Nacos → restart PM Perp</td><td>Liquidations that already happened keep their result</td></tr>
 <tr><td>The three multi-settlement-asset flags are on and an account holds USDT and XRP cross positions</td><td>Do not roll back the flags or the binary. Set the XRP markets to <code>REDUCE_ONLY</code> and let the positions close</td><td>See #1913</td></tr>
-<tr><td><code>b_book_batch</code> turned on</td><td>Turn only the flag off</td><td>No rollback to a binary that does not know the new command and snapshot format</td></tr>
 <tr><td>Backfills done</td><td>F15 and F06 need no rollback (state and display columns only). F10's added legs are reversed with opposite postings</td><td>Before running F10, save the list of journals it will add to</td></tr>
 </tbody></table></div>
 <div class="note">
@@ -820,7 +817,7 @@ E2E_ENV=staging E2E_FUNDING=verify ./run.sh    <span class="c"># then verify</sp
 </tbody></table></div>
 <h2>Open items (every TODO on this page)</h2>
 <div class="tw"><table class="wide wrap"><thead><tr><th>#</th><th>Item</th><th>Who answers</th></tr></thead><tbody>
-<tr><td>1</td><td>Target commit: wait for #1978 or not</td><td>Leo</td></tr>
+<tr><td>1</td><td>Target commit: wait for #1979 + #1981 or not</td><td>Leo</td></tr>
 <tr><td>2</td><td>Whether staging lists XRP perps, and whether only four</td><td>Leo / Yehor</td></tr>
 <tr><td>3</td><td>Whether <code>isolated_book_ioc</code> is on in staging</td><td>Leo</td></tr>
 <tr><td>4</td><td>Release version number</td><td>DevOps / Yehor</td></tr>

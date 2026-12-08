@@ -228,8 +228,8 @@ a.prc .tag{white-space:nowrap}
     <a href="https://github.com/layer-3/neodax-apps-value/pull/271" target="_blank" rel="noopener"><span class="n">#271</span>GOMEMLIMIT<span class="w">可选</span></a>
     <a href="https://github.com/layer-3/neodax-apps-value/pull/269" target="_blank" rel="noopener"><span class="n">#269</span>pipelined<span class="w">验证通过后</span></a>
     <a href="https://github.com/layer-3/neodax-apps-value/pull/270" target="_blank" rel="noopener"><span class="n">#270</span>F34 开关<span class="w">验证通过后</span></a>
-    <a href="https://github.com/layer-3/neodax/pull/1978" target="_blank" rel="noopener"><span class="n">#1978</span>F38<span class="w">代码</span></a>
-    <a href="https://github.com/layer-3/neodax/pull/1980" target="_blank" rel="noopener"><span class="n">#1980</span>F38 精简<span class="w">代码</span></a>
+    <a href="https://github.com/layer-3/neodax/pull/1979" target="_blank" rel="noopener"><span class="n">#1979</span>F38<span class="w">代码</span></a>
+    <a href="https://github.com/layer-3/neodax/pull/1981" target="_blank" rel="noopener"><span class="n">#1981</span>F38 时点<span class="w">代码</span></a>
   </div>
   <div class="foot">2026-12-07 · v1 草稿<br>事实核对：kubectl / git / 公开 API，均只读<br>标 <span class="tag a">TODO</span> 的项尚未核实或待决定</div>
 </aside>
@@ -245,7 +245,7 @@ a.prc .tag{white-space:nowrap}
 </header>
 <div class="note stop">
   <h4>开始前必须先定的 4 件事</h4>
-  <p><b>1. 目标提交。</b>建议等 #1978（F38 资金费不守恒）合并后再切版本；不等的话用 <code>45048a81</code>，F38 留到下一版。<br>
+  <p><b>1. 目标提交。</b>建议等 #1979 和 #1981（F38 资金费不守恒，两个一起合）合并后再切版本；不等的话用 <code>45048a81</code>，F38 留到下一版。<br>
   <b>2. staging 要不要上 XRP 报价永续。</b>代码一定会带上，但市场是否上架是单独的步骤（第 10 章）。staging 缺 ETH、SOL、SUI、LINK、1000PEPE 的 USDT 行情腿，且 mark price oracle 是关闭的，九个市场不能原样照搬。<br>
   <b>3. <code>isolated_book_ioc</code>（F34）在 staging 开不开。</b>UAT 已开；prod 要等产品确认"剩余保证金退回用户、不收 taker 费"的规则。<br>
   <b>4. 谁执行写操作。</b>workflow 触发、apps-value 合并、ArgoCD sync、SQL 回填，都由人执行；AI 只做只读检查和核对。</p>
@@ -256,7 +256,7 @@ a.prc .tag{white-space:nowrap}
   <div class="prbox"><h4>发布前合并（镜像号更新之前）</h4><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/267" target="_blank" rel="noopener"><span class="n">apps-value#267</span><span class="t">mm-connector 保持 0 副本</span><span class="tag stop">发布前必须</span><span class="go">打开 PR ↗</span></a><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/268" target="_blank" rel="noopener"><span class="n">apps-value#268</span><span class="t">[1/3] 六个新开关显式写成 false</span><span class="tag stop">发布前必须</span><span class="go">打开 PR ↗</span></a></div>
   <div class="prbox"><h4>发布验证通过后，一次合并一个</h4><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/269" target="_blank" rel="noopener"><span class="n">apps-value#269</span><span class="t">[2/3] 打开 pipelined_reservation</span><span class="tag a">验证通过后</span><span class="go">打开 PR ↗</span></a><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/270" target="_blank" rel="noopener"><span class="n">apps-value#270</span><span class="t">[3/3] 打开 isolated_book_ioc（F34）</span><span class="tag a">验证通过后</span><span class="go">打开 PR ↗</span></a></div>
   <div class="prbox"><h4>可选</h4><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/271" target="_blank" rel="noopener"><span class="n">apps-value#271</span><span class="t">trading-api 加 GOMEMLIMIT=900MiB</span><span class="tag keep">可选</span><span class="go">打开 PR ↗</span></a></div>
-  <div class="prbox"><h4>代码 PR（决定目标提交用）</h4><a class="prc" href="https://github.com/layer-3/neodax/pull/1978" target="_blank" rel="noopener"><span class="n">neodax#1978</span><span class="t">F38：B-Book 资金费守恒</span><span class="tag a">代码</span><span class="go">打开 PR ↗</span></a><a class="prc" href="https://github.com/layer-3/neodax/pull/1980" target="_blank" rel="noopener"><span class="n">neodax#1980</span><span class="t">F38 的精简方案（合进 #1978）</span><span class="tag a">代码</span><span class="go">打开 PR ↗</span></a></div>
+  <div class="prbox"><h4>代码 PR（决定目标提交用）</h4><a class="prc" href="https://github.com/layer-3/neodax/pull/1979" target="_blank" rel="noopener"><span class="n">neodax#1979</span><span class="t">F38：B-Book 资金费守恒</span><span class="tag a">代码</span><span class="go">打开 PR ↗</span></a><a class="prc" href="https://github.com/layer-3/neodax/pull/1981" target="_blank" rel="noopener"><span class="n">neodax#1981</span><span class="t">F38：每个结算时点只结一次（叠在 #1979 上）</span><span class="tag a">代码</span><span class="go">打开 PR ↗</span></a></div>
 </section>
 <section>
   <h2>四条原则</h2>
@@ -324,7 +324,7 @@ git diff --stat 860f8134..origin/master -- '**/migrations/**'</pre>
 <tr><td class="mono">F39</td><td>#1974</td><td>净空对冲仓的维持保证金取正值</td><td><b>部署前跑受影响账户查询</b>（第 5 章）；回归 S29N</td></tr>
 <tr><td class="mono">F37</td><td>#1975、#1976</td><td>困境平仓费封顶，封顶后的费用入国库</td><td>回归 S30</td></tr>
 <tr><td class="mono">F36</td><td>#1977</td><td>多市场全仓强平分录平衡</td><td>回归 J05</td></tr>
-<tr><td class="mono">F38</td><td><a href="https://github.com/layer-3/neodax/pull/1978" target="_blank" rel="noopener">#1978</a> <span class="tag a">未合并</span></td><td>B-Book 资金费对结算池记对手分录</td><td>合并后才在范围内；用 FD1 复测 · <a href="https://github.com/layer-3/neodax/pull/1980" target="_blank" rel="noopener">#1980</a></td></tr>
+<tr><td class="mono">F38</td><td><a href="https://github.com/layer-3/neodax/pull/1979" target="_blank" rel="noopener">#1979</a> <span class="tag a">未合并</span></td><td>B-Book 资金费对结算池记对手分录</td><td>两个 PR 都合并后才在范围内；用 FD1 复测。发布前确认三个结算池永续账户存在且为 active，否则对应市场每轮资金费全部失败 · <a href="https://github.com/layer-3/neodax/pull/1981" target="_blank" rel="noopener">#1981</a></td></tr>
 </tbody></table></div>
 <h2>迁移（21 个文件）</h2>
 <div class="tw"><table class="wrap"><thead><tr><th>服务</th><th>数量</th><th>需要注意的</th></tr></thead><tbody>
@@ -345,7 +345,6 @@ git diff --stat 860f8134..origin/master -- '**/migrations/**'</pre>
 <tr><td class="mono">portfolio_manager_perp.cross_margin.scoped_margin_calls</td><td>追保通知带结算资产</td><td>关</td><td>未设置</td><td>未设置</td></tr>
 <tr><td class="mono">portfolio_manager_perp.lock.pipelined_reservation</td><td>下单锁入队即放行</td><td>开（12-01）</td><td>未设置</td><td>未设置</td></tr>
 <tr><td class="mono">portfolio_manager_perp.liquidation.isolated_book_ioc</td><td>F34：逐仓强平先走订单簿</td><td>开（12-07）</td><td>未设置</td><td>未设置</td></tr>
-<tr><td class="mono">portfolio_manager_perp.funding.b_book_batch</td><td>F38：资金费批量命令。只有 #1978 按当前形式合并才会有；#1980 提议去掉它</td><td>—</td><td>—</td><td>—</td></tr>
 <tr><td class="mono">cage.binance_funding_profile_enabled / _execution_enabled</td><td>Binance 金库</td><td>未设置</td><td>未设置</td><td>未设置</td></tr>
 </tbody></table></div>
 <nav class="pager"><a href="#scope">&larr;<span class="no">01</span>结论与范围</a><a href="#lessons"><span class="no">03</span>教训与规则 &rarr;</a></nav>
@@ -369,7 +368,7 @@ git diff --stat 860f8134..origin/master -- '**/migrations/**'</pre>
 <div class="tw"><table class="wide wrap"><thead><tr><th>#</th><th>发生了什么</th><th>规则</th><th>落在哪一步</th></tr></thead><tbody>
 <tr><td class="mono">L7</td><td>F33：perp-trigger 的 <code>perp_markets</code> 漏了市场，止盈止损单能下进去，但永远不触发，也不报错。</td><td>这个列表必须包含环境里每一个可交易的永续市场。它只在启动时读取，改完要重启 perp-trigger。</td><td>6.1、8.4</td></tr>
 <tr><td class="mono">L8</td><td>F34：逐仓强平的新行为改变了用户拿回多少钱，需要产品确认。</td><td>改变用户资金结果的修复放在开关后面。开关在 prod 打开前要有产品的书面确认。</td><td>6.2</td></tr>
-<tr><td class="mono">L9</td><td>#1978：新的 Raft 命令，旧版本副本会当成空操作执行，状态悄悄分叉。</td><td>涉及 Raft 命令或快照格式的开关，必须所有副本升级完才能开。开过之后只能关开关，不能回滚二进制。</td><td>6.2、第 11 章</td></tr>
+<tr><td class="mono">L9</td><td>#1978（已关闭，由 #1979 + #1981 取代）：新的 Raft 命令，旧版本副本会当成空操作执行，状态悄悄分叉。</td><td>涉及 Raft 命令或快照格式的开关，必须所有副本升级完才能开。开过之后只能关开关，不能回滚二进制。</td><td>6.2、第 11 章</td></tr>
 <tr><td class="mono">L10</td><td>F28：UAT trading-api 内存上限 512Mi，三天被 OOM 杀了 60 次，每次接口中断 10 到 60 秒，测试结果随机失败。</td><td>发布前后记录每个 Pod 的重启次数。重启次数不为 0 先查原因，不要直接跑回归。</td><td>5.2、8.1</td></tr>
 <tr><td class="mono">L11</td><td>UAT 的若干配置和 staging / prod 不一样，UAT 上测过的路径不等于 staging 会走的路径。</td><td>第 4 章列出的每个差异，都要在 staging 上单独验证一次。</td><td>第 4 章、8.4</td></tr>
 </tbody></table></div>
@@ -545,12 +544,11 @@ comm -23 live.txt trigger.txt        <span class="c"># 预期：没有输出</sp
 <tr><td>4</td><td class="mono">cross_liquidation.settlement_asset_locks</td></tr>
 <tr><td>5</td><td class="mono">cross_margin.multi_settlement_asset</td></tr>
 <tr><td>—</td><td class="mono">cross_margin.scoped_margin_calls</td><td>不开</td><td>前端要先读 <code>MARGIN_CALL.settlement_asset</code></td><td>—</td></tr>
-<tr><td>—</td><td class="mono">funding.b_book_batch</td><td>不开（#1980 被接受的话就不存在了）</td><td>#1978 按批量形式合并；所有副本升级完</td><td>—</td></tr>
 <tr><td>—</td><td class="mono">cage.binance_funding_*</td><td>不开</td><td>不在本次范围</td><td>—</td></tr>
 </tbody></table></div>
 <div class="note stop">
   <h4>不要回头关的开关</h4>
-  <p>账户同时持有 USDT 和 XRP 全仓仓位期间，不要关 <code>settlement_asset_locks</code>，也不要把 PM Perp 回滚到 #1913 之前。<code>b_book_batch</code> 开过之后不能回滚二进制，只能关开关。</p>
+  <p>账户同时持有 USDT 和 XRP 全仓仓位期间，不要关 <code>settlement_asset_locks</code>，也不要把 PM Perp 回滚到 #1913 之前。</p>
 </div>
 <h2>6.3 配置 PR 合并后的确认</h2>
 <ol class="seq">
@@ -760,7 +758,6 @@ E2E_ENV=staging E2E_FUNDING=verify ./run.sh    <span class="c"># 再验证</span
 <tr><td>rollout 完成，开关都没开</td><td>用旧的 values 提交再跑一次 <code>deploy-staging.yml</code>：<code>-f values_sha=&lt;发布前的 staging 提交&gt;</code></td><td>迁移不会自动回滚。本次的迁移只加表、加可空列、加索引，旧版本能在新表结构上运行。<span class="tag a">TODO</span> 这一点要在 staging 上实际验证一次：发布后回退到 v3.8，跑冒烟，再升回来</td></tr>
 <tr><td>已开 <code>pipelined_reservation</code> 或 <code>isolated_book_ioc</code></td><td>把开关改回 false → 同步 Nacos → 重启 PM Perp</td><td>关掉后已发生的强平结果不会改变</td></tr>
 <tr><td>已开多结算资产的三个开关，且有账户同时持有 USDT 和 XRP 全仓仓位</td><td>不回退开关，不回退二进制。把 XRP 市场设成 <code>REDUCE_ONLY</code>，等仓位平完</td><td>见 #1913</td></tr>
-<tr><td>已开 <code>b_book_batch</code></td><td>只关开关</td><td>不能回滚到不认识新命令和新快照格式的二进制</td></tr>
 <tr><td>已做数据回填</td><td>F15、F06 不需要回退（只改状态和展示列）。F10 的补分录要用反向分录冲回</td><td>F10 执行前先存一份将要补的分录清单</td></tr>
 </tbody></table></div>
 <div class="note">
@@ -820,7 +817,7 @@ E2E_ENV=staging E2E_FUNDING=verify ./run.sh    <span class="c"># 再验证</span
 </tbody></table></div>
 <h2>待办汇总（本页所有 TODO）</h2>
 <div class="tw"><table class="wide wrap"><thead><tr><th>#</th><th>事项</th><th>谁来答</th></tr></thead><tbody>
-<tr><td>1</td><td>目标提交：等不等 #1978</td><td>你</td></tr>
+<tr><td>1</td><td>目标提交：等不等 #1979 + #1981</td><td>你</td></tr>
 <tr><td>2</td><td>staging 要不要上 XRP 永续；上的话是不是只上四个</td><td>你 / Yehor</td></tr>
 <tr><td>3</td><td><code>isolated_book_ioc</code> 在 staging 开不开</td><td>你</td></tr>
 <tr><td>4</td><td>release 版本号</td><td>DevOps / Yehor</td></tr>
