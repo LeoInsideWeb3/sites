@@ -742,8 +742,50 @@ E2E_ENV=staging E2E_FUNDING=verify ./run.sh    <span class="c"># 再验证</span
   <h1>XRP 报价永续（可选阶段）</h1>
   <p class="lede">完整步骤在 neodax 仓库的 <code>docs/runbooks/xrp-quoted-perps-launch.md</code>，UAT 已按它走完并留有执行记录。本章只写 staging 和 UAT 不一样的地方。是否在 staging 做这一阶段需要你决定。</p>
 </header>
+<div class="note">
+  <h4>执行步骤（2026-12-09 定：九个市场全上，和 UAT 一致）</h4>
+  <p>XRP 报价永续都是 B-Book，由 Finex 分片撮合，不经过做市商连接器，所以不受"A-Book 市场两边不能重叠"的限制。四个 PR 已备好，按下面的顺序走。步骤 2、3 是对 staging 主库的写操作，由有写权限的人执行；我的账号是只读的。</p>
+  <p><b>0. 恢复 mm-connector（和 XRP 无关，可先做）。</b>合并 <a href="https://github.com/layer-3/neodax-apps-value/pull/272">#272</a>，在 ArgoCD 同步 <code>staging-neodax-mm-connector</code>。验证：Pod 1/1 Running；staging 和 UAT 两边的 mm-connector 日志都没有 <code>extra_mm_fill</code>。</p>
+  <p><b>1. 打开 oracle，加行情腿。</b>合并 <a href="https://github.com/layer-3/neodax-apps-value/pull/273">#273</a> → 同步 <code>staging-nacos-config</code> → <code>K rollout restart deployment/neodax-quote</code>。验证 15 分钟：quote 日志没有 <code>SAFE_MODE</code>；<code>/perpetual/funding-rates/current</code> 里现有的 OPEN 市场价格在动；Nacos 里 staging 的 quote 配置确实是 <code>enabled: true</code>、<code>splitter_buffer: 64</code>。回退：把 <code>enabled</code> 改回 false，同步，重启 quote。</p>
+  <p><b>2. 插入 XRP 永续资产。</b>staging 的 <code>perps_assets</code> 里没有 XRP（2026-12-09 只读查过）。取值和 UAT 的那一行一致。</p>
+  <pre>-- 先查：预期 0 行（XRP 永续资产还不存在），现货 XRP 是 6 位小数
+SELECT symbol, decimals, is_active, is_stablecoin, settlement_state
+FROM portfolio_manager_perp.perps_assets WHERE symbol = 'XRP';
+SELECT symbol, decimals FROM portfolio_manager.spot_assets WHERE symbol = 'XRP';
+
+-- 插入。小数位取自现货 XRP，且只在它等于 6 时才插入；重复执行不会报错也不会改动
+BEGIN;
+INSERT INTO portfolio_manager_perp.perps_assets
+  (symbol, name, decimals, is_active, is_stablecoin, settlement_state, min_transfer_amount)
+SELECT 'XRP', 'XRP Ledger', s.decimals, true, false, 'transfer_only', 0
+FROM portfolio_manager.spot_assets s
+WHERE s.symbol = 'XRP' AND s.decimals = 6
+ON CONFLICT (symbol) DO NOTHING;
+-- 预期：INSERT 0 1
+COMMIT;</pre>
+  <p><b>3. 跑 seed。</b>seed 不随部署执行，每个环境由操作人跑一次。它把 XRP 从 <code>transfer_only</code> 切到 <code>enabled</code>，插入九个 INVISIBLE 市场和风险档位。</p>
+  <pre>cd &lt;neodax 仓库&gt; &amp;&amp; git fetch origin &amp;&amp; git checkout 6fbbb49c
+psql "host=stg-neodax-postgres.c7mq8omyw8jb.eu-west-1.rds.amazonaws.com port=5432 dbname=neodax user=&lt;有写权限的账号&gt;" \
+  -v ON_ERROR_STOP=1 --single-transaction \
+  -f portfolio_manager_perp/seeds/20261127140000_xrp_quoted_perps.sql
+# 预期输出：
+# UPDATE 1      XRP 从 transfer_only 变成 enabled
+# INSERT 0 9    九个市场
+# INSERT 0 90   风险档位，每个市场 10 档</pre>
+  <p>跑完检查：</p>
+  <pre>SELECT symbol, decimals, is_active, is_stablecoin, settlement_state
+FROM portfolio_manager_perp.perps_assets WHERE symbol = 'XRP';          -- 6, t, f, enabled
+SELECT symbol, status, execution_book, operational_state
+FROM portfolio_manager_perp.perps_markets WHERE quote_asset = 'XRP' ORDER BY symbol;  -- 9 行：active / B_BOOK / INVISIBLE
+SELECT symbol, count(*) FROM portfolio_manager_perp.perps_market_risk_tiers
+WHERE symbol LIKE '%XRP-PERP' GROUP BY 1 ORDER BY 1;                    -- 9 行，每行 10</pre>
+  <p><b>4. 合并 <a href="https://github.com/layer-3/neodax-apps-value/pull/274">#274</a>（Finex 分片）和 <a href="https://github.com/layer-3/neodax-apps-value/pull/275">#275</a>（上架九个市场）。</b>必须在步骤 3 之后：Finex 的 <code>configured_markets</code> 里有 PM 不认识的市场会启动即崩；trading-api 热加载市场列表，配置先于数据会把没有数据行的市场暴露出来。合并 #275 之前重新跑一次 <code>tools/xrp_perps_bootstrap_prices.sh</code>，价格偏离超过几个百分点就更新 PR 里的 <code>bootstrap_prices</code>。</p>
+  <p><b>5. 同步和重启。</b>ArgoCD 同步 <code>staging-nacos-config</code>、<code>staging-neodax-kafka-topic-provision</code>、<code>staging-neodax-finex-perp-1</code>、<code>staging-neodax-finex-perp-2</code>。然后依次重启，前一个 Ready 再做下一个：quote → ledger → PM Perp → perp-trigger。</p>
+  <p><b>6. 验证。</b><code>exchangeInfo</code> 列出九个市场，状态 INVISIBLE；<code>/perpetual/funding-rate/BTCXRP-PERP</code> 等九个都返回 200，<code>mark_price</code> 等于初始价格，<code>funding_rate</code> 有值；Finex 三个分片都是 1/1；PM Perp 有 <code>settlement pool guard started</code>；quote 没有 <code>SAFE_MODE</code>。</p>
+  <p><b>7. 之后。</b>市场保持 INVISIBLE，只有 trading-api 配置里 <code>market_maker_sessions</code> 列出的钱包能看到和交易。测试账户要加进这个列表。每个市场的第一笔成交必须落在初始价格的 0.9 到 1.1 倍之间，成交后删掉它的 <code>bootstrap_prices</code> 条目。对用户开放是单独的一步。</p>
+</div>
 <div class="note stop">
-  <h4>staging 不能原样照搬 UAT 的三个原因</h4>
+  <h4>staging 不能原样照搬 UAT 的三个原因（都已有解法，见上面的执行步骤）</h4>
   <p><b>1. mark price oracle 是关的。</b>staging 的 <code>mark_price_oracle.enabled: false</code>（11-10 因 SAFE_MODE 故障关闭，注释说重新打开还要去掉一个 Nacos 热覆盖）。XRP 永续的"内部成交价 mark"配置在这个模块下面。已在代码里确认：<code>quote/service.go</code> 只在 <code>mark_price_oracle.enabled</code> 为 true 时创建聚合器，关着的时候内部成交价 mark 不会生效。所以 staging 要上 XRP 永续，必须先把 oracle 重新打开，并解决当初关闭它的积压问题。<br>
   <b>2. 缺行情腿。</b>XRP 永续的资金费是两条 USDT 腿的差。staging 的 Binance 永续行情只有 BTC、BNB、DOGE、TAO、HYPE、XAU、AAVE、GOOGL，没有 ETH、SOL、SUI、LINK、1000PEPE，也没有 XRPUSDT（12-03 从 staging 下架，留在 UAT）。九个市场里只有 BTC、BNB、DOGE、TAO 四个的基础腿是现成的，而且所有市场都还要把 XRPUSDT 的行情输入加回来。<br>
   <b>3. Finex 永续分片 1、2 是 0 副本。</b>seed 之后才能启动，而且要先确认它们在 rollout 里的处理方式。</p>
@@ -842,6 +884,8 @@ E2E_ENV=staging E2E_FUNDING=verify ./run.sh    <span class="c"># 再验证</span
 <tr><td>2026-12-08</td><td>7.5 正式 rollout</td><td>Claude Code</td><td><code>deploy-staging.yml -f values_sha=a93fb195…</code>（run 48087793861）</td><td>14:58 UTC 开始。第 1 次在第 6 批失败：<code>staging-neodax-auth: health=Degraded</code>，属于读数瞬间的状态（L22）。<code>--failed</code> 重跑后 6 批全部 Synced + Healthy。业务 Pod 在 15:00 到 15:03 UTC 之间换成新镜像。</td></tr>
 <tr><td>2026-12-08</td><td>第 8 章部署后验证（8.1 到 8.3，部分）</td><td>Claude Code</td><td>kubectl、staging 数据库只读、公开接口、Kafka UI</td><td><b>8.1 通过：</b>23 个业务 Pod 都是 <code>release-v3.9-6fbbb49c</code>，就绪，0 次重启。<b>8.2 通过：</b>db-migrate 完成且无报错；PM Perp 迁移到 <code>20261127100000</code>，PM、cage、auth 的版本都等于发布提交里的最新迁移；没有 INVALID 索引；<code>perps_assets</code> 里 USDT 是 enabled，其余 9 个是 disabled；三个结算池账户仍是 active。<b>8.3：</b>永续 18 个、现货 6 个市场的集合和状态与基线一致；行情在动（见 L24）；PM Perp 三个节点就绪，leader 是 <code>perp-2</code>；trading-api 没有 <code>uncertain perp lock</code>；没有 panic。<b>日志里的两类报错（下一行有用 Loki 核对后的更正）：</b>(1) analytics、ledger、trading-api 报 <code>events.WSOLUSDT.*</code> topic 不存在，WSOLUSDT 是 3 月起就 disabled 的现货市场，但还在 staging 的 Nacos 列表里，UAT 也没有这些 topic；(2) PM Perp leader 每轮扫描报 <code>failed to get mark price: quote not found</code>，来自 7 个 7 月到 9 月留下的接管仓位（SUI、1000PEPE、SOL），这些市场在 staging 没有行情。两者都没能和发布前的日志对比（Grafana 未登录）。<b>未做：</b>结算池守卫启动日志和快照耗时（L23）、冒烟下单、Admin 菜单、8.4 的止盈止损和提现错误码。F38 资金费守恒等 16:00 UTC 结算。</td></tr>
 <tr><td>2026-12-08</td><td>8.3 补查（Loki，<code>namespace="staging"</code>）</td><td>Claude Code</td><td>Grafana Explore，Loki；每条查询都带 <code>namespace</code></td><td><b>结算池守卫：</b>三个节点在 15:01 到 15:03 UTC 各有一行 <code>settlement pool guard started</code>，<code>reduce_only_deficit</code> 为空。通过。<b>快照耗时：</b>发布后没有 <code>slow FSM snapshot</code>。通过。<b>WSOLUSDT topic 不存在：</b>发布前 30 分钟和发布后 30 分钟数量相当（analytics 约 1,020，ledger 约 4,100），确认是原有问题。<b>更正：<code>quote not found</code> 是发布后才出现的。</b>发布前 30 分钟 0 条，发布后 30 分钟 14,703 条，全部来自 PM Perp leader。涉及 5 个市场：ARB（OPEN，#261 起停了实时 mark，作为可控价格的测试市场）、UNI、SUI、SOL、1000PEPE（INVISIBLE）。发布前这 7 个接管仓位也在每轮失败，但报的是 <code>no counterparty accounts available for ADL</code>，当时 leader 手里还有这些市场的 mark（例如 SOL 64.44）；重启后 leader 没有了这些市场的 mark。UAT（同一版代码）对没有实时行情的市场同样报这个错（NVDA、TRX）。<b>影响：</b>持有这 5 个市场仓位的账户，未实现盈亏算不出来（<code>margin_manager.go:608</code>），查询最大可转出金额失败（<code>perpetuals_service.go:2752</code>）。<b>未确定：</b>这是新版本的行为变化，还是任何一次重启都会丢掉旧 mark。ARB 做测试前要先注入 mark。</td></tr>
+<tr><td>2026-12-08</td><td>8.4 资金费守恒（F38）</td><td>Claude Code</td><td>staging 数据库只读查询</td><td>16:00 UTC 这一轮在 16:00:01 结算。USDT：4 条分录，用户 −0.0820583662，系统 +0.0820583662，净额 0。通过。样本很小，staging 的 B-Book 持仓很少。</td></tr>
+<tr><td>2026-12-09</td><td>准备：恢复 mm-connector；staging 上 XRP 永续</td><td>Claude Code（按 Leo 的指示）</td><td>apps-value <a href="https://github.com/layer-3/neodax-apps-value/pull/272">#272</a>、<a href="https://github.com/layer-3/neodax-apps-value/pull/273">#273</a>、<a href="https://github.com/layer-3/neodax-apps-value/pull/274">#274</a>、<a href="https://github.com/layer-3/neodax-apps-value/pull/275">#275</a></td><td>只开了 PR，没有合并，staging 未改动。#272 把 mm-connector 改回 1 副本：staging 有 9 个 OPEN 的 A-Book 市场，连接器 12 月初为省成本停掉，#267 的"要等 staging 有自己的做市商 key"说法是错的。#273 到 #275 是 XRP 永续的三步配置，步骤、XRP 资产的 SQL 和 seed 命令写在第 10 章。查清了 oracle 11-10 被关的原因：<code>splitter_buffer</code> 是 1024，样本排队后全部过期；UAT 在 11-05 已改成 64，staging 没跟。</td></tr>
 <tr><td class="dim">—</td><td>5.1 冻结范围</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
 <tr><td class="dim">—</td><td>5.4 数据基线</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
 <tr><td class="dim">—</td><td>6.1 配置 PR（#267、#268，可选 #271）</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
