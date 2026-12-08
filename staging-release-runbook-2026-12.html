@@ -324,7 +324,7 @@ git diff --stat 860f8134..origin/master -- '**/migrations/**'</pre>
 <tr><td class="mono">F39</td><td>#1974</td><td>净空对冲仓的维持保证金取正值</td><td><b>部署前跑受影响账户查询</b>（第 5 章）；回归 S29N</td></tr>
 <tr><td class="mono">F37</td><td>#1975、#1976</td><td>困境平仓费封顶，封顶后的费用入国库</td><td>回归 S30</td></tr>
 <tr><td class="mono">F36</td><td>#1977</td><td>多市场全仓强平分录平衡</td><td>回归 J05</td></tr>
-<tr><td class="mono">F38</td><td><a href="https://github.com/layer-3/neodax/pull/1979" target="_blank" rel="noopener">#1979</a> <span class="tag keep">已合并</span></td><td>B-Book 资金费对结算池记对手分录</td><td>在范围内。UAT 复测等 2026-12-08 08:00 UTC 那一轮结算（FD1 加全所求和），结果出来后补在这里。发布前确认三个结算池永续账户存在且为 active，否则对应市场每轮资金费全部失败 · <a href="https://github.com/layer-3/neodax/pull/1981" target="_blank" rel="noopener">#1981</a></td></tr>
+<tr><td class="mono">F38</td><td><a href="https://github.com/layer-3/neodax/pull/1979" target="_blank" rel="noopener">#1979</a> <span class="tag keep">已合并</span></td><td>B-Book 资金费对结算池记对手分录</td><td>在范围内。<span class="tag keep">UAT 复测通过</span> 2026-12-08 08:00 UTC 这一轮：全所 XRP 资金费流水 834 条，用户 +3.6455、结算池 −3.6455，净额 0（之前三轮为 −1.357、+2.557、+1.390）；418 张凭证全部平衡；没有仓位被重复结算。staging 上线后用同样的查询核对第一轮结算。发布前确认三个结算池永续账户存在且为 active，否则对应市场每轮资金费全部失败 · <a href="https://github.com/layer-3/neodax/pull/1981" target="_blank" rel="noopener">#1981</a></td></tr>
 </tbody></table></div>
 <h2>迁移（21 个文件）</h2>
 <div class="tw"><table class="wrap"><thead><tr><th>服务</th><th>数量</th><th>需要注意的</th></tr></thead><tbody>
@@ -671,6 +671,14 @@ gh run view $RID -R layer-3/neodax --json jobs \
   <li><b>止盈止损真的会触发（F33，staging 是 mark_price 模式）。</b>在每个 OPEN 市场至少挑一个：开一个小仓位，挂一张贴近 mark 的止损单，等它触发并成交。只下单不等触发不算通过。</li>
   <li><b>F39 账户。</b>5.4 查出的账户，部署后看全仓强平数量和保险基金余额，前几轮扫描没有异常。</li>
   <li><b>提现错误码（F14 / F31）。</b>超额提现返回 4xx 而不是 500。staging 的 XRP 是主网，只测被拒绝的路径，不测真实出金。</li>
+  <li><b>资金费守恒（F38）。</b>发布后的第一轮资金费结算（每 8 小时：00:00、08:00、16:00 UTC）过后，在 staging 数据库（只读）执行下面的查询。预期：每种资产的 <code>net</code> 都是 0；有 B-Book 持仓的资产，<code>system</code> 不为空。UAT 修复后第一轮的结果是 users +3.6455、system −3.6455、net 0。<pre>select asset_symbol, count(*) as lines,
+  sum(amount_signed) filter (where app_session_id not like '00000000-0000-0000-0000-%') as users,
+  sum(amount_signed) filter (where app_session_id like '00000000-0000-0000-0000-%')     as system,
+  sum(amount_signed) as net
+from portfolio_manager_perp.perps_ledger_entries
+where balance_type = 'TOTAL' and posting_code like 'FUNDING%'
+  and created_at &gt;= '&lt;结算时间&gt;' and created_at &lt; '&lt;结算时间 + 30 分钟&gt;'
+group by 1;</pre>同时看这一轮 PM Perp 的日志里有没有 <code>funding payment failed</code>、<code>boundaries skipped</code>、<code>woke too late</code>，预期都没有。</li>
   <li><b>第 4 章差异表的每一行</b>都在 staging 上有一次对应的验证记录，写进第 13 章。</li>
 </ul>
 <div class="prbox"><h4>验证通过之后：按顺序合并开关 PR</h4><p>一次一个。每个合并后：同步 <code>staging-nacos-config</code> → 重启 PM Perp → 做 PR 说明里的验证，再合并下一个。#270 只有决定在 staging 演练 F34 才合并。</p><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/269" target="_blank" rel="noopener"><span class="n">apps-value#269</span><span class="t">[2/3] 打开 pipelined_reservation</span><span class="tag a">验证通过后</span><span class="go">打开 PR ↗</span></a><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/270" target="_blank" rel="noopener"><span class="n">apps-value#270</span><span class="t">[3/3] 打开 isolated_book_ioc（F34）</span><span class="tag a">验证通过后</span><span class="go">打开 PR ↗</span></a></div>
@@ -814,6 +822,7 @@ E2E_ENV=staging E2E_FUNDING=verify ./run.sh    <span class="c"># 再验证</span
 <div class="tw"><table class="wide wrap"><thead><tr><th>时间（UTC）</th><th>步骤</th><th>执行人</th><th>来源（提交 / PR / run）</th><th>结果</th></tr></thead><tbody>
 <tr><td>2026-12-07</td><td>摸底（只读）</td><td>Claude Code</td><td>kubectl、apps-value 三个分支、staging 公开接口</td><td>staging 为 <code>release-v3.8-860f8134</code>，落后 master 101 个提交；永续 18 个市场（8 OPEN / 9 INVISIBLE / 1 FROZEN）；mm-connector 无 Pod；Finex 永续只有 perp-3</td></tr>
 <tr><td>2026-12-08</td><td>目标提交确定，UAT 回归</td><td>Claude Code</td><td>e2e 全量（RG6），只读查询</td><td>#1979、#1981 已合并，UAT 为 <code>master-6fbbb49c</code>。RG6：98 通过、3 失败（G1、RF1 已知；S37 偶发，重跑通过）。发现 UAT 缺 <code>portfolio_manager.spot_2.dlq</code>（L21）。F38 复测等 08:00 UTC 结算。</td></tr>
+<tr><td>2026-12-08</td><td>F38 复测</td><td>Claude Code</td><td>FD1（开仓、校验、平仓），只读查询</td><td>08:00 UTC 这一轮全所资金费净额为 0，结算池有 417 条对手分录，418 张凭证全部平衡，无重复结算。测试仓位已平。结算池会因资金费变负：UAT 上两个池的 XRP 余额已为负。</td></tr>
 <tr><td class="dim">—</td><td>5.1 冻结范围</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
 <tr><td class="dim">—</td><td>5.4 数据基线</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
 <tr><td class="dim">—</td><td>6.1 配置 PR（#267、#268，可选 #271）</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
