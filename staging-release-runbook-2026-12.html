@@ -578,7 +578,7 @@ comm -23 live.txt trigger.txt        <span class="c"># 预期：没有输出</sp
 </header>
 <h2>7.1 推 release 分支</h2>
 <pre>git push origin &lt;SHA&gt;:refs/heads/release/vX.Y</pre>
-<p>现有最新的是 <code>release/v3.8</code>。<span class="tag a">TODO</span> 版本号请 DevOps / Yehor 定（建议 <code>v3.9</code>）。推的是确切提交，所以要带的 PR 必须已经全部在 master 上。</p>
+<p>现有最新的是 <code>release/v3.8</code>。<span class="tag keep">已执行</span> 2026-12-08 09:14 UTC 已推 <code>release/v3.9</code>，指向 <code>6fbbb49c</code>，触发的构建是 <a href="https://github.com/layer-3/neodax/actions/runs/48027348329" target="_blank" rel="noopener">48027348329</a>。本次发布里 <code>vX.Y</code> 就是 <code>v3.9</code>。推的是确切提交，所以要带的 PR 必须已经全部在 master 上。</p>
 <h2>7.2 等镜像构建，取镜像号</h2>
 <pre>RID=$(gh run list -R layer-3/neodax --branch release/vX.Y --limit 1 --json databaseId --jq '.[0].databaseId')
 gh run watch $RID -R layer-3/neodax --exit-status --interval 45
@@ -823,6 +823,7 @@ E2E_ENV=staging E2E_FUNDING=verify ./run.sh    <span class="c"># 再验证</span
 <tr><td>2026-12-07</td><td>摸底（只读）</td><td>Claude Code</td><td>kubectl、apps-value 三个分支、staging 公开接口</td><td>staging 为 <code>release-v3.8-860f8134</code>，落后 master 101 个提交；永续 18 个市场（8 OPEN / 9 INVISIBLE / 1 FROZEN）；mm-connector 无 Pod；Finex 永续只有 perp-3</td></tr>
 <tr><td>2026-12-08</td><td>目标提交确定，UAT 回归</td><td>Claude Code</td><td>e2e 全量（RG6），只读查询</td><td>#1979、#1981 已合并，UAT 为 <code>master-6fbbb49c</code>。RG6：98 通过、3 失败（G1、RF1 已知；S37 偶发，重跑通过）。发现 UAT 缺 <code>portfolio_manager.spot_2.dlq</code>（L21）。F38 复测等 08:00 UTC 结算。</td></tr>
 <tr><td>2026-12-08</td><td>F38 复测</td><td>Claude Code</td><td>FD1（开仓、校验、平仓），只读查询</td><td>08:00 UTC 这一轮全所资金费净额为 0，结算池有 417 条对手分录，418 张凭证全部平衡，无重复结算。测试仓位已平。结算池会因资金费变负：UAT 上两个池的 XRP 余额已为负。</td></tr>
+<tr><td>2026-12-08</td><td>7.1 推 release 分支</td><td>Claude Code（按你的指示）</td><td><code>git push origin 6fbbb49c…:refs/heads/release/v3.9</code></td><td>09:14 UTC 分支已建，指向 <code>6fbbb49c</code>；CICD 构建 <a href="https://github.com/layer-3/neodax/actions/runs/48027348329" target="_blank" rel="noopener">48027348329</a> 已触发。<!--BUILD-ZH--></td></tr>
 <tr><td class="dim">—</td><td>5.1 冻结范围</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
 <tr><td class="dim">—</td><td>5.4 数据基线</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
 <tr><td class="dim">—</td><td>6.1 配置 PR（#267、#268，可选 #271）</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
@@ -836,7 +837,7 @@ E2E_ENV=staging E2E_FUNDING=verify ./run.sh    <span class="c"># 再验证</span
 <tr><td>1</td><td><span class="tag keep">已定</span> 目标提交 <code>6fbbb49c</code>（#1979 + #1981 已合并）</td><td>你</td></tr>
 <tr><td>2</td><td>staging 要不要上 XRP 永续；上的话是不是只上四个</td><td>你 / Yehor</td></tr>
 <tr><td>3</td><td><code>isolated_book_ioc</code> 在 staging 开不开</td><td>你</td></tr>
-<tr><td>4</td><td>release 版本号</td><td>DevOps / Yehor</td></tr>
+<tr><td>4</td><td><span class="tag keep">已定</span> release 版本号：<code>v3.9</code></td><td>你</td></tr>
 <tr><td>5</td><td>确认 staging 的 mm-connector 要保持停止（<a href="https://github.com/layer-3/neodax-apps-value/pull/267" target="_blank" rel="noopener">apps-value#267</a>）；rollout 的应用分批登记在 <code>neodax-infra-value</code>，我没有权限看，请确认 staging 的 0 副本应用不会卡住 rollout</td><td>DevOps</td></tr>
 <tr><td>6</td><td>staging 主库是 RDS 还是集群内；Nacos 应用的确切名称</td><td>DevOps</td></tr>
 <tr><td>7</td><td>staging 的 mark price oracle 能否重新打开（上 XRP 永续的前提；代码已确认关着时内部成交价 mark 不生效）</td><td>DevOps / 开发</td></tr>

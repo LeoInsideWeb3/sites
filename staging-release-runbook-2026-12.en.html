@@ -578,7 +578,7 @@ comm -23 live.txt trigger.txt        <span class="c"># expected: no output</span
 </header>
 <h2>7.1 Push the release branch</h2>
 <pre>git push origin &lt;SHA&gt;:refs/heads/release/vX.Y</pre>
-<p>The newest existing branch is <code>release/v3.8</code>. <span class="tag a">TODO</span> DevOps / Yehor to set the version (suggested <code>v3.9</code>). The push is an exact commit, so every PR to ship must already be on master.</p>
+<p>The newest existing branch is <code>release/v3.8</code>. <span class="tag keep">done</span> <code>release/v3.9</code> was pushed at 2026-12-08 09:14 UTC, pointing at <code>6fbbb49c</code>; the build it triggered is <a href="https://github.com/layer-3/neodax/actions/runs/48027348329" target="_blank" rel="noopener">48027348329</a>. In this release <code>vX.Y</code> is <code>v3.9</code>. The push is an exact commit, so every PR to ship must already be on master.</p>
 <h2>7.2 Wait for the image build and read the tag</h2>
 <pre>RID=$(gh run list -R layer-3/neodax --branch release/vX.Y --limit 1 --json databaseId --jq '.[0].databaseId')
 gh run watch $RID -R layer-3/neodax --exit-status --interval 45
@@ -823,6 +823,7 @@ E2E_ENV=staging E2E_FUNDING=verify ./run.sh    <span class="c"># then verify</sp
 <tr><td>2026-12-07</td><td>Survey (read-only)</td><td>Claude Code</td><td>kubectl, the three apps-value branches, staging public API</td><td>Staging runs <code>release-v3.8-860f8134</code>, 101 commits behind master; 18 perps (8 OPEN / 9 INVISIBLE / 1 FROZEN); mm-connector has no pod; only Finex perp-3 runs</td></tr>
 <tr><td>2026-12-08</td><td>Target commit fixed, UAT regression</td><td>Claude Code</td><td>full e2e (RG6), read-only queries</td><td>#1979 and #1981 merged; UAT runs <code>master-6fbbb49c</code>. RG6: 98 passed, 3 failed (G1 and RF1 known; S37 one-off, passed on rerun). Found that UAT lacks <code>portfolio_manager.spot_2.dlq</code> (L21). The F38 retest waits for the 08:00 UTC settlement.</td></tr>
 <tr><td>2026-12-08</td><td>F38 retest</td><td>Claude Code</td><td>FD1 (open, verify, close), read-only queries</td><td>The 08:00 UTC round nets to 0 across the exchange; the settlement pools hold 417 counter-lines; all 418 journals balance; no duplicate settlement. The test positions are closed. A settlement pool can go negative from funding: two pools already hold a negative XRP balance on UAT.</td></tr>
+<tr><td>2026-12-08</td><td>7.1 Push the release branch</td><td>Claude Code (on Leo's instruction)</td><td><code>git push origin 6fbbb49c…:refs/heads/release/v3.9</code></td><td>The branch was created at 09:14 UTC, pointing at <code>6fbbb49c</code>; CICD build <a href="https://github.com/layer-3/neodax/actions/runs/48027348329" target="_blank" rel="noopener">48027348329</a> started.<!--BUILD-EN--></td></tr>
 <tr><td class="dim">—</td><td>5.1 Freeze the scope</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
 <tr><td class="dim">—</td><td>5.4 Data baselines</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
 <tr><td class="dim">—</td><td>6.1 Config PRs (#267, #268, optional #271)</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
@@ -836,7 +837,7 @@ E2E_ENV=staging E2E_FUNDING=verify ./run.sh    <span class="c"># then verify</sp
 <tr><td>1</td><td><span class="tag keep">decided</span> Target commit <code>6fbbb49c</code> (#1979 + #1981 merged)</td><td>Leo</td></tr>
 <tr><td>2</td><td>Whether staging lists XRP perps, and whether only four</td><td>Leo / Yehor</td></tr>
 <tr><td>3</td><td>Whether <code>isolated_book_ioc</code> is on in staging</td><td>Leo</td></tr>
-<tr><td>4</td><td>Release version number</td><td>DevOps / Yehor</td></tr>
+<tr><td>4</td><td><span class="tag keep">decided</span> Release version number: <code>v3.9</code></td><td>Leo</td></tr>
 <tr><td>5</td><td>Confirm the staging mm-connector stays stopped (<a href="https://github.com/layer-3/neodax-apps-value/pull/267" target="_blank" rel="noopener">apps-value#267</a>); the rollout batches are registered in <code>neodax-infra-value</code>, which I cannot read, so please confirm that staging's 0-replica apps do not stall the rollout</td><td>DevOps</td></tr>
 <tr><td>6</td><td>Whether the staging main database is RDS or in-cluster; the exact name of the Nacos app</td><td>DevOps</td></tr>
 <tr><td>7</td><td>Whether staging's mark price oracle can be re-enabled (precondition for XRP perps; confirmed in code that the internal last-price mark does nothing while it is off)</td><td>DevOps / developers</td></tr>
