@@ -205,7 +205,7 @@ a.prc .tag{white-space:nowrap}
 <aside class="rail">
   <div class="kicker">NeoDAX · staging · release v3.8 → master</div>
   <div class="doc">Staging Full-Release<br>Runbook</div>
-  <p class="sub">2026-12 · 101 commits · full rehearsal before prod</p>
+  <p class="sub">2026-12 · 103 commits · full rehearsal before prod</p>
   <nav id="tabs">
     <a href="#scope"><span class="no">01</span>Summary and scope</a>
     <a href="#content"><span class="no">02</span>What this release carries</a>
@@ -241,11 +241,11 @@ a.prc .tag{white-space:nowrap}
 <header>
   <p class="eyebrow">Staging rehearsal · prod follows the same page</p>
   <h1>Staging Full-Release Runbook</h1>
-  <p class="lede">Staging runs <code>release-v3.8-860f8134</code> (2026-11-18). The target is master at <code>45048a81</code> or later: <strong>101 commits, 21 migration files and 9 new flags</strong>. This is a full release, not only the e2e fixes. This page turns every problem we hit on UAT in three weeks into a step with a command and an expected result. Once staging is done, prod follows the same steps with the differences in chapter 12.</p>
+  <p class="lede">Staging runs <code>release-v3.8-860f8134</code> (2026-11-18). The target is master at <code>6fbbb49c</code> (2026-12-08, includes both F38 PRs): <strong>103 commits, 21 migration files and 9 new flags</strong>. This is a full release, not only the e2e fixes. This page turns every problem we hit on UAT in three weeks into a step with a command and an expected result. Once staging is done, prod follows the same steps with the differences in chapter 12.</p>
 </header>
 <div class="note stop">
   <h4>Four decisions needed before starting</h4>
-  <p><b>1. Target commit.</b> Recommended: cut the release after #1979 and #1981 (F38, funding not conserved; merge both together) merge. Otherwise use <code>45048a81</code> and leave F38 for the next release.<br>
+  <p><b>1. Target commit.</b> <span class="tag keep">decided</span> #1979 and #1981 (F38, funding not conserved) merged on 2026-12-08. The target commit is <code>6fbbb49c</code>, and UAT already runs it.<br>
   <b>2. Whether staging lists the XRP-quoted perps.</b> The code ships either way; listing markets is a separate phase (chapter 10). Staging has no USDT leg feeds for ETH, SOL, SUI, LINK and 1000PEPE, and its mark price oracle is off, so the nine markets cannot be copied as they are.<br>
   <b>3. Whether <code>isolated_book_ioc</code> (F34) is on in staging.</b> It is on in UAT. Prod waits for product to confirm the rule "leftover margin goes back to the user, no taker fee".<br>
   <b>4. Who executes writes.</b> Workflow runs, apps-value merges, ArgoCD syncs and backfill SQL are executed by people. The AI only does read-only checks and comparisons.</p>
@@ -290,7 +290,7 @@ a.prc .tag{white-space:nowrap}
   <p class="lede">The range is <code>git log 860f8134..origin/master</code>. The groups below are sorted by whether the release needs an extra action. Commits that need none are not listed one by one.</p>
 </header>
 <pre>cd &lt;neodax repo&gt; &amp;&amp; git fetch origin master
-git rev-list --count 860f8134..origin/master        <span class="c"># 2026-12-07: 101</span>
+git rev-list --count 860f8134..origin/master        <span class="c"># 2026-12-08: 103</span>
 git log --format='%h %ad %s' --date=short 860f8134..origin/master
 git diff --stat 860f8134..origin/master -- '**/migrations/**'</pre>
 <h2>Feature groups</h2>
@@ -324,7 +324,7 @@ git diff --stat 860f8134..origin/master -- '**/migrations/**'</pre>
 <tr><td class="mono">F39</td><td>#1974</td><td>Positive maintenance margin for a net-short hedge pair</td><td><b>Run the affected-accounts query before the deploy</b> (chapter 5); regression S29N</td></tr>
 <tr><td class="mono">F37</td><td>#1975, #1976</td><td>Distressed closing fee is capped; the capped fee goes to the treasury</td><td>Regression S30</td></tr>
 <tr><td class="mono">F36</td><td>#1977</td><td>Multi-market cross liquidation journals balance</td><td>Regression J05</td></tr>
-<tr><td class="mono">F38</td><td><a href="https://github.com/layer-3/neodax/pull/1979" target="_blank" rel="noopener">#1979</a> <span class="tag a">not merged</span></td><td>B-Book funding posts the opposite leg to the settlement pool</td><td>In scope only after both PRs merge; retest with FD1. Before the release, confirm the three settlement pool perp accounts exist and are active, otherwise every funding payment of their markets fails each round · <a href="https://github.com/layer-3/neodax/pull/1981" target="_blank" rel="noopener">#1981</a></td></tr>
+<tr><td class="mono">F38</td><td><a href="https://github.com/layer-3/neodax/pull/1979" target="_blank" rel="noopener">#1979</a> <span class="tag keep">merged</span></td><td>B-Book funding posts the opposite leg to the settlement pool</td><td>In scope. The UAT retest waits for the 2026-12-08 08:00 UTC settlement (FD1 plus the exchange-wide sum); the result will be added here. Before the release, confirm the three settlement pool perp accounts exist and are active, otherwise every funding payment of their markets fails each round · <a href="https://github.com/layer-3/neodax/pull/1981" target="_blank" rel="noopener">#1981</a></td></tr>
 </tbody></table></div>
 <h2>Migrations (21 files)</h2>
 <div class="tw"><table class="wrap"><thead><tr><th>Service</th><th>Count</th><th>Worth noting</th></tr></thead><tbody>
@@ -386,6 +386,7 @@ git diff --stat 860f8134..origin/master -- '**/migrations/**'</pre>
 <tr><td class="mono">L18</td><td>On price-controlled markets quote republishes the mark every 3 seconds from the last trade price, which overrides a mark injected by a test. S30 failed about one run in four.</td><td>A case that needs an exact mark first prints a trade at that price. When a test fails now and then, check the test first.</td><td>8.5</td></tr>
 <tr><td class="mono">L19</td><td>PM pod logs reach back only a few minutes. By the time a failure is investigated they are gone.</td><td>While running liquidation and funding cases, keep <code>kubectl logs -f</code> writing to a file.</td><td>8.5</td></tr>
 <tr><td class="mono">L20</td><td>The environment is shared and other people trade on the same markets. The faucet is a test aid, not a source of truth.</td><td>Expected values are computed only from a replay of our own accounts' fills. Global checks look at journal balance and postings, not at changes in system account balances.</td><td>8.5</td></tr>
+<tr><td class="mono">L21</td><td>A message that fails processing should go to a dead-letter topic, but <code>portfolio_manager.spot_2.dlq</code> does not exist on UAT, so the message was dropped and one test deposit was lost. The trigger: the faucet deposit event carries no owner, and the deposit reached the spot PM before the account did.</td><td>Before a release, confirm the dead-letter topic of every consumer group exists. On the test side, wait until the spot account is visible after login before depositing (done in e2e).</td><td>5.3</td></tr>
 </tbody></table></div>
 <nav class="pager"><a href="#content">&larr;<span class="no">02</span>What this release carries</a><a href="#env"><span class="no">04</span>Environment differences &rarr;</a></nav>
 </article>
@@ -456,7 +457,7 @@ grep -n 'argocd-rollout@' .github/workflows/_deploy.yml        <span class="c">#
 <ul class="gate">
   <li><span class="tag stop">STOP</span>Master CI for the target commit is not fully green.</li>
   <li><span class="tag stop">STOP</span>The target commit has not had one full e2e regression on UAT.</li>
-  <li><span class="tag keep">PASS</span>Record the target commit <code>&lt;SHA&gt;</code> and the id and result of its UAT regression. <code>45048a81</code> is RG5: 106 passed, 4 failed (RF1, RF2 and G1 are known; S30 was a test problem, since fixed).</li>
+  <li><span class="tag keep">PASS</span>Record the target commit <code>&lt;SHA&gt;</code> and the id and result of its UAT regression. <code>6fbbb49c</code> is RG6 (2026-12-08): 98 passed, 3 failed, 3 skipped. The three failures: G1 (F07 backlog, same count and amounts as the previous run), RF1 (F29, open) and S37 (a one-off <code>challenge_expired</code> at login, passed on rerun). The previous candidate <code>45048a81</code> was RG5: 106 passed, 4 failed.</li>
 </ul>
 <h2>5.2 Record baselines</h2>
 <pre>K get pods -o custom-columns='NAME:.metadata.name,READY:.status.containerStatuses[0].ready,RESTARTS:.status.containerStatuses[0].restartCount,START:.status.startTime,IMAGE:.spec.containers[0].image' \
@@ -470,6 +471,11 @@ curl -s https://api.staging.yellow.pro.neodax.app/spot/exchangeInfo      &gt; ba
   <li>No staging app in ArgoCD has an operation in flight, in particular <code>staging-neodax-db-migrate</code>.</li>
   <li>All three PM Perp nodes are Ready; note which one is the leader (<code>marketctl --perp-pm-addr &lt;addr&gt; pm-status</code>).</li>
   <li>The A-Book market set does not overlap with UAT: compare <code>exchangeInfo</code> of both environments; no symbol is <code>OPEN</code> on both.</li>
+  <li>The three settlement pool perp accounts exist and are <code>active</code>. Since F38 they are the counterparty of B-Book funding; if one is missing, every funding payment of its markets fails each round. Run on the staging database (read-only); expect 3 rows, all with <code>state</code> = <code>active</code>:<pre>select app_session_id, state from portfolio_manager_perp.perps_accounts
+ where app_session_id in ('00000000-0000-0000-0000-000000000002',
+                          '00000000-0000-0000-0000-000000000004',
+                          '00000000-0000-0000-0000-000000000005');</pre></li>
+  <li>The dead-letter topic of each service exists. The name is <code>&lt;service&gt;.&lt;component&gt;.dlq</code>, for example <code>portfolio_manager.spot_2.dlq</code>. On UAT this topic does not exist, so a deposit message that failed processing could not be parked and was dropped (seen on 2026-12-08, see L21). <span class="tag a">TODO</span> DevOps to list the <code>*.dlq</code> topics on staging and prod and check them against every consumer group.</li>
   <li>The market maker and QA know the release window.</li>
 </ul>
 <div class="prbox"><h4>PR for this item</h4><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/267" target="_blank" rel="noopener"><span class="n">apps-value#267</span><span class="t">Keep mm-connector at 0 replicas</span><span class="tag stop">before release</span><span class="go">open PR ↗</span></a></div>
@@ -807,6 +813,7 @@ E2E_ENV=staging E2E_FUNDING=verify ./run.sh    <span class="c"># then verify</sp
 </header>
 <div class="tw"><table class="wide wrap"><thead><tr><th>Time (UTC)</th><th>Step</th><th>Executed by</th><th>Source (commit / PR / run)</th><th>Result</th></tr></thead><tbody>
 <tr><td>2026-12-07</td><td>Survey (read-only)</td><td>Claude Code</td><td>kubectl, the three apps-value branches, staging public API</td><td>Staging runs <code>release-v3.8-860f8134</code>, 101 commits behind master; 18 perps (8 OPEN / 9 INVISIBLE / 1 FROZEN); mm-connector has no pod; only Finex perp-3 runs</td></tr>
+<tr><td>2026-12-08</td><td>Target commit fixed, UAT regression</td><td>Claude Code</td><td>full e2e (RG6), read-only queries</td><td>#1979 and #1981 merged; UAT runs <code>master-6fbbb49c</code>. RG6: 98 passed, 3 failed (G1 and RF1 known; S37 one-off, passed on rerun). Found that UAT lacks <code>portfolio_manager.spot_2.dlq</code> (L21). The F38 retest waits for the 08:00 UTC settlement.</td></tr>
 <tr><td class="dim">—</td><td>5.1 Freeze the scope</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
 <tr><td class="dim">—</td><td>5.4 Data baselines</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
 <tr><td class="dim">—</td><td>6.1 Config PRs (#267, #268, optional #271)</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
@@ -817,7 +824,7 @@ E2E_ENV=staging E2E_FUNDING=verify ./run.sh    <span class="c"># then verify</sp
 </tbody></table></div>
 <h2>Open items (every TODO on this page)</h2>
 <div class="tw"><table class="wide wrap"><thead><tr><th>#</th><th>Item</th><th>Who answers</th></tr></thead><tbody>
-<tr><td>1</td><td>Target commit: wait for #1979 + #1981 or not</td><td>Leo</td></tr>
+<tr><td>1</td><td><span class="tag keep">decided</span> Target commit <code>6fbbb49c</code> (#1979 + #1981 merged)</td><td>Leo</td></tr>
 <tr><td>2</td><td>Whether staging lists XRP perps, and whether only four</td><td>Leo / Yehor</td></tr>
 <tr><td>3</td><td>Whether <code>isolated_book_ioc</code> is on in staging</td><td>Leo</td></tr>
 <tr><td>4</td><td>Release version number</td><td>DevOps / Yehor</td></tr>

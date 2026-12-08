@@ -205,7 +205,7 @@ a.prc .tag{white-space:nowrap}
 <aside class="rail">
   <div class="kicker">NeoDAX · staging · release v3.8 → master</div>
   <div class="doc">Staging 整版发布<br>Runbook</div>
-  <p class="sub">2026-12 · 101 个提交 · 上 prod 前的完整演练</p>
+  <p class="sub">2026-12 · 103 个提交 · 上 prod 前的完整演练</p>
   <nav id="tabs">
     <a href="#scope"><span class="no">01</span>结论与范围</a>
     <a href="#content"><span class="no">02</span>这一版带了什么</a>
@@ -241,11 +241,11 @@ a.prc .tag{white-space:nowrap}
 <header>
   <p class="eyebrow">Staging 演练 · 之后照此上 prod</p>
   <h1>Staging 整版发布 Runbook</h1>
-  <p class="lede">staging 现在跑 <code>release-v3.8-860f8134</code>（2026-11-18），目标是 master <code>45048a81</code> 或更新的提交，<strong>相差 101 个提交、21 个迁移文件、9 个新开关</strong>。这不是只发 e2e 修复，而是一次整版发布。本页把 UAT 上三周踩过的每个坑写成带命令和预期结果的步骤，staging 走通后，prod 按第 12 章的差异表照做。</p>
+  <p class="lede">staging 现在跑 <code>release-v3.8-860f8134</code>（2026-11-18），目标是 master <code>6fbbb49c</code>（2026-12-08，含 F38 的两个 PR），<strong>相差 103 个提交、21 个迁移文件、9 个新开关</strong>。这不是只发 e2e 修复，而是一次整版发布。本页把 UAT 上三周踩过的每个坑写成带命令和预期结果的步骤，staging 走通后，prod 按第 12 章的差异表照做。</p>
 </header>
 <div class="note stop">
   <h4>开始前必须先定的 4 件事</h4>
-  <p><b>1. 目标提交。</b>建议等 #1979 和 #1981（F38 资金费不守恒，两个一起合）合并后再切版本；不等的话用 <code>45048a81</code>，F38 留到下一版。<br>
+  <p><b>1. 目标提交。</b><span class="tag keep">已定</span> #1979 和 #1981（F38 资金费不守恒）已于 2026-12-08 合并，目标提交是 <code>6fbbb49c</code>，UAT 已在跑这个版本。<br>
   <b>2. staging 要不要上 XRP 报价永续。</b>代码一定会带上，但市场是否上架是单独的步骤（第 10 章）。staging 缺 ETH、SOL、SUI、LINK、1000PEPE 的 USDT 行情腿，且 mark price oracle 是关闭的，九个市场不能原样照搬。<br>
   <b>3. <code>isolated_book_ioc</code>（F34）在 staging 开不开。</b>UAT 已开；prod 要等产品确认"剩余保证金退回用户、不收 taker 费"的规则。<br>
   <b>4. 谁执行写操作。</b>workflow 触发、apps-value 合并、ArgoCD sync、SQL 回填，都由人执行；AI 只做只读检查和核对。</p>
@@ -290,7 +290,7 @@ a.prc .tag{white-space:nowrap}
   <p class="lede">范围是 <code>git log 860f8134..origin/master</code>。下面按"上线时要不要做额外动作"分组，没有额外动作的提交不逐条列。</p>
 </header>
 <pre>cd &lt;neodax repo&gt; &amp;&amp; git fetch origin master
-git rev-list --count 860f8134..origin/master        <span class="c"># 2026-12-07: 101</span>
+git rev-list --count 860f8134..origin/master        <span class="c"># 2026-12-08: 103</span>
 git log --format='%h %ad %s' --date=short 860f8134..origin/master
 git diff --stat 860f8134..origin/master -- '**/migrations/**'</pre>
 <h2>功能分组</h2>
@@ -324,7 +324,7 @@ git diff --stat 860f8134..origin/master -- '**/migrations/**'</pre>
 <tr><td class="mono">F39</td><td>#1974</td><td>净空对冲仓的维持保证金取正值</td><td><b>部署前跑受影响账户查询</b>（第 5 章）；回归 S29N</td></tr>
 <tr><td class="mono">F37</td><td>#1975、#1976</td><td>困境平仓费封顶，封顶后的费用入国库</td><td>回归 S30</td></tr>
 <tr><td class="mono">F36</td><td>#1977</td><td>多市场全仓强平分录平衡</td><td>回归 J05</td></tr>
-<tr><td class="mono">F38</td><td><a href="https://github.com/layer-3/neodax/pull/1979" target="_blank" rel="noopener">#1979</a> <span class="tag a">未合并</span></td><td>B-Book 资金费对结算池记对手分录</td><td>两个 PR 都合并后才在范围内；用 FD1 复测。发布前确认三个结算池永续账户存在且为 active，否则对应市场每轮资金费全部失败 · <a href="https://github.com/layer-3/neodax/pull/1981" target="_blank" rel="noopener">#1981</a></td></tr>
+<tr><td class="mono">F38</td><td><a href="https://github.com/layer-3/neodax/pull/1979" target="_blank" rel="noopener">#1979</a> <span class="tag keep">已合并</span></td><td>B-Book 资金费对结算池记对手分录</td><td>在范围内。UAT 复测等 2026-12-08 08:00 UTC 那一轮结算（FD1 加全所求和），结果出来后补在这里。发布前确认三个结算池永续账户存在且为 active，否则对应市场每轮资金费全部失败 · <a href="https://github.com/layer-3/neodax/pull/1981" target="_blank" rel="noopener">#1981</a></td></tr>
 </tbody></table></div>
 <h2>迁移（21 个文件）</h2>
 <div class="tw"><table class="wrap"><thead><tr><th>服务</th><th>数量</th><th>需要注意的</th></tr></thead><tbody>
@@ -386,6 +386,7 @@ git diff --stat 860f8134..origin/master -- '**/migrations/**'</pre>
 <tr><td class="mono">L18</td><td>在可控价格的市场上，quote 每 3 秒用最近成交价重发 mark，会覆盖测试注入的价格，S30 大约每 4 次失败 1 次。</td><td>需要精确 mark 的用例，先在那个价格打一笔成交。测试偶发失败先查测试本身。</td><td>8.5</td></tr>
 <tr><td class="mono">L19</td><td>PM 的 Pod 日志只保留几分钟，失败后再去查已经没有了。</td><td>跑强平、资金费这类用例时，同时开 <code>kubectl logs -f</code> 存到文件。</td><td>8.5</td></tr>
 <tr><td class="mono">L20</td><td>环境是共享的，别人也在同一个市场交易；faucet 只是测试工具，不是事实来源。</td><td>期望值只按自己账户的成交回放计算。全局检查只看分录平衡和流水，不看系统账户余额的变化量。</td><td>8.5</td></tr>
+<tr><td class="mono">L21</td><td>消息处理失败后要进死信队列，但 UAT 上 <code>portfolio_manager.spot_2.dlq</code> 不存在，消息被丢弃，一笔测试充值就这样没了。触发条件是 faucet 的充值事件不带 owner，充值比开户先到现货 PM。</td><td>发布前确认每个消费组的死信 topic 存在。测试侧：登录后等现货账户可见再充值（e2e 已改）。</td><td>5.3</td></tr>
 </tbody></table></div>
 <nav class="pager"><a href="#content">&larr;<span class="no">02</span>这一版带了什么</a><a href="#env"><span class="no">04</span>环境差异 &rarr;</a></nav>
 </article>
@@ -456,7 +457,7 @@ grep -n 'argocd-rollout@' .github/workflows/_deploy.yml        <span class="c">#
 <ul class="gate">
   <li><span class="tag stop">STOP</span>目标提交的 master CI 不是全绿。</li>
   <li><span class="tag stop">STOP</span>目标提交没有在 UAT 上跑过一次完整的 e2e 回归。</li>
-  <li><span class="tag keep">PASS</span>记下目标提交 <code>&lt;SHA&gt;</code>、它在 UAT 上对应的回归编号和结果。<code>45048a81</code> 对应 RG5：106 通过、4 失败（RF1、RF2、G1 为已知，S30 为测试问题，已修）。</li>
+  <li><span class="tag keep">PASS</span>记下目标提交 <code>&lt;SHA&gt;</code>、它在 UAT 上对应的回归编号和结果。<code>6fbbb49c</code> 对应 RG6（2026-12-08）：98 通过、3 失败、3 跳过。失败的三个：G1（F07 存量，数量和金额与上一轮相同）、RF1（F29，未解决）、S37（登录时偶发 <code>challenge_expired</code>，重跑通过）。上一个候选 <code>45048a81</code> 对应 RG5：106 通过、4 失败。</li>
 </ul>
 <h2>5.2 记录基线</h2>
 <pre>K get pods -o custom-columns='NAME:.metadata.name,READY:.status.containerStatuses[0].ready,RESTARTS:.status.containerStatuses[0].restartCount,START:.status.startTime,IMAGE:.spec.containers[0].image' \
@@ -470,6 +471,11 @@ curl -s https://api.staging.yellow.pro.neodax.app/spot/exchangeInfo      &gt; ba
   <li>ArgoCD 里 staging 的应用没有进行中的操作，特别是 <code>staging-neodax-db-migrate</code>。</li>
   <li>PM Perp 三个节点都 Ready，记下 leader 是哪一个（<code>marketctl --perp-pm-addr &lt;addr&gt; pm-status</code>）。</li>
   <li>A-Book 市场集合和 UAT 不重叠：对比两个环境的 <code>exchangeInfo</code>，同一个 symbol 不能在两边都是 <code>OPEN</code>。</li>
+  <li>三个结算池永续账户存在且为 <code>active</code>。F38 之后它们是 B-Book 资金费的对手方，缺一个，对应市场每轮资金费全部失败。在 staging 数据库（只读）执行，预期返回 3 行、<code>state</code> 都是 <code>active</code>：<pre>select app_session_id, state from portfolio_manager_perp.perps_accounts
+ where app_session_id in ('00000000-0000-0000-0000-000000000002',
+                          '00000000-0000-0000-0000-000000000004',
+                          '00000000-0000-0000-0000-000000000005');</pre></li>
+  <li>各服务的死信 topic 存在。命名是 <code>&lt;service&gt;.&lt;component&gt;.dlq</code>，例如 <code>portfolio_manager.spot_2.dlq</code>。UAT 上这个 topic 不存在，处理失败的充值消息进不了死信队列，被直接丢弃（2026-12-08 实测，见 L21）。<span class="tag a">TODO</span> 请 DevOps 列出 staging 和 prod 的 <code>*.dlq</code> topic，对照每个消费组确认。</li>
   <li>已通知做市商和 QA 发布时间窗。</li>
 </ul>
 <div class="prbox"><h4>这一条对应的 PR</h4><a class="prc" href="https://github.com/layer-3/neodax-apps-value/pull/267" target="_blank" rel="noopener"><span class="n">apps-value#267</span><span class="t">mm-connector 保持 0 副本</span><span class="tag stop">发布前必须</span><span class="go">打开 PR ↗</span></a></div>
@@ -807,6 +813,7 @@ E2E_ENV=staging E2E_FUNDING=verify ./run.sh    <span class="c"># 再验证</span
 </header>
 <div class="tw"><table class="wide wrap"><thead><tr><th>时间（UTC）</th><th>步骤</th><th>执行人</th><th>来源（提交 / PR / run）</th><th>结果</th></tr></thead><tbody>
 <tr><td>2026-12-07</td><td>摸底（只读）</td><td>Claude Code</td><td>kubectl、apps-value 三个分支、staging 公开接口</td><td>staging 为 <code>release-v3.8-860f8134</code>，落后 master 101 个提交；永续 18 个市场（8 OPEN / 9 INVISIBLE / 1 FROZEN）；mm-connector 无 Pod；Finex 永续只有 perp-3</td></tr>
+<tr><td>2026-12-08</td><td>目标提交确定，UAT 回归</td><td>Claude Code</td><td>e2e 全量（RG6），只读查询</td><td>#1979、#1981 已合并，UAT 为 <code>master-6fbbb49c</code>。RG6：98 通过、3 失败（G1、RF1 已知；S37 偶发，重跑通过）。发现 UAT 缺 <code>portfolio_manager.spot_2.dlq</code>（L21）。F38 复测等 08:00 UTC 结算。</td></tr>
 <tr><td class="dim">—</td><td>5.1 冻结范围</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
 <tr><td class="dim">—</td><td>5.4 数据基线</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
 <tr><td class="dim">—</td><td>6.1 配置 PR（#267、#268，可选 #271）</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
@@ -817,7 +824,7 @@ E2E_ENV=staging E2E_FUNDING=verify ./run.sh    <span class="c"># 再验证</span
 </tbody></table></div>
 <h2>待办汇总（本页所有 TODO）</h2>
 <div class="tw"><table class="wide wrap"><thead><tr><th>#</th><th>事项</th><th>谁来答</th></tr></thead><tbody>
-<tr><td>1</td><td>目标提交：等不等 #1979 + #1981</td><td>你</td></tr>
+<tr><td>1</td><td><span class="tag keep">已定</span> 目标提交 <code>6fbbb49c</code>（#1979 + #1981 已合并）</td><td>你</td></tr>
 <tr><td>2</td><td>staging 要不要上 XRP 永续；上的话是不是只上四个</td><td>你 / Yehor</td></tr>
 <tr><td>3</td><td><code>isolated_book_ioc</code> 在 staging 开不开</td><td>你</td></tr>
 <tr><td>4</td><td>release 版本号</td><td>DevOps / Yehor</td></tr>
