@@ -228,10 +228,15 @@ a.prc .tag{white-space:nowrap}
     <a href="https://github.com/layer-3/neodax-apps-value/pull/271" target="_blank" rel="noopener"><span class="n">#271</span>GOMEMLIMIT<span class="w">可选</span></a>
     <a href="https://github.com/layer-3/neodax-apps-value/pull/269" target="_blank" rel="noopener"><span class="n">#269</span>pipelined<span class="w">验证通过后</span></a>
     <a href="https://github.com/layer-3/neodax-apps-value/pull/270" target="_blank" rel="noopener"><span class="n">#270</span>F34 开关<span class="w">验证通过后</span></a>
+    <a href="https://github.com/layer-3/neodax-apps-value/pull/272" target="_blank" rel="noopener"><span class="n">#272</span>mm-connector<span class="w">已合并，未生效</span></a>
+    <a href="https://github.com/layer-3/neodax-apps-value/pull/273" target="_blank" rel="noopener"><span class="n">#273</span>XRP 1/3<span class="w">已合并</span></a>
+    <a href="https://github.com/layer-3/neodax-apps-value/pull/276" target="_blank" rel="noopener"><span class="n">#276</span>offset<span class="w">XRP 之前必须</span></a>
+    <a href="https://github.com/layer-3/neodax-apps-value/pull/274" target="_blank" rel="noopener"><span class="n">#274</span>XRP 2/3<span class="w">等 seed</span></a>
+    <a href="https://github.com/layer-3/neodax-apps-value/pull/275" target="_blank" rel="noopener"><span class="n">#275</span>XRP 3/3<span class="w">等 seed</span></a>
     <a href="https://github.com/layer-3/neodax/pull/1979" target="_blank" rel="noopener"><span class="n">#1979</span>F38<span class="w">代码</span></a>
     <a href="https://github.com/layer-3/neodax/pull/1981" target="_blank" rel="noopener"><span class="n">#1981</span>F38 时点<span class="w">代码</span></a>
   </div>
-  <div class="foot">2026-12-07 · v1 草稿<br>事实核对：kubectl / git / 公开 API，均只读<br>标 <span class="tag a">TODO</span> 的项尚未核实或待决定</div>
+  <div class="foot">2026-12-09 · v2，staging 已发布 v3.9<br>事实核对：kubectl / git / 公开 API，均只读<br>标 <span class="tag a">TODO</span> 的项尚未核实或待决定</div>
 </aside>
 
 <div class="main">
@@ -241,7 +246,7 @@ a.prc .tag{white-space:nowrap}
 <header>
   <p class="eyebrow">Staging 演练 · 之后照此上 prod</p>
   <h1>Staging 整版发布 Runbook</h1>
-  <p class="lede">staging 现在跑 <code>release-v3.8-860f8134</code>（2026-11-18），目标是 master <code>6fbbb49c</code>（2026-12-08，含 F38 的两个 PR），<strong>相差 103 个提交、21 个迁移文件、9 个新开关</strong>。这不是只发 e2e 修复，而是一次整版发布。本页把 UAT 上三周踩过的每个坑写成带命令和预期结果的步骤，staging 走通后，prod 按第 12 章的差异表照做。</p>
+  <p class="lede"><strong>状态（2026-12-09）：staging 已在 12-08 15:03 UTC 发布到 <code>release-v3.9-6fbbb49c</code>，部署后验证 8.1 到 8.3 和 F38 资金费守恒通过。</strong>还没完成的：mm-connector 仍是 0 副本（等 DevOps 扩容）、XRP 永续（第 10 章，进行到第 1 步）、两个开关 PR、冒烟下单。下面是发布前写的概述，保留作背景。发布前 staging 跑 <code>release-v3.8-860f8134</code>（2026-11-18），目标是 master <code>6fbbb49c</code>（2026-12-08，含 F38 的两个 PR），<strong>相差 103 个提交、21 个迁移文件、9 个新开关</strong>。这不是只发 e2e 修复，而是一次整版发布。本页把 UAT 上三周踩过的每个坑写成带命令和预期结果的步骤，staging 走通后，prod 按第 12 章的差异表照做。</p>
 </header>
 <div class="note stop">
   <h4>开始前必须先定的 4 件事</h4>
@@ -390,6 +395,9 @@ git diff --stat 860f8134..origin/master -- '**/migrations/**'</pre>
 <tr><td class="mono">L22</td><td>rollout 在第 6 批报 <code>staging-neodax-auth: health=Degraded</code> 失败，但 Pod 实际正常。同一批的应用是一起同步的，脚本逐个验证时正好读到 auth 换 Pod 的瞬间。此时所有应用其实都已是新版本。</td><td>先看 ArgoCD 和 Pod：都是 Synced、Healthy、新镜像、0 次重启，就用 <code>gh run rerun &lt;RID&gt; --failed</code> 重跑。同一个 values 提交再同步一次是幂等的，不会重启 Pod。</td><td>7.5</td></tr>
 <tr><td class="mono">L23</td><td>PM Perp 日志量大，Pod 启动约 15 分钟后，<code>kubectl logs</code> 已经看不到启动阶段的日志（leader 选举、<code>settlement pool guard started</code>）。</td><td>启动阶段的检查用 Grafana 的 Loki 查，不要用 kubectl。验证的人要先登录 Grafana。</td><td>8.3</td></tr>
 <tr><td class="mono">L24</td><td><code>/perpetual/funding-rates/current</code> 的数据来自 PM Perp 各节点的内存。只有 leader 的值在更新，两个 follower 的 mark price 和资金费率是冻结的，请求轮流落到三个节点，所以连续调用会在三组值之间跳。UAT 和 staging 都这样，不是本次发布引入的（F41）。</td><td>验证"行情在动"时至少调 10 次，按资金费率分组看；不要调两次就下结论。</td><td>8.3</td></tr>
+<tr><td class="mono">L25</td><td>#272 把 mm-connector 的 <code>replicaCount</code> 改成 1，rollout 显示 Synced + Healthy，但 Deployment 仍是 0 副本，ArgoCD 没有改它（它最后一次写这个 Deployment 是上一次 rollout）。原因未查明，怀疑是当初手动停掉时加了忽略副本数的设置。我的账号可以 exec 和 rollout restart，但没有 scale 和删 Pod 的权限。</td><td>改副本数的 PR 合并并同步后，用 <code>K get deploy &lt;name&gt;</code> 确认实际副本数，不要只看 rollout 的结果。没变的话请 DevOps 手动 scale，并查 ArgoCD 应用的 <code>ignoreDifferences</code>。</td><td>7.5、10</td></tr>
+<tr><td class="mono">L26</td><td>#273 打开 oracle 并重启 quote 后，所有市场的 mark 冻结了一个多小时。原因：staging 的 <code>public/common.yaml</code> 里 <code>initial_offset</code> 还是迁移 Kafka 时留下的 <code>-2</code>（最旧），而喂给聚合器的消费组 <code>quote.mark_price_sample</code> 在这个 Kafka 上是新的，于是从约 10 天前开始回放。回放的样本全部因过期被丢弃，追平之前没有一条新鲜样本。oracle 打开时旧的行情路径同时被关掉，所以没有兜底。UAT 是 <code>-1</code>，不会这样；我比较 UAT 和 staging 的 quote 配置时没有看公共配置。</td><td>打开 oracle 前做第 10 章"1 之前必查"的两项。比较两个环境的配置时，<code>public/common.yaml</code> 也要比。新消费组上线前同理。</td><td>10</td></tr>
+<tr><td class="mono">L27</td><td>oracle 没有新鲜样本时，调 <code>clear-safe-mode</code> 不起作用：14 个市场都返回 <code>safe_mode_cleared</code>，下一个窗口又全部回到 SAFE_MODE。SAFE_MODE 在这里是结果，不是原因。这个接口只在行情源已恢复、标记还粘着的时候有用。</td><td>先看 quote 日志里有没有 <code>mark price ingest dropped ... reason=stale</code>。有的话先解决样本来源，再清标记。调用方法：<code>K port-forward svc/neodax-quote 18080:8080</code>，然后 <code>POST /admin/mark-price-oracle/clear-safe-mode</code>，头 <code>X-Internal-Api-Key</code>，体 <code>{"symbol":"…","operator":"…"}</code>。</td><td>10</td></tr>
 </tbody></table></div>
 <nav class="pager"><a href="#content">&larr;<span class="no">02</span>这一版带了什么</a><a href="#env"><span class="no">04</span>环境差异 &rarr;</a></nav>
 </article>
@@ -745,8 +753,9 @@ E2E_ENV=staging E2E_FUNDING=verify ./run.sh    <span class="c"># 再验证</span
 <div class="note">
   <h4>执行步骤（2026-12-09 定：九个市场全上，和 UAT 一致）</h4>
   <p>XRP 报价永续都是 B-Book，由 Finex 分片撮合，不经过做市商连接器，所以不受"A-Book 市场两边不能重叠"的限制。四个 PR 已备好，按下面的顺序走。步骤 2、3 是对 staging 主库的写操作，由有写权限的人执行；我的账号是只读的。</p>
-  <p><b>0. 恢复 mm-connector（和 XRP 无关，可先做）。</b>合并 <a href="https://github.com/layer-3/neodax-apps-value/pull/272">#272</a>，在 ArgoCD 同步 <code>staging-neodax-mm-connector</code>。验证：Pod 1/1 Running；staging 和 UAT 两边的 mm-connector 日志都没有 <code>extra_mm_fill</code>。</p>
-  <p><b>1. 打开 oracle，加行情腿。</b>合并 <a href="https://github.com/layer-3/neodax-apps-value/pull/273">#273</a> → 同步 <code>staging-nacos-config</code> → <code>K rollout restart deployment/neodax-quote</code>。验证 15 分钟：quote 日志没有 <code>SAFE_MODE</code>；<code>/perpetual/funding-rates/current</code> 里现有的 OPEN 市场价格在动；Nacos 里 staging 的 quote 配置确实是 <code>enabled: true</code>、<code>splitter_buffer: 64</code>。回退：把 <code>enabled</code> 改回 false，同步，重启 quote。</p>
+  <p><b>0. 恢复 mm-connector（和 XRP 无关，可先做）。</b><span class="tag stop">未完成</span> #272 已合并并同步（12-08 23:58 UTC），但 Deployment 仍是 0 副本，见 L25。需要 DevOps 执行 <code>kubectl -n staging scale deploy neodax-mm-connector --replicas=1</code>。原步骤：合并 <a href="https://github.com/layer-3/neodax-apps-value/pull/272">#272</a>，在 ArgoCD 同步 <code>staging-neodax-mm-connector</code>。验证：Pod 1/1 Running；staging 和 UAT 两边的 mm-connector 日志都没有 <code>extra_mm_fill</code>。</p>
+  <p><b>1 之前必查（L26）。</b>打开 oracle 之前，确认两件事，否则 oracle 会回放历史样本，期间所有市场没有 mark：<br>(a) 该环境 Nacos 的 <code>public/common.yaml</code> 里 <code>kafka.consumer.initial_offset</code> 是 <code>-1</code>。staging 是 <code>-2</code>，由 <a href="https://github.com/layer-3/neodax-apps-value/pull/276">#276</a> 改回；prod 已是 <code>-1</code>。<br>(b) 消费组 <code>quote.mark_price_sample</code> 在 Kafka 里的位点落后量（Kafka UI → Consumers）。如果这个组存在且落后很多，先停 quote，把它的位点重置到最新，再开 oracle：<code>kafka-consumer-groups.sh --group quote.mark_price_sample --topic events.MarkPriceSample --reset-offsets --to-latest --execute</code>。</p>
+  <p><b>1. 打开 oracle，加行情腿。</b><span class="tag keep">进行中</span> #273 已合并，quote 在 12-09 00:02 UTC 重启，oracle 正在回放约 10 天的历史样本，追平前不发布 mark。原步骤：合并 <a href="https://github.com/layer-3/neodax-apps-value/pull/273">#273</a> → 同步 <code>staging-nacos-config</code> → <code>K rollout restart deployment/neodax-quote</code>。验证 15 分钟：quote 日志没有 <code>SAFE_MODE</code>；<code>/perpetual/funding-rates/current</code> 里现有的 OPEN 市场价格在动；Nacos 里 staging 的 quote 配置确实是 <code>enabled: true</code>、<code>splitter_buffer: 64</code>。回退：把 <code>enabled</code> 改回 false，同步，重启 quote。</p>
   <p><b>2. 插入 XRP 永续资产。</b>staging 的 <code>perps_assets</code> 里没有 XRP（2026-12-09 只读查过）。取值和 UAT 的那一行一致。</p>
   <pre>-- 先查：预期 0 行（XRP 永续资产还不存在），现货 XRP 是 6 位小数
 SELECT symbol, decimals, is_active, is_stablecoin, settlement_state
@@ -779,7 +788,7 @@ SELECT symbol, status, execution_book, operational_state
 FROM portfolio_manager_perp.perps_markets WHERE quote_asset = 'XRP' ORDER BY symbol;  -- 9 行：active / B_BOOK / INVISIBLE
 SELECT symbol, count(*) FROM portfolio_manager_perp.perps_market_risk_tiers
 WHERE symbol LIKE '%XRP-PERP' GROUP BY 1 ORDER BY 1;                    -- 9 行，每行 10</pre>
-  <p><b>4. 合并 <a href="https://github.com/layer-3/neodax-apps-value/pull/274">#274</a>（Finex 分片）和 <a href="https://github.com/layer-3/neodax-apps-value/pull/275">#275</a>（上架九个市场）。</b>必须在步骤 3 之后：Finex 的 <code>configured_markets</code> 里有 PM 不认识的市场会启动即崩；trading-api 热加载市场列表，配置先于数据会把没有数据行的市场暴露出来。合并 #275 之前重新跑一次 <code>tools/xrp_perps_bootstrap_prices.sh</code>，价格偏离超过几个百分点就更新 PR 里的 <code>bootstrap_prices</code>。</p>
+  <p><b>4. 合并 <a href="https://github.com/layer-3/neodax-apps-value/pull/274">#274</a>（Finex 分片）和 <a href="https://github.com/layer-3/neodax-apps-value/pull/275">#275</a>（上架九个市场）。</b>先合并 <a href="https://github.com/layer-3/neodax-apps-value/pull/276">#276</a>：XRP 会新增一批消费组，<code>initial_offset</code> 不改回 -1 它们会从头回放。必须在步骤 3 之后：Finex 的 <code>configured_markets</code> 里有 PM 不认识的市场会启动即崩；trading-api 热加载市场列表，配置先于数据会把没有数据行的市场暴露出来。合并 #275 之前重新跑一次 <code>tools/xrp_perps_bootstrap_prices.sh</code>，价格偏离超过几个百分点就更新 PR 里的 <code>bootstrap_prices</code>。</p>
   <p><b>5. 同步和重启。</b>ArgoCD 同步 <code>staging-nacos-config</code>、<code>staging-neodax-kafka-topic-provision</code>、<code>staging-neodax-finex-perp-1</code>、<code>staging-neodax-finex-perp-2</code>。然后依次重启，前一个 Ready 再做下一个：quote → ledger → PM Perp → perp-trigger。</p>
   <p><b>6. 验证。</b><code>exchangeInfo</code> 列出九个市场，状态 INVISIBLE；<code>/perpetual/funding-rate/BTCXRP-PERP</code> 等九个都返回 200，<code>mark_price</code> 等于初始价格，<code>funding_rate</code> 有值；Finex 三个分片都是 1/1；PM Perp 有 <code>settlement pool guard started</code>；quote 没有 <code>SAFE_MODE</code>。</p>
   <p><b>7. 之后。</b>市场保持 INVISIBLE，只有 trading-api 配置里 <code>market_maker_sessions</code> 列出的钱包能看到和交易。测试账户要加进这个列表。每个市场的第一笔成交必须落在初始价格的 0.9 到 1.1 倍之间，成交后删掉它的 <code>bootstrap_prices</code> 条目。对用户开放是单独的一步。</p>
@@ -843,6 +852,9 @@ WHERE symbol LIKE '%XRP-PERP' GROUP BY 1 ORDER BY 1;                    -- 9 行
 <tr><td>perp_trigger 的 <code>perp_markets</code></td><td>10 个，和上线市场一致</td><td>21 个 USDT 市场。<b>上 XRP 永续时必须加上九个 <code>*XRP-PERP</code></b>（F33），并重启 perp-trigger</td></tr>
 <tr><td><code>isolated_book_ioc</code>（F34）</td><td>可开，用来演练</td><td><b>保持关闭</b>，直到产品确认规则</td></tr>
 <tr><td>F39</td><td>查一次，数量应该很少</td><td>部署前必须查，有受影响账户要决定是否通知，并写进发布说明</td></tr>
+<tr><td>Kafka <code>initial_offset</code></td><td><code>-2</code>，要先改回 <code>-1</code>（#276）</td><td>已是 <code>-1</code>（2026-12-09 查 <code>aws</code> 分支）。发布前再确认一次</td></tr>
+<tr><td>mark price oracle</td><td>12-09 重新打开，参数改成和 UAT 一致</td><td>一直开着，不用动。注意 prod 的 <code>splitter_buffer</code> 仍是 1024、<code>window_ms</code> 是 1000，和 UAT 不同；上 XRP 永续时不要顺手改，单独评估</td></tr>
+<tr><td>副本数由谁控制</td><td>ArgoCD 同步没有把 mm-connector 从 0 改成 1（L25）</td><td>发布前对照 <code>aws</code> 分支的 <code>replicaCount</code> 和实际副本数；不一致的先弄清原因</td></tr>
 <tr><td>trading-api</td><td>1 副本</td><td>3 副本 + HPA。滚动更新期间新旧版本并存，观察错误率</td></tr>
 <tr><td>Finex 永续分片</td><td>只有 perp-3 在跑</td><td>三个分片都是 0 副本，<code>configured_markets</code> 还列着已转 A-Book 的 USDT 市场。上 XRP 永续前必须全部替换，否则启动即崩</td></tr>
 <tr><td>数据库</td><td>—</td><td>只读副本规格小。查询必须带 LIMIT 和索引列条件，不并行，全库扫描先约时间。<code>perps_orders</code> 约 1.86 亿行</td></tr>
@@ -886,6 +898,8 @@ WHERE symbol LIKE '%XRP-PERP' GROUP BY 1 ORDER BY 1;                    -- 9 行
 <tr><td>2026-12-08</td><td>8.3 补查（Loki，<code>namespace="staging"</code>）</td><td>Claude Code</td><td>Grafana Explore，Loki；每条查询都带 <code>namespace</code></td><td><b>结算池守卫：</b>三个节点在 15:01 到 15:03 UTC 各有一行 <code>settlement pool guard started</code>，<code>reduce_only_deficit</code> 为空。通过。<b>快照耗时：</b>发布后没有 <code>slow FSM snapshot</code>。通过。<b>WSOLUSDT topic 不存在：</b>发布前 30 分钟和发布后 30 分钟数量相当（analytics 约 1,020，ledger 约 4,100），确认是原有问题。<b>更正：<code>quote not found</code> 是发布后才出现的。</b>发布前 30 分钟 0 条，发布后 30 分钟 14,703 条，全部来自 PM Perp leader。涉及 5 个市场：ARB（OPEN，#261 起停了实时 mark，作为可控价格的测试市场）、UNI、SUI、SOL、1000PEPE（INVISIBLE）。发布前这 7 个接管仓位也在每轮失败，但报的是 <code>no counterparty accounts available for ADL</code>，当时 leader 手里还有这些市场的 mark（例如 SOL 64.44）；重启后 leader 没有了这些市场的 mark。UAT（同一版代码）对没有实时行情的市场同样报这个错（NVDA、TRX）。<b>影响：</b>持有这 5 个市场仓位的账户，未实现盈亏算不出来（<code>margin_manager.go:608</code>），查询最大可转出金额失败（<code>perpetuals_service.go:2752</code>）。<b>未确定：</b>这是新版本的行为变化，还是任何一次重启都会丢掉旧 mark。ARB 做测试前要先注入 mark。</td></tr>
 <tr><td>2026-12-08</td><td>8.4 资金费守恒（F38）</td><td>Claude Code</td><td>staging 数据库只读查询</td><td>16:00 UTC 这一轮在 16:00:01 结算。USDT：4 条分录，用户 −0.0820583662，系统 +0.0820583662，净额 0。通过。样本很小，staging 的 B-Book 持仓很少。</td></tr>
 <tr><td>2026-12-09</td><td>准备：恢复 mm-connector；staging 上 XRP 永续</td><td>Claude Code（按 Leo 的指示）</td><td>apps-value <a href="https://github.com/layer-3/neodax-apps-value/pull/272">#272</a>、<a href="https://github.com/layer-3/neodax-apps-value/pull/273">#273</a>、<a href="https://github.com/layer-3/neodax-apps-value/pull/274">#274</a>、<a href="https://github.com/layer-3/neodax-apps-value/pull/275">#275</a></td><td>只开了 PR，没有合并，staging 未改动。#272 把 mm-connector 改回 1 副本：staging 有 9 个 OPEN 的 A-Book 市场，连接器 12 月初为省成本停掉，#267 的"要等 staging 有自己的做市商 key"说法是错的。#273 到 #275 是 XRP 永续的三步配置，步骤、XRP 资产的 SQL 和 seed 命令写在第 10 章。查清了 oracle 11-10 被关的原因：<code>splitter_buffer</code> 是 1024，样本排队后全部过期；UAT 在 11-05 已改成 64，staging 没跟。</td></tr>
+<tr><td>2026-12-08</td><td>合并 #272、#273；第二次 rollout</td><td>Leo 合并；Claude Code 触发 rollout</td><td><code>deploy-staging.yml -f values_sha=4451059a…</code>（run 48191234041）</td><td>23:53 UTC 两个 PR 合并。23:55 触发，6 批全部 Synced + Healthy，钉在 <code>4451059a</code>。除了 Nacos 同步和三个一次性 Job，没有 Pod 重启。<b>mm-connector 没有起来</b>：Deployment 仍是 0 副本（L25）。我尝试 <code>kubectl scale</code> 被拒（没有权限），没有绕过。</td></tr>
+<tr><td>2026-12-09</td><td>第 10 章步骤 1：重启 quote，打开 oracle</td><td>Claude Code</td><td><code>K rollout restart deployment/neodax-quote</code></td><td>00:02 UTC 重启。<b>出了问题：</b>oracle 不发布 mark，所有 OPEN 市场的 mark 冻结。原因是消费组从约 10 天前回放（L26）。00:12 落后 169.5 小时，00:26 落后 139.5 小时，预计 01:20 UTC 前后追平。00:15 按 Leo 的要求对 14 个市场调了 <code>clear-safe-mode</code>，都返回 200，但 40 秒后全部回到 SAFE_MODE（L27）。决定：不改消费组名字，等它追平。<a href="https://github.com/layer-3/neodax-apps-value/pull/276">#276</a> 把 <code>initial_offset</code> 改回 -1，防止再次发生，要在 #274、#275 之前合并。#274、#275 和 seed 暂停，等 oracle 恢复。</td></tr>
 <tr><td class="dim">—</td><td>5.1 冻结范围</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
 <tr><td class="dim">—</td><td>5.4 数据基线</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
 <tr><td class="dim">—</td><td>6.1 配置 PR（#267、#268，可选 #271）</td><td class="dim">—</td><td class="dim">—</td><td class="dim">—</td></tr>
