@@ -684,6 +684,7 @@ GROUP BY 1;</pre>
 <tr><td>22</td><td><b>已做（12-09）。</b>#290 的市场列表已改成十个：去掉 TAO、1000PEPE 的全部配置，加上 HYPE、ZEC、ADA，包括 HYPE 的按腿周期键和 ZEC、ADA 的两条只读行情输入。YAML 已校验</td><td>—</td><td>#290</td></tr>
 <tr><td>23</td><td><b>已定（Leo，12-09）：不先上 staging。</b>staging 只是测试环境，三个新市场直接进 prod。风险：这三个市场，以及"资金费腿只是行情输入"的做法，在 prod 是第一次运行；第 6 步逐个看，有问题的市场保持 INVISIBLE</td><td>Leo 已定</td><td>6.4</td></tr>
 <tr><td>24</td><td>prod 的做市商接的场所和各市场的 tick。staging 上 ARB 因为 Binance 主网和测试网的 tick 不同而被做市商拒单（L38）；prod 上要确认做市商能接我们每个 A-Book 市场的 tick 和步长</td><td>做市商对接人</td><td>3.3，不阻塞</td></tr>
+<tr><td>25</td><td><b>prod 上 A-Book 外部资金费对账有 273 行 PENDING（16 个市场，最早 10-22），没有别的状态；Nacos 里 <code>binance.reconciliation_enabled: false</code>。</b>代码上，逾期记录会把市场标成只减仓（v3.8 就有同样的逻辑，结算后 120 秒和 PM Perp 启动时都会标）。12-09 12:18 UTC 在只读副本上核对：这些市场在有 PENDING 行之后仍有新开仓（例如 ARB 自 11-24 起有 PENDING 行，12-03 到 12-06 开了 9 个仓位；XRP 自 11-15 起，12-07 开了 2 个；NVDA 自 12-01 起，12-07、12-08 各有新仓位）。prod 的开仓量很小，每个市场每天 0 到 2 个。staging 有 491 行同样的记录，12-09 重启三次后开仓单都被接受。所以实际上没有拦住开仓，原因还没有查清。<b>处理：</b>不阻塞这次发布；发布后 PM Perp 重启完，在 6.3 里对 A-Book 市场看一次有没有 <code>external funding record overdue</code> 的拒单。打开对账并回补历史是单独的变更，涉及 House 账务，由 Yehor 决定；不删除、不手工标记这些行</td><td>Yehor；发布后由操作人看日志</td><td>6.3，窗口之后</td></tr>
 </tbody></table></div>
 <nav class="pager"><a href="#lessons">&larr;<span class="no">09</span>经验对照</a><a href="#log"><span class="no">11</span>执行记录 &rarr;</a></nav>
 </article>
