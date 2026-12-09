@@ -198,6 +198,16 @@ a.prc .tag{white-space:nowrap}
 .rail .prlist a .n{font-family:"JetBrains Mono",monospace; font-weight:600; color:var(--amber-deep); white-space:nowrap}
 .rail .prlist a .w{color:var(--ink-3); font-size:11px; margin-left:auto; white-space:nowrap}
 @media(max-width:900px){.rail .prlist{display:none}}
+
+.mergebox{border:3px solid var(--red); background:var(--red-bg); border-radius:12px; padding:22px 28px 20px; margin:22px 0 26px}
+.mergebox h3{margin:0 0 6px; font-size:24px; color:var(--red); letter-spacing:.2px}
+.mergebox .sub2{font-size:15px; color:var(--ink); margin:0 0 14px; max-width:none}
+.mergebox ol{margin:0; padding:0; list-style:none; counter-reset:mg}
+.mergebox ol li{counter-increment:mg; position:relative; padding:14px 16px 14px 64px; margin:10px 0; background:var(--card); border:1px solid var(--line); border-left:6px solid var(--red); border-radius:8px; font-size:16.5px; line-height:1.6}
+.mergebox ol li::before{content:counter(mg); position:absolute; left:16px; top:12px; width:34px; height:34px; border-radius:50%; background:var(--red); color:#fff; font-weight:700; font-size:18px; display:flex; align-items:center; justify-content:center}
+.mergebox ol li b.pr{font-size:19px}
+.mergebox ol li a{font-weight:700; text-decoration:underline}
+.mergebox .never{margin:14px 0 0; font-size:15.5px; font-weight:600; color:var(--red); max-width:none}
 </style>
 </head>
 <body>
@@ -231,6 +241,17 @@ a.prc .tag{white-space:nowrap}
   <p class="eyebrow">Prod · 一个维护窗口 · v3.9 + XRP 永续</p>
   <h1>Prod 发布 Runbook（草稿 v0.8）</h1>
   <p class="lede">prod 现在跑 <code>release-v3.8-860f8134</code>，目标是 <code>release-v3.9.2-96cee080</code>（<b>封版版本</b>：v3.9 加 F41、F42 两个资金费修复，再加 referral 死信 topic 的建 topic 清单，neodax #1984、#1985、#1986），并在<strong>同一个维护窗口内</strong>上架十个 XRP 报价永续市场（BTC、ETH、SOL、DOGE、BNB、HYPE、SUI、ZEC、ADA、LINK 对 XRP）。<b>一个配置 PR、一次 rollout、每项检查只做一次。</b>staging 只是测试环境：它跑过其中七个市场，另外三个（HYPE、ZEC、ADA）按 Leo 12-09 的决定不先上 staging，直接进 prod。prod 自身运行状态、数据库和 Kafka 的核对还没做，需要 prod 的只读权限。</p>
+<div class="mergebox">
+  <h3>PR 合并顺序：只有两个 PR，顺序不能反</h3>
+  <p class="sub2">prod 的全部改动就是下面两次合并。先 seed，后配置。每一步做完并核对后才做下一步。</p>
+  <ol>
+    <li><b class="pr">先合并 <a href="https://github.com/layer-3/neodax/pull/1988" target="_blank" rel="noopener">neodax #1988</a>（[1/2] seed，目标 <code>master</code>）。</b><br>合并后，在 prod 主库执行 XRP 资产 SQL 和 seed 文件 <code>20261209100000_xrp_quoted_perps_launch_set.sql</code>。<b>不执行旧的九市场 seed。</b>预期 <code>INSERT 0 1</code>、<code>UPDATE 1</code>、<code>INSERT 0 10</code>、<code>INSERT 0 99</code>。<b>SQL 没执行成功，不要合并下一个。</b></li>
+    <li><b class="pr">重新生成 bootstrap 价，推到 #290 的分支。</b><br>运行 <code>tools/xrp_perps_bootstrap_prices.sh</code>，只取这十个市场的十行。分支里现在是 12-09 的占位值。<b>#290 现在是草稿，这一步之后点 Ready for review。</b></li>
+    <li><b class="pr">再合并 <a href="https://github.com/layer-3/neodax-apps-value/pull/290" target="_blank" rel="noopener">apps-value #290</a>（[2/2] 配置，目标 <code>aws</code>）。</b><br>只合并这一次，记下合并提交号。镜像是 <code>release-v3.9.2-96cee080</code>。</li>
+    <li><b class="pr">跑一次 <code>deploy-prod.yml</code>，钉住第 3 步的合并提交号。</b><br>只有 <code>v-0-0</code> 或 <code>ec</code> 能执行。auth 短暂 Degraded 导致失败时，<code>gh run rerun --failed</code> 一次。之后：确认 Finex 三个分片在运行 → 重启 trading-api → 再重启 quote。</li>
+  </ol>
+  <p class="never">不要合并：#279、#280、#284、#285（已关闭，内容都在 #290 里）；neodax #1987（F44，不在这次发布里）。prod 上不下任何测试单，只做只读探活。</p>
+</div>
 <div class="note ok">
   <h4>一次完成（窗口以这张表为准）</h4>
   <p>staging 花了两天、十几个配置 PR，是因为边做边发现问题。那些问题都已经有了答案，prod 不重走一遍。<b>prod 只有一个配置 PR（<a href="https://github.com/layer-3/neodax-apps-value/pull/290">#290</a>）、一次 rollout。</b>能在窗口前做的全部提前做，窗口里不重复。</p>
@@ -453,6 +474,17 @@ SELECT 'perps-&gt;spot', count(*) FROM portfolio_manager_perp.account_transfers
   <h1>窗口内的步骤</h1>
   <p class="lede">和首页"一次完成"表的第 1 到 7 步一一对应，这里是每一步的命令、预期结果和失败时的做法。<code>&lt;V&gt;</code> 是合并 #290 之后 <code>aws</code> 分支的提交号。</p>
 </header>
+<div class="mergebox">
+  <h3>PR 合并顺序：只有两个 PR，顺序不能反</h3>
+  <p class="sub2">prod 的全部改动就是下面两次合并。先 seed，后配置。每一步做完并核对后才做下一步。</p>
+  <ol>
+    <li><b class="pr">先合并 <a href="https://github.com/layer-3/neodax/pull/1988" target="_blank" rel="noopener">neodax #1988</a>（[1/2] seed，目标 <code>master</code>）。</b><br>合并后，在 prod 主库执行 XRP 资产 SQL 和 seed 文件 <code>20261209100000_xrp_quoted_perps_launch_set.sql</code>。<b>不执行旧的九市场 seed。</b>预期 <code>INSERT 0 1</code>、<code>UPDATE 1</code>、<code>INSERT 0 10</code>、<code>INSERT 0 99</code>。<b>SQL 没执行成功，不要合并下一个。</b></li>
+    <li><b class="pr">重新生成 bootstrap 价，推到 #290 的分支。</b><br>运行 <code>tools/xrp_perps_bootstrap_prices.sh</code>，只取这十个市场的十行。分支里现在是 12-09 的占位值。<b>#290 现在是草稿，这一步之后点 Ready for review。</b></li>
+    <li><b class="pr">再合并 <a href="https://github.com/layer-3/neodax-apps-value/pull/290" target="_blank" rel="noopener">apps-value #290</a>（[2/2] 配置，目标 <code>aws</code>）。</b><br>只合并这一次，记下合并提交号。镜像是 <code>release-v3.9.2-96cee080</code>。</li>
+    <li><b class="pr">跑一次 <code>deploy-prod.yml</code>，钉住第 3 步的合并提交号。</b><br>只有 <code>v-0-0</code> 或 <code>ec</code> 能执行。auth 短暂 Degraded 导致失败时，<code>gh run rerun --failed</code> 一次。之后：确认 Finex 三个分片在运行 → 重启 trading-api → 再重启 quote。</li>
+  </ol>
+  <p class="never">不要合并：#279、#280、#284、#285（已关闭，内容都在 #290 里）；neodax #1987（F44，不在这次发布里）。prod 上不下任何测试单，只做只读探活。</p>
+</div>
 <div class="note">
   <h4>时间估计</h4>
   <p>staging 上的实际耗时：两段 SQL 合计不到 1 分钟；一次 rollout 约 5 到 8 分钟，第一次常因 auth 瞬时 Degraded 失败，重跑通过，前后约 10 分钟；让 Finex 分片的副本数生效并就绪约 2 分钟；重启 quote 约 1 分钟；探活约 15 分钟。prod 会更长的地方：trading-api 是 3 副本滚动更新，迁移要在大表上建索引。<span class="tag a">TODO</span> prod 的迁移耗时要先在只读副本上按表的行数估，再给出窗口总长度。</p>

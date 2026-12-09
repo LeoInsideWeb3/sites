@@ -198,6 +198,16 @@ a.prc .tag{white-space:nowrap}
 .rail .prlist a .n{font-family:"JetBrains Mono",monospace; font-weight:600; color:var(--amber-deep); white-space:nowrap}
 .rail .prlist a .w{color:var(--ink-3); font-size:11px; margin-left:auto; white-space:nowrap}
 @media(max-width:900px){.rail .prlist{display:none}}
+
+.mergebox{border:3px solid var(--red); background:var(--red-bg); border-radius:12px; padding:22px 28px 20px; margin:22px 0 26px}
+.mergebox h3{margin:0 0 6px; font-size:24px; color:var(--red); letter-spacing:.2px}
+.mergebox .sub2{font-size:15px; color:var(--ink); margin:0 0 14px; max-width:none}
+.mergebox ol{margin:0; padding:0; list-style:none; counter-reset:mg}
+.mergebox ol li{counter-increment:mg; position:relative; padding:14px 16px 14px 64px; margin:10px 0; background:var(--card); border:1px solid var(--line); border-left:6px solid var(--red); border-radius:8px; font-size:16.5px; line-height:1.6}
+.mergebox ol li::before{content:counter(mg); position:absolute; left:16px; top:12px; width:34px; height:34px; border-radius:50%; background:var(--red); color:#fff; font-weight:700; font-size:18px; display:flex; align-items:center; justify-content:center}
+.mergebox ol li b.pr{font-size:19px}
+.mergebox ol li a{font-weight:700; text-decoration:underline}
+.mergebox .never{margin:14px 0 0; font-size:15.5px; font-weight:600; color:var(--red); max-width:none}
 </style>
 </head>
 <body>
@@ -231,6 +241,17 @@ a.prc .tag{white-space:nowrap}
   <p class="eyebrow">Prod · one maintenance window · v3.9 + XRP perps</p>
   <h1>Prod Release Runbook (draft v0.8)</h1>
   <p class="lede">Prod runs <code>release-v3.8-860f8134</code>. The target is <code>release-v3.9.2-96cee080</code> (<b>the frozen release</b>: v3.9 plus the two funding fixes F41 and F42 and the referral dead-letter topic in the provisioned topic list, neodax #1984, #1985 and #1986), and <strong>in the same maintenance window</strong> ten XRP-quoted perpetual markets are listed (BTC, ETH, SOL, DOGE, BNB, HYPE, SUI, ZEC, ADA and LINK against XRP). <b>One config PR, one rollout, each check once.</b> Staging is only a test environment: it ran seven of these markets, and by Leo's decision of 12-09 the other three (HYPE, ZEC, ADA) go to prod without a staging run first. The running state of prod, its database and Kafka have not been checked yet; that needs read-only access to prod.</p>
+<div class="mergebox">
+  <h3>PR merge order: only two PRs, and the order must not be reversed</h3>
+  <p class="sub2">These two merges are the whole change on prod. Seed first, config second. Do each step and check it before the next one.</p>
+  <ol>
+    <li><b class="pr">First merge <a href="https://github.com/layer-3/neodax/pull/1988" target="_blank" rel="noopener">neodax #1988</a> ([1/2] seed, base <code>master</code>).</b><br>After the merge, run the XRP asset SQL and the seed file <code>20261209100000_xrp_quoted_perps_launch_set.sql</code> on the prod primary. <b>Do not run the old nine-market seed.</b> Expect <code>INSERT 0 1</code>, <code>UPDATE 1</code>, <code>INSERT 0 10</code>, <code>INSERT 0 99</code>. <b>If the SQL did not succeed, do not merge the next PR.</b></li>
+    <li><b class="pr">Regenerate the bootstrap prices and push them to the #290 branch.</b><br>Run <code>tools/xrp_perps_bootstrap_prices.sh</code> and take only the ten lines of these ten markets. The branch holds placeholder values from 12-09. <b>#290 is a draft now; click Ready for review after this step.</b></li>
+    <li><b class="pr">Then merge <a href="https://github.com/layer-3/neodax-apps-value/pull/290" target="_blank" rel="noopener">apps-value #290</a> ([2/2] config, base <code>aws</code>).</b><br>Merge once and note the merge commit. The image is <code>release-v3.9.2-96cee080</code>.</li>
+    <li><b class="pr">Run <code>deploy-prod.yml</code> once, pinned to the merge commit of step 3.</b><br>Only <code>v-0-0</code> or <code>ec</code> can run it. If it fails because auth is briefly Degraded, run <code>gh run rerun --failed</code> once. Then: confirm the three Finex shards are running → restart trading-api → restart quote.</li>
+  </ol>
+  <p class="never">Do not merge: #279, #280, #284, #285 (closed, their content is in #290); neodax #1987 (F44, not part of this release). Place no test orders on prod; read-only probes only.</p>
+</div>
 <div class="note ok">
   <h4>One pass (this table is what the window follows)</h4>
   <p>Staging took two days and more than ten config PRs because problems were found on the way. Those problems have answers now, and prod does not repeat them. <b>Prod has one config PR (<a href="https://github.com/layer-3/neodax-apps-value/pull/290">#290</a>) and one rollout.</b> Everything that can be done before the window is done before it, and nothing is repeated in the window.</p>
@@ -453,6 +474,17 @@ SELECT 'perps-&gt;spot', count(*) FROM portfolio_manager_perp.account_transfers
   <h1>Steps in the window</h1>
   <p class="lede">These match steps 1 to 7 of the one-pass table on the front page. Here each step has its command, its expected result and what to do if it fails. <code>&lt;V&gt;</code> is the commit on <code>aws</code> after #290 is merged.</p>
 </header>
+<div class="mergebox">
+  <h3>PR merge order: only two PRs, and the order must not be reversed</h3>
+  <p class="sub2">These two merges are the whole change on prod. Seed first, config second. Do each step and check it before the next one.</p>
+  <ol>
+    <li><b class="pr">First merge <a href="https://github.com/layer-3/neodax/pull/1988" target="_blank" rel="noopener">neodax #1988</a> ([1/2] seed, base <code>master</code>).</b><br>After the merge, run the XRP asset SQL and the seed file <code>20261209100000_xrp_quoted_perps_launch_set.sql</code> on the prod primary. <b>Do not run the old nine-market seed.</b> Expect <code>INSERT 0 1</code>, <code>UPDATE 1</code>, <code>INSERT 0 10</code>, <code>INSERT 0 99</code>. <b>If the SQL did not succeed, do not merge the next PR.</b></li>
+    <li><b class="pr">Regenerate the bootstrap prices and push them to the #290 branch.</b><br>Run <code>tools/xrp_perps_bootstrap_prices.sh</code> and take only the ten lines of these ten markets. The branch holds placeholder values from 12-09. <b>#290 is a draft now; click Ready for review after this step.</b></li>
+    <li><b class="pr">Then merge <a href="https://github.com/layer-3/neodax-apps-value/pull/290" target="_blank" rel="noopener">apps-value #290</a> ([2/2] config, base <code>aws</code>).</b><br>Merge once and note the merge commit. The image is <code>release-v3.9.2-96cee080</code>.</li>
+    <li><b class="pr">Run <code>deploy-prod.yml</code> once, pinned to the merge commit of step 3.</b><br>Only <code>v-0-0</code> or <code>ec</code> can run it. If it fails because auth is briefly Degraded, run <code>gh run rerun --failed</code> once. Then: confirm the three Finex shards are running → restart trading-api → restart quote.</li>
+  </ol>
+  <p class="never">Do not merge: #279, #280, #284, #285 (closed, their content is in #290); neodax #1987 (F44, not part of this release). Place no test orders on prod; read-only probes only.</p>
+</div>
 <div class="note">
   <h4>Time estimate</h4>
   <p>Real durations on staging: the two SQL files together under 1 minute; one rollout about 5 to 8 minutes, and the first attempt often fails because auth is Degraded for a moment, so about 10 minutes with the rerun; about 2 minutes until the Finex replica counts apply and the shards are ready; about 1 minute for the quote restart; about 15 minutes of liveness checks. Where prod takes longer: trading-api rolls 3 replicas, and migrations build indexes on large tables. <span class="tag a">TODO</span> estimate the prod migration time from the row counts on the read replica first, then state the total window length.</p>
