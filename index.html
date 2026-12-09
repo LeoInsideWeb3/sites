@@ -29,6 +29,11 @@ p.lede{color:var(--ink-2);margin:0 0 28px}
     <div class="tags"><a href="staging-release-runbook-2026-12.en.html">English</a><a href="staging-release-runbook-2026-12.html">中文</a></div>
   </div>
   <div class="card">
+    <b>Prod Release Runbook: v3.9.1 + XRP Perps (draft)</b>
+    <span>Draft v0.7, 2026-12-09. One maintenance window, one config PR and one rollout: release v3.9.1 to prod and list ten XRP-quoted perpetuals (BTC, ETH, SOL, DOGE, BNB, HYPE, SUI, ZEC, ADA, LINK against XRP). The steps and the lessons come from the staging release; verification on prod is read-only liveness with no test orders. Nothing has changed on prod yet.</span>
+    <div class="tags"><a href="prod-release-runbook-2026-12.en.html">English</a><a href="prod-release-runbook-2026-12.html">中文</a></div>
+  </div>
+  <div class="card">
     <b>e2e Test Results: UAT</b>
     <span>Black-box e2e harness against UAT (master-6fbbb49c), updated 2026-12-09: 107 test items, 101 passing and none failing, across B-Book and A-Book perps, spot, accounts, WebSocket, the AI Agent, a 12-cell parameter matrix, global ledger invariants, and price-controlled liquidation, ADL, margin-call, trigger-order and funding runs. Each result is checked against an independent oracle and a read-only DB. 44 findings: 28 fixed and verified on UAT (F41 and F42, the funding snapshot and TAOXRP funding fixes, verified on 12-09), 7 accepted, 8 observations or archived (F43, the A-Book connector swallowing orders after Kafka offsets restart, moved to observation on 12-09: staging cleaned, this prod release cannot trigger it), 1 open (F44: an A-Book liquidation execution can stay in CANCEL_PENDING for ever). Before the XRP perps prod launch: F33 (add the XRP-quoted markets to the prod perp-trigger) and F39 (net-short hedge pairs liquidated too late; fixed by #1974, count affected accounts before the prod deploy).</span>
     <div class="tags"><a href="e2e-uat-report-2026-12-03.en.html">English</a><a href="e2e-uat-report-2026-12-03.html">中文</a></div>

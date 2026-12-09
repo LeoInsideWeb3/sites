@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeoDAX · Prod 发布 Runbook：v3.9 + XRP 永续（草稿）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Noto+Sans+SC:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --paper:#FAF9F5; --card:#FFFFFF;
+  --ink:#1B1E24; --ink-2:#575D68; --ink-3:#9AA1AC;
+  --line:#E7E4DC; --line-2:#D2CFC5;
+  --amber:#97690A; --amber-deep:#7A5406; --amber-bg:#F6EFDC; --amber-line:#E3D3A6;
+  --green:#136F4C; --green-bg:#E7F1EA; --red:#B8433F; --red-bg:#F5E4E3;
+  --term:#16181F; --term-ink:#D7DCE5; --term-dim:#7C8494;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB",-apple-system,"Segoe UI",sans-serif;
+  font-size:15.5px; line-height:1.85;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+.shell{max-width:1240px; margin:0 auto; padding:0 24px 90px;
+  display:grid; grid-template-columns:220px minmax(0,1fr); gap:52px; align-items:start}
+.rail{position:sticky; top:0; padding-top:40px; max-height:100vh; overflow-y:auto}
+.rail .kicker{font-family:"JetBrains Mono",monospace; font-size:10.5px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--amber); margin-bottom:6px}
+.rail .doc{font-family:"Space Grotesk","Noto Sans SC",sans-serif; font-weight:600; font-size:16px; line-height:1.35; margin-bottom:4px}
+.rail .sub{font-size:12.5px; color:var(--ink-3); margin:0 0 22px; line-height:1.6}
+.rail nav a{display:block; padding:6px 0 6px 14px; color:var(--ink-2); text-decoration:none;
+  font-size:13.5px; line-height:1.5; border-left:2px solid var(--line)}
+.rail nav a .no{font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--ink-3); margin-right:8px}
+.rail nav a:hover{color:var(--ink); text-decoration:none}
+.rail nav a.on{color:var(--amber-deep); border-left-color:var(--amber); font-weight:500}
+.rail .lang{display:inline-block; margin:22px 0 0 16px; font-size:12px; padding:3px 10px;
+  border:1px solid var(--line-2); border-radius:6px; color:var(--ink-2); text-decoration:none}
+.rail .lang:hover{border-color:var(--amber); color:var(--amber-deep); text-decoration:none}
+.rail .foot{margin-top:18px; padding-left:16px; font-size:11.5px; color:var(--ink-3); line-height:1.8}
+.main{padding-top:34px; min-width:0}
+section{margin:40px 0 0}
+h1{font-family:"Space Grotesk","Noto Sans SC",sans-serif; font-weight:600;
+  font-size:clamp(26px,3.6vw,34px); line-height:1.2; letter-spacing:.005em; margin:0 0 12px}
+.eyebrow{font-family:"JetBrains Mono",monospace; font-size:11px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--amber); margin:0 0 8px}
+.lede{font-size:16px; color:var(--ink-2); max-width:72ch; margin:0 0 8px}
+.lede strong{color:var(--ink); font-weight:600}
+h2{font-size:18px; font-weight:600; margin:40px 0 12px; letter-spacing:.01em}
+h3{font-size:15px; font-weight:600; margin:28px 0 10px}
+p{max-width:72ch; margin:0 0 12px}
+code,.mono{font-family:"JetBrains Mono","SF Mono",monospace; font-size:.86em}
+p code,td code,li code,.note code,.card code{background:var(--amber-bg); color:var(--amber-deep);
+  padding:1px 5px; border-radius:4px; overflow-wrap:anywhere}
+a{color:var(--amber-deep); text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--amber); outline-offset:2px; border-radius:4px}
+.small{font-size:12.5px; color:var(--ink-3)}
+.lede code{white-space:nowrap; overflow-wrap:normal}
+
+/* cards */
+.cards{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:20px 0; max-width:900px}
+.card{background:var(--card); border:1px solid var(--line); border-left:3px solid var(--ink-3);
+  border-radius:10px; padding:14px 18px; box-shadow:0 1px 2px rgba(27,30,36,.04);
+  font-size:13.5px; line-height:1.8; color:var(--ink-2)}
+.card b{display:block; color:var(--ink); font-family:"Space Grotesk","Noto Sans SC",sans-serif;
+  font-weight:600; font-size:15px; margin-bottom:6px}
+.card.src{border-left-color:var(--ink)} .card.hot{border-left-color:var(--amber)}
+.card.evt{border-left-color:var(--green)} .card.risk{border-left-color:var(--red)}
+
+/* tables */
+.tw{overflow-x:auto; margin:18px 0; background:var(--card); border:1px solid var(--line);
+  border-radius:10px; padding:12px 16px 4px}
+table{border-collapse:collapse; width:100%; font-size:13px; line-height:1.6}
+table.wide{min-width:1040px}
+th{text-align:left; font-weight:600; font-size:11.5px; color:var(--ink-3);
+  padding:0 14px 9px 0; border-bottom:1px solid var(--line-2); white-space:nowrap}
+td{padding:9px 14px 9px 0; border-bottom:1px solid var(--line); vertical-align:top; white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:none}
+td.mono{font-family:"JetBrains Mono",monospace; font-size:12px; color:var(--ink)}
+tbody tr:hover td{background:#FCFBF7}
+table.wide th:first-child,table.wide td:first-child{position:sticky; left:0; z-index:1; background:var(--card);
+  box-shadow:1px 0 0 var(--line)}
+table.wide tbody tr:hover td:first-child{background:#FCFBF7}
+
+/* callouts */
+.note{background:var(--card); border:1px solid var(--line); border-left:3px solid var(--amber);
+  border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0; max-width:86ch;
+  font-size:13.5px; line-height:1.8; color:var(--ink-2)}
+.note.stop{border-left-color:var(--red); background:linear-gradient(90deg,var(--red-bg),var(--card) 60%)}
+.note.ok{border-left-color:var(--green)}
+.note h4{margin:0 0 6px; font-size:14px; font-weight:600; color:var(--ink)}
+.note p{margin:0; font-size:13.5px; color:var(--ink-2); max-width:none}
+.note p+p{margin-top:8px}
+.note b{color:var(--ink); font-weight:600}
+.note pre{margin:10px 0 8px; white-space:pre-wrap; overflow-wrap:anywhere}
+
+/* terminal */
+pre{background:var(--term); color:var(--term-ink); border-radius:10px;
+  padding:16px 20px; overflow-x:auto; margin:16px 0; max-width:100%;
+  font-family:"JetBrains Mono",monospace; font-size:12.5px; line-height:1.75}
+pre .c{color:var(--term-dim)} pre .k{color:#8FBF7A} pre .t{color:#E0B568}
+pre.tall{max-height:520px; overflow:auto}
+details.sql{margin:16px 0; border:1px solid var(--line); border-radius:10px; background:var(--card)}
+details.sql summary{cursor:pointer; padding:11px 18px; font-size:13.5px; font-weight:500; color:var(--ink);
+  list-style:none; display:flex; align-items:center; gap:10px}
+details.sql summary::-webkit-details-marker{display:none}
+details.sql summary::before{content:"+"; font-family:"JetBrains Mono",monospace; color:var(--amber); width:12px}
+details.sql[open] summary::before{content:"\2212"}
+details.sql summary .small{margin-left:auto}
+details.sql pre{margin:0; border-radius:0 0 10px 10px}
+
+/* steps */
+ol.seq{list-style:none; margin:20px 0; padding:0; counter-reset:step; max-width:86ch}
+ol.seq li{counter-increment:step; position:relative; padding:15px 0 13px 44px; border-top:1px solid var(--line)}
+ol.seq li:last-child{border-bottom:1px solid var(--line)}
+ol.seq li::before{content:counter(step,decimal-leading-zero);
+  position:absolute; left:0; top:17px; font-family:"JetBrains Mono",monospace;
+  font-size:11.5px; color:var(--amber)}
+ol.seq b{display:block; font-weight:600; margin-bottom:4px}
+ol.seq span{display:block; font-size:13.5px; color:var(--ink-2)}
+
+/* gate list */
+ul.gate{list-style:none; margin:18px 0; padding:0; max-width:86ch}
+ul.gate li{position:relative; padding:10px 0 10px 74px; border-top:1px solid var(--line);
+  font-size:13.5px; color:var(--ink-2)}
+ul.gate li:last-child{border-bottom:1px solid var(--line)}
+ul.gate li .tag{position:absolute; left:0; top:13px}
+ul.check{list-style:none; margin:18px 0; padding:0; max-width:86ch}
+ul.check li{position:relative; padding:10px 0 10px 30px; border-top:1px solid var(--line);
+  font-size:13.5px; color:var(--ink-2)}
+ul.check li:last-child{border-bottom:1px solid var(--line)}
+ul.check li::before{content:""; position:absolute; left:2px; top:16px; width:12px; height:12px;
+  border:1.5px solid var(--line-2); border-radius:3px; background:var(--card)}
+
+/* PR chips */
+.prs{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px}
+a.pr{display:inline-flex; align-items:center; gap:8px; font-size:12.5px; line-height:1.4;
+  padding:4px 10px; border:1px solid var(--amber-line); border-radius:6px; background:var(--amber-bg);
+  color:var(--amber-deep); text-decoration:none}
+a.pr:hover{border-color:var(--amber); text-decoration:none}
+a.pr .n{font-family:"JetBrains Mono",monospace; font-weight:500}
+a.pr .st{font-family:"JetBrains Mono",monospace; font-size:10.5px; color:var(--ink-3)}
+span.pr-todo{display:inline-block; font-size:12.5px; padding:4px 10px; border:1px dashed var(--line-2);
+  border-radius:6px; color:var(--ink-3)}
+ol.seq span.prs{display:flex}
+.prtable td{white-space:normal; vertical-align:middle}
+td.dim{color:var(--ink-2)}
+
+/* tags */
+.tag{display:inline-block; font-family:"JetBrains Mono",monospace; font-size:10.5px; font-weight:500;
+  padding:1px 8px; border-radius:5px; vertical-align:1px; white-space:nowrap}
+.tag.a{background:var(--amber-bg); color:var(--amber-deep)}
+.tag.keep{background:var(--green-bg); color:var(--green)}
+.tag.stop{background:var(--red-bg); color:var(--red)}
+
+.pager{display:flex; justify-content:space-between; gap:16px; margin-top:56px; padding-top:18px;
+  border-top:1px solid var(--line); font-size:13.5px}
+.pager a{color:var(--ink-2)} .pager a:hover{color:var(--amber-deep)}
+.pager .no{font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--ink-3); margin:0 6px}
+
+@media(max-width:900px){
+  .shell{grid-template-columns:1fr; gap:8px; padding:0 18px 60px}
+  .rail{position:static; padding-top:26px; max-height:none}
+  .rail nav{display:flex; overflow-x:auto; gap:2px; padding-bottom:4px}
+  .rail nav a{white-space:nowrap; border-left:0; border-bottom:2px solid transparent; padding:6px 10px}
+  .rail nav a.on{border-bottom-color:var(--amber)}
+  .rail .foot{display:none}
+  .cards{grid-template-columns:1fr}
+}
+@media print{
+  .rail,.pager{display:none} .shell{display:block} article.panel{display:block!important}
+}
+/* prose tables: wrap text instead of scrolling sideways */
+table.wrap{min-width:0; table-layout:auto}
+table.wrap td{white-space:normal; overflow-wrap:anywhere; padding-right:18px}
+table.wrap td.mono{overflow-wrap:anywhere; min-width:150px}
+table.wrap td:first-child{white-space:nowrap; overflow-wrap:normal}
+table.wrap code{white-space:normal; overflow-wrap:anywhere}
+/* PR call-outs: one click from the step to the PR */
+.prbox{border:1px solid var(--line); border-left:4px solid var(--amber); background:var(--card); border-radius:10px; padding:14px 18px 16px; margin:20px 0; max-width:900px}
+.prbox h4{margin:0 0 2px; font-size:13.5px; font-weight:600; color:var(--ink)}
+.prbox p{margin:4px 0 0; font-size:13px; color:var(--ink-2,#4b5160)}
+.prbox pre{margin:10px 0 0}
+a.prc{display:flex; align-items:center; gap:12px; padding:10px 14px; margin-top:8px; border:1px solid var(--line-2); border-radius:8px; background:#fff; color:var(--ink); font-size:13.5px; line-height:1.45; text-decoration:none}
+a.prc:hover{border-color:var(--amber); background:var(--amber-bg); text-decoration:none}
+a.prc .n{font-family:"JetBrains Mono",monospace; font-weight:600; color:var(--amber-deep); white-space:nowrap}
+a.prc .t{flex:1}
+a.prc .go{font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--ink-3); white-space:nowrap}
+a.prc .tag{white-space:nowrap}
+.rail .prlist{margin:18px 0 0; padding:12px 0 0; border-top:1px solid var(--line)}
+.rail .prlist b{display:block; font-family:"JetBrains Mono",monospace; font-size:10.5px; letter-spacing:.08em; color:var(--amber-deep); margin-bottom:6px}
+.rail .prlist a{display:flex; gap:8px; align-items:baseline; padding:4px 0; font-size:12px; color:var(--ink); text-decoration:none}
+.rail .prlist a:hover{color:var(--amber-deep)}
+.rail .prlist a .n{font-family:"JetBrains Mono",monospace; font-weight:600; color:var(--amber-deep); white-space:nowrap}
+.rail .prlist a .w{color:var(--ink-3); font-size:11px; margin-left:auto; white-space:nowrap}
+@media(max-width:900px){.rail .prlist{display:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<aside class="rail">
+  <div class="kicker">NeoDAX · prod · release v3.8 → v3.9 + XRP perps</div>
+  <div class="doc">Prod 发布<br>Runbook</div>
+  <p class="sub">草稿 v0.7 · 一个维护窗口 · 随 staging 进展持续补充</p>
+  <nav id="tabs">
+    <a href="#scope"><span class="no">01</span>结论与范围</a>
+    <a href="#state"><span class="no">02</span>prod 现状</a>
+    <a href="#prep"><span class="no">03</span>窗口前要备好的</a>
+    <a href="#gates"><span class="no">04</span>窗口前检查</a>
+    <a href="#window"><span class="no">05</span>窗口内的步骤</a>
+    <a href="#verify"><span class="no">06</span>验证清单</a>
+    <a href="#rollback"><span class="no">07</span>回退</a>
+    <a href="#after"><span class="no">08</span>窗口之后</a>
+    <a href="#lessons"><span class="no">09</span>经验对照</a>
+    <a href="#todo"><span class="no">10</span>待确认事项</a>
+    <a href="#log"><span class="no">11</span>执行记录</a>
+  </nav>
+  <a class="lang" href="prod-release-runbook-2026-12.en.html" hreflang="en">English</a>
+  <div class="foot">2026-12-09 · 草稿 v0.7<br>事实核对：apps-value <code>aws</code> 分支，只读<br>AI 在 prod 只读，写操作由操作人执行<br>标 <span class="tag a">TODO</span> 的项尚未核实或待决定</div>
+</aside>
+
+<div class="main">
+<!-- ═══ 01 scope ═══ -->
+<article class="panel" id="p-scope">
+<header>
+  <p class="eyebrow">Prod · 一个维护窗口 · v3.9 + XRP 永续</p>
+  <h1>Prod 发布 Runbook（草稿 v0.7）</h1>
+  <p class="lede">prod 现在跑 <code>release-v3.8-860f8134</code>，目标是 <code>release-v3.9.1-111f29ac</code>，并在<strong>同一个维护窗口内</strong>上架十个 XRP 报价永续市场（BTC、ETH、SOL、DOGE、BNB、HYPE、SUI、ZEC、ADA、LINK 对 XRP）。<b>一个配置 PR、一次 rollout、每项检查只做一次。</b>staging 只是测试环境：它跑过其中七个市场，另外三个（HYPE、ZEC、ADA）按 Leo 12-09 的决定不先上 staging，直接进 prod。prod 自身运行状态、数据库和 Kafka 的核对还没做，需要 prod 的只读权限。</p>
+<div class="note ok">
+  <h4>一次完成（窗口以这张表为准）</h4>
+  <p>staging 花了两天、十几个配置 PR，是因为边做边发现问题。那些问题都已经有了答案，prod 不重走一遍。<b>prod 只有一个配置 PR（<a href="https://github.com/layer-3/neodax-apps-value/pull/290">#290</a>）、一次 rollout。</b>能在窗口前做的全部提前做，窗口里不重复。</p>
+  <div class="tw"><table class="wide wrap"><thead><tr><th>#</th><th>谁</th><th>做什么</th><th>通过的标准</th></tr></thead><tbody>
+  <tr><td>P</td><td>Yehor 评审，窗口前</td><td>合并 seed 的 PR <a href="https://github.com/layer-3/neodax/pull/1988">neodax #1988</a>：十个市场的 seed 文件 <code>20261209100000_xrp_quoted_perps_launch_set.sql</code>，并确认三个新市场的参数</td><td>已合并到 master。它不进镜像，prod 的版本仍是 <code>release-v3.9.1-111f29ac</code></td></tr>
+  <tr><td>0</td><td>窗口前，一次</td><td>第 4 章的检查，只读。会拦住发布的只有四项：prod 的镜像仓库里有 <code>release-v3.9.1-111f29ac</code>；ArgoCD 全部 Synced、Healthy；Nacos 里实际生效的 <code>initial_offset</code> 是 <code>-1</code>；4.2 的只读 SQL 都没有查出问题数据</td><td>四项都通过才约窗口。其余检查有结果就记下，不拦发布</td></tr>
+  <tr><td>1</td><td>有主库写权限的人</td><td>执行两段 SQL：插入 XRP 永续资产，然后执行 seed <code>20261209100000_xrp_quoted_perps_launch_set.sql</code>。<b>不执行旧的九市场 seed</b></td><td><code>INSERT 0 1</code>；seed 返回 <code>UPDATE 1</code>、<code>INSERT 0 10</code>、<code>INSERT 0 99</code>。必须先于配置</td></tr>
+  <tr><td>2</td><td>操作人</td><td>用 <code>tools/xrp_perps_bootstrap_prices.sh</code> 重新生成 bootstrap 价，把十个市场的十行推到 #290 的分支（脚本还会打印 TAO、1000PEPE 两行，不要）</td><td>#290 里只有这十行价格变了</td></tr>
+  <tr><td>3</td><td>操作人</td><td>合并 #290，记下合并提交号</td><td>一次合并</td></tr>
+  <tr><td>4</td><td><code>v-0-0</code> 或 <code>ec</code></td><td><code>deploy-prod.yml</code> 钉住这个提交号</td><td>全部批次 Synced + Healthy。auth 服务短暂 Degraded 导致失败时，<code>gh run rerun --failed</code> 一次（staging 三次发布都遇到）</td></tr>
+  <tr><td>5</td><td>操作人</td><td>确认 Finex 的 <code>finex-perp-1</code>、<code>finex-perp-2</code>、<code>finex-perp-3</code> 在运行；然后重启 trading-api，再重启 quote</td><td>三个分片各 1 个 Pod Running。副本数没变的话，在 ArgoCD 里对这一个资源同步并带上 <code>ApplyOutOfSyncOnly=false</code>（L29）。trading-api 必须在分片就绪之后启动（L33），quote 必须在 trading-api 之后启动（L34）</td></tr>
+  <tr><td>6</td><td>AI，只读</td><td>探活一遍，不重复，<b>不下任何测试单</b>：镜像和重启次数；十个 XRP 市场出现在 <code>exchangeInfo</code>（INVISIBLE）且有标记价和资金费率；现有市场的行情在动；日志里没有 <code>MARKET_FILTERS_UNAVAILABLE</code></td><td>全部通过即发布完成。任何一项不过，按第 7 章处理</td></tr>
+  <tr><td>7</td><td>Leo 决定时间</td><td>做市商就绪后，把要开放的 XRP 市场设为 OPEN</td><td>不占维护窗口</td></tr>
+  </tbody></table></div>
+  <h4>上架范围（Leo 12-09 确认）：十个 XRP 报价永续</h4>
+  <div class="tw"><table class="wide wrap"><thead><tr><th>#</th><th>市场</th><th>在 UAT / staging 跑过</th><th>资金费的基础腿</th><th>Binance 主网资金费周期</th><th>Finex 分片</th></tr></thead><tbody>
+  <tr><td>1</td><td class="mono">BTCXRP-PERP</td><td>是</td><td><code>BTCUSDT-PERP</code>（prod 已有）</td><td>8 小时</td><td>1</td></tr>
+  <tr><td>2</td><td class="mono">ETHXRP-PERP</td><td>是</td><td><code>ETHUSDT-PERP</code>（已有）</td><td>8 小时</td><td>1</td></tr>
+  <tr><td>3</td><td class="mono">SOLXRP-PERP</td><td>是</td><td><code>SOLUSDT-PERP</code>（已有）</td><td>8 小时</td><td>1</td></tr>
+  <tr><td>4</td><td class="mono">DOGEXRP-PERP</td><td>是</td><td><code>DOGEUSDT-PERP</code>（已有）</td><td>8 小时</td><td>2</td></tr>
+  <tr><td>5</td><td class="mono">BNBXRP-PERP</td><td>是</td><td><code>BNBUSDT-PERP</code>（已有）</td><td>8 小时</td><td>2</td></tr>
+  <tr><td>6</td><td class="mono">HYPEXRP-PERP</td><td><b>否</b></td><td><code>HYPEUSDT-PERP</code>（已有）</td><td><b>4 小时</b>。#290 已加 <code>long_leg_interval_sec: 14400</code>、<code>short_leg_interval_sec: 28800</code>，和 TAOXRP 在 staging 上是同一种情况（F42，v3.9.1 已修）</td><td>3</td></tr>
+  <tr><td>7</td><td class="mono">SUIXRP-PERP</td><td>是</td><td><code>SUIUSDT-PERP</code>（已有）</td><td>8 小时</td><td>3</td></tr>
+  <tr><td>8</td><td class="mono">ZECXRP-PERP</td><td><b>否</b></td><td><b>prod 没有</b> <code>ZECUSDT-PERP</code>。#290 在 quote 里加一条只读的 Binance <code>zec/usdt</code> 行情输入（只取标记价和资金费，不镜像盘口）</td><td>8 小时</td><td>3</td></tr>
+  <tr><td>9</td><td class="mono">ADAXRP-PERP</td><td><b>否</b></td><td><b>prod 没有</b> <code>ADAUSDT-PERP</code>。同 ZEC，加 <code>ada/usdt</code></td><td>8 小时</td><td>3</td></tr>
+  <tr><td>10</td><td class="mono">LINKXRP-PERP</td><td>是</td><td><code>LINKUSDT-PERP</code>（已有）</td><td>8 小时</td><td>2</td></tr>
+  </tbody></table></div>
+  <p><b>不上的：</b><code>TAOXRP-PERP</code>、<code>1000PEPEXRP-PERP</code>。prod 执行的是十市场的新 seed，库里不会有这两行。</p>
+  <p><b>三个新市场的参数来源</b>（neodax #1988 的说明里逐项列了，等 Yehor 确认）：HYPE 照抄 <code>HYPEUSDT-PERP</code> 的交易参数和 9 档风险档位，最大杠杆 75；ZEC、ADA 取 Binance 主网 12-09 的参数，用公共的 10 档表，最大杠杆 100（Binance 上这两个是 75 倍，待确认）。资金费上限：HYPE 4.375%、ZEC 2.375%、ADA 0.75%，算法和其他 XRP 市场相同。</p>
+  <p><b>没有验证过的三点（Leo 已决定不先上 staging）：</b>这三个市场没有在任何环境运行过；"资金费腿只是行情输入、不是已上架市场"（ZEC、ADA）也没有在任何环境运行过，UAT 和 staging 上 1000PEPE 的腿是已上架的市场，代码上 <code>derived_funding</code> 只需要腿的行情事件；HYPEXRP 是两条腿周期不同的情况。窗口里第 6 步要逐个看这三个市场的标记价和资金费率，有问题就让它们保持 INVISIBLE，不影响另外七个。</p>
+  <p><b>窗口之后只剩两件事：</b>第一轮资金费结算后跑一次守恒查询（6.5）；十个市场都有过成交后，用<b>一个</b> PR 把 bootstrap 价全部删掉。两个新开关（<code>pipelined_reservation</code>、<code>isolated_book_ioc</code>）不在这次窗口里。</p>
+  <p><b>不作为窗口门槛的：</b>回退演练、e2e 全量回归、爆仓演练、F06 和 F10 的全表扫描、F39 的账户数量。</p>
+</div>
+</header>
+<div class="note stop">
+  <h4>三条不变的规则</h4>
+  <p><b>1. AI 在 prod 只读。</b>本页所有写操作（合并 PR、触发 workflow、SQL、kubectl、Nacos）都由操作人执行，每一步写明命令、预期结果和失败时怎么办。rollout 只有 <code>v-0-0</code> 和 <code>ec</code> 能触发。<br>
+  <b>2. 客户数据不进对话。</b>需要按账户看的查询，由有权限的人在自己的终端执行，只回报数量。<br>
+  <b>3. prod 只读副本规格小。</b>查询必须带索引列条件和 LIMIT，不并行；全表扫描先约时间（第 4 章逐条标了）。<br>
+  <b>4. prod 上不下测试单。</b>prod 没有 faucet，也不拿真实资金做试验。验证只做探活：接口返回、市场列表和状态、行情和资金费率在更新、Pod 和日志。"能不能下单"的证据来自做市商自己的真实订单和日志，不来自我们下的单。</p>
+</div>
+<h2>这次窗口做什么</h2>
+<div class="tw"><table class="wide wrap"><thead><tr><th>顺序</th><th>内容</th><th>依据</th></tr></thead><tbody>
+<tr><td>1</td><td>发布 <code>release-v3.9.1-111f29ac</code>：105 个提交（v3.9 的 103 个，加 F41、F42 两个修复）、21 个迁移文件、9 个新开关</td><td><a href="staging-release-runbook-2026-12.html#deploy">staging runbook 第 7 章</a>，12-08 已在 staging 走通</td></tr>
+<tr><td>2</td><td>上架十个 XRP 报价永续（B-Book，INVISIBLE）：插入 XRP 永续资产、跑 seed、启动 Finex 分片、配置行情和资金费、打开三个多结算资产开关</td><td><a href="staging-release-runbook-2026-12.html#xrp">staging runbook 第 10 章</a>，其中七个市场 12-09 已在 staging 走通</td></tr>
+<tr><td>3</td><td>部署后只读探活；做市商完成每个市场的第一笔成交</td><td>第 6 章</td></tr>
+</tbody></table></div>
+<h2>这次窗口不做什么</h2>
+<ul class="check">
+  <li>不对用户开放 XRP 市场。上架后保持 INVISIBLE，只有 <code>market_maker_sessions</code> 里的钱包能交易。开放是窗口之后单独的一步。</li>
+  <li>不打开 <code>pipelined_reservation</code>、<code>isolated_book_ioc</code>、<code>scoped_margin_calls</code>。前两个等 staging 验证结论，第三个等前端。</li>
+  <li>不做历史数据回填（F15、F06、F10）。回填在窗口之后分批做（第 8 章）。</li>
+  <li>不改 prod 的 mark price oracle 参数。它一直开着，运行正常。</li>
+</ul>
+<h2>这份草稿的状态</h2>
+<div class="tw"><table class="wide wrap"><thead><tr><th>章</th><th>状态</th></tr></thead><tbody>
+<tr><td>02 prod 现状</td><td>已按 <code>aws</code> 分支核对（2026-12-09）。运行中的 Pod、数据库、Kafka 还没查，需要 prod 的只读权限</td></tr>
+<tr><td>03 窗口前要备好的</td><td>两个 PR 已备好：seed 是 neodax #1988（待 Yehor 确认参数），配置是 apps-value #290（草稿）</td></tr>
+<tr><td>04 窗口前检查</td><td>查询已写，都还没跑</td></tr>
+<tr><td>05 窗口内的步骤</td><td>按"一次完成"的顺序重写（v0.7）：一次合并、一次 rollout，每步有命令、预期和失败时的做法</td></tr>
+<tr><td>10 待确认事项</td><td>24 项；2、9、13、15、16、21、22、23 已有答案或已关闭，其余待确认</td></tr>
+</tbody></table></div>
+<nav class="pager"><span></span><a href="#state"><span class="no">02</span>prod 现状 &rarr;</a></nav>
+</article>
+
+<!-- ═══ 02 state ═══ -->
+<article class="panel" id="p-state">
+<header>
+  <p class="eyebrow">2026-12-09 · 只读 · 来源：apps-value <code>aws</code> 分支（提交 <code>ec76669c</code>）</p>
+  <h1>prod 现状</h1>
+  <p class="lede">下面是配置仓库里写的状态。配置和实际运行是否一致，要在窗口前用第 4 章的命令再核一遍：staging 上就出现过"配置写 1、实际是 0"的情况（L25）。</p>
+</header>
+<div class="tw"><table class="wide wrap"><thead><tr><th>项目</th><th>prod</th><th>staging 发布前</th><th>对这次窗口的影响</th></tr></thead><tbody>
+<tr><td>版本</td><td><code>release-v3.8-860f8134</code>（38 个应用）</td><td>相同</td><td>同样是 103 个提交的整版发布，迁移和开关清单一致</td></tr>
+<tr><td>Kafka <code>initial_offset</code></td><td><code>-1</code>（最新）</td><td><code>-2</code></td><td>staging 12-09 的 oracle 回放问题在 prod 不会出现（L26）。但 XRP 会新增消费组，窗口前再确认一次</td></tr>
+<tr><td>mark price oracle</td><td>开着。21 个 USDT 市场，全部 <code>binance: 1</code></td><td>关着，12-09 重新打开</td><td>不用开关 oracle，只往里加十个 XRP 市场和 ZEC、ADA 两条行情输入</td></tr>
+<tr><td>oracle 参数</td><td><code>window_ms: 1000</code>、<code>splitter_buffer: 1024</code>、<code>ingest_max_stale_ms: 3000</code></td><td>改成了和 UAT 一致</td><td>和 UAT、staging 不同。本次不改，见第 10 章</td></tr>
+<tr><td>XRP 永续的资金费腿</td><td>十个市场里八个的基础腿和 <code>XRPUSDT-PERP</code> 都在 oracle 里。<b>没有 <code>ZECUSDT-PERP</code>、<code>ADAUSDT-PERP</code></b></td><td>缺六条，#273 已补</td><td><code>ZECXRP-PERP</code>、<code>ADAXRP-PERP</code> 各缺一条腿。#290 给 quote 加了两条只读的 Binance 行情输入；这种"腿不是已上架市场"的做法没有在任何环境跑过</td></tr>
+<tr><td>Finex 永续分片</td><td>三个分片都是 0 副本；<code>configured_markets</code> 里还是已转 A-Book 的 USDT 市场（分片 1：BTC、SUI、XRP；分片 2：ETH、BNB、TAO、LINK；分片 3：SOL、DOGE、HYPE）</td><td>perp-3 在跑</td><td><b>必须全部替换成 XRP 市场再启动</b>，否则启动即崩。#290 里是 3、3、4 个市场</td></tr>
+<tr><td>旧的 <code>finex</code>、<code>finex-perp</code></td><td>0 副本</td><td>0 副本</td><td>保持 0</td></tr>
+<tr><td>mm-connector</td><td>1 副本</td><td>0 副本</td><td>在运行。PM Perp 重启期间 A-Book 下单会失败重试，要提前通知做市商</td></tr>
+<tr><td>trading-api</td><td>3 副本</td><td>1 副本</td><td>滚动更新期间新旧版本并存</td></tr>
+<tr><td>PM、PM Perp</td><td>各 3 节点</td><td>各 3 节点</td><td>相同</td></tr>
+<tr><td>新开关</td><td>一个都没有声明，只有 <code>writes.idempotency: true</code></td><td>#268 显式声明为 false</td><td>窗口前先合一个"全部声明为 false"的 PR，和 staging 的 #268 一样</td></tr>
+<tr><td>perp-trigger</td><td><code>trigger_mode: mark_price</code>，21 个市场</td><td>10 个</td><td>必须加上十个 <code>*XRP-PERP</code>，否则止盈止损不触发（F33）。#290 已加</td></tr>
+<tr><td>trading-api 市场</td><td>22 个永续（21 个 A-Book USDT + <code>TBTCUSDT-PERP</code>），8 个现货含 <code>XRPUSDT</code></td><td>—</td><td>现货 <code>XRPUSDT</code> 已有，满足 XRP 永续的前提</td></tr>
+<tr><td><code>market_maker_sessions</code></td><td>46 个钱包</td><td>—</td><td>XRP 市场 INVISIBLE 期间只有它们能交易。确认做市商用来挂 XRP 单的钱包在里面</td></tr>
+<tr><td>死信 topic</td><td><code>enable_dlq</code> 开在现货 PM、mm-connector、referral</td><td>相同</td><td>referral 的死信 topic 在 UAT 和 staging 都不存在，prod 待查</td></tr>
+<tr><td>values 分支</td><td><code>aws</code>。没有自动更新镜像号</td><td><code>staging</code>，有 workflow</td><td>镜像号由操作人直接改 <code>aws</code> 分支</td></tr>
+</tbody></table></div>
+<div class="note">
+  <h4>一个容易弄错的地方</h4>
+  <p>本机配置的 <code>yellow_pro</code> 行情工具连的是 UAT，不是 prod（它返回的市场里 XRP 永续是 OPEN 的，NVDA、TRX 是 INVISIBLE，和 UAT 一致）。不要用它来核对 prod 的市场状态。prod 的公开接口地址 <span class="tag a">TODO</span> 待确认后写在这里。</p>
+</div>
+<nav class="pager"><a href="#scope">&larr;<span class="no">01</span>结论与范围</a><a href="#prep"><span class="no">03</span>窗口前要备好的 &rarr;</a></nav>
+</article>
+
+<!-- ═══ 03 prep ═══ -->
+<article class="panel" id="p-prep">
+<header>
+  <p class="eyebrow">窗口开始前完成 · 都不改变 prod 的运行状态</p>
+  <h1>窗口前要备好的</h1>
+  <p class="lede">窗口里只做"执行 SQL、合并、rollout、探活"。需要写、需要评审的东西只有三样，都在窗口前备好：一个 seed 的 PR、一个配置 PR、两段 SQL。</p>
+</header>
+<h2>3.1 两个 PR</h2>
+<div class="tw"><table class="wide wrap"><thead><tr><th>PR</th><th>内容</th><th>什么时候合并</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/layer-3/neodax/pull/1988">neodax #1988</a></td><td>seed 文件 <code>portfolio_manager_perp/seeds/20261209100000_xrp_quoted_perps_launch_set.sql</code>：XRP 结算资产的启用语句、十个市场、99 行风险档位。自成一体，prod 用它<b>代替</b>旧的九市场 seed。同一个 PR 给 <code>tools/xrp_perps_bootstrap_prices.sh</code> 加了 HYPE、ZEC、ADA。已在空库上测过：单独执行得到 10 个市场、99 行档位；在旧 seed 之后执行，旧的行不变</td><td>窗口前，Yehor 确认参数后</td></tr>
+<tr><td><a href="https://github.com/layer-3/neodax-apps-value/pull/290">apps-value #290</a>（草稿，目标 <code>aws</code>）</td><td>37 个文件，一次合并：(1) 29 个文件的镜像号改成 <code>release-v3.9.1-111f29ac</code>；(2) PM Perp 的六个新开关写明，三个多结算资产开关打开，另外三个关闭；(3) 十个 XRP 市场的全部配置：Finex 三个分片（1：BTC、ETH、SOL；2：BNB、DOGE、LINK；3：SUI、HYPE、ZEC、ADA）并把副本数改成 1，quote（oracle、<code>internal_last_price</code>、<code>derived_funding</code>、bootstrap 价、ZEC 和 ADA 的行情输入），ledger、perp-trigger、trading-api、Kafka topic；(4) trading-api 的 <code>GOMEMLIMIT: 900MiB</code></td><td>窗口内，SQL 之后</td></tr>
+</tbody></table></div>
+<div class="note">
+  <h4>为什么 SQL 必须先于 #290</h4>
+  <p>Finex 的 <code>configured_markets</code> 里出现 PM 不认识的市场，分片启动就会崩。trading-api 会热加载市场列表，配置先于数据会把没有数据行的市场暴露出来。所以顺序固定是：XRP 资产 → seed → 合并 #290 → rollout。</p>
+</div>
+<h2>3.2 给操作人的 SQL 和命令</h2>
+<ul class="check">
+  <li><b>XRP 永续资产的插入 SQL</b>（staging 12-09 实际执行过的同一段）：<pre>INSERT INTO portfolio_manager_perp.perps_assets
+  (symbol, name, decimals, is_active, is_stablecoin, settlement_state, min_transfer_amount)
+SELECT 'XRP', 'XRP Ledger', s.decimals, true, false, 'transfer_only', 0
+FROM portfolio_manager.spot_assets s
+WHERE s.symbol = 'XRP' AND s.decimals = 6
+ON CONFLICT (symbol) DO NOTHING;</pre>预期 <code>INSERT 0 1</code>。返回 <code>INSERT 0 0</code> 说明现货 XRP 资产不是 6 位小数或这一行已存在，先停下来查。</li>
+  <li><b>seed</b>，单事务：<pre>psql … -v ON_ERROR_STOP=1 --single-transaction \
+  -f portfolio_manager_perp/seeds/20261209100000_xrp_quoted_perps_launch_set.sql</pre>预期 <code>UPDATE 1</code>、<code>INSERT 0 10</code>、<code>INSERT 0 99</code>。七个老市场的交易参数是 11-30 从 prod 的同名 USDT 永续复制的，窗口前和 prod 当前的 <code>exchangeInfo</code> 对一遍（待确认 14）。</li>
+  <li><b>bootstrap 价</b>：窗口当天、合并 #290 之前运行 <code>tools/xrp_perps_bootstrap_prices.sh</code>，把十个市场的十行替换进 <code>neodax-nacos/prod/quote/quote.yaml</code> 的 <code>bootstrap_prices</code>，推到 #290 的分支。分支里现在是 12-09 的占位值。</li>
+</ul>
+<h2>3.3 要提前通知和确认的人</h2>
+<div class="tw"><table class="wide wrap"><thead><tr><th>谁</th><th>确认什么</th></tr></thead><tbody>
+<tr><td>做市商</td><td>窗口时间；PM Perp 重启期间下单会失败重试；用来挂 XRP 单的钱包已在 <code>market_maker_sessions</code>；XRP 已备好；每个市场第一笔成交要落在初始价格的 0.9 到 1.1 倍内；<b>他们在 prod 接的场所和各市场的 tick</b>（staging 上 ARB 因为主网和测试网 tick 不同而被拒单，L38）</td></tr>
+<tr><td>DevOps（v-0-0、ec）</td><td>谁触发 rollout；谁执行 SQL；prod 的 rollout 计划里有没有 Finex 三个分片（dry run 能看到）；prod 的镜像仓库里有 <code>release-v3.9.1-111f29ac</code></td></tr>
+<tr><td>Yehor</td><td>发布范围和窗口时间；neodax #1988 里三个新市场的参数；F39 受影响账户是否需要提前通知用户</td></tr>
+<tr><td>前端</td><td>XRP 市场对用户开放之前，前端要支持永续账户持有 XRP</td></tr>
+</tbody></table></div>
+<nav class="pager"><a href="#state">&larr;<span class="no">02</span>prod 现状</a><a href="#gates"><span class="no">04</span>窗口前检查 &rarr;</a></nav>
+</article>
+
+<!-- ═══ 04 gates ═══ -->
+<article class="panel" id="p-gates">
+<header>
+  <p class="eyebrow">窗口前一天和窗口开始前各做一次 · 全部只读</p>
+  <h1>窗口前检查</h1>
+  <p class="lede">任何一项不通过就不开窗口。数据库查询走只读副本，按 <code>/prod-db</code> 的规矩来：Vault 角色 <code>db-readonly</code>，账号 1 小时有效，一条一条跑。</p>
+</header>
+<h2>4.1 代码和镜像</h2>
+<ul class="check">
+  <li><code>release/v3.9.1</code> 仍指向 <code>111f29ac</code>，镜像 <code>release-v3.9.1-111f29ac</code> 在 prod 能拉到的仓库里。<span class="tag a">TODO</span> staging 的镜像在 eu-west-1 的 ECR，prod 在另一个区域，确认 prod 用的仓库里有这个 tag。</li>
+  <li>staging 在同一个镜像上已稳定运行，第 8 章验证全部通过，XRP 永续在 staging 走完并至少过了一轮资金费结算。</li>
+  <li><code>.github/workflows/_deploy.yml</code> 里 <code>argocd-rollout</code> 的版本和 staging 用的一致（现为 <code>@v4</code>）。</li>
+</ul>
+<h2>4.2 环境状态</h2>
+<ul class="check">
+  <li>ArgoCD 里 prod 的应用全部 Synced、Healthy，没有进行中的操作，特别是 db-migrate。</li>
+  <li><b>配置里的副本数和实际一致（L25）。</b>逐个对照 <code>aws</code> 分支的 <code>replicaCount</code> 和 <code>kubectl get deploy,sts</code>。不一致的先弄清原因。</li>
+  <li><b>Kafka 的 <code>initial_offset</code> 是 <code>-1</code>（L26）。</b>看 Nacos 里实际生效的 <code>public/common.yaml</code>，不只看 git。</li>
+  <li>消费组没有大量积压：Kafka 里 <code>quote.mark_price_sample</code>、<code>quote.internal_perp_trade</code> 的落后量接近 0。</li>
+  <li>死信 topic 存在：<code>portfolio_manager.&lt;component&gt;.dlq</code>、<code>mm_connector.worker.dlq</code>。referral 的那个大概率不存在，记下来，不阻塞。</li>
+  <li>PM Perp 三个节点 Ready，记下 leader。</li>
+  <li>过去 7 天 quote、PM Perp、trading-api 没有 OOM 重启。</li>
+  <li><b>A-Book 市场的 <code>binance_symbol</code> 不带 <code>-PERP</code>（L32）。</b>只读副本上查 <code>select symbol, binance_symbol from portfolio_manager_perp.perps_markets where execution_book='A_BOOK'</code>，值必须是不带 <code>-PERP</code> 的交易对名。staging 上有 9 行填错，做市商返回 <code>unknown venue symbol</code>。</li>
+  <li><b>没有被冻结的路由。</b><code>select symbol, routing_state from portfolio_manager_perp.perps_markets where routing_state='FAILED'</code> 应返回 0 行。有的话看错误码：<code>LIQUIDATION_CANCEL_UNRESOLVED</code> 表示一笔 A-Book 强平的撤单结果没回来，该市场被有意冻结，按 neodax 仓库的 <code>docs/runbooks/a-book-liquidation-cancel-unresolved.md</code> 在窗口前处理完（staging 的 XAU 就是这种情况，冻结了 19 天才发现）。</li>
+  <li><b>连接器的 inbox 不会撞 offset（L36）。</b>由有库权限的人在只读副本上按 topic 逐个查，不做全表聚合：<code>select partition, max("offset"), max(received_at) from mm_connector.command_inbox where topic = 'commands.&lt;市场&gt;.OrderCommands' group by 1</code>（走唯一索引）。再看 Kafka 里同一 topic 各分区的 end offset：必须大于查到的最大 offset。小于等于就说明 topic 被重建过，新命令会被静默吞掉，窗口前必须处理。窗口内不删除、不重建任何 <code>commands.*</code> topic。</li>
+  <li><b>没有卡住的 A-Book 清算执行（L37）。</b><code>select market, state, retry_count, updated_at from portfolio_manager_perp.perps_a_book_liquidation_executions where state = 'CANCEL_PENDING'</code> 应返回 0 行。有的话，即使路由现在是 ACTIVE，这个仓位下次触发清算时路由会再冻结；窗口前由 Yehor 决定怎么处理。</li>
+  <li><b>A-Book 市场没有逾期的外部资金费记录。</b>在 Loki 里查 PM Perp 最近一次启动后的 <code>A-Book external funding record overdue; market forced reduce-only</code>。staging 重启后有 6 个市场出现这一行（最早的待处理记录是 11-12 的）。按代码，带这个标记的节点只接受平仓单；staging 上实测开仓单仍被接受，但窗口里 PM Perp 会重启，prod 上有这一行就要在窗口前弄清原因。直接查库更准，不用等重启后看日志：<code>select market, count(*) as pending, min(interval_end) as oldest, max(interval_end) as newest from portfolio_manager_perp.perps_a_book_funding_reconciliations where status = 'PENDING' group by 1 order by 1</code>（表小，按 <code>status</code> 过滤）。PM Perp 启动时会把这些行读回来，到期仍是 PENDING 就给该市场打上只收平仓单的标记。staging 在 12-09 的结果：6 个市场共 491 行 PENDING，最早的是 10-16 的，没有任何一行是别的状态，说明 staging 上外部资金费的对账从来没有完成过。prod 上预期 0 行，或者只有最近一期的；有成批的旧行就要在窗口前弄清原因</li>
+</ul>
+<h2>4.3 数据库（只读副本）</h2>
+<div class="note stop">
+  <h4>F39：发布后可能被强平的账户</h4>
+  <p>#1974 修正了净空头对冲账户的维持保证金。处在新旧阈值之间的账户，会在发布后的第一次扫描被强平。<b>窗口前必须先数出来</b>，有的话由 Yehor 决定是否提前通知。下面只返回数量；要看具体账户，由有权限的人在自己的终端查。</p>
+  <pre>SELECT count(*) AS affected_account_markets FROM (
+  SELECT perps_account_id, market
+  FROM portfolio_manager_perp.perps_positions
+  WHERE closed_at IS NULL AND amount &gt; 0
+    AND COALESCE(NULLIF(margin_mode, ''), 'cross') = 'cross'
+  GROUP BY perps_account_id, market
+  HAVING SUM(amount) FILTER (WHERE direction = 'long') &gt; 0
+     AND SUM(amount) FILTER (WHERE direction = 'short') &gt; SUM(amount) FILTER (WHERE direction = 'long')
+) t;</pre>
+  <p>这条查询扫的是未平仓的仓位（<code>closed_at IS NULL</code>）。<span class="tag a">TODO</span> 确认 <code>perps_positions</code> 上有覆盖这个条件的索引，没有的话先约时间再跑。staging 的结果是 0。</p>
+</div>
+<pre>-- 结算池永续账户：预期 3 行，都是 active
+SELECT app_session_id, state FROM portfolio_manager_perp.perps_accounts
+ WHERE app_session_id IN ('00000000-0000-0000-0000-000000000002',
+                          '00000000-0000-0000-0000-000000000004',
+                          '00000000-0000-0000-0000-000000000005');
+
+-- XRP 永续资产：预期 0 行（还没建）；现货 XRP 预期 6 位小数
+SELECT symbol, decimals, is_active, is_stablecoin, settlement_state
+  FROM portfolio_manager_perp.perps_assets WHERE symbol = 'XRP';
+SELECT symbol, decimals FROM portfolio_manager.spot_assets WHERE symbol = 'XRP';
+
+-- 已有的 XRP 报价市场：预期 0 行
+SELECT count(*) FROM portfolio_manager_perp.perps_markets WHERE quote_asset = 'XRP';
+
+-- B-Book 市场：Finex 启动时会加载这些，必须和 configured_markets 对得上
+SELECT symbol, status, execution_book, operational_state
+  FROM portfolio_manager_perp.perps_markets WHERE execution_book = 'B_BOOK' ORDER BY symbol;
+
+-- F15 基线（两条都走 state 索引）
+SELECT 'spot-&gt;perps' AS dir, count(*) FROM portfolio_manager.account_transfers
+ WHERE state = 'source_completed' AND source_type = 'spot' AND dest_type = 'perps'
+UNION ALL
+SELECT 'perps-&gt;spot', count(*) FROM portfolio_manager_perp.account_transfers
+ WHERE state = 'source_completed' AND source_type = 'perps' AND dest_type = 'spot';</pre>
+<div class="note">
+  <h4>不要在副本上直接跑的两条</h4>
+  <p><b>F06</b>（费率列为 0 但收了手续费的成交）要全表扫 <code>perps_trades</code>，staging 上就有 267 万行命中。<b>F10</b>（单腿的逐仓强平分录）按 <code>posting_code</code> 扫 <code>perps_ledger_entries</code>，没有索引。这两条只在回填前需要，放到窗口之后，约好时间、按月分段跑。</p>
+</div>
+<h2>4.4 留基线</h2>
+<ul class="check">
+  <li>所有 Pod 的镜像、重启次数、启动时间。</li>
+  <li>永续和现货的 <code>exchangeInfo</code> 各存一份，发布后做对比。</li>
+  <li>发布前的 <code>aws</code> 分支提交号，回退要用。</li>
+</ul>
+<nav class="pager"><a href="#prep">&larr;<span class="no">03</span>窗口前要备好的</a><a href="#window"><span class="no">05</span>窗口内的步骤 &rarr;</a></nav>
+</article>
+
+<!-- ═══ 05 window ═══ -->
+<article class="panel" id="p-window">
+<header>
+  <p class="eyebrow">一条时间线 · 一次合并 · 一次 rollout · 两个可以停下来的点</p>
+  <h1>窗口内的步骤</h1>
+  <p class="lede">和首页"一次完成"表的第 1 到 7 步一一对应，这里是每一步的命令、预期结果和失败时的做法。<code>&lt;V&gt;</code> 是合并 #290 之后 <code>aws</code> 分支的提交号。</p>
+</header>
+<div class="note">
+  <h4>时间估计</h4>
+  <p>staging 上的实际耗时：两段 SQL 合计不到 1 分钟；一次 rollout 约 5 到 8 分钟，第一次常因 auth 瞬时 Degraded 失败，重跑通过，前后约 10 分钟；让 Finex 分片的副本数生效并就绪约 2 分钟；重启 quote 约 1 分钟；探活约 15 分钟。prod 会更长的地方：trading-api 是 3 副本滚动更新，迁移要在大表上建索引。<span class="tag a">TODO</span> prod 的迁移耗时要先在只读副本上按表的行数估，再给出窗口总长度。</p>
+</div>
+<div class="tw"><table class="wide wrap"><thead><tr><th>步</th><th>谁</th><th>做什么</th><th>预期</th><th>失败怎么办</th></tr></thead><tbody>
+<tr><td>1a</td><td>操作人（主库写权限）</td><td>插入 XRP 永续资产（SQL 见 3.2）</td><td><code>INSERT 0 1</code>；查询返回一行：6 位小数、<code>transfer_only</code></td><td><code>INSERT 0 0</code>：停，查现货 XRP 资产</td></tr>
+<tr><td>1b</td><td>操作人</td><td>执行 seed（命令见 3.2），单事务</td><td><code>UPDATE 1</code>、<code>INSERT 0 10</code>、<code>INSERT 0 99</code>。十个市场都是 active、B_BOOK、INVISIBLE</td><td>单事务，失败即整体回滚。看报错，不要去掉 <code>ON_ERROR_STOP</code> 重跑</td></tr>
+<tr><td>2</td><td>操作人</td><td>生成 bootstrap 价，把十行推到 #290 的分支</td><td>#290 的差异里只有这十行价格变了</td><td>—</td></tr>
+<tr><td>3</td><td>操作人</td><td>合并 #290，记下提交号 <code>&lt;V&gt;</code></td><td><code>git grep release-v3.8 origin/aws -- '*/prod/*'</code> 没有随本次发布的应用</td><td>—</td></tr>
+<tr><td>4a</td><td>v-0-0 或 ec</td><td>dry run：<code>gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true</code></td><td>只打印分批计划：Kafka topic → Nacos → db-migrate → Finex → PM → 其余服务。<b>记下计划里有没有 Finex 的三个分片</b></td><td>计划不对就停，不要正式跑</td></tr>
+<tr><td>4b</td><td>v-0-0 或 ec</td><td>正式 rollout：同一条命令去掉 <code>dry_run</code></td><td>每一批 Synced + Healthy</td><td>见下面的"rollout 失败时"</td></tr>
+<tr><td>5a</td><td>操作人</td><td><b>让 Finex 的副本数生效。</b>ArgoCD 忽略副本数的差异，values 里从 0 改成 1 不会自动应用（L29）。对三个分片各做一次：ArgoCD 应用页 → Sync → 只勾选 StatefulSet → 取消 Apply Out Of Sync Only → Sync。然后 <code>kubectl get sts | grep finex-perp</code></td><td>三个分片都是 1/1，日志里各自加载了自己的市场（3、3、4 个），没有 <code>configured_markets contains symbols not available from source</code>。staging 上分片 30 秒内就绪</td><td>启动即崩：<code>configured_markets</code> 里有 PM 没返回的市场。核对 1b 的 seed 是否执行、分片配置里是否还留着旧的 USDT 市场</td></tr>
+<tr><td>5b</td><td>操作人</td><td><b>Finex 三个分片就绪之后，重启 trading-api。</b>rollout 里 trading-api 启动时分片还是 0 副本，它订阅不到新市场的盘口数据，之后不会重试（L33）</td><td>3 个副本全部 Ready，启动时间晚于三个分片</td><td>—</td></tr>
+<tr><td>5c</td><td>操作人</td><td><b>trading-api 的 3 个副本全部 Ready 之后，重启 quote。</b>原因有两个：trading-api 重启后内存里没有 A-Book 市场的交易规则，只有 quote 启动时的广播能补回来（L34）；rollout 里 quote 可能比 trading-api 早启动（staging 发 v3.9.1 时早了 1 秒）</td><td>quote 的启动时间晚于 trading-api 所有 Pod 的启动时间</td><td>trading-api 日志里还有 <code>MARKET_FILTERS_UNAVAILABLE</code> 就再重启一次 quote，并确认 trading-api 没有 Pod 在这之后又重启</td></tr>
+<tr><td>6</td><td>AI 只读、操作人</td><td>第 6 章，只做一遍，不下测试单</td><td>全部通过</td><td>回退见第 7 章</td></tr>
+<tr><td>7</td><td>做市商、操作人</td><td>做市商往永续账户转入 XRP，在要开放的市场挂双边单并完成第一笔成交；Leo 定时间后，操作人把市场设为 OPEN（第 8 章）</td><td>第一笔成交价在 bootstrap 价的 0.9 到 1.1 倍内；mark 跟随成交变化</td><td>不占维护窗口</td></tr>
+</tbody></table></div>
+<div class="note stop">
+  <h4>rollout 失败时</h4>
+  <p><b>先看状态，不要直接重跑。</b>staging 三次发布里，第一次尝试都因 <code>auth: health=Degraded</code> 失败，实际上所有应用都已是新版本，只是脚本读到了换 Pod 的瞬间（L22）。判断方法：ArgoCD 全部 Synced、Healthy，Pod 都是新镜像、0 次重启，就用 <code>gh run rerun &lt;RID&gt; --failed</code> 重跑，同一个提交再同步是幂等的。<br>
+  <b>迁移失败：停。</b>不要重跑，先看 db-migrate 的日志。prod 的 <code>spot_transactions</code> 建索引用的是 <code>CONCURRENTLY</code>，在大表上耗时长，期间不要重启 db-migrate；中途失败会留下 INVALID 索引。<br>
+  <b>等某个应用 Healthy 超时：</b>先看那个 Pod 的日志。<br>
+  <b>quote 重启后没有价格：</b>先看日志里有没有 <code>mark price ingest dropped … reason=stale</code>。有的话是消费组在回放旧数据（L26），清 SAFE_MODE 没用（L27）。prod 的 <code>initial_offset</code> 是 -1，按理不会发生，第 0 步已查过。<br>
+  <b>PM Perp 重启期间：</b>所有永续下单失败，做市商会重试。三个节点滚动重启，等 leader 选出、三个节点都跟上。</p>
+</div>
+<div class="note ok">
+  <h4>两个可以停下来的点</h4>
+  <p><b>第 1 步之后、第 3 步之前：</b>SQL 已执行但 #290 没合并。十个市场在库里是 INVISIBLE，没有 Finex 分片，trading-api 的配置里也没有它们，对现有用户没有影响，可以改天再继续。<br>
+  <b>第 6 步之后：</b>发布完成。做市商开盘和对用户开放（第 7 步）可以改天做。<br>
+  第 3 步合并之后到第 6 步之间不要停：镜像、开关和市场配置是一起生效的。</p>
+</div>
+<nav class="pager"><a href="#gates">&larr;<span class="no">04</span>窗口前检查</a><a href="#verify"><span class="no">06</span>验证清单 &rarr;</a></nav>
+</article>
+
+<!-- ═══ 06 verify ═══ -->
+<article class="panel" id="p-verify">
+<header>
+  <p class="eyebrow">第 6 步做一遍 · 只读探活，不下测试单 · 6.5 在窗口之后</p>
+  <h1>验证清单</h1>
+  <p class="lede">命令和 staging 的相同，命名空间和域名换成 prod 的。staging 上每一项的实际结果见 <a href="staging-release-runbook-2026-12.html#log">staging runbook 第 13 章</a>。</p>
+</header>
+<h2>6.1 镜像、重启次数、启动时间</h2>
+<ul class="check">
+  <li>随本次发布的每个 Pod 都是 <code>release-v3.9.1-111f29ac</code>，就绪，0 次重启，启动时间晚于 rollout 开始。</li>
+  <li>30 分钟后再看一次，重启次数仍为 0。OOM 按 F28 处理。</li>
+</ul>
+<h2>6.2 迁移</h2>
+<ul class="check">
+  <li>db-migrate 的 Job 是 Completed，日志没有 error。</li>
+  <li>各 schema 的迁移版本等于发布提交里的最新迁移：PM Perp <code>20261127100000</code>、PM <code>20261118130000</code>、cage <code>20261123120000</code>、auth <code>20260916000000</code>（staging 12-08 的实际值）。</li>
+  <li>没有 INVALID 索引：<code>SELECT c.relname FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid WHERE NOT i.indisvalid;</code> 返回 0 行。</li>
+  <li><code>perps_assets</code>：稳定币是 enabled，其余是 disabled。</li>
+</ul>
+<h2>6.3 服务健康</h2>
+<ul class="check">
+  <li>永续和现货的市场集合、状态和基线一致。</li>
+  <li><b>行情在动。</b>调 <code>/perpetual/funding-rates/current</code> 至少 10 次，按资金费率分组看。这个接口有三分之二的响应来自 follower，值是冻结的（F41、L24），调两次看不出来。</li>
+  <li>PM Perp 有且只有一个 leader；每个节点有一行 <code>settlement pool guard started</code>，<code>reduce_only_deficit</code> 为空。这一行要用 Loki 查，PM Perp 日志量大，kubectl 十几分钟后就看不到启动日志了（L23）。</li>
+  <li>没有 <code>slow FSM snapshot</code>；trading-api 没有 <code>uncertain perp lock</code>；没有 panic。</li>
+  <li>mm-connector：每个 A-Book 市场鉴权通过并完成快照同步，没有 <code>extra_mm_fill</code>。</li>
+  <li><b>A-Book 的交易规则已广播（L34），不下测试单。</b>看两处：trading-api 自 quote 最后一次启动以来的日志里没有 <code>MARKET_FILTERS_UNAVAILABLE</code>；mm-connector 的 <code>orders</code> 表或日志里，rollout 之后有做市商或用户的新订单被正常接收。请做市商确认 A-Book 下单已恢复。出现 503 说明 quote 没有在 trading-api 之后重启。</li>
+  <li>对比发布前后各服务的 error 数量。staging 发布后新出现了 <code>quote not found</code>（没有实时行情的市场，重启后 leader 手里没有旧 mark）。prod 的市场都有行情，按理不会出现；出现了要查是哪个市场。</li>
+</ul>
+<h2>6.4 XRP 永续</h2>
+<ul class="check">
+  <li><code>exchangeInfo</code> 列出十个 <code>*XRP-PERP</code>，状态 INVISIBLE，交易参数和 seed 一致。</li>
+  <li><code>/perpetual/funding-rate/&lt;市场&gt;</code> 十个都返回 200，<code>mark_price</code> 等于初始价格，<code>funding_rate</code> 有值。</li>
+  <li>Finex 三个分片各自的日志里有 <code>order pipeline starting</code> 和它的市场，没有 <code>configured_markets contains symbols not available from source</code>。</li>
+  <li>quote 没有 SAFE_MODE；PM Perp 重启后仍有 <code>settlement pool guard started</code>。</li>
+  <li>perp-trigger 的启动日志里订阅了十个新市场。</li>
+  <li><code>GET /orderbook?symbol=&lt;市场&gt;</code>：有过订单的新市场返回 200；从未有过订单的仍返回 <code>no data received yet</code>，属正常（L33）。</li>
+  <li><b>三个新市场逐个看</b>（HYPE、ZEC、ADA，没有在任何环境跑过）：标记价等于 bootstrap 价；资金费率有值并且在更新；quote 日志里 <code>ZECUSDT-PERP</code>、<code>ADAUSDT-PERP</code> 两条行情输入有数据；<code>quote_derived_funding_skipped_total</code> 没有持续增长。任何一个不对，就让那个市场保持 INVISIBLE，不影响其余市场。</li>
+  <li>现有的 21 个 USDT 市场不受影响：价格在动，做市商下单正常。</li>
+</ul>
+<h2>6.5 窗口之后的第一轮资金费</h2>
+<p>资金费每 8 小时结算一次（00:00、08:00、16:00 UTC）。发布后的第一轮过后，在只读副本上执行（带时间范围，走 <code>created_at</code>）：</p>
+<pre>SELECT asset_symbol, count(*) AS lines,
+  sum(amount_signed) FILTER (WHERE app_session_id NOT LIKE '00000000-0000-0000-0000-%') AS users,
+  sum(amount_signed) FILTER (WHERE app_session_id LIKE '00000000-0000-0000-0000-%')     AS system,
+  sum(amount_signed) AS net
+FROM portfolio_manager_perp.perps_ledger_entries
+WHERE balance_type = 'TOTAL' AND posting_code LIKE 'FUNDING%'
+  AND created_at &gt;= '&lt;结算时间&gt;' AND created_at &lt; '&lt;结算时间 + 30 分钟&gt;'
+GROUP BY 1;</pre>
+<p>预期每种资产的 <code>net</code> 为 0。UAT 修复后第一轮是 XRP 用户 +3.6455、系统 −3.6455；staging 是 USDT 用户 −0.0821、系统 +0.0821（12-08 16:00 UTC）；XRP 永续开放后的第一轮（12-09 08:00 UTC）是 USDT 用户 −0.0060、系统 +0.0060，XRP 用户 0、系统 0（4 条分录，用户之间互相收付）。结算后如果 PM Perp 重启过，这一轮的日志只能从 Loki 查。同时看这一轮 PM Perp 的日志里没有 <code>funding payment failed</code>、<code>boundaries skipped</code>、<code>woke too late</code>。</p>
+<nav class="pager"><a href="#window">&larr;<span class="no">05</span>窗口内的步骤</a><a href="#rollback"><span class="no">07</span>回退 &rarr;</a></nav>
+</article>
+
+<!-- ═══ 07 rollback ═══ -->
+<article class="panel" id="p-rollback">
+<header>
+  <p class="eyebrow">先判断走到了哪一步 · 越往后能回退的越少</p>
+  <h1>回退</h1>
+  <p class="lede">回退也是一次发布，做完要重跑第 6 章。<span class="tag a">TODO</span> "旧版本能在新表结构上运行"这一点还没有实际验证过：staging 上发布后回退到 v3.8、跑冒烟、再升回来的演练还没做。在它做完之前，下表第 3 行是没有验证过的假设。</p>
+</header>
+<div class="tw"><table class="wide wrap"><thead><tr><th>走到哪</th><th>怎么回退</th><th>限制</th></tr></thead><tbody>
+<tr><td>PR 已合并，还没 rollout</td><td>revert PR</td><td>无</td></tr>
+<tr><td>rollout（第 4 步）中途失败</td><td>优先修复后 <code>rerun --failed</code> 往前走完</td><td>新旧混跑的时间越短越好</td></tr>
+<tr><td>rollout 完成后要退回旧版本</td><td>用发布前的 <code>aws</code> 提交再跑一次 <code>deploy-prod.yml</code></td><td>迁移不会自动回滚。本次迁移只加表、加可空列、加索引</td></tr>
+<tr><td>第 1 步已执行（资产和 seed），#290 还没合并</td><td>不用回退。市场是 INVISIBLE，没有 Finex 和配置时不会有任何交易。要彻底撤掉，把十个市场的 <code>status</code> 改成非 active，由操作人执行</td><td>—</td></tr>
+<tr><td>发布完成，只想撤掉 XRP 市场，还没有 XRP 持仓</td><td>开一个 PR 把 #290 里 XRP 市场的配置撤掉（Finex 分片回到 0、三个多结算资产开关改回 false、各服务的市场列表去掉十个市场），保留镜像号；rollout，重启 PM Perp</td><td>—</td></tr>
+<tr><td>已有账户同时持有 USDT 和 XRP 全仓仓位</td><td><b>不回退开关，不回退二进制。</b>把 XRP 市场设成 REDUCE_ONLY，等仓位平完再处理</td><td>见 #1913</td></tr>
+</tbody></table></div>
+<nav class="pager"><a href="#verify">&larr;<span class="no">06</span>验证清单</a><a href="#after"><span class="no">08</span>窗口之后 &rarr;</a></nav>
+</article>
+
+<!-- ═══ 08 after ═══ -->
+<article class="panel" id="p-after">
+<header>
+  <p class="eyebrow">窗口结束后的 24 小时到一周</p>
+  <h1>窗口之后</h1>
+</header>
+<h2>8.1 观察</h2>
+<ul class="check">
+  <li>第一轮资金费结算后做 6.5。</li>
+  <li>24 小时内：Pod 重启次数、PM Perp 快照耗时、quote 的 <code>quote_mark_price_buffer_samples</code>、F39 相关的全仓强平数量和保险基金余额。</li>
+  <li>结算池余额。F38 之后结算池是 B-Book 资金费的对手方，余额会随资金费变负（UAT 上两个池的 XRP 余额已经是负的），这是预期行为。</li>
+</ul>
+<h2>8.2 开关</h2>
+<p><code>pipelined_reservation</code> 和 <code>isolated_book_ioc</code> 在本窗口内 prod 保持关闭（#290 已显式写成 <code>false</code>）。两个开关 12-09 都已在 staging 打开，下面是已有的证据和还缺的证据。</p>
+<div class="tw"><table class="wide wrap"><thead><tr><th>开关</th><th>staging 上的状态</th><th>已有的证据</th><th>上 prod 还缺什么</th></tr></thead><tbody>
+<tr><td><code>pipelined_reservation</code></td><td>12-09 04:32 UTC 打开</td><td>打开时在做市商负载下滚动重启 PM Perp，重启前后的 854 + 686 笔下单全部返回 200。<code>lock_busy</code>、429、5xx、<code>uncertain perp lock</code> 都是 0。P95 约 70 ms，重启期间约 245 ms</td><td>运行时间。目前只有几个小时、一个做市商的流量。要有至少跨几个资金费周期的观察，并看到高并发下 <code>lock_busy</code>（HTTP 429）出现时做市商怎么处理</td></tr>
+<tr><td><code>isolated_book_ioc</code></td><td>12-09 05:13 UTC 打开</td><td>打开时同样滚动重启 PM Perp，1,362 笔下单全部返回 200</td><td>两件事。产品确认"成交价好于破产价时剩余保证金退还用户、不收手续费"（F34）；以及在 staging 上把 F34 的场景实际演练一遍（逐仓强平走 IOC）。现有证据只说明打开开关不影响正常下单，没有覆盖强平路径</td></tr>
+</tbody></table></div>
+<h2>8.3 历史数据回填</h2>
+<div class="tw"><table class="wide wrap"><thead><tr><th>项</th><th>做什么</th><th>状态</th></tr></thead><tbody>
+<tr><td>F15</td><td>源端划转行从 <code>source_completed</code> 改成 <code>dest_completed</code>。不动余额</td><td>runbook 已有（neodax 仓库 <code>docs/runbooks/backfill-transfer-source-completed.md</code>），prod 上分批执行</td></tr>
+<tr><td>F06</td><td>历史成交的费率列从 0 补成"手续费 ÷ 名义金额"。不动余额</td><td>还没有 runbook。staging 上有 267 万行，prod 更多，要先评估耗时和锁</td></tr>
+<tr><td>F10</td><td>单腿的逐仓强平分录补上结算池一腿。<b>会改结算池余额</b></td><td>需要一个新的 perpctl 命令，尚未实现</td></tr>
+</tbody></table></div>
+<h2>8.4 对用户开放 XRP 市场</h2>
+<p>单独的一步，不在本窗口内。前提：前端支持永续账户持有 XRP；做市商在要开放的市场稳定报价；release gates（同一账户的 USDT 和 XRP 全仓互不影响、XRP 强平只用 XRP 资金池）以 UAT 和 staging 的验证结果为准，prod 上不拿真实资金做强平试验。</p>
+<nav class="pager"><a href="#rollback">&larr;<span class="no">07</span>回退</a><a href="#lessons"><span class="no">09</span>经验对照 &rarr;</a></nav>
+</article>
+
+<!-- ═══ 09 lessons ═══ -->
+<article class="panel" id="p-lessons">
+<header>
+  <p class="eyebrow">UAT 21 条 + staging 13 条，共 34 条 · 全文在 <a href="staging-release-runbook-2026-12.html#lessons">staging runbook 第 3 章</a></p>
+  <h1>经验对照</h1>
+  <p class="lede">这里只列对 prod 这次窗口有直接影响的，写明由本页哪一步防住。staging 的 XRP 部分已在 12-09 走完，由此新增的 L28 到 L34 已补在下表里。</p>
+</header>
+<div class="tw"><table class="wide wrap"><thead><tr><th>编号</th><th>发生过什么</th><th>在哪个环境</th><th>本页哪一步防住</th></tr></thead><tbody>
+<tr><td>L5</td><td>发布清单里有 0 副本的应用。实测 rollout 只看 ArgoCD 的状态，0 副本的应用正常通过</td><td>staging</td><td>4.2 对照副本数</td></tr>
+<tr><td>L22</td><td>rollout 报某个应用 Degraded 失败，实际只是读到了换 Pod 的瞬间</td><td>staging</td><td>第 5 章"rollout 失败时"</td></tr>
+<tr><td>L23</td><td>PM Perp 的启动日志十几分钟后 kubectl 就看不到了</td><td>staging</td><td>6.3 用 Loki</td></tr>
+<tr><td>L24 / F41</td><td>资金费接口三分之二的响应是 follower 上冻结的值</td><td>UAT、staging</td><td>6.3 至少调 10 次</td></tr>
+<tr><td>L25 / L29</td><td>配置里副本数改成 1，rollout 显示成功，实际仍是 0。原因：ArgoCD 的应用配置了忽略副本数差异，加上只应用有差异的资源</td><td>staging</td><td>第 0 步的 4.2、第 5a 步（单独同步该资源并关掉 Apply Out Of Sync Only）</td></tr>
+<tr><td>L28</td><td>叠加的 PR 在前一个合并后 12 秒就被合并，进了中间分支，没到目标分支</td><td>staging</td><td>prod 只有一个配置 PR，直接指向 <code>aws</code>，不叠加；合并后用 <code>git log origin/aws</code> 确认</td></tr>
+<tr><td>L32</td><td>mm-connector 停一段时间再启动后，A-Book 市场全部断开：交易对名填错，加上成交对账要回拉几周的记录每轮都失败</td><td>staging</td><td>prod 的连接器一直在运行，不会遇到回拉过长的问题。4.2 有一项：核对 prod 的 <code>binance_symbol</code> 都不带 <code>-PERP</code>。窗口内不要长时间停连接器</td></tr>
+<tr><td>L33</td><td>新市场的公开盘口接口一直返回 <code>symbol_not_found (no data received yet)</code>：trading-api 热加载市场列表时 Finex 分片还没启动，没订阅上盘口数据，之后不重试</td><td>staging</td><td>第 5b 步：Finex 就绪后再重启 trading-api。6.4 有一项：<code>GET /orderbook?symbol=&lt;市场&gt;</code> 返回 200（从未有过订单的市场仍返回 no data，属正常）</td></tr>
+<tr><td>L34</td><td>trading-api 重启后，所有 A-Book 市场下单返回 <code>503 MARKET_FILTERS_UNAVAILABLE</code>，最长一小时：交易规则由 quote 广播，只在 quote 启动时和之后每小时一次，trading-api 存在内存里，重启就丢。staging 上 12-09 04:06 到 04:45 UTC 当时的九个 A-Book 市场都下不了单</td><td>staging</td><td>第 5c 步：trading-api 之后重启 quote。6.3 用日志和做市商的真实订单确认，不下测试单</td></tr>
+<tr><td>L30 / F42</td><td><code>TAOXRP-PERP</code> 在每个 8 小时周期的前 4 小时没有新的资金费率（TAOUSDT 在 Binance 是 4 小时一期）。重启后的这段时间接口返回 400</td><td>UAT、staging</td><td>已在 v3.9.1 修复（F42）。prod 上同样情况的是 <code>HYPEXRP-PERP</code>（HYPEUSDT 也是 4 小时一期），#290 已加两个按腿周期键；6.4 里单独看它的资金费率</td></tr>
+<tr><td>L26</td><td>打开 oracle 后消费组从 10 天前回放，价格冻结了 74 分钟（00:02 到 01:16 UTC），三个分区先后追平。根因是 <code>initial_offset</code> 为 -2</td><td>staging</td><td>4.2。prod 是 -1，且不需要开关 oracle</td></tr>
+<tr><td>L27</td><td>没有新鲜样本时清 SAFE_MODE 不起作用</td><td>staging</td><td>第 5 章"最容易出事的三处"</td></tr>
+<tr><td>F33</td><td>perp-trigger 没订阅的市场，止盈止损单能下但永远不触发</td><td>UAT</td><td>#290 已加上十个市场</td></tr>
+<tr><td>F39</td><td>净空头对冲账户的维持保证金算错，修复后第一次扫描可能强平</td><td>UAT</td><td>4.3 先数出来</td></tr>
+<tr><td>F38</td><td>B-Book 资金费收付不平</td><td>UAT</td><td>6.5</td></tr>
+<tr><td>Finex</td><td><code>configured_markets</code> 里有 PM 不认识的市场，启动即崩</td><td>UAT</td><td>#290 全部替换；顺序固定为 seed 在前（第 1 步先于第 3 步）</td></tr>
+<tr><td>seed 顺序</td><td>配置先于数据，trading-api 会暴露没有数据行的市场</td><td>UAT</td><td>第 1 步 → 第 3 步</td></tr>
+<tr><td>重启顺序</td><td>Pod 启动早于 seed 和 Nacos 同步，quote 不出 XRP 价格</td><td>UAT</td><td>seed 在 rollout 之前，Nacos 批次在服务之前；第 5 步核对启动时间</td></tr>
+<tr><td>命令 topic 不能重建</td><td>topic 重建后 offset 归零，撞上连接器 inbox 的旧行，订单、撤单、清算单被静默吞掉，没有日志（L36）</td><td>staging</td><td>4.2 核对；窗口内不删任何 <code>commands.*</code> topic</td></tr>
+<tr><td>爆仓演练</td><td>e2e 的爆仓用例不会自己平仓，全量运行会动到做市商的市场（L35）</td><td>staging</td><td>prod 不跑；8.2 打开 <code>isolated_book_ioc</code> 前以 staging 的演练结果为准</td></tr>
+<tr><td>bootstrap 价</td><td>XRP 市场有了第一笔成交后，bootstrap 价是多余配置（#281、#286）</td><td>staging</td><td>8.4 之后逐个删除</td></tr>
+</tbody></table></div>
+<nav class="pager"><a href="#after">&larr;<span class="no">08</span>窗口之后</a><a href="#todo"><span class="no">10</span>待确认事项 &rarr;</a></nav>
+</article>
+
+<!-- ═══ 10 todo ═══ -->
+<article class="panel" id="p-todo">
+<header>
+  <p class="eyebrow">每一项有了答案就改成事实，写回对应的章节</p>
+  <h1>待确认事项</h1>
+</header>
+<div class="tw"><table class="wide wrap"><thead><tr><th>#</th><th>事项</th><th>谁来答</th><th>影响哪一步</th></tr></thead><tbody>
+<tr><td>1</td><td>窗口的日期和时长</td><td>Leo、Yehor</td><td>全部</td></tr>
+<tr><td>2</td><td><b>已答（12-09）。</b><code>1000PEPEXRP-PERP</code> 不上，<code>TAOXRP-PERP</code> 也不上；prod 上架十个市场，见首页的"上架范围"。原计划为 1000PEPE 准备的行情输入（PR F）不再需要</td><td>Leo 已定</td><td>#290</td></tr>
+<tr><td>3</td><td>prod 的 rollout 计划里有没有 Finex 的三个分片</td><td>DevOps，dry run 可见</td><td>第 4a、5a 步</td></tr>
+<tr><td>4</td><td>prod 的镜像仓库里有没有 <code>release-v3.9.1-111f29ac</code></td><td>DevOps</td><td>4.1</td></tr>
+<tr><td>5</td><td>谁在 prod 主库执行资产 SQL 和 seed，用什么账号</td><td>DevOps</td><td>第 1 步</td></tr>
+<tr><td>6</td><td>F39 在 prod 的受影响账户数量；是否通知用户</td><td>有库权限的人查，Yehor 定</td><td>4.3</td></tr>
+<tr><td>7</td><td>prod 的公开接口地址、kubectl 的 context 和 namespace、Nacos 和 ArgoCD 的应用名</td><td>DevOps</td><td>第 4、6 章的命令</td></tr>
+<tr><td>8</td><td>做市商用来挂 XRP 单的钱包是否已在 <code>market_maker_sessions</code>（现有 46 个）</td><td>做市商对接人</td><td>第 7 步</td></tr>
+<tr><td>9</td><td>trading-api 的 <code>GOMEMLIMIT</code> 在 prod 设多少。已答：limit 是 <code>1Gi</code>，设 <code>900MiB</code>，已并入 #290</td><td>已核对 <code>aws</code> 分支</td><td>#290</td></tr>
+<tr><td>10</td><td>referral 的死信 topic 在 prod 是否存在。它不在建 topic 的清单里，staging 上就没有；修复是 <a href="https://github.com/layer-3/neodax/pull/1986">neodax #1986</a>，合并后由第一个带它的版本的建 topic 任务创建</td><td>DevOps 查；#1986 等评审</td><td>4.2，不阻塞</td></tr>
+<tr><td>11</td><td>回退演练：staging 上发布后回到 v3.8 再升回来</td><td>Leo 定做不做</td><td>第 7 章</td></tr>
+<tr><td>12</td><td>prod 的 oracle 参数（<code>splitter_buffer: 1024</code>、<code>window_ms: 1000</code>）要不要改成和 UAT 一致。本次不改</td><td>quote 的负责人</td><td>窗口之后</td></tr>
+<tr><td>13</td><td><b>已解决。</b>F41 的修复（neodax #1984）在 <code>release-v3.9.1-111f29ac</code> 里，12-09 在 UAT 和 staging 都验证通过</td><td>—</td><td>—</td></tr>
+<tr><td>14</td><td>seed 里的交易参数和 prod 当前的 USDT 永续是否还一致</td><td>AI 只读对比，需要 prod 的 <code>exchangeInfo</code></td><td>第 1 步之前</td></tr>
+<tr><td>15</td><td><b>staging 上的吞单，原因已查清（staging runbook L36）。</b>命令 topic 被删除重建后 offset 归零，撞上连接器 inbox 表里的旧行，新命令被静默丢弃。staging 已清理并验证。<b>对 prod：</b>本次窗口不重建任何 <code>commands.*.OrderCommands</code> topic，所以不会触发；窗口前仍要核对一次（4.2）：各分区的 end offset 必须大于 <code>mm_connector.command_inbox</code> 里该分区的最大 offset。代码修复（去重只认 <code>command_id</code>）要不要等，由 Yehor 定</td><td>有库权限的人查 inbox，DevOps 看 Kafka；Yehor</td><td>4.2（不再阻塞窗口）</td></tr>
+<tr><td>16</td><td><b>已解决。</b>F42 的修复（neodax #1985）在 <code>release-v3.9.1-111f29ac</code> 里，它需要的两个配置键已在 #290 里；12-09 在 UAT 和 staging 用 TAOXRP 验证通过。prod 不上 TAOXRP；同样情况的 HYPEXRP 用的是同一个修复和同样的两个键（#290）</td><td>—</td><td>—</td></tr>
+<tr><td>17</td><td>prod 上有没有逾期的外部资金费记录。SQL 已写进 4.2（staging 上查到 491 行 PENDING）</td><td>有库权限的人执行</td><td>4.2</td></tr>
+<tr><td>18</td><td><b>A-Book 清算执行会永远停在 <code>CANCEL_PENDING</code>（staging runbook L37）。</b>现有代码的缺陷，和本次发布无关：只要有一笔 A-Book 清算单没有到达连接器，执行就走不出去，路由被冻结，重新开放后还会再冻结。prod 有 A-Book 市场，所以有这个风险。窗口前查一次 <code>perps_a_book_liquidation_executions</code> 里有没有 <code>CANCEL_PENDING</code> 的行；要不要等修复再开窗口</td><td>有库权限的人查；Yehor 定</td><td>4.2、8.1</td></tr>
+<tr><td>19</td><td>staging 上 ARB、GOOGL、XAU 三个 A-Book 市场的单被做市商拒绝，没有原因（staging runbook L38）。只影响 staging 的 A-Book 验证，和 prod 的 XRP 上架无关，但原因要弄清</td><td>做市商对接人</td><td>不阻塞</td></tr>
+<tr><td>20</td><td><code>exchangeInfo</code> 的 <code>price_precision</code> 比实际执行的 tick 更细（staging 上 ARB、AAVE、GOOGL、UNI）。prod 的 A-Book 市场是否一样，要对比一次</td><td>AI 只读对比，需要 prod 的 <code>exchangeInfo</code></td><td>6.3，不阻塞</td></tr>
+<tr><td>21</td><td><b>已做（12-09）。</b>三个新市场的 seed：<a href="https://github.com/layer-3/neodax/pull/1988">neodax #1988</a>，一个自成一体的十市场 seed 文件，prod 用它代替旧的九市场 seed。<b>还要 Yehor 确认参数</b>，主要是 ZEC、ADA 的最大杠杆（现在写 100，Binance 是 75）和三个市场的资金费上限</td><td>Yehor</td><td>第 P 步</td></tr>
+<tr><td>22</td><td><b>已做（12-09）。</b>#290 的市场列表已改成十个：去掉 TAO、1000PEPE 的全部配置，加上 HYPE、ZEC、ADA，包括 HYPE 的按腿周期键和 ZEC、ADA 的两条只读行情输入。YAML 已校验</td><td>—</td><td>#290</td></tr>
+<tr><td>23</td><td><b>已定（Leo，12-09）：不先上 staging。</b>staging 只是测试环境，三个新市场直接进 prod。风险：这三个市场，以及"资金费腿只是行情输入"的做法，在 prod 是第一次运行；第 6 步逐个看，有问题的市场保持 INVISIBLE</td><td>Leo 已定</td><td>6.4</td></tr>
+<tr><td>24</td><td>prod 的做市商接的场所和各市场的 tick。staging 上 ARB 因为 Binance 主网和测试网的 tick 不同而被做市商拒单（L38）；prod 上要确认做市商能接我们每个 A-Book 市场的 tick 和步长</td><td>做市商对接人</td><td>3.3，不阻塞</td></tr>
+</tbody></table></div>
+<nav class="pager"><a href="#lessons">&larr;<span class="no">09</span>经验对照</a><a href="#log"><span class="no">11</span>执行记录 &rarr;</a></nav>
+</article>
+
+<!-- ═══ 11 log ═══ -->
+<article class="panel" id="p-log">
+<header>
+  <p class="eyebrow">每个写操作一行，执行后当场填</p>
+  <h1>执行记录</h1>
+</header>
+<div class="tw"><table class="wide wrap"><thead><tr><th>时间（UTC）</th><th>步骤</th><th>执行人</th><th>来源</th><th>结果</th></tr></thead><tbody>
+<tr><td>2026-12-09</td><td>草稿 v0.3</td><td>Claude Code</td><td>staging runbook 的 L33、L34 和 12-09 的执行记录；apps-value <a href="https://github.com/layer-3/neodax-apps-value/pull/284">#284</a>、<a href="https://github.com/layer-3/neodax-apps-value/pull/285">#285</a>（目标 <code>aws</code>，草稿）</td><td>重启顺序改为 trading-api 之后再重启 quote（L34），第一段加 1.5，2.7 改顺序，6.3 和 6.4 加下单检查。4.2 加三项窗口前检查。8.2 写入两个开关在 staging 的实测结果和还缺的证据。第 3 章的 B、C 换成 PR 号（只开草稿，没有合并，prod 没有任何改动）。待确认事项加 15 到 17。</td></tr>
+<tr><td>2026-12-09</td><td>草稿 v0.4</td><td>Claude Code</td><td>staging runbook 的 L35 到 L38 和 12-09 的执行记录；neodax #1985 的评审</td><td>待确认事项 15 改为已查清并给出窗口前的核对；16 补上 #1985 和它需要的两个配置键；新增 18（清算执行卡死）、19（做市商拒单）、20（精度和 tick 不一致）。经验对照加三行。现在是 20 项待确认，其中 9 已答、15 已查清。</td></tr>
+<tr><td>2026-12-09</td><td>草稿 v0.6</td><td>Claude Code（Leo：prod 上十个市场）</td><td>Leo 给的十个市场清单；apps-value <code>aws</code> 分支和 #290 分支（只读）；Binance 主网公开的 <code>exchangeInfo</code>、<code>fundingInfo</code>；neodax 的 seed 文件</td><td>首页加"上架范围"：十个市场，去掉 TAO、1000PEPE，新增 HYPE、ZEC、ADA。核对到：prod 有 <code>HYPEUSDT-PERP</code>，没有 ZEC、ADA 的 USDT 永续；HYPEUSDT 在 Binance 是 4 小时一期，ZEC、ADA 是 8 小时；现有 seed 和 #290 只有旧的九个市场。待确认第 2 项关闭，新增 21 到 23。<b>没有改 #290，没有写 seed</b>：新市场的参数要先有人确认。页内其余"九个市场"的写法等 21、22 完成后一起改。</td></tr>
+<tr><td>2026-12-09</td><td>草稿 v0.7</td><td>Claude Code</td><td>Leo 确认的十个市场；<a href="https://github.com/layer-3/neodax/pull/1988">neodax #1988</a>；apps-value <a href="https://github.com/layer-3/neodax-apps-value/pull/290">#290</a>（提交 <code>ad6b2890</code>）；Binance 主网的公开参数</td><td>上架范围定为十个市场，全页从"九个"改成"十个"。新 seed 的 PR 已开，#290 的市场列表已改。第 3、5 章按"一次完成"的顺序重写，不再分三段、两次 rollout。验证改成只读探活：prod 没有 faucet，不下测试单（规则 4）。待确认 21、22 关闭，23 按 Leo 的决定关闭并写明风险，新增 24。prod 没有任何改动。</td></tr>
+<tr><td>2026-12-09</td><td>草稿 v0.5</td><td>Claude Code（Leo：prod 要简单，一次完成，不做重复的校验）</td><td>apps-value <a href="https://github.com/layer-3/neodax-apps-value/pull/290">#290</a>（草稿，目标 <code>aws</code>）；关闭 #279、#280、#284、#285</td><td>四个配置 PR 合成一个 #290（37 个文件），镜像号改成 staging 现在跑的 <code>release-v3.9.1-111f29ac</code>。首页加"一次完成"表：一次合并、一次 rollout，窗口前的硬门槛减到四项。待确认 13、16 关闭。第 3、5 章保留作明细，开头注明以首页的表为准。prod 没有任何改动。</td></tr>
+<tr><td>2026-12-09</td><td>草稿 v0.2</td><td>Claude Code</td><td>staging runbook 第 13 章的执行记录</td><td>staging 的 XRP 永续走完后回填：第 5 章的时间估计改为实际耗时，2.6 写入让副本数生效的做法（L29），第 9 章补入 L28、L30、L32。</td></tr>
+<tr><td>2026-12-09</td><td>prod 配置 PR 草稿</td><td>Claude Code</td><td>apps-value <a href="https://github.com/layer-3/neodax-apps-value/pull/279">#279</a>、<a href="https://github.com/layer-3/neodax-apps-value/pull/280">#280</a>（目标 <code>aws</code>，草稿）</td><td>只开草稿，没有合并，prod 没有任何改动。#279 声明六个新开关为关闭。#280 把 Finex 三个分片的市场换成 XRP 市场并改为 1 副本，上架九个市场，加一条 1000PEPEUSDT 的只读行情输入，打开三个多结算资产开关。初始价格是占位值，窗口内要重新生成。</td></tr>
+<tr><td>2026-12-09</td><td>草稿 v0.1</td><td>Claude Code</td><td>apps-value <code>aws</code> 分支（只读）、staging runbook</td><td>按 staging 12-08 的实际执行写出第一版。prod 的运行状态、数据库、Kafka 都还没查。</td></tr>
+</tbody></table></div>
+<nav class="pager"><a href="#todo">&larr;<span class="no">10</span>待确认事项</a><span></span></nav>
+</article>
+</div><!-- main -->
+</div><!-- shell -->
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('#tabs a'));
+  var panels=[].slice.call(document.querySelectorAll('article.panel'));
+  var ids=tabs.map(function(a){return a.getAttribute('href').slice(1);});
+  function show(id,scroll){
+    if(ids.indexOf(id)<0) id=ids[0];
+    panels.forEach(function(p){p.hidden=p.id!=='p-'+id;});
+    tabs.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+id);});
+    if(scroll) window.scrollTo({top:0,behavior:'instant'});
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('a[href^="#"]');
+    if(!a) return;
+    var id=a.getAttribute('href').slice(1);
+    if(ids.indexOf(id)<0) return;
+    e.preventDefault();
+    history.replaceState(null,'','#'+id);
+    show(id,true);
+  });
+  window.addEventListener('hashchange',function(){show(location.hash.slice(1),true);});
+  show(location.hash.slice(1),false);
+})();
+</script>
+</body>
+</html>
