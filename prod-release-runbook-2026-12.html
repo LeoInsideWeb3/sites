@@ -23,7 +23,7 @@ body{
   font-size:15.5px; line-height:1.85;
   -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
 }
-.shell{max-width:1240px; margin:0 auto; padding:0 24px 90px;
+.shell{max-width:1640px; margin:0 auto; padding:0 24px 90px;
   display:grid; grid-template-columns:220px minmax(0,1fr); gap:52px; align-items:start}
 .rail{position:sticky; top:0; padding-top:40px; max-height:100vh; overflow-y:auto}
 .rail .kicker{font-family:"JetBrains Mono",monospace; font-size:10.5px; letter-spacing:.12em;
@@ -45,11 +45,11 @@ h1{font-family:"Space Grotesk","Noto Sans SC",sans-serif; font-weight:600;
   font-size:clamp(26px,3.6vw,34px); line-height:1.2; letter-spacing:.005em; margin:0 0 12px}
 .eyebrow{font-family:"JetBrains Mono",monospace; font-size:11px; letter-spacing:.12em;
   text-transform:uppercase; color:var(--amber); margin:0 0 8px}
-.lede{font-size:16px; color:var(--ink-2); max-width:72ch; margin:0 0 8px}
+.lede{font-size:16px; color:var(--ink-2); max-width:none; margin:0 0 8px}
 .lede strong{color:var(--ink); font-weight:600}
 h2{font-size:18px; font-weight:600; margin:40px 0 12px; letter-spacing:.01em}
 h3{font-size:15px; font-weight:600; margin:28px 0 10px}
-p{max-width:72ch; margin:0 0 12px}
+p{max-width:none; margin:0 0 12px}
 code,.mono{font-family:"JetBrains Mono","SF Mono",monospace; font-size:.86em}
 p code,td code,li code,.note code,.card code{background:var(--amber-bg); color:var(--amber-deep);
   padding:1px 5px; border-radius:4px; overflow-wrap:anywhere}
@@ -60,7 +60,7 @@ a:hover{text-decoration:underline}
 .lede code{white-space:nowrap; overflow-wrap:normal}
 
 /* cards */
-.cards{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:20px 0; max-width:900px}
+.cards{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:20px 0; max-width:none}
 .card{background:var(--card); border:1px solid var(--line); border-left:3px solid var(--ink-3);
   border-radius:10px; padding:14px 18px; box-shadow:0 1px 2px rgba(27,30,36,.04);
   font-size:13.5px; line-height:1.8; color:var(--ink-2)}
@@ -87,7 +87,7 @@ table.wide tbody tr:hover td:first-child{background:#FCFBF7}
 
 /* callouts */
 .note{background:var(--card); border:1px solid var(--line); border-left:3px solid var(--amber);
-  border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0; max-width:86ch;
+  border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0; max-width:none;
   font-size:13.5px; line-height:1.8; color:var(--ink-2)}
 .note.stop{border-left-color:var(--red); background:linear-gradient(90deg,var(--red-bg),var(--card) 60%)}
 .note.ok{border-left-color:var(--green)}
@@ -113,7 +113,7 @@ details.sql summary .small{margin-left:auto}
 details.sql pre{margin:0; border-radius:0 0 10px 10px}
 
 /* steps */
-ol.seq{list-style:none; margin:20px 0; padding:0; counter-reset:step; max-width:86ch}
+ol.seq{list-style:none; margin:20px 0; padding:0; counter-reset:step; max-width:none}
 ol.seq li{counter-increment:step; position:relative; padding:15px 0 13px 44px; border-top:1px solid var(--line)}
 ol.seq li:last-child{border-bottom:1px solid var(--line)}
 ol.seq li::before{content:counter(step,decimal-leading-zero);
@@ -123,12 +123,12 @@ ol.seq b{display:block; font-weight:600; margin-bottom:4px}
 ol.seq span{display:block; font-size:13.5px; color:var(--ink-2)}
 
 /* gate list */
-ul.gate{list-style:none; margin:18px 0; padding:0; max-width:86ch}
+ul.gate{list-style:none; margin:18px 0; padding:0; max-width:none}
 ul.gate li{position:relative; padding:10px 0 10px 74px; border-top:1px solid var(--line);
   font-size:13.5px; color:var(--ink-2)}
 ul.gate li:last-child{border-bottom:1px solid var(--line)}
 ul.gate li .tag{position:absolute; left:0; top:13px}
-ul.check{list-style:none; margin:18px 0; padding:0; max-width:86ch}
+ul.check{list-style:none; margin:18px 0; padding:0; max-width:none}
 ul.check li{position:relative; padding:10px 0 10px 30px; border-top:1px solid var(--line);
   font-size:13.5px; color:var(--ink-2)}
 ul.check li:last-child{border-bottom:1px solid var(--line)}
@@ -175,12 +175,13 @@ td.dim{color:var(--ink-2)}
 }
 /* prose tables: wrap text instead of scrolling sideways */
 table.wrap{min-width:0; table-layout:auto}
+td:nth-child(2),th:nth-child(2){min-width:7.5em}
 table.wrap td{white-space:normal; overflow-wrap:anywhere; padding-right:18px}
 table.wrap td.mono{overflow-wrap:anywhere; min-width:150px}
 table.wrap td:first-child{white-space:nowrap; overflow-wrap:normal}
 table.wrap code{white-space:normal; overflow-wrap:anywhere}
 /* PR call-outs: one click from the step to the PR */
-.prbox{border:1px solid var(--line); border-left:4px solid var(--amber); background:var(--card); border-radius:10px; padding:14px 18px 16px; margin:20px 0; max-width:900px}
+.prbox{border:1px solid var(--line); border-left:4px solid var(--amber); background:var(--card); border-radius:10px; padding:14px 18px 16px; margin:20px 0; max-width:none}
 .prbox h4{margin:0 0 2px; font-size:13.5px; font-weight:600; color:var(--ink)}
 .prbox p{margin:4px 0 0; font-size:13px; color:var(--ink-2,#4b5160)}
 .prbox pre{margin:10px 0 0}
