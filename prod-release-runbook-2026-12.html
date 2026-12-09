@@ -206,7 +206,7 @@ a.prc .tag{white-space:nowrap}
 <aside class="rail">
   <div class="kicker">NeoDAX · prod · release v3.8 → v3.9 + XRP perps</div>
   <div class="doc">Prod 发布<br>Runbook</div>
-  <p class="sub">草稿 v0.7 · 一个维护窗口 · 随 staging 进展持续补充</p>
+  <p class="sub">草稿 v0.8 · 一个维护窗口 · 随 staging 进展持续补充</p>
   <nav id="tabs">
     <a href="#scope"><span class="no">01</span>结论与范围</a>
     <a href="#state"><span class="no">02</span>prod 现状</a>
@@ -221,7 +221,7 @@ a.prc .tag{white-space:nowrap}
     <a href="#log"><span class="no">11</span>执行记录</a>
   </nav>
   <a class="lang" href="prod-release-runbook-2026-12.en.html" hreflang="en">English</a>
-  <div class="foot">2026-12-09 · 草稿 v0.7<br>事实核对：apps-value <code>aws</code> 分支，只读<br>AI 在 prod 只读，写操作由操作人执行<br>标 <span class="tag a">TODO</span> 的项尚未核实或待决定</div>
+  <div class="foot">2026-12-09 · 草稿 v0.8<br>事实核对：apps-value <code>aws</code> 分支，只读<br>AI 在 prod 只读，写操作由操作人执行<br>标 <span class="tag a">TODO</span> 的项尚未核实或待决定</div>
 </aside>
 
 <div class="main">
@@ -229,14 +229,14 @@ a.prc .tag{white-space:nowrap}
 <article class="panel" id="p-scope">
 <header>
   <p class="eyebrow">Prod · 一个维护窗口 · v3.9 + XRP 永续</p>
-  <h1>Prod 发布 Runbook（草稿 v0.7）</h1>
-  <p class="lede">prod 现在跑 <code>release-v3.8-860f8134</code>，目标是 <code>release-v3.9.1-111f29ac</code>，并在<strong>同一个维护窗口内</strong>上架十个 XRP 报价永续市场（BTC、ETH、SOL、DOGE、BNB、HYPE、SUI、ZEC、ADA、LINK 对 XRP）。<b>一个配置 PR、一次 rollout、每项检查只做一次。</b>staging 只是测试环境：它跑过其中七个市场，另外三个（HYPE、ZEC、ADA）按 Leo 12-09 的决定不先上 staging，直接进 prod。prod 自身运行状态、数据库和 Kafka 的核对还没做，需要 prod 的只读权限。</p>
+  <h1>Prod 发布 Runbook（草稿 v0.8）</h1>
+  <p class="lede">prod 现在跑 <code>release-v3.8-860f8134</code>，目标是 <code>release-v3.9.2-96cee080</code>（<b>封版版本</b>：v3.9 加 F41、F42 两个资金费修复，再加 referral 死信 topic 的建 topic 清单，neodax #1984、#1985、#1986），并在<strong>同一个维护窗口内</strong>上架十个 XRP 报价永续市场（BTC、ETH、SOL、DOGE、BNB、HYPE、SUI、ZEC、ADA、LINK 对 XRP）。<b>一个配置 PR、一次 rollout、每项检查只做一次。</b>staging 只是测试环境：它跑过其中七个市场，另外三个（HYPE、ZEC、ADA）按 Leo 12-09 的决定不先上 staging，直接进 prod。prod 自身运行状态、数据库和 Kafka 的核对还没做，需要 prod 的只读权限。</p>
 <div class="note ok">
   <h4>一次完成（窗口以这张表为准）</h4>
   <p>staging 花了两天、十几个配置 PR，是因为边做边发现问题。那些问题都已经有了答案，prod 不重走一遍。<b>prod 只有一个配置 PR（<a href="https://github.com/layer-3/neodax-apps-value/pull/290">#290</a>）、一次 rollout。</b>能在窗口前做的全部提前做，窗口里不重复。</p>
   <div class="tw"><table class="wide wrap"><thead><tr><th>#</th><th>谁</th><th>做什么</th><th>通过的标准</th></tr></thead><tbody>
-  <tr><td>P</td><td>Yehor 评审，窗口前</td><td>合并 seed 的 PR <a href="https://github.com/layer-3/neodax/pull/1988">neodax #1988</a>：十个市场的 seed 文件 <code>20261209100000_xrp_quoted_perps_launch_set.sql</code>，并确认三个新市场的参数</td><td>已合并到 master。它不进镜像，prod 的版本仍是 <code>release-v3.9.1-111f29ac</code></td></tr>
-  <tr><td>0</td><td>窗口前，一次</td><td>第 4 章的检查，只读。会拦住发布的只有四项：prod 的镜像仓库里有 <code>release-v3.9.1-111f29ac</code>；ArgoCD 全部 Synced、Healthy；Nacos 里实际生效的 <code>initial_offset</code> 是 <code>-1</code>；4.2 的只读 SQL 都没有查出问题数据</td><td>四项都通过才约窗口。其余检查有结果就记下，不拦发布</td></tr>
+  <tr><td>P</td><td>Yehor 评审，窗口前</td><td>合并 seed 的 PR <a href="https://github.com/layer-3/neodax/pull/1988">neodax #1988</a>：十个市场的 seed 文件 <code>20261209100000_xrp_quoted_perps_launch_set.sql</code>，并确认三个新市场的参数</td><td>已合并到 master。它不进镜像，prod 的版本仍是 <code>release-v3.9.2-96cee080</code></td></tr>
+  <tr><td>0</td><td>窗口前，一次</td><td>第 4 章的检查，只读。会拦住发布的只有四项：prod 的镜像仓库里有 <code>release-v3.9.2-96cee080</code>；ArgoCD 全部 Synced、Healthy；Nacos 里实际生效的 <code>initial_offset</code> 是 <code>-1</code>；4.2 的只读 SQL 都没有查出问题数据</td><td>四项都通过才约窗口。其余检查有结果就记下，不拦发布</td></tr>
   <tr><td>1</td><td>有主库写权限的人</td><td>执行两段 SQL：插入 XRP 永续资产，然后执行 seed <code>20261209100000_xrp_quoted_perps_launch_set.sql</code>。<b>不执行旧的九市场 seed</b></td><td><code>INSERT 0 1</code>；seed 返回 <code>UPDATE 1</code>、<code>INSERT 0 10</code>、<code>INSERT 0 99</code>。必须先于配置</td></tr>
   <tr><td>2</td><td>操作人</td><td>用 <code>tools/xrp_perps_bootstrap_prices.sh</code> 重新生成 bootstrap 价，把十个市场的十行推到 #290 的分支（脚本还会打印 TAO、1000PEPE 两行，不要）</td><td>#290 里只有这十行价格变了</td></tr>
   <tr><td>3</td><td>操作人</td><td>合并 #290，记下合并提交号</td><td>一次合并</td></tr>
@@ -252,7 +252,7 @@ a.prc .tag{white-space:nowrap}
   <tr><td>3</td><td class="mono">SOLXRP-PERP</td><td>是</td><td><code>SOLUSDT-PERP</code>（已有）</td><td>8 小时</td><td>1</td></tr>
   <tr><td>4</td><td class="mono">DOGEXRP-PERP</td><td>是</td><td><code>DOGEUSDT-PERP</code>（已有）</td><td>8 小时</td><td>2</td></tr>
   <tr><td>5</td><td class="mono">BNBXRP-PERP</td><td>是</td><td><code>BNBUSDT-PERP</code>（已有）</td><td>8 小时</td><td>2</td></tr>
-  <tr><td>6</td><td class="mono">HYPEXRP-PERP</td><td><b>否</b></td><td><code>HYPEUSDT-PERP</code>（已有）</td><td><b>4 小时</b>。#290 已加 <code>long_leg_interval_sec: 14400</code>、<code>short_leg_interval_sec: 28800</code>，和 TAOXRP 在 staging 上是同一种情况（F42，v3.9.1 已修）</td><td>3</td></tr>
+  <tr><td>6</td><td class="mono">HYPEXRP-PERP</td><td><b>否</b></td><td><code>HYPEUSDT-PERP</code>（已有）</td><td><b>4 小时</b>。#290 已加 <code>long_leg_interval_sec: 14400</code>、<code>short_leg_interval_sec: 28800</code>，和 TAOXRP 在 staging 上是同一种情况（F42，v3.9.2 已修）</td><td>3</td></tr>
   <tr><td>7</td><td class="mono">SUIXRP-PERP</td><td>是</td><td><code>SUIUSDT-PERP</code>（已有）</td><td>8 小时</td><td>3</td></tr>
   <tr><td>8</td><td class="mono">ZECXRP-PERP</td><td><b>否</b></td><td><b>prod 没有</b> <code>ZECUSDT-PERP</code>。#290 在 quote 里加一条只读的 Binance <code>zec/usdt</code> 行情输入（只取标记价和资金费，不镜像盘口）</td><td>8 小时</td><td>3</td></tr>
   <tr><td>9</td><td class="mono">ADAXRP-PERP</td><td><b>否</b></td><td><b>prod 没有</b> <code>ADAUSDT-PERP</code>。同 ZEC，加 <code>ada/usdt</code></td><td>8 小时</td><td>3</td></tr>
@@ -274,7 +274,7 @@ a.prc .tag{white-space:nowrap}
 </div>
 <h2>这次窗口做什么</h2>
 <div class="tw"><table class="wide wrap"><thead><tr><th>顺序</th><th>内容</th><th>依据</th></tr></thead><tbody>
-<tr><td>1</td><td>发布 <code>release-v3.9.1-111f29ac</code>：105 个提交（v3.9 的 103 个，加 F41、F42 两个修复）、21 个迁移文件、9 个新开关</td><td><a href="staging-release-runbook-2026-12.html#deploy">staging runbook 第 7 章</a>，12-08 已在 staging 走通</td></tr>
+<tr><td>1</td><td>发布 <code>release-v3.9.2-96cee080</code>：105 个提交（v3.9 的 103 个，加 F41、F42 两个修复）、21 个迁移文件、9 个新开关</td><td><a href="staging-release-runbook-2026-12.html#deploy">staging runbook 第 7 章</a>，12-08 已在 staging 走通</td></tr>
 <tr><td>2</td><td>上架十个 XRP 报价永续（B-Book，INVISIBLE）：插入 XRP 永续资产、跑 seed、启动 Finex 分片、配置行情和资金费、打开三个多结算资产开关</td><td><a href="staging-release-runbook-2026-12.html#xrp">staging runbook 第 10 章</a>，其中七个市场 12-09 已在 staging 走通</td></tr>
 <tr><td>3</td><td>部署后只读探活；做市商完成每个市场的第一笔成交</td><td>第 6 章</td></tr>
 </tbody></table></div>
@@ -290,7 +290,7 @@ a.prc .tag{white-space:nowrap}
 <tr><td>02 prod 现状</td><td>已按 <code>aws</code> 分支核对（2026-12-09）。运行中的 Pod、数据库、Kafka 还没查，需要 prod 的只读权限</td></tr>
 <tr><td>03 窗口前要备好的</td><td>两个 PR 已备好：seed 是 neodax #1988（待 Yehor 确认参数），配置是 apps-value #290（草稿）</td></tr>
 <tr><td>04 窗口前检查</td><td>查询已写，都还没跑</td></tr>
-<tr><td>05 窗口内的步骤</td><td>按"一次完成"的顺序重写（v0.7）：一次合并、一次 rollout，每步有命令、预期和失败时的做法</td></tr>
+<tr><td>05 窗口内的步骤</td><td>按"一次完成"的顺序重写（v0.8）：一次合并、一次 rollout，每步有命令、预期和失败时的做法</td></tr>
 <tr><td>10 待确认事项</td><td>24 项；2、9、13、15、16、21、22、23 已有答案或已关闭，其余待确认</td></tr>
 </tbody></table></div>
 <nav class="pager"><span></span><a href="#state"><span class="no">02</span>prod 现状 &rarr;</a></nav>
@@ -338,7 +338,7 @@ a.prc .tag{white-space:nowrap}
 <h2>3.1 两个 PR</h2>
 <div class="tw"><table class="wide wrap"><thead><tr><th>PR</th><th>内容</th><th>什么时候合并</th></tr></thead><tbody>
 <tr><td><a href="https://github.com/layer-3/neodax/pull/1988">neodax #1988</a></td><td>seed 文件 <code>portfolio_manager_perp/seeds/20261209100000_xrp_quoted_perps_launch_set.sql</code>：XRP 结算资产的启用语句、十个市场、99 行风险档位。自成一体，prod 用它<b>代替</b>旧的九市场 seed。同一个 PR 给 <code>tools/xrp_perps_bootstrap_prices.sh</code> 加了 HYPE、ZEC、ADA。已在空库上测过：单独执行得到 10 个市场、99 行档位；在旧 seed 之后执行，旧的行不变</td><td>窗口前，Yehor 确认参数后</td></tr>
-<tr><td><a href="https://github.com/layer-3/neodax-apps-value/pull/290">apps-value #290</a>（草稿，目标 <code>aws</code>）</td><td>37 个文件，一次合并：(1) 29 个文件的镜像号改成 <code>release-v3.9.1-111f29ac</code>；(2) PM Perp 的六个新开关写明，三个多结算资产开关打开，另外三个关闭；(3) 十个 XRP 市场的全部配置：Finex 三个分片（1：BTC、ETH、SOL；2：BNB、DOGE、LINK；3：SUI、HYPE、ZEC、ADA）并把副本数改成 1，quote（oracle、<code>internal_last_price</code>、<code>derived_funding</code>、bootstrap 价、ZEC 和 ADA 的行情输入），ledger、perp-trigger、trading-api、Kafka topic；(4) trading-api 的 <code>GOMEMLIMIT: 900MiB</code></td><td>窗口内，SQL 之后</td></tr>
+<tr><td><a href="https://github.com/layer-3/neodax-apps-value/pull/290">apps-value #290</a>（草稿，目标 <code>aws</code>）</td><td>37 个文件，一次合并：(1) 29 个文件的镜像号改成 <code>release-v3.9.2-96cee080</code>；(2) PM Perp 的六个新开关写明，三个多结算资产开关打开，另外三个关闭；(3) 十个 XRP 市场的全部配置：Finex 三个分片（1：BTC、ETH、SOL；2：BNB、DOGE、LINK；3：SUI、HYPE、ZEC、ADA）并把副本数改成 1，quote（oracle、<code>internal_last_price</code>、<code>derived_funding</code>、bootstrap 价、ZEC 和 ADA 的行情输入），ledger、perp-trigger、trading-api、Kafka topic；(4) trading-api 的 <code>GOMEMLIMIT: 900MiB</code></td><td>窗口内，SQL 之后</td></tr>
 </tbody></table></div>
 <div class="note">
   <h4>为什么 SQL 必须先于 #290</h4>
@@ -359,7 +359,7 @@ ON CONFLICT (symbol) DO NOTHING;</pre>预期 <code>INSERT 0 1</code>。返回 <c
 <h2>3.3 要提前通知和确认的人</h2>
 <div class="tw"><table class="wide wrap"><thead><tr><th>谁</th><th>确认什么</th></tr></thead><tbody>
 <tr><td>做市商</td><td>窗口时间；PM Perp 重启期间下单会失败重试；用来挂 XRP 单的钱包已在 <code>market_maker_sessions</code>；XRP 已备好；每个市场第一笔成交要落在初始价格的 0.9 到 1.1 倍内；<b>他们在 prod 接的场所和各市场的 tick</b>（staging 上 ARB 因为主网和测试网 tick 不同而被拒单，L38）</td></tr>
-<tr><td>DevOps（v-0-0、ec）</td><td>谁触发 rollout；谁执行 SQL；prod 的 rollout 计划里有没有 Finex 三个分片（dry run 能看到）；prod 的镜像仓库里有 <code>release-v3.9.1-111f29ac</code></td></tr>
+<tr><td>DevOps（v-0-0、ec）</td><td>谁触发 rollout；谁执行 SQL；prod 的 rollout 计划里有没有 Finex 三个分片（dry run 能看到）；prod 的镜像仓库里有 <code>release-v3.9.2-96cee080</code></td></tr>
 <tr><td>Yehor</td><td>发布范围和窗口时间；neodax #1988 里三个新市场的参数；F39 受影响账户是否需要提前通知用户</td></tr>
 <tr><td>前端</td><td>XRP 市场对用户开放之前，前端要支持永续账户持有 XRP</td></tr>
 </tbody></table></div>
@@ -375,7 +375,7 @@ ON CONFLICT (symbol) DO NOTHING;</pre>预期 <code>INSERT 0 1</code>。返回 <c
 </header>
 <h2>4.1 代码和镜像</h2>
 <ul class="check">
-  <li><code>release/v3.9.1</code> 仍指向 <code>111f29ac</code>，镜像 <code>release-v3.9.1-111f29ac</code> 在 prod 能拉到的仓库里。<span class="tag a">TODO</span> staging 的镜像在 eu-west-1 的 ECR，prod 在另一个区域，确认 prod 用的仓库里有这个 tag。</li>
+  <li><code>release/v3.9.2</code> 仍指向 <code>111f29ac</code>，镜像 <code>release-v3.9.2-96cee080</code> 在 prod 能拉到的仓库里。<span class="tag a">TODO</span> staging 的镜像在 eu-west-1 的 ECR，prod 在另一个区域，确认 prod 用的仓库里有这个 tag。</li>
   <li>staging 在同一个镜像上已稳定运行，第 8 章验证全部通过，XRP 永续在 staging 走完并至少过了一轮资金费结算。</li>
   <li><code>.github/workflows/_deploy.yml</code> 里 <code>argocd-rollout</code> 的版本和 staging 用的一致（现为 <code>@v4</code>）。</li>
 </ul>
@@ -466,7 +466,7 @@ SELECT 'perps-&gt;spot', count(*) FROM portfolio_manager_perp.account_transfers
 <tr><td>4b</td><td>v-0-0 或 ec</td><td>正式 rollout：同一条命令去掉 <code>dry_run</code></td><td>每一批 Synced + Healthy</td><td>见下面的"rollout 失败时"</td></tr>
 <tr><td>5a</td><td>操作人</td><td><b>让 Finex 的副本数生效。</b>ArgoCD 忽略副本数的差异，values 里从 0 改成 1 不会自动应用（L29）。对三个分片各做一次：ArgoCD 应用页 → Sync → 只勾选 StatefulSet → 取消 Apply Out Of Sync Only → Sync。然后 <code>kubectl get sts | grep finex-perp</code></td><td>三个分片都是 1/1，日志里各自加载了自己的市场（3、3、4 个），没有 <code>configured_markets contains symbols not available from source</code>。staging 上分片 30 秒内就绪</td><td>启动即崩：<code>configured_markets</code> 里有 PM 没返回的市场。核对 1b 的 seed 是否执行、分片配置里是否还留着旧的 USDT 市场</td></tr>
 <tr><td>5b</td><td>操作人</td><td><b>Finex 三个分片就绪之后，重启 trading-api。</b>rollout 里 trading-api 启动时分片还是 0 副本，它订阅不到新市场的盘口数据，之后不会重试（L33）</td><td>3 个副本全部 Ready，启动时间晚于三个分片</td><td>—</td></tr>
-<tr><td>5c</td><td>操作人</td><td><b>trading-api 的 3 个副本全部 Ready 之后，重启 quote。</b>原因有两个：trading-api 重启后内存里没有 A-Book 市场的交易规则，只有 quote 启动时的广播能补回来（L34）；rollout 里 quote 可能比 trading-api 早启动（staging 发 v3.9.1 时早了 1 秒）</td><td>quote 的启动时间晚于 trading-api 所有 Pod 的启动时间</td><td>trading-api 日志里还有 <code>MARKET_FILTERS_UNAVAILABLE</code> 就再重启一次 quote，并确认 trading-api 没有 Pod 在这之后又重启</td></tr>
+<tr><td>5c</td><td>操作人</td><td><b>trading-api 的 3 个副本全部 Ready 之后，重启 quote。</b>原因有两个：trading-api 重启后内存里没有 A-Book 市场的交易规则，只有 quote 启动时的广播能补回来（L34）；rollout 里 quote 可能比 trading-api 早启动（staging 发 v3.9.2 时早了 1 秒）</td><td>quote 的启动时间晚于 trading-api 所有 Pod 的启动时间</td><td>trading-api 日志里还有 <code>MARKET_FILTERS_UNAVAILABLE</code> 就再重启一次 quote，并确认 trading-api 没有 Pod 在这之后又重启</td></tr>
 <tr><td>6</td><td>AI 只读、操作人</td><td>第 6 章，只做一遍，不下测试单</td><td>全部通过</td><td>回退见第 7 章</td></tr>
 <tr><td>7</td><td>做市商、操作人</td><td>做市商往永续账户转入 XRP，在要开放的市场挂双边单并完成第一笔成交；Leo 定时间后，操作人把市场设为 OPEN（第 8 章）</td><td>第一笔成交价在 bootstrap 价的 0.9 到 1.1 倍内；mark 跟随成交变化</td><td>不占维护窗口</td></tr>
 </tbody></table></div>
@@ -496,7 +496,7 @@ SELECT 'perps-&gt;spot', count(*) FROM portfolio_manager_perp.account_transfers
 </header>
 <h2>6.1 镜像、重启次数、启动时间</h2>
 <ul class="check">
-  <li>随本次发布的每个 Pod 都是 <code>release-v3.9.1-111f29ac</code>，就绪，0 次重启，启动时间晚于 rollout 开始。</li>
+  <li>随本次发布的每个 Pod 都是 <code>release-v3.9.2-96cee080</code>，就绪，0 次重启，启动时间晚于 rollout 开始。</li>
   <li>30 分钟后再看一次，重启次数仍为 0。OOM 按 F28 处理。</li>
 </ul>
 <h2>6.2 迁移</h2>
@@ -605,7 +605,7 @@ GROUP BY 1;</pre>
 <tr><td>L32</td><td>mm-connector 停一段时间再启动后，A-Book 市场全部断开：交易对名填错，加上成交对账要回拉几周的记录每轮都失败</td><td>staging</td><td>prod 的连接器一直在运行，不会遇到回拉过长的问题。4.2 有一项：核对 prod 的 <code>binance_symbol</code> 都不带 <code>-PERP</code>。窗口内不要长时间停连接器</td></tr>
 <tr><td>L33</td><td>新市场的公开盘口接口一直返回 <code>symbol_not_found (no data received yet)</code>：trading-api 热加载市场列表时 Finex 分片还没启动，没订阅上盘口数据，之后不重试</td><td>staging</td><td>第 5b 步：Finex 就绪后再重启 trading-api。6.4 有一项：<code>GET /orderbook?symbol=&lt;市场&gt;</code> 返回 200（从未有过订单的市场仍返回 no data，属正常）</td></tr>
 <tr><td>L34</td><td>trading-api 重启后，所有 A-Book 市场下单返回 <code>503 MARKET_FILTERS_UNAVAILABLE</code>，最长一小时：交易规则由 quote 广播，只在 quote 启动时和之后每小时一次，trading-api 存在内存里，重启就丢。staging 上 12-09 04:06 到 04:45 UTC 当时的九个 A-Book 市场都下不了单</td><td>staging</td><td>第 5c 步：trading-api 之后重启 quote。6.3 用日志和做市商的真实订单确认，不下测试单</td></tr>
-<tr><td>L30 / F42</td><td><code>TAOXRP-PERP</code> 在每个 8 小时周期的前 4 小时没有新的资金费率（TAOUSDT 在 Binance 是 4 小时一期）。重启后的这段时间接口返回 400</td><td>UAT、staging</td><td>已在 v3.9.1 修复（F42）。prod 上同样情况的是 <code>HYPEXRP-PERP</code>（HYPEUSDT 也是 4 小时一期），#290 已加两个按腿周期键；6.4 里单独看它的资金费率</td></tr>
+<tr><td>L30 / F42</td><td><code>TAOXRP-PERP</code> 在每个 8 小时周期的前 4 小时没有新的资金费率（TAOUSDT 在 Binance 是 4 小时一期）。重启后的这段时间接口返回 400</td><td>UAT、staging</td><td>已在 v3.9.2 修复（F42）。prod 上同样情况的是 <code>HYPEXRP-PERP</code>（HYPEUSDT 也是 4 小时一期），#290 已加两个按腿周期键；6.4 里单独看它的资金费率</td></tr>
 <tr><td>L26</td><td>打开 oracle 后消费组从 10 天前回放，价格冻结了 74 分钟（00:02 到 01:16 UTC），三个分区先后追平。根因是 <code>initial_offset</code> 为 -2</td><td>staging</td><td>4.2。prod 是 -1，且不需要开关 oracle</td></tr>
 <tr><td>L27</td><td>没有新鲜样本时清 SAFE_MODE 不起作用</td><td>staging</td><td>第 5 章"最容易出事的三处"</td></tr>
 <tr><td>F33</td><td>perp-trigger 没订阅的市场，止盈止损单能下但永远不触发</td><td>UAT</td><td>#290 已加上十个市场</td></tr>
@@ -631,7 +631,7 @@ GROUP BY 1;</pre>
 <tr><td>1</td><td>窗口的日期和时长</td><td>Leo、Yehor</td><td>全部</td></tr>
 <tr><td>2</td><td><b>已答（12-09）。</b><code>1000PEPEXRP-PERP</code> 不上，<code>TAOXRP-PERP</code> 也不上；prod 上架十个市场，见首页的"上架范围"。原计划为 1000PEPE 准备的行情输入（PR F）不再需要</td><td>Leo 已定</td><td>#290</td></tr>
 <tr><td>3</td><td>prod 的 rollout 计划里有没有 Finex 的三个分片</td><td>DevOps，dry run 可见</td><td>第 4a、5a 步</td></tr>
-<tr><td>4</td><td>prod 的镜像仓库里有没有 <code>release-v3.9.1-111f29ac</code></td><td>DevOps</td><td>4.1</td></tr>
+<tr><td>4</td><td>prod 的镜像仓库里有没有 <code>release-v3.9.2-96cee080</code></td><td>DevOps</td><td>4.1</td></tr>
 <tr><td>5</td><td>谁在 prod 主库执行资产 SQL 和 seed，用什么账号</td><td>DevOps</td><td>第 1 步</td></tr>
 <tr><td>6</td><td>F39 在 prod 的受影响账户数量；是否通知用户</td><td>有库权限的人查，Yehor 定</td><td>4.3</td></tr>
 <tr><td>7</td><td>prod 的公开接口地址、kubectl 的 context 和 namespace、Nacos 和 ArgoCD 的应用名</td><td>DevOps</td><td>第 4、6 章的命令</td></tr>
@@ -640,10 +640,10 @@ GROUP BY 1;</pre>
 <tr><td>10</td><td>referral 的死信 topic 在 prod 是否存在。它不在建 topic 的清单里，staging 上就没有；修复是 <a href="https://github.com/layer-3/neodax/pull/1986">neodax #1986</a>，合并后由第一个带它的版本的建 topic 任务创建</td><td>DevOps 查；#1986 等评审</td><td>4.2，不阻塞</td></tr>
 <tr><td>11</td><td>回退演练：staging 上发布后回到 v3.8 再升回来</td><td>Leo 定做不做</td><td>第 7 章</td></tr>
 <tr><td>12</td><td>prod 的 oracle 参数（<code>splitter_buffer: 1024</code>、<code>window_ms: 1000</code>）要不要改成和 UAT 一致。本次不改</td><td>quote 的负责人</td><td>窗口之后</td></tr>
-<tr><td>13</td><td><b>已解决。</b>F41 的修复（neodax #1984）在 <code>release-v3.9.1-111f29ac</code> 里，12-09 在 UAT 和 staging 都验证通过</td><td>—</td><td>—</td></tr>
+<tr><td>13</td><td><b>已解决。</b>F41 的修复（neodax #1984）在 <code>release-v3.9.2-96cee080</code> 里，12-09 在 UAT 和 staging 都验证通过</td><td>—</td><td>—</td></tr>
 <tr><td>14</td><td>seed 里的交易参数和 prod 当前的 USDT 永续是否还一致</td><td>AI 只读对比，需要 prod 的 <code>exchangeInfo</code></td><td>第 1 步之前</td></tr>
 <tr><td>15</td><td><b>staging 上的吞单，原因已查清（staging runbook L36）。</b>命令 topic 被删除重建后 offset 归零，撞上连接器 inbox 表里的旧行，新命令被静默丢弃。staging 已清理并验证。<b>对 prod：</b>本次窗口不重建任何 <code>commands.*.OrderCommands</code> topic，所以不会触发；窗口前仍要核对一次（4.2）：各分区的 end offset 必须大于 <code>mm_connector.command_inbox</code> 里该分区的最大 offset。代码修复（去重只认 <code>command_id</code>）要不要等，由 Yehor 定</td><td>有库权限的人查 inbox，DevOps 看 Kafka；Yehor</td><td>4.2（不再阻塞窗口）</td></tr>
-<tr><td>16</td><td><b>已解决。</b>F42 的修复（neodax #1985）在 <code>release-v3.9.1-111f29ac</code> 里，它需要的两个配置键已在 #290 里；12-09 在 UAT 和 staging 用 TAOXRP 验证通过。prod 不上 TAOXRP；同样情况的 HYPEXRP 用的是同一个修复和同样的两个键（#290）</td><td>—</td><td>—</td></tr>
+<tr><td>16</td><td><b>已解决。</b>F42 的修复（neodax #1985）在 <code>release-v3.9.2-96cee080</code> 里，它需要的两个配置键已在 #290 里；12-09 在 UAT 和 staging 用 TAOXRP 验证通过。prod 不上 TAOXRP；同样情况的 HYPEXRP 用的是同一个修复和同样的两个键（#290）</td><td>—</td><td>—</td></tr>
 <tr><td>17</td><td>prod 上有没有逾期的外部资金费记录。SQL 已写进 4.2（staging 上查到 491 行 PENDING）</td><td>有库权限的人执行</td><td>4.2</td></tr>
 <tr><td>18</td><td><b>A-Book 清算执行会永远停在 <code>CANCEL_PENDING</code>（staging runbook L37）。</b>现有代码的缺陷，和本次发布无关：只要有一笔 A-Book 清算单没有到达连接器，执行就走不出去，路由被冻结，重新开放后还会再冻结。prod 有 A-Book 市场，所以有这个风险。窗口前查一次 <code>perps_a_book_liquidation_executions</code> 里有没有 <code>CANCEL_PENDING</code> 的行；要不要等修复再开窗口</td><td>有库权限的人查；Yehor 定</td><td>4.2、8.1</td></tr>
 <tr><td>19</td><td>staging 上 ARB、GOOGL、XAU 三个 A-Book 市场的单被做市商拒绝，没有原因（staging runbook L38）。只影响 staging 的 A-Book 验证，和 prod 的 XRP 上架无关，但原因要弄清</td><td>做市商对接人</td><td>不阻塞</td></tr>
@@ -667,6 +667,7 @@ GROUP BY 1;</pre>
 <tr><td>2026-12-09</td><td>草稿 v0.4</td><td>Claude Code</td><td>staging runbook 的 L35 到 L38 和 12-09 的执行记录；neodax #1985 的评审</td><td>待确认事项 15 改为已查清并给出窗口前的核对；16 补上 #1985 和它需要的两个配置键；新增 18（清算执行卡死）、19（做市商拒单）、20（精度和 tick 不一致）。经验对照加三行。现在是 20 项待确认，其中 9 已答、15 已查清。</td></tr>
 <tr><td>2026-12-09</td><td>草稿 v0.6</td><td>Claude Code（Leo：prod 上十个市场）</td><td>Leo 给的十个市场清单；apps-value <code>aws</code> 分支和 #290 分支（只读）；Binance 主网公开的 <code>exchangeInfo</code>、<code>fundingInfo</code>；neodax 的 seed 文件</td><td>首页加"上架范围"：十个市场，去掉 TAO、1000PEPE，新增 HYPE、ZEC、ADA。核对到：prod 有 <code>HYPEUSDT-PERP</code>，没有 ZEC、ADA 的 USDT 永续；HYPEUSDT 在 Binance 是 4 小时一期，ZEC、ADA 是 8 小时；现有 seed 和 #290 只有旧的九个市场。待确认第 2 项关闭，新增 21 到 23。<b>没有改 #290，没有写 seed</b>：新市场的参数要先有人确认。页内其余"九个市场"的写法等 21、22 完成后一起改。</td></tr>
 <tr><td>2026-12-09</td><td>草稿 v0.7</td><td>Claude Code</td><td>Leo 确认的十个市场；<a href="https://github.com/layer-3/neodax/pull/1988">neodax #1988</a>；apps-value <a href="https://github.com/layer-3/neodax-apps-value/pull/290">#290</a>（提交 <code>ad6b2890</code>）；Binance 主网的公开参数</td><td>上架范围定为十个市场，全页从"九个"改成"十个"。新 seed 的 PR 已开，#290 的市场列表已改。第 3、5 章按"一次完成"的顺序重写，不再分三段、两次 rollout。验证改成只读探活：prod 没有 faucet，不下测试单（规则 4）。待确认 21、22 关闭，23 按 Leo 的决定关闭并写明风险，新增 24。prod 没有任何改动。</td></tr>
+<tr><td>2026-12-09</td><td>草稿 v0.8</td><td>Claude Code</td><td>Leo 决定封版；neodax <code>release/v3.9.2</code>（<code>96cee080</code>）；apps-value <a href="https://github.com/layer-3/neodax-apps-value/pull/290">#290</a></td><td>目标镜像从 <code>release-v3.9.1-111f29ac</code> 改为 <code>release-v3.9.2-96cee080</code>，全页同步。v3.9.2 相对 v3.9.1 只多 neodax #1986（把 <code>referral.referral.dlq</code> 加进建 topic 的清单，2 个文件 3 行），没有迁移。#290 的 29 个文件已改成新镜像号，标题改为 [2/2] … release v3.9.2。F44 的修复（neodax #1987）不在这个版本里。seed 的 PR（neodax #1988）不进镜像，仍要在窗口前合并。</td></tr>
 <tr><td>2026-12-09</td><td>草稿 v0.5</td><td>Claude Code（Leo：prod 要简单，一次完成，不做重复的校验）</td><td>apps-value <a href="https://github.com/layer-3/neodax-apps-value/pull/290">#290</a>（草稿，目标 <code>aws</code>）；关闭 #279、#280、#284、#285</td><td>四个配置 PR 合成一个 #290（37 个文件），镜像号改成 staging 现在跑的 <code>release-v3.9.1-111f29ac</code>。首页加"一次完成"表：一次合并、一次 rollout，窗口前的硬门槛减到四项。待确认 13、16 关闭。第 3、5 章保留作明细，开头注明以首页的表为准。prod 没有任何改动。</td></tr>
 <tr><td>2026-12-09</td><td>草稿 v0.2</td><td>Claude Code</td><td>staging runbook 第 13 章的执行记录</td><td>staging 的 XRP 永续走完后回填：第 5 章的时间估计改为实际耗时，2.6 写入让副本数生效的做法（L29），第 9 章补入 L28、L30、L32。</td></tr>
 <tr><td>2026-12-09</td><td>prod 配置 PR 草稿</td><td>Claude Code</td><td>apps-value <a href="https://github.com/layer-3/neodax-apps-value/pull/279">#279</a>、<a href="https://github.com/layer-3/neodax-apps-value/pull/280">#280</a>（目标 <code>aws</code>，草稿）</td><td>只开草稿，没有合并，prod 没有任何改动。#279 声明六个新开关为关闭。#280 把 Finex 三个分片的市场换成 XRP 市场并改为 1 副本，上架九个市场，加一条 1000PEPEUSDT 的只读行情输入，打开三个多结算资产开关。初始价格是占位值，窗口内要重新生成。</td></tr>
