@@ -228,11 +228,12 @@ a.prc .tag{white-space:nowrap}
     <a href="https://github.com/layer-3/neodax-apps-value/pull/271" target="_blank" rel="noopener"><span class="n">#271</span>GOMEMLIMIT<span class="w">可选</span></a>
     <a href="https://github.com/layer-3/neodax-apps-value/pull/269" target="_blank" rel="noopener"><span class="n">#269</span>pipelined<span class="w">验证通过后</span></a>
     <a href="https://github.com/layer-3/neodax-apps-value/pull/270" target="_blank" rel="noopener"><span class="n">#270</span>F34 开关<span class="w">验证通过后</span></a>
-    <a href="https://github.com/layer-3/neodax-apps-value/pull/272" target="_blank" rel="noopener"><span class="n">#272</span>mm-connector<span class="w">已合并，未生效</span></a>
+    <a href="https://github.com/layer-3/neodax-apps-value/pull/272" target="_blank" rel="noopener"><span class="n">#272</span>mm-connector<span class="w">已生效</span></a>
     <a href="https://github.com/layer-3/neodax-apps-value/pull/273" target="_blank" rel="noopener"><span class="n">#273</span>XRP 1/3<span class="w">已合并</span></a>
-    <a href="https://github.com/layer-3/neodax-apps-value/pull/276" target="_blank" rel="noopener"><span class="n">#276</span>offset<span class="w">XRP 之前必须</span></a>
-    <a href="https://github.com/layer-3/neodax-apps-value/pull/274" target="_blank" rel="noopener"><span class="n">#274</span>XRP 2/3<span class="w">等 seed</span></a>
-    <a href="https://github.com/layer-3/neodax-apps-value/pull/275" target="_blank" rel="noopener"><span class="n">#275</span>XRP 3/3<span class="w">等 seed</span></a>
+    <a href="https://github.com/layer-3/neodax-apps-value/pull/276" target="_blank" rel="noopener"><span class="n">#276</span>offset<span class="w">已合并</span></a>
+    <a href="https://github.com/layer-3/neodax-apps-value/pull/274" target="_blank" rel="noopener"><span class="n">#274</span>XRP 2/3<span class="w">已合并</span></a>
+    <a href="https://github.com/layer-3/neodax-apps-value/pull/278" target="_blank" rel="noopener"><span class="n">#278</span>XRP 3/3<span class="w">已合并</span></a>
+    <a href="https://github.com/layer-3/neodax-apps-value/pull/277" target="_blank" rel="noopener"><span class="n">#277</span>ARB、UNI<span class="w">已合并</span></a>
     <a href="https://github.com/layer-3/neodax/pull/1979" target="_blank" rel="noopener"><span class="n">#1979</span>F38<span class="w">代码</span></a>
     <a href="https://github.com/layer-3/neodax/pull/1981" target="_blank" rel="noopener"><span class="n">#1981</span>F38 时点<span class="w">代码</span></a>
   </div>
@@ -757,6 +758,7 @@ E2E_ENV=staging E2E_FUNDING=verify ./run.sh    <span class="c"># 再验证</span
 </header>
 <div class="note">
   <h4>执行步骤（2026-12-09 定：九个市场全上，和 UAT 一致）</h4>
+  <p><span class="tag keep">全部完成</span> 步骤 0 到 7 在 2026-12-09 00:02 到 02:24 UTC 之间做完，九个市场已对用户开放。实际执行和下面的计划有四处不同，以第 13 章的执行记录为准：(1) 步骤 1 之后 oracle 回放了 74 分钟才有价格（L26）；(2) #275 进错了分支，由 <a href="https://github.com/layer-3/neodax-apps-value/pull/278">#278</a> 替代（L28）；(3) Finex 分片和 mm-connector 的副本数要在 ArgoCD 里对单个资源同步才生效（L29）；(4) 开放市场用的是 PM Perp 的管理 gRPC，不是管理后台（L31）。</p>
   <p>XRP 报价永续都是 B-Book，由 Finex 分片撮合，不经过做市商连接器，所以不受"A-Book 市场两边不能重叠"的限制。四个 PR 已备好，按下面的顺序走。步骤 2、3 是对 staging 主库的写操作，由有写权限的人执行；我的账号是只读的。</p>
   <p><b>0. 恢复 mm-connector（和 XRP 无关，可先做）。</b><span class="tag keep">已完成</span> 12-09 02:10 UTC 启动（做法见 L29）。原步骤：合并 <a href="https://github.com/layer-3/neodax-apps-value/pull/272">#272</a>，在 ArgoCD 同步 <code>staging-neodax-mm-connector</code>。验证：Pod 1/1 Running；staging 和 UAT 两边的 mm-connector 日志都没有 <code>extra_mm_fill</code>。</p>
   <p><b>1 之前必查（L26）。</b>打开 oracle 之前，确认两件事，否则 oracle 会回放历史样本，期间所有市场没有 mark：<br>(a) 该环境 Nacos 的 <code>public/common.yaml</code> 里 <code>kafka.consumer.initial_offset</code> 是 <code>-1</code>。staging 是 <code>-2</code>，由 <a href="https://github.com/layer-3/neodax-apps-value/pull/276">#276</a> 改回；prod 已是 <code>-1</code>。<br>(b) 消费组 <code>quote.mark_price_sample</code> 在 Kafka 里的位点落后量（Kafka UI → Consumers）。如果这个组存在且落后很多，先停 quote，把它的位点重置到最新，再开 oracle：<code>kafka-consumer-groups.sh --group quote.mark_price_sample --topic events.MarkPriceSample --reset-offsets --to-latest --execute</code>。</p>
