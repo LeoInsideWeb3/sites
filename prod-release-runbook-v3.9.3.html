@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeoDAX · Prod 发布 Runbook：v3.9.3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Noto+Sans+SC:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --paper:#FAF9F5; --card:#FFFFFF;
+  --ink:#1B1E24; --ink-2:#575D68; --ink-3:#9AA1AC;
+  --line:#E7E4DC; --line-2:#D2CFC5;
+  --amber:#97690A; --amber-deep:#7A5406; --amber-bg:#F6EFDC; --amber-line:#E3D3A6;
+  --green:#136F4C; --green-bg:#E7F1EA; --red:#B8433F; --red-bg:#F5E4E3;
+  --term:#16181F; --term-ink:#D7DCE5; --term-dim:#7C8494;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB",-apple-system,"Segoe UI",sans-serif;
+  font-size:15.5px; line-height:1.85;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+.shell{max-width:1640px; margin:0 auto; padding:0 24px 90px;
+  display:grid; grid-template-columns:220px minmax(0,1fr); gap:52px; align-items:start}
+.rail{position:sticky; top:0; padding-top:40px; max-height:100vh; overflow-y:auto}
+.rail .kicker{font-family:"JetBrains Mono",monospace; font-size:10.5px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--amber); margin-bottom:6px}
+.rail .doc{font-family:"Space Grotesk","Noto Sans SC",sans-serif; font-weight:600; font-size:16px; line-height:1.35; margin-bottom:4px}
+.rail .sub{font-size:12.5px; color:var(--ink-3); margin:0 0 22px; line-height:1.6}
+.rail nav a{display:block; padding:6px 0 6px 14px; color:var(--ink-2); text-decoration:none;
+  font-size:13.5px; line-height:1.5; border-left:2px solid var(--line)}
+.rail nav a .no{font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--ink-3); margin-right:8px}
+.rail nav a:hover{color:var(--ink); text-decoration:none}
+.rail nav a.on{color:var(--amber-deep); border-left-color:var(--amber); font-weight:500}
+.rail .lang{display:inline-block; margin:22px 0 0 16px; font-size:12px; padding:3px 10px;
+  border:1px solid var(--line-2); border-radius:6px; color:var(--ink-2); text-decoration:none}
+.rail .lang:hover{border-color:var(--amber); color:var(--amber-deep); text-decoration:none}
+.rail .foot{margin-top:18px; padding-left:16px; font-size:11.5px; color:var(--ink-3); line-height:1.8}
+.main{padding-top:34px; min-width:0}
+section{margin:40px 0 0}
+h1{font-family:"Space Grotesk","Noto Sans SC",sans-serif; font-weight:600;
+  font-size:clamp(26px,3.6vw,34px); line-height:1.2; letter-spacing:.005em; margin:0 0 12px}
+.eyebrow{font-family:"JetBrains Mono",monospace; font-size:11px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--amber); margin:0 0 8px}
+.lede{font-size:16px; color:var(--ink-2); max-width:none; margin:0 0 8px}
+.lede strong{color:var(--ink); font-weight:600}
+h2{font-size:18px; font-weight:600; margin:40px 0 12px; letter-spacing:.01em}
+h3{font-size:15px; font-weight:600; margin:28px 0 10px}
+p{max-width:none; margin:0 0 12px}
+code,.mono{font-family:"JetBrains Mono","SF Mono",monospace; font-size:.86em}
+p code,td code,li code,.note code,.card code{background:var(--amber-bg); color:var(--amber-deep);
+  padding:1px 5px; border-radius:4px; overflow-wrap:anywhere}
+a{color:var(--amber-deep); text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--amber); outline-offset:2px; border-radius:4px}
+.small{font-size:12.5px; color:var(--ink-3)}
+.lede code{white-space:nowrap; overflow-wrap:normal}
+
+/* cards */
+.cards{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:20px 0; max-width:none}
+.card{background:var(--card); border:1px solid var(--line); border-left:3px solid var(--ink-3);
+  border-radius:10px; padding:14px 18px; box-shadow:0 1px 2px rgba(27,30,36,.04);
+  font-size:13.5px; line-height:1.8; color:var(--ink-2)}
+.card b{display:block; color:var(--ink); font-family:"Space Grotesk","Noto Sans SC",sans-serif;
+  font-weight:600; font-size:15px; margin-bottom:6px}
+.card.src{border-left-color:var(--ink)} .card.hot{border-left-color:var(--amber)}
+.card.evt{border-left-color:var(--green)} .card.risk{border-left-color:var(--red)}
+
+/* tables */
+.tw{overflow-x:auto; margin:18px 0; background:var(--card); border:1px solid var(--line);
+  border-radius:10px; padding:12px 16px 4px}
+table{border-collapse:collapse; width:100%; font-size:13px; line-height:1.6}
+table.wide{min-width:1040px}
+th{text-align:left; font-weight:600; font-size:11.5px; color:var(--ink-3);
+  padding:0 14px 9px 0; border-bottom:1px solid var(--line-2); white-space:nowrap}
+td{padding:9px 14px 9px 0; border-bottom:1px solid var(--line); vertical-align:top; white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:none}
+td.mono{font-family:"JetBrains Mono",monospace; font-size:12px; color:var(--ink)}
+tbody tr:hover td{background:#FCFBF7}
+table.wide th:first-child,table.wide td:first-child{position:sticky; left:0; z-index:1; background:var(--card);
+  box-shadow:1px 0 0 var(--line)}
+table.wide tbody tr:hover td:first-child{background:#FCFBF7}
+
+/* callouts */
+.note{background:var(--card); border:1px solid var(--line); border-left:3px solid var(--amber);
+  border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0; max-width:none;
+  font-size:13.5px; line-height:1.8; color:var(--ink-2)}
+.note.stop{border-left-color:var(--red); background:linear-gradient(90deg,var(--red-bg),var(--card) 60%)}
+.note.ok{border-left-color:var(--green)}
+.note h4{margin:0 0 6px; font-size:14px; font-weight:600; color:var(--ink)}
+.note p{margin:0; font-size:13.5px; color:var(--ink-2); max-width:none}
+.note p+p{margin-top:8px}
+.note b{color:var(--ink); font-weight:600}
+.note pre{margin:10px 0 8px; white-space:pre-wrap; overflow-wrap:anywhere}
+
+/* terminal */
+pre{background:var(--term); color:var(--term-ink); border-radius:10px;
+  padding:16px 20px; overflow-x:auto; margin:16px 0; max-width:100%;
+  font-family:"JetBrains Mono",monospace; font-size:12.5px; line-height:1.75}
+pre .c{color:var(--term-dim)} pre .k{color:#8FBF7A} pre .t{color:#E0B568}
+pre.tall{max-height:520px; overflow:auto}
+details.sql{margin:16px 0; border:1px solid var(--line); border-radius:10px; background:var(--card)}
+details.sql summary{cursor:pointer; padding:11px 18px; font-size:13.5px; font-weight:500; color:var(--ink);
+  list-style:none; display:flex; align-items:center; gap:10px}
+details.sql summary::-webkit-details-marker{display:none}
+details.sql summary::before{content:"+"; font-family:"JetBrains Mono",monospace; color:var(--amber); width:12px}
+details.sql[open] summary::before{content:"\2212"}
+details.sql summary .small{margin-left:auto}
+details.sql pre{margin:0; border-radius:0 0 10px 10px}
+
+/* steps */
+ol.seq{list-style:none; margin:20px 0; padding:0; counter-reset:step; max-width:none}
+ol.seq li{counter-increment:step; position:relative; padding:15px 0 13px 44px; border-top:1px solid var(--line)}
+ol.seq li:last-child{border-bottom:1px solid var(--line)}
+ol.seq li::before{content:counter(step,decimal-leading-zero);
+  position:absolute; left:0; top:17px; font-family:"JetBrains Mono",monospace;
+  font-size:11.5px; color:var(--amber)}
+ol.seq b{display:block; font-weight:600; margin-bottom:4px}
+ol.seq span{display:block; font-size:13.5px; color:var(--ink-2)}
+
+/* gate list */
+ul.gate{list-style:none; margin:18px 0; padding:0; max-width:none}
+ul.gate li{position:relative; padding:10px 0 10px 74px; border-top:1px solid var(--line);
+  font-size:13.5px; color:var(--ink-2)}
+ul.gate li:last-child{border-bottom:1px solid var(--line)}
+ul.gate li .tag{position:absolute; left:0; top:13px}
+ul.check{list-style:none; margin:18px 0; padding:0; max-width:none}
+ul.check li{position:relative; padding:10px 0 10px 30px; border-top:1px solid var(--line);
+  font-size:13.5px; color:var(--ink-2)}
+ul.check li:last-child{border-bottom:1px solid var(--line)}
+ul.check li::before{content:""; position:absolute; left:2px; top:16px; width:12px; height:12px;
+  border:1.5px solid var(--line-2); border-radius:3px; background:var(--card)}
+
+/* PR chips */
+.prs{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px}
+a.pr{display:inline-flex; align-items:center; gap:8px; font-size:12.5px; line-height:1.4;
+  padding:4px 10px; border:1px solid var(--amber-line); border-radius:6px; background:var(--amber-bg);
+  color:var(--amber-deep); text-decoration:none}
+a.pr:hover{border-color:var(--amber); text-decoration:none}
+a.pr .n{font-family:"JetBrains Mono",monospace; font-weight:500}
+a.pr .st{font-family:"JetBrains Mono",monospace; font-size:10.5px; color:var(--ink-3)}
+span.pr-todo{display:inline-block; font-size:12.5px; padding:4px 10px; border:1px dashed var(--line-2);
+  border-radius:6px; color:var(--ink-3)}
+ol.seq span.prs{display:flex}
+.prtable td{white-space:normal; vertical-align:middle}
+td.dim{color:var(--ink-2)}
+
+/* tags */
+.tag{display:inline-block; font-family:"JetBrains Mono",monospace; font-size:10.5px; font-weight:500;
+  padding:1px 8px; border-radius:5px; vertical-align:1px; white-space:nowrap}
+.tag.a{background:var(--amber-bg); color:var(--amber-deep)}
+.tag.keep{background:var(--green-bg); color:var(--green)}
+.tag.stop{background:var(--red-bg); color:var(--red)}
+
+.pager{display:flex; justify-content:space-between; gap:16px; margin-top:56px; padding-top:18px;
+  border-top:1px solid var(--line); font-size:13.5px}
+.pager a{color:var(--ink-2)} .pager a:hover{color:var(--amber-deep)}
+.pager .no{font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--ink-3); margin:0 6px}
+
+@media(max-width:900px){
+  .shell{grid-template-columns:1fr; gap:8px; padding:0 18px 60px}
+  .rail{position:static; padding-top:26px; max-height:none}
+  .rail nav{display:flex; overflow-x:auto; gap:2px; padding-bottom:4px}
+  .rail nav a{white-space:nowrap; border-left:0; border-bottom:2px solid transparent; padding:6px 10px}
+  .rail nav a.on{border-bottom-color:var(--amber)}
+  .rail .foot{display:none}
+  .cards{grid-template-columns:1fr}
+}
+@media print{
+  .rail,.pager{display:none} .shell{display:block} article.panel{display:block!important}
+}
+/* prose tables: wrap text instead of scrolling sideways */
+table.wrap{min-width:0; table-layout:auto}
+td:nth-child(2),th:nth-child(2){min-width:7.5em}
+table.wrap td{white-space:normal; overflow-wrap:anywhere; padding-right:18px}
+table.wrap td.mono{overflow-wrap:anywhere; min-width:150px}
+table.wrap td:first-child{white-space:nowrap; overflow-wrap:normal}
+table.wrap code{white-space:normal; overflow-wrap:anywhere}
+/* PR call-outs: one click from the step to the PR */
+.prbox{border:1px solid var(--line); border-left:4px solid var(--amber); background:var(--card); border-radius:10px; padding:14px 18px 16px; margin:20px 0; max-width:none}
+.prbox h4{margin:0 0 2px; font-size:13.5px; font-weight:600; color:var(--ink)}
+.prbox p{margin:4px 0 0; font-size:13px; color:var(--ink-2,#4b5160)}
+.prbox pre{margin:10px 0 0}
+a.prc{display:flex; align-items:center; gap:12px; padding:10px 14px; margin-top:8px; border:1px solid var(--line-2); border-radius:8px; background:#fff; color:var(--ink); font-size:13.5px; line-height:1.45; text-decoration:none}
+a.prc:hover{border-color:var(--amber); background:var(--amber-bg); text-decoration:none}
+a.prc .n{font-family:"JetBrains Mono",monospace; font-weight:600; color:var(--amber-deep); white-space:nowrap}
+a.prc .t{flex:1}
+a.prc .go{font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--ink-3); white-space:nowrap}
+a.prc .tag{white-space:nowrap}
+.rail .prlist{margin:18px 0 0; padding:12px 0 0; border-top:1px solid var(--line)}
+.rail .prlist b{display:block; font-family:"JetBrains Mono",monospace; font-size:10.5px; letter-spacing:.08em; color:var(--amber-deep); margin-bottom:6px}
+.rail .prlist a{display:flex; gap:8px; align-items:baseline; padding:4px 0; font-size:12px; color:var(--ink); text-decoration:none}
+.rail .prlist a:hover{color:var(--amber-deep)}
+.rail .prlist a .n{font-family:"JetBrains Mono",monospace; font-weight:600; color:var(--amber-deep); white-space:nowrap}
+.rail .prlist a .w{color:var(--ink-3); font-size:11px; margin-left:auto; white-space:nowrap}
+@media(max-width:900px){.rail .prlist{display:none}}
+
+.mergebox{border:3px solid var(--red); background:var(--red-bg); border-radius:12px; padding:22px 28px 20px; margin:22px 0 26px}
+.mergebox h3{margin:0 0 6px; font-size:24px; color:var(--red); letter-spacing:.2px}
+.mergebox .sub2{font-size:15px; color:var(--ink); margin:0 0 14px; max-width:none}
+.mergebox ol{margin:0; padding:0; list-style:none; counter-reset:mg}
+.mergebox ol li{counter-increment:mg; position:relative; padding:14px 16px 14px 64px; margin:10px 0; background:var(--card); border:1px solid var(--line); border-left:6px solid var(--red); border-radius:8px; font-size:16.5px; line-height:1.6}
+.mergebox ol li::before{content:counter(mg); position:absolute; left:16px; top:12px; width:34px; height:34px; border-radius:50%; background:var(--red); color:#fff; font-weight:700; font-size:18px; display:flex; align-items:center; justify-content:center}
+.mergebox ol li b.pr{font-size:19px}
+.mergebox ol li a{font-weight:700; text-decoration:underline}
+.mergebox .never{margin:14px 0 0; font-size:15.5px; font-weight:600; color:var(--red); max-width:none}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<aside class="rail">
+  <div class="kicker">NeoDAX · prod · release v3.9.2 → v3.9.3</div>
+  <div class="doc">Prod 发布<br>Runbook v3.9.3</div>
+  <p class="sub">v1 · 2026-12-10 · 滚动发布，不需要维护窗口</p>
+  <nav id="tabs">
+    <a href="#scope"><span class="no">01</span>概要与范围</a>
+    <a href="#state"><span class="no">02</span>prod 现状</a>
+    <a href="#prep"><span class="no">03</span>发布前（只读）</a>
+    <a href="#steps"><span class="no">04</span>发布步骤</a>
+    <a href="#verify"><span class="no">05</span>验证清单</a>
+    <a href="#rollback"><span class="no">06</span>回滚</a>
+    <a href="#log"><span class="no">07</span>执行记录</a>
+  </nav>
+  <a class="lang" href="prod-release-runbook-v3.9.3.en.html" hreflang="en">English</a>
+  <div class="foot">2026-12-10 · v1<br>事实依据：apps-value <code>aws</code> 分支、staging 和 UAT 的验证结果<br>AI 在 prod 只读，所有写操作由运维执行</div>
+</aside>
+
+<div class="main">
+<article class="panel" id="p-scope">
+<header>
+  <p class="eyebrow">一个配置 PR · 一条 SQL · 一次 rollout</p>
+  <h1>Prod 发布 Runbook：v3.9.3</h1>
+  <p class="lede">prod 目前跑的是 <code>release-v3.9.2-96cee080</code>（portfolio-manager 和 trading-api 已经单独升到 v3.9.3 的提现修复）。目标镜像是 <code>release-v3.9.3-b392b5e0</code>。这次主要解决 v3.9.2 之后 23 个 USDT 永续反复进入 SAFE_MODE 的问题，同时修复 A-Book 市场被强制只减仓。<b>没有数据库迁移，没有新 Kafka topic，没有新的必填配置，可以滚动发布，不需要维护窗口。</b></p>
+</header>
+<div class="mergebox">
+  <h3>全部改动：一个 PR、一条 SQL、一次部署，顺序不能反</h3>
+  <p class="sub2">每一步确认结果后再做下一步。</p>
+  <ol>
+    <li><b class="pr">合并 <a href="https://github.com/layer-3/neodax-apps-value/pull/295" target="_blank" rel="noopener">apps-value #295</a></b>（base <code>aws</code>）。<br>把 29 个 values 文件里的 38 个镜像改成 <code>release-v3.9.3-b392b5e0</code>。记下合并提交 <code>&lt;V&gt;</code>。</li>
+    <li><b class="pr">在 prod 主库执行 A-Book 资金费等待时长的 SQL</b>（第 4 章第 2 步）。<br><b>必须在部署之前做。</b>部署会重启 PM Perp，重启时按新的等待时长重新计时；如果顺序反了，积压的 PENDING 记录可能在重启时把 A-Book 市场一次性锁成只减仓。</li>
+    <li><b class="pr">运行一次 <code>deploy-prod.yml</code></b>，固定到 <code>&lt;V&gt;</code>。<br>只有 <code>v-0-0</code> 或 <code>ec</code> 能运行。如果只是 auth 短暂 Degraded 导致失败，<code>--failed</code> 重跑一次即可。</li>
+    <li><b class="pr">最后重启 quote</b>，然后按第 5 章验证。</li>
+  </ol>
+  <p class="never">prod 上不下测试单，验证只做只读探活。不要打开 mm-connector 的 <code>binance.reconciliation_enabled</code>（12-10 已决定信任 MM，不开外部对账）。</p>
+</div>
+<h2>这一版带了什么</h2>
+<div class="tw"><table class="wide wrap"><thead><tr><th>提交</th><th>改动</th><th>已在哪里验证</th></tr></thead><tbody>
+<tr><td>c2f5539a（neodax #1989）</td><td>mark price 样本按品种分片，多个 worker 并行发 Kafka。配合 <code>splitter_workers: 8</code>（已在 <code>aws</code>，#293）。解决 SAFE_MODE 的根因：单个 worker 同步发送，MSK 变慢后吞吐跟不上，样本超过 3 秒过期</td><td>UAT 用 netem 加 45 ms 对照：1 个 worker 丢 40% 样本、排队约 3 秒；8 个 worker 全部发出、排队 p99 0.48 秒。staging 已运行</td></tr>
+<tr><td>b875c787（#1990）</td><td>quote 停机时先完成 drain 再关 Kafka，消除 <code>send on closed channel</code> panic</td><td>UAT 4 次停机都没有 panic；有单元测试</td></tr>
+<tr><td>e8bca8b0（#1991）</td><td>ADL 可以用浮盈为 0 的对手方（按 mark 平，不会亏钱）；找不到对手方时退避，不再每秒刷 error</td><td>UAT 卡住的 5 笔当场处理完</td></tr>
+<tr><td>8afe8032（#1987，F44）</td><td>A-Book 强平撤单遇到 connector 不认识的订单时不再卡在 <code>CANCEL_PENDING</code></td><td>UAT 部署层面验证</td></tr>
+<tr><td>47129a93、5970f507</td><td>提现的 chain URI 修复</td><td>prod 的 portfolio-manager 和 trading-api 已经在跑</td></tr>
+</tbody></table></div>
+<div class="note"><p>F44 只给撤单命令加了一个可选 JSON 字段，新旧版本前后兼容，服务谁先谁后都可以。</p></div>
+<nav class="pager"><span></span><a href="#state"><span class="no">02</span>prod 现状 &rarr;</a></nav>
+</article>
+<article class="panel" id="p-state">
+<header>
+  <p class="eyebrow">prod · 2026-12-10</p>
+  <h1>prod 现状</h1>
+  <p class="lede">2026-12-10，只读，来源：apps-value <code>aws</code> 分支和 prod Grafana。</p>
+</header>
+<div class="tw"><table class="wide wrap"><thead><tr><th>项</th><th>当前</th><th>发布后</th></tr></thead><tbody>
+<tr><td>neodax 镜像</td><td>36 个服务 <code>release-v3.9.2-96cee080</code>；portfolio-manager <code>release-v3.9.3-47129a93</code>；trading-api <code>release-v3.9.3-5970f507</code></td><td>全部 <code>release-v3.9.3-b392b5e0</code></td></tr>
+<tr><td>quote <code>mark_oracle</code></td><td><code>splitter_buffer: 1024</code>，<code>splitter_workers: 8</code>（#293 已合并；旧镜像忽略这个键）</td><td>8 个 worker 生效，每个 128 个缓冲位</td></tr>
+<tr><td>USDT 永续 SAFE_MODE</td><td>每小时进入 120–310 次；每个市场平均 23% 的时间在 SAFE_MODE</td><td>目标：约 0 次/小时</td></tr>
+<tr><td>MSK</td><td>3 × kafka.m7g.large，发布后 CPU 82–87%</td><td>不变</td></tr>
+<tr><td>A-Book 市场</td><td>21 个（ledger 配置）。<code>external_funding_wait_seconds</code> 为 120</td><td>改为 315360000（10 年）</td></tr>
+<tr><td>只减仓</td><td>BZUSDT-PERP 从 12-10 04:02 起被资金费闸门锁成只减仓；273 条 PENDING 积压在 16 个市场</td><td>解锁；之后不会再被这个闸门锁</td></tr>
+</tbody></table></div>
+<nav class="pager"><a href="#scope"><span class="no">01</span>&larr; 概要与范围</a><a href="#prep"><span class="no">03</span>发布前（只读） &rarr;</a></nav>
+</article>
+<article class="panel" id="p-prep">
+<header>
+  <p class="eyebrow">read-only</p>
+  <h1>发布前（只读，做一次）</h1>
+  <p class="lede">都是只读检查，可以提前做。</p>
+</header>
+<ul class="check">
+  <li><b><a href="https://github.com/layer-3/neodax-apps-value/pull/295" target="_blank" rel="noopener">apps-value #295</a> 的 diff</b>：只改 <code>imageTag</code>，38 处，全部是 <code>release-v3.9.3-b392b5e0</code>。这个镜像已经由 CI 推送，staging 正在运行同一个镜像。</li>
+  <li><b>没有进行中的 ArgoCD 操作</b>，也没有其他待合并到 <code>aws</code> 的 PR。</li>
+  <li><b>记录基线</b>（第 5 章的查询各跑一次）：过去 1 小时 SAFE_MODE 次数、PM Perp 的 overdue 日志、各服务 panic 数。</li>
+  <li><b>查 A-Book 市场数</b>（只读库）：</li>
+</ul>
+<pre>SELECT count(*) AS a_book_markets,
+       count(*) FILTER (WHERE external_funding_wait_seconds = 315360000) AS already_set
+FROM portfolio_manager_perp.perps_markets
+WHERE execution_book = 'A_BOOK';</pre>
+<p>记下 <code>a_book_markets</code>，第 4 章第 2 步的 UPDATE 应该返回同样的数。</p>
+<ul class="check"><li><b>通知做市商</b>：PM Perp 和 mm-connector 会滚动重启，A-Book 下单会有几十秒的短暂中断。</li></ul>
+<nav class="pager"><a href="#state"><span class="no">02</span>&larr; prod 现状</a><a href="#steps"><span class="no">04</span>发布步骤 &rarr;</a></nav>
+</article>
+<article class="panel" id="p-steps">
+<header>
+  <p class="eyebrow">operator</p>
+  <h1>发布步骤</h1>
+  
+</header>
+<div class="tw"><table class="wide wrap"><thead><tr><th>#</th><th>谁</th><th>做什么</th><th>通过标准</th><th>失败怎么办</th></tr></thead><tbody>
+<tr><td>1</td><td>Yehor / ec</td><td>合并 <a href="https://github.com/layer-3/neodax-apps-value/pull/295" target="_blank" rel="noopener">apps-value #295</a></td><td>合并成功，记下 <code>aws</code> 上的合并提交 <code>&lt;V&gt;</code></td><td>不往下做</td></tr>
+<tr><td>2</td><td>有 prod 主库写权限的人</td><td>执行下面的 SQL（主库，单条语句）</td><td>返回 <code>UPDATE N</code>，N 等于第 3 章查到的 <code>a_book_markets</code></td><td>不部署，先查原因。这一步不改变运行中的行为，PM 重启后才生效</td></tr>
+<tr><td>3</td><td>v-0-0 / ec</td><td>运行 <code>deploy-prod.yml</code>，固定 <code>&lt;V&gt;</code></td><td>所有 wave 都是 Synced/Healthy；neodax pod 全部 Ready、0 次重启</td><td>只是 auth 短暂 Degraded：<code>--failed</code> 重跑一次。其他失败：按第 6 章回滚</td></tr>
+<tr><td>4</td><td>DevOps</td><td>最后重启 quote</td><td>quote 启动日志里有 <code>workers=8 buffer=1024 buffer_per_worker=128</code></td><td>日志里是 <code>workers=1</code>：检查 Nacos 里的 quote 配置是否同步了 #293</td></tr>
+</tbody></table></div>
+<h2>第 2 步的 SQL</h2>
+<pre>UPDATE portfolio_manager_perp.perps_markets
+SET external_funding_wait_seconds = 315360000, updated_at = now()
+WHERE execution_book = 'A_BOOK';</pre>
+<div class="note ok"><p>效果：资金费闸门的等待时长从 120 秒改成 10 年。到期时间等于记录创建时间加等待时长，重启后重新计时也一样，所以积压的和新产生的 PENDING 都不会再到期，市场不再被锁。资金费照常结算。这就是 12-10 决定的"信任 MM"状态，UAT 和 staging 已经这样运行，08:00 那期结算后没有市场被锁。</p></div>
+<h2>第 3、4 步的命令</h2>
+<pre>gh workflow run deploy-prod.yml -R layer-3/neodax --ref master \
+  -f values_sha=&lt;V&gt;        # merge commit of #295 on aws
+# if the run fails only because auth is briefly Degraded:
+gh run rerun &lt;run-id&gt; -R layer-3/neodax --failed
+
+kubectl -n production rollout restart deployment/neodax-quote
+kubectl -n production rollout status deployment/neodax-quote --timeout=300s</pre>
+<p>时间：staging 上一次 rollout 约 5–8 分钟，加上一次重跑约 10 分钟；quote 重启约 1 分钟。</p>
+<nav class="pager"><a href="#prep"><span class="no">03</span>&larr; 发布前（只读）</a><a href="#verify"><span class="no">05</span>验证清单 &rarr;</a></nav>
+</article>
+<article class="panel" id="p-verify">
+<header>
+  <p class="eyebrow">read-only</p>
+  <h1>验证清单（只读，每项做一次）</h1>
+  <p class="lede">prod Grafana。服务指标按 <code>service</code> 标签区分，没有 <code>namespace</code> 标签。</p>
+</header>
+<div class="tw"><table class="wide wrap"><thead><tr><th>检查</th><th>查询</th><th>通过标准</th></tr></thead><tbody>
+<tr><td>quote 配置生效</td><td><code>{service_name="neodax-quote"} |= "mark-price splitter configured"</code></td><td><code>workers=8 buffer=1024 buffer_per_worker=128</code></td></tr>
+<tr><td>没有 panic</td><td><code>{service_name=~"neodax-.*"} |~ "panic:|send on closed channel"</code></td><td>发布窗口内 0 条</td></tr>
+<tr><td>SAFE_MODE（Loki）</td><td><code>sum(count_over_time({service_name="neodax-quote"} |= "mark price quality transition" |= "to=SAFE_MODE" [1h]))</code></td><td>发布后第一个小时降到约 0（发布前 120–310）</td></tr>
+<tr><td>排队等待 p95（Prometheus）</td><td><code>histogram_quantile(0.95, sum by (le) (rate(quote_markoracle_splitter_queue_wait_seconds_bucket[5m])))</code></td><td>远低于 1 秒（staging 24 ms，UAT 加延迟时 0.36 秒）</td></tr>
+<tr><td>丢弃的样本（Prometheus）</td><td><code>sum(increase(quote_markoracle_splitter_dropped_total[30m]))</code></td><td>0 或接近 0</td></tr>
+<tr><td>资金费闸门</td><td><code>{service_name="neodax-portfolio-manager-perp"} |= "funding record overdue"</code></td><td>重启后 0 条，下一期结算（00:00、08:00、16:00 UTC，BZ 每 4 小时）之后仍是 0 条</td></tr>
+<tr><td>资金费照常结算</td><td><code>{service_name="neodax-portfolio-manager-perp"} |= "ExecuteFundingFee completed ok"</code></td><td>下一期结算后，每个 OPEN 的市场都有一条</td></tr>
+<tr><td>BZUSDT-PERP 解锁</td><td><code>trading-api 和 PM Perp 日志里 &lt;code&gt;external funding record overdue&lt;/code&gt; 的拒单数</code></td><td>发布后不再增加（不下测试单）</td></tr>
+</tbody></table></div>
+<div class="note"><p>只有 INVISIBLE 市场产生的报错（比如没有报价的市场每期打 <code>stale_rate</code>）是预期内的，不算失败。</p></div>
+<nav class="pager"><a href="#steps"><span class="no">04</span>&larr; 发布步骤</a><a href="#rollback"><span class="no">06</span>回滚 &rarr;</a></nav>
+</article>
+<article class="panel" id="p-rollback">
+<header>
+  <p class="eyebrow">operator</p>
+  <h1>回滚</h1>
+  
+</header>
+<ul class="check">
+  <li><b>镜像回滚</b>：用 #295 合并前的 <code>aws</code> 提交（<code>0dcac584</code>）再跑一次 <code>deploy-prod.yml</code>。没有迁移，可以直接回滚。<code>splitter_workers</code> 留在配置里也没关系，v3.9.2 的镜像会忽略它，回到单个 worker。</li>
+  <li><b>SQL 不建议回滚</b>：回滚会恢复"等不到外部对账就锁市场"，A-Book 市场会再被锁成只减仓。确实需要时：</li>
+</ul>
+<pre>UPDATE portfolio_manager_perp.perps_markets
+SET external_funding_wait_seconds = 120, updated_at = now()
+WHERE execution_book = 'A_BOOK';</pre>
+<p>然后滚动重启 PM Perp。</p>
+<nav class="pager"><a href="#verify"><span class="no">05</span>&larr; 验证清单</a><a href="#log"><span class="no">07</span>执行记录 &rarr;</a></nav>
+</article>
+<article class="panel" id="p-log">
+<header>
+  <p class="eyebrow">operator</p>
+  <h1>执行记录</h1>
+  
+</header>
+<div class="tw"><table class="wide wrap"><thead><tr><th>时间（UTC）</th><th>步骤</th><th>执行人</th><th>结果</th></tr></thead><tbody>
+<tr><td></td><td>1 合并 #295</td><td></td><td></td></tr>
+<tr><td></td><td>2 SQL（UPDATE N）</td><td></td><td></td></tr>
+<tr><td></td><td>3 deploy-prod.yml</td><td></td><td></td></tr>
+<tr><td></td><td>4 重启 quote</td><td></td><td></td></tr>
+<tr><td></td><td>5 验证</td><td></td><td></td></tr>
+</tbody></table></div>
+<nav class="pager"><a href="#rollback"><span class="no">06</span>&larr; 回滚</a><span></span></nav>
+</article>
+
+</div>
+</div>
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('#tabs a'));
+  var panels=[].slice.call(document.querySelectorAll('article.panel'));
+  var ids=tabs.map(function(a){return a.getAttribute('href').slice(1);});
+  function show(id,scroll){
+    if(ids.indexOf(id)<0) id=ids[0];
+    panels.forEach(function(p){p.hidden=p.id!=='p-'+id;});
+    tabs.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+id);});
+    if(scroll) window.scrollTo({top:0,behavior:'instant'});
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('a[href^="#"]');
+    if(!a) return;
+    var id=a.getAttribute('href').slice(1);
+    if(ids.indexOf(id)<0) return;
+    e.preventDefault();
+    history.replaceState(null,'','#'+id);
+    show(id,true);
+  });
+  window.addEventListener('hashchange',function(){show(location.hash.slice(1),true);});
+  show(location.hash.slice(1),false);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NeoDAX · Prod Release Runbook: v3.9.3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Noto+Sans+SC:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --paper:#FAF9F5; --card:#FFFFFF;
+  --ink:#1B1E24; --ink-2:#575D68; --ink-3:#9AA1AC;
+  --line:#E7E4DC; --line-2:#D2CFC5;
+  --amber:#97690A; --amber-deep:#7A5406; --amber-bg:#F6EFDC; --amber-line:#E3D3A6;
+  --green:#136F4C; --green-bg:#E7F1EA; --red:#B8433F; --red-bg:#F5E4E3;
+  --term:#16181F; --term-ink:#D7DCE5; --term-dim:#7C8494;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB",-apple-system,"Segoe UI",sans-serif;
+  font-size:15.5px; line-height:1.85;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+.shell{max-width:1640px; margin:0 auto; padding:0 24px 90px;
+  display:grid; grid-template-columns:220px minmax(0,1fr); gap:52px; align-items:start}
+.rail{position:sticky; top:0; padding-top:40px; max-height:100vh; overflow-y:auto}
+.rail .kicker{font-family:"JetBrains Mono",monospace; font-size:10.5px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--amber); margin-bottom:6px}
+.rail .doc{font-family:"Space Grotesk","Noto Sans SC",sans-serif; font-weight:600; font-size:16px; line-height:1.35; margin-bottom:4px}
+.rail .sub{font-size:12.5px; color:var(--ink-3); margin:0 0 22px; line-height:1.6}
+.rail nav a{display:block; padding:6px 0 6px 14px; color:var(--ink-2); text-decoration:none;
+  font-size:13.5px; line-height:1.5; border-left:2px solid var(--line)}
+.rail nav a .no{font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--ink-3); margin-right:8px}
+.rail nav a:hover{color:var(--ink); text-decoration:none}
+.rail nav a.on{color:var(--amber-deep); border-left-color:var(--amber); font-weight:500}
+.rail .lang{display:inline-block; margin:22px 0 0 16px; font-size:12px; padding:3px 10px;
+  border:1px solid var(--line-2); border-radius:6px; color:var(--ink-2); text-decoration:none}
+.rail .lang:hover{border-color:var(--amber); color:var(--amber-deep); text-decoration:none}
+.rail .foot{margin-top:18px; padding-left:16px; font-size:11.5px; color:var(--ink-3); line-height:1.8}
+.main{padding-top:34px; min-width:0}
+section{margin:40px 0 0}
+h1{font-family:"Space Grotesk","Noto Sans SC",sans-serif; font-weight:600;
+  font-size:clamp(26px,3.6vw,34px); line-height:1.2; letter-spacing:.005em; margin:0 0 12px}
+.eyebrow{font-family:"JetBrains Mono",monospace; font-size:11px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--amber); margin:0 0 8px}
+.lede{font-size:16px; color:var(--ink-2); max-width:none; margin:0 0 8px}
+.lede strong{color:var(--ink); font-weight:600}
+h2{font-size:18px; font-weight:600; margin:40px 0 12px; letter-spacing:.01em}
+h3{font-size:15px; font-weight:600; margin:28px 0 10px}
+p{max-width:none; margin:0 0 12px}
+code,.mono{font-family:"JetBrains Mono","SF Mono",monospace; font-size:.86em}
+p code,td code,li code,.note code,.card code{background:var(--amber-bg); color:var(--amber-deep);
+  padding:1px 5px; border-radius:4px; overflow-wrap:anywhere}
+a{color:var(--amber-deep); text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--amber); outline-offset:2px; border-radius:4px}
+.small{font-size:12.5px; color:var(--ink-3)}
+.lede code{white-space:nowrap; overflow-wrap:normal}
+
+/* cards */
+.cards{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:20px 0; max-width:none}
+.card{background:var(--card); border:1px solid var(--line); border-left:3px solid var(--ink-3);
+  border-radius:10px; padding:14px 18px; box-shadow:0 1px 2px rgba(27,30,36,.04);
+  font-size:13.5px; line-height:1.8; color:var(--ink-2)}
+.card b{display:block; color:var(--ink); font-family:"Space Grotesk","Noto Sans SC",sans-serif;
+  font-weight:600; font-size:15px; margin-bottom:6px}
+.card.src{border-left-color:var(--ink)} .card.hot{border-left-color:var(--amber)}
+.card.evt{border-left-color:var(--green)} .card.risk{border-left-color:var(--red)}
+
+/* tables */
+.tw{overflow-x:auto; margin:18px 0; background:var(--card); border:1px solid var(--line);
+  border-radius:10px; padding:12px 16px 4px}
+table{border-collapse:collapse; width:100%; font-size:13px; line-height:1.6}
+table.wide{min-width:1040px}
+th{text-align:left; font-weight:600; font-size:11.5px; color:var(--ink-3);
+  padding:0 14px 9px 0; border-bottom:1px solid var(--line-2); white-space:nowrap}
+td{padding:9px 14px 9px 0; border-bottom:1px solid var(--line); vertical-align:top; white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:none}
+td.mono{font-family:"JetBrains Mono",monospace; font-size:12px; color:var(--ink)}
+tbody tr:hover td{background:#FCFBF7}
+table.wide th:first-child,table.wide td:first-child{position:sticky; left:0; z-index:1; background:var(--card);
+  box-shadow:1px 0 0 var(--line)}
+table.wide tbody tr:hover td:first-child{background:#FCFBF7}
+
+/* callouts */
+.note{background:var(--card); border:1px solid var(--line); border-left:3px solid var(--amber);
+  border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0; max-width:none;
+  font-size:13.5px; line-height:1.8; color:var(--ink-2)}
+.note.stop{border-left-color:var(--red); background:linear-gradient(90deg,var(--red-bg),var(--card) 60%)}
+.note.ok{border-left-color:var(--green)}
+.note h4{margin:0 0 6px; font-size:14px; font-weight:600; color:var(--ink)}
+.note p{margin:0; font-size:13.5px; color:var(--ink-2); max-width:none}
+.note p+p{margin-top:8px}
+.note b{color:var(--ink); font-weight:600}
+.note pre{margin:10px 0 8px; white-space:pre-wrap; overflow-wrap:anywhere}
+
+/* terminal */
+pre{background:var(--term); color:var(--term-ink); border-radius:10px;
+  padding:16px 20px; overflow-x:auto; margin:16px 0; max-width:100%;
+  font-family:"JetBrains Mono",monospace; font-size:12.5px; line-height:1.75}
+pre .c{color:var(--term-dim)} pre .k{color:#8FBF7A} pre .t{color:#E0B568}
+pre.tall{max-height:520px; overflow:auto}
+details.sql{margin:16px 0; border:1px solid var(--line); border-radius:10px; background:var(--card)}
+details.sql summary{cursor:pointer; padding:11px 18px; font-size:13.5px; font-weight:500; color:var(--ink);
+  list-style:none; display:flex; align-items:center; gap:10px}
+details.sql summary::-webkit-details-marker{display:none}
+details.sql summary::before{content:"+"; font-family:"JetBrains Mono",monospace; color:var(--amber); width:12px}
+details.sql[open] summary::before{content:"\2212"}
+details.sql summary .small{margin-left:auto}
+details.sql pre{margin:0; border-radius:0 0 10px 10px}
+
+/* steps */
+ol.seq{list-style:none; margin:20px 0; padding:0; counter-reset:step; max-width:none}
+ol.seq li{counter-increment:step; position:relative; padding:15px 0 13px 44px; border-top:1px solid var(--line)}
+ol.seq li:last-child{border-bottom:1px solid var(--line)}
+ol.seq li::before{content:counter(step,decimal-leading-zero);
+  position:absolute; left:0; top:17px; font-family:"JetBrains Mono",monospace;
+  font-size:11.5px; color:var(--amber)}
+ol.seq b{display:block; font-weight:600; margin-bottom:4px}
+ol.seq span{display:block; font-size:13.5px; color:var(--ink-2)}
+
+/* gate list */
+ul.gate{list-style:none; margin:18px 0; padding:0; max-width:none}
+ul.gate li{position:relative; padding:10px 0 10px 74px; border-top:1px solid var(--line);
+  font-size:13.5px; color:var(--ink-2)}
+ul.gate li:last-child{border-bottom:1px solid var(--line)}
+ul.gate li .tag{position:absolute; left:0; top:13px}
+ul.check{list-style:none; margin:18px 0; padding:0; max-width:none}
+ul.check li{position:relative; padding:10px 0 10px 30px; border-top:1px solid var(--line);
+  font-size:13.5px; color:var(--ink-2)}
+ul.check li:last-child{border-bottom:1px solid var(--line)}
+ul.check li::before{content:""; position:absolute; left:2px; top:16px; width:12px; height:12px;
+  border:1.5px solid var(--line-2); border-radius:3px; background:var(--card)}
+
+/* PR chips */
+.prs{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px}
+a.pr{display:inline-flex; align-items:center; gap:8px; font-size:12.5px; line-height:1.4;
+  padding:4px 10px; border:1px solid var(--amber-line); border-radius:6px; background:var(--amber-bg);
+  color:var(--amber-deep); text-decoration:none}
+a.pr:hover{border-color:var(--amber); text-decoration:none}
+a.pr .n{font-family:"JetBrains Mono",monospace; font-weight:500}
+a.pr .st{font-family:"JetBrains Mono",monospace; font-size:10.5px; color:var(--ink-3)}
+span.pr-todo{display:inline-block; font-size:12.5px; padding:4px 10px; border:1px dashed var(--line-2);
+  border-radius:6px; color:var(--ink-3)}
+ol.seq span.prs{display:flex}
+.prtable td{white-space:normal; vertical-align:middle}
+td.dim{color:var(--ink-2)}
+
+/* tags */
+.tag{display:inline-block; font-family:"JetBrains Mono",monospace; font-size:10.5px; font-weight:500;
+  padding:1px 8px; border-radius:5px; vertical-align:1px; white-space:nowrap}
+.tag.a{background:var(--amber-bg); color:var(--amber-deep)}
+.tag.keep{background:var(--green-bg); color:var(--green)}
+.tag.stop{background:var(--red-bg); color:var(--red)}
+
+.pager{display:flex; justify-content:space-between; gap:16px; margin-top:56px; padding-top:18px;
+  border-top:1px solid var(--line); font-size:13.5px}
+.pager a{color:var(--ink-2)} .pager a:hover{color:var(--amber-deep)}
+.pager .no{font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--ink-3); margin:0 6px}
+
+@media(max-width:900px){
+  .shell{grid-template-columns:1fr; gap:8px; padding:0 18px 60px}
+  .rail{position:static; padding-top:26px; max-height:none}
+  .rail nav{display:flex; overflow-x:auto; gap:2px; padding-bottom:4px}
+  .rail nav a{white-space:nowrap; border-left:0; border-bottom:2px solid transparent; padding:6px 10px}
+  .rail nav a.on{border-bottom-color:var(--amber)}
+  .rail .foot{display:none}
+  .cards{grid-template-columns:1fr}
+}
+@media print{
+  .rail,.pager{display:none} .shell{display:block} article.panel{display:block!important}
+}
+/* prose tables: wrap text instead of scrolling sideways */
+table.wrap{min-width:0; table-layout:auto}
+td:nth-child(2),th:nth-child(2){min-width:7.5em}
+table.wrap td{white-space:normal; overflow-wrap:anywhere; padding-right:18px}
+table.wrap td.mono{overflow-wrap:anywhere; min-width:150px}
+table.wrap td:first-child{white-space:nowrap; overflow-wrap:normal}
+table.wrap code{white-space:normal; overflow-wrap:anywhere}
+/* PR call-outs: one click from the step to the PR */
+.prbox{border:1px solid var(--line); border-left:4px solid var(--amber); background:var(--card); border-radius:10px; padding:14px 18px 16px; margin:20px 0; max-width:none}
+.prbox h4{margin:0 0 2px; font-size:13.5px; font-weight:600; color:var(--ink)}
+.prbox p{margin:4px 0 0; font-size:13px; color:var(--ink-2,#4b5160)}
+.prbox pre{margin:10px 0 0}
+a.prc{display:flex; align-items:center; gap:12px; padding:10px 14px; margin-top:8px; border:1px solid var(--line-2); border-radius:8px; background:#fff; color:var(--ink); font-size:13.5px; line-height:1.45; text-decoration:none}
+a.prc:hover{border-color:var(--amber); background:var(--amber-bg); text-decoration:none}
+a.prc .n{font-family:"JetBrains Mono",monospace; font-weight:600; color:var(--amber-deep); white-space:nowrap}
+a.prc .t{flex:1}
+a.prc .go{font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--ink-3); white-space:nowrap}
+a.prc .tag{white-space:nowrap}
+.rail .prlist{margin:18px 0 0; padding:12px 0 0; border-top:1px solid var(--line)}
+.rail .prlist b{display:block; font-family:"JetBrains Mono",monospace; font-size:10.5px; letter-spacing:.08em; color:var(--amber-deep); margin-bottom:6px}
+.rail .prlist a{display:flex; gap:8px; align-items:baseline; padding:4px 0; font-size:12px; color:var(--ink); text-decoration:none}
+.rail .prlist a:hover{color:var(--amber-deep)}
+.rail .prlist a .n{font-family:"JetBrains Mono",monospace; font-weight:600; color:var(--amber-deep); white-space:nowrap}
+.rail .prlist a .w{color:var(--ink-3); font-size:11px; margin-left:auto; white-space:nowrap}
+@media(max-width:900px){.rail .prlist{display:none}}
+
+.mergebox{border:3px solid var(--red); background:var(--red-bg); border-radius:12px; padding:22px 28px 20px; margin:22px 0 26px}
+.mergebox h3{margin:0 0 6px; font-size:24px; color:var(--red); letter-spacing:.2px}
+.mergebox .sub2{font-size:15px; color:var(--ink); margin:0 0 14px; max-width:none}
+.mergebox ol{margin:0; padding:0; list-style:none; counter-reset:mg}
+.mergebox ol li{counter-increment:mg; position:relative; padding:14px 16px 14px 64px; margin:10px 0; background:var(--card); border:1px solid var(--line); border-left:6px solid var(--red); border-radius:8px; font-size:16.5px; line-height:1.6}
+.mergebox ol li::before{content:counter(mg); position:absolute; left:16px; top:12px; width:34px; height:34px; border-radius:50%; background:var(--red); color:#fff; font-weight:700; font-size:18px; display:flex; align-items:center; justify-content:center}
+.mergebox ol li b.pr{font-size:19px}
+.mergebox ol li a{font-weight:700; text-decoration:underline}
+.mergebox .never{margin:14px 0 0; font-size:15.5px; font-weight:600; color:var(--red); max-width:none}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<aside class="rail">
+  <div class="kicker">NeoDAX · prod · release v3.9.2 → v3.9.3</div>
+  <div class="doc">Prod Release<br>Runbook v3.9.3</div>
+  <p class="sub">v1 · 2026-12-10 · rolling release, no maintenance window</p>
+  <nav id="tabs">
+    <a href="#scope"><span class="no">01</span>Summary and scope</a>
+    <a href="#state"><span class="no">02</span>Prod today</a>
+    <a href="#prep"><span class="no">03</span>Before the release (read-only)</a>
+    <a href="#steps"><span class="no">04</span>Release steps</a>
+    <a href="#verify"><span class="no">05</span>Verification</a>
+    <a href="#rollback"><span class="no">06</span>Rollback</a>
+    <a href="#log"><span class="no">07</span>Execution log</a>
+  </nav>
+  <a class="lang" href="prod-release-runbook-v3.9.3.html" hreflang="zh">中文</a>
+  <div class="foot">2026-12-10 · v1<br>Facts from the apps-value <code>aws</code> branch and the staging and UAT verification<br>AI is read-only on prod; an operator runs every write</div>
+</aside>
+
+<div class="main">
+<article class="panel" id="p-scope">
+<header>
+  <p class="eyebrow">One config PR · one SQL statement · one rollout</p>
+  <h1>Prod Release Runbook: v3.9.3</h1>
+  <p class="lede">Prod runs <code>release-v3.9.2-96cee080</code> (portfolio-manager and trading-api already run the v3.9.3 withdrawal fixes). The target image is <code>release-v3.9.3-b392b5e0</code>. The release fixes the SAFE_MODE episodes on the 23 USDT perps since v3.9.2, and stops A-Book markets from being forced reduce-only. <b>No database migration, no new Kafka topic, no new required config: a rolling release without a maintenance window.</b></p>
+</header>
+<div class="mergebox">
+  <h3>The whole change: one PR, one SQL statement, one rollout, in this order</h3>
+  <p class="sub2">Check each step before the next one.</p>
+  <ol>
+    <li><b class="pr">Merge <a href="https://github.com/layer-3/neodax-apps-value/pull/295" target="_blank" rel="noopener">apps-value #295</a></b> (base <code>aws</code>).<br>It sets 38 image tags in 29 values files to <code>release-v3.9.3-b392b5e0</code>. Note the merge commit <code>&lt;V&gt;</code>.</li>
+    <li><b class="pr">Run the A-Book funding wait SQL on the prod primary</b> (chapter 4, step 2).<br><b>Before the rollout.</b> The rollout restarts PM Perp, which re-arms its timers with the new wait. In the other order, the backlogged PENDING rows can force A-Book markets reduce-only at once on restart.</li>
+    <li><b class="pr">Run <code>deploy-prod.yml</code> once</b>, pinned to <code>&lt;V&gt;</code>.<br>Only <code>v-0-0</code> or <code>ec</code> can run it. If it fails only because auth is briefly Degraded, rerun with <code>--failed</code> once.</li>
+    <li><b class="pr">Restart quote last</b>, then verify with chapter 5.</li>
+  </ol>
+  <p class="never">Place no test orders on prod; verification is read-only. Do not turn on mm-connector <code>binance.reconciliation_enabled</code> (decided 12-10: trust the MM, no external reconciliation).</p>
+</div>
+<h2>What this release brings</h2>
+<div class="tw"><table class="wide wrap"><thead><tr><th>Commit</th><th>Change</th><th>Verified on</th></tr></thead><tbody>
+<tr><td>c2f5539a (neodax #1989)</td><td>Mark-price samples are sharded by symbol and published to Kafka by several workers. With <code>splitter_workers: 8</code> (already on <code>aws</code>, #293). Fixes the SAFE_MODE root cause: one worker sending synchronously could not keep up once MSK slowed down, and samples expired after 3 s</td><td>UAT netem A/B at +45 ms: 1 worker dropped 40% and queued ~3 s; 8 workers published everything, queue-wait p99 0.48 s. Running on staging</td></tr>
+<tr><td>b875c787 (#1990)</td><td>quote finishes the drain before closing Kafka on shutdown; removes the <code>send on closed channel</code> panic</td><td>4 clean shutdowns on UAT; unit test</td></tr>
+<tr><td>e8bca8b0 (#1991)</td><td>ADL may use break-even counterparties (closed at mark, no loss); backs off when none exist instead of logging an error every second</td><td>The 5 stuck UAT positions were processed at once</td></tr>
+<tr><td>8afe8032 (#1987, F44)</td><td>An A-Book liquidation cancel for an order the connector never saw no longer stays in <code>CANCEL_PENDING</code></td><td>UAT, deployment level</td></tr>
+<tr><td>47129a93, 5970f507</td><td>Withdrawal chain URI fixes</td><td>Already running on prod portfolio-manager and trading-api</td></tr>
+</tbody></table></div>
+<div class="note"><p>F44 adds one optional JSON field to the cancel command, compatible in both directions, so the service order does not matter.</p></div>
+<nav class="pager"><span></span><a href="#state"><span class="no">02</span>Prod today &rarr;</a></nav>
+</article>
+<article class="panel" id="p-state">
+<header>
+  <p class="eyebrow">prod · 2026-12-10</p>
+  <h1>Prod today</h1>
+  <p class="lede">2026-12-10, read-only, from the apps-value <code>aws</code> branch and prod Grafana.</p>
+</header>
+<div class="tw"><table class="wide wrap"><thead><tr><th>Item</th><th>Now</th><th>After the release</th></tr></thead><tbody>
+<tr><td>neodax images</td><td>36 services on <code>release-v3.9.2-96cee080</code>; portfolio-manager <code>release-v3.9.3-47129a93</code>; trading-api <code>release-v3.9.3-5970f507</code></td><td>all <code>release-v3.9.3-b392b5e0</code></td></tr>
+<tr><td>quote <code>mark_oracle</code></td><td><code>splitter_buffer: 1024</code>, <code>splitter_workers: 8</code> (#293 merged; the old image ignores the key)</td><td>8 workers, 128 buffer slots each</td></tr>
+<tr><td>USDT perp SAFE_MODE</td><td>120–310 entries per hour; each market 23% of the time in SAFE_MODE on average</td><td>target: about 0 per hour</td></tr>
+<tr><td>MSK</td><td>3 × kafka.m7g.large, CPU 82–87% since v3.9.2</td><td>unchanged</td></tr>
+<tr><td>A-Book markets</td><td>21 (ledger config). <code>external_funding_wait_seconds</code> is 120</td><td>315360000 (10 years)</td></tr>
+<tr><td>Reduce-only</td><td>BZUSDT-PERP forced reduce-only by the funding gate since 12-10 04:02; 273 PENDING rows backlogged across 16 markets</td><td>unlocked; this gate no longer locks markets</td></tr>
+</tbody></table></div>
+<nav class="pager"><a href="#scope"><span class="no">01</span>&larr; Summary and scope</a><a href="#prep"><span class="no">03</span>Before the release (read-only) &rarr;</a></nav>
+</article>
+<article class="panel" id="p-prep">
+<header>
+  <p class="eyebrow">read-only</p>
+  <h1>Before the release (read-only, once)</h1>
+  <p class="lede">All read-only; can be done ahead of time.</p>
+</header>
+<ul class="check">
+  <li><b>The diff of <a href="https://github.com/layer-3/neodax-apps-value/pull/295" target="_blank" rel="noopener">apps-value #295</a></b>: only <code>imageTag</code>, 38 places, all <code>release-v3.9.3-b392b5e0</code>. CI pushed the image, and staging runs the same one.</li>
+  <li><b>No ArgoCD operation in progress</b> and no other PR waiting on <code>aws</code>.</li>
+  <li><b>Record a baseline</b> (run each chapter 5 query once): SAFE_MODE entries in the last hour, PM Perp overdue lines, panics per service.</li>
+  <li><b>Count the A-Book markets</b> (read replica):</li>
+</ul>
+<pre>SELECT count(*) AS a_book_markets,
+       count(*) FILTER (WHERE external_funding_wait_seconds = 315360000) AS already_set
+FROM portfolio_manager_perp.perps_markets
+WHERE execution_book = 'A_BOOK';</pre>
+<p>Note <code>a_book_markets</code>; the UPDATE in chapter 4 step 2 should return the same number.</p>
+<ul class="check"><li><b>Tell the market maker</b>: PM Perp and mm-connector restart one by one, so A-Book orders pause for some tens of seconds.</li></ul>
+<nav class="pager"><a href="#state"><span class="no">02</span>&larr; Prod today</a><a href="#steps"><span class="no">04</span>Release steps &rarr;</a></nav>
+</article>
+<article class="panel" id="p-steps">
+<header>
+  <p class="eyebrow">operator</p>
+  <h1>Release steps</h1>
+  
+</header>
+<div class="tw"><table class="wide wrap"><thead><tr><th>#</th><th>Who</th><th>What</th><th>Passes when</th><th>If it fails</th></tr></thead><tbody>
+<tr><td>1</td><td>Yehor / ec</td><td>Merge <a href="https://github.com/layer-3/neodax-apps-value/pull/295" target="_blank" rel="noopener">apps-value #295</a></td><td>Merged; note the merge commit <code>&lt;V&gt;</code> on <code>aws</code></td><td>Stop here</td></tr>
+<tr><td>2</td><td>Someone with write access to the prod primary</td><td>Run the SQL below (primary, one statement)</td><td>Returns <code>UPDATE N</code>, where N equals <code>a_book_markets</code> from chapter 3</td><td>Do not deploy; find out why. This step changes nothing at run time until PM restarts</td></tr>
+<tr><td>3</td><td>v-0-0 / ec</td><td>Run <code>deploy-prod.yml</code> pinned to <code>&lt;V&gt;</code></td><td>Every wave Synced/Healthy; all neodax pods Ready with 0 restarts</td><td>auth briefly Degraded only: rerun with <code>--failed</code> once. Anything else: roll back (chapter 6)</td></tr>
+<tr><td>4</td><td>DevOps</td><td>Restart quote last</td><td>quote startup log shows <code>workers=8 buffer=1024 buffer_per_worker=128</code></td><td>Log shows <code>workers=1</code>: check that Nacos synced #293 into the quote config</td></tr>
+</tbody></table></div>
+<h2>SQL for step 2</h2>
+<pre>UPDATE portfolio_manager_perp.perps_markets
+SET external_funding_wait_seconds = 315360000, updated_at = now()
+WHERE execution_book = 'A_BOOK';</pre>
+<div class="note ok"><p>Effect: the funding gate's wait goes from 120 seconds to 10 years. The deadline is the row's creation time plus the wait, and a restart recomputes it the same way, so neither backlogged nor new PENDING rows expire and no market is locked. Funding still settles as usual. This is the "trust the MM" state decided on 12-10; UAT and staging run it, and no market was locked after the 08:00 funding round.</p></div>
+<h2>Commands for steps 3 and 4</h2>
+<pre>gh workflow run deploy-prod.yml -R layer-3/neodax --ref master \
+  -f values_sha=&lt;V&gt;        # merge commit of #295 on aws
+# if the run fails only because auth is briefly Degraded:
+gh run rerun &lt;run-id&gt; -R layer-3/neodax --failed
+
+kubectl -n production rollout restart deployment/neodax-quote
+kubectl -n production rollout status deployment/neodax-quote --timeout=300s</pre>
+<p>Timing on staging: one rollout takes about 5–8 minutes, about 10 with one rerun; the quote restart about 1 minute.</p>
+<nav class="pager"><a href="#prep"><span class="no">03</span>&larr; Before the release (read-only)</a><a href="#verify"><span class="no">05</span>Verification &rarr;</a></nav>
+</article>
+<article class="panel" id="p-verify">
+<header>
+  <p class="eyebrow">read-only</p>
+  <h1>Verification (read-only, each once)</h1>
+  <p class="lede">Prod Grafana. Service metrics carry a <code>service</code> label, not <code>namespace</code>.</p>
+</header>
+<div class="tw"><table class="wide wrap"><thead><tr><th>Check</th><th>Query</th><th>Passes when</th></tr></thead><tbody>
+<tr><td>quote config applied</td><td><code>{service_name="neodax-quote"} |= "mark-price splitter configured"</code></td><td><code>workers=8 buffer=1024 buffer_per_worker=128</code></td></tr>
+<tr><td>No panic</td><td><code>{service_name=~"neodax-.*"} |~ "panic:|send on closed channel"</code></td><td>0 lines during the release</td></tr>
+<tr><td>SAFE_MODE (Loki)</td><td><code>sum(count_over_time({service_name="neodax-quote"} |= "mark price quality transition" |= "to=SAFE_MODE" [1h]))</code></td><td>about 0 in the first hour after the release (120–310 before)</td></tr>
+<tr><td>Queue-wait p95 (Prometheus)</td><td><code>histogram_quantile(0.95, sum by (le) (rate(quote_markoracle_splitter_queue_wait_seconds_bucket[5m])))</code></td><td>well under 1 s (24 ms on staging, 0.36 s on UAT with injected delay)</td></tr>
+<tr><td>Dropped samples (Prometheus)</td><td><code>sum(increase(quote_markoracle_splitter_dropped_total[30m]))</code></td><td>0 or close to 0</td></tr>
+<tr><td>Funding gate</td><td><code>{service_name="neodax-portfolio-manager-perp"} |= "funding record overdue"</code></td><td>0 lines after the restart, and still 0 after the next funding round (00:00, 08:00, 16:00 UTC; BZ every 4 hours)</td></tr>
+<tr><td>Funding still settles</td><td><code>{service_name="neodax-portfolio-manager-perp"} |= "ExecuteFundingFee completed ok"</code></td><td>one line per OPEN market after the next round</td></tr>
+<tr><td>BZUSDT-PERP unlocked</td><td><code>rejections with &lt;code&gt;external funding record overdue&lt;/code&gt; in trading-api and PM Perp logs</code></td><td>no new ones after the release (no test orders)</td></tr>
+</tbody></table></div>
+<div class="note"><p>Errors that only come from INVISIBLE markets (for example <code>stale_rate</code> every round on a market without a price) are expected and do not fail the check.</p></div>
+<nav class="pager"><a href="#steps"><span class="no">04</span>&larr; Release steps</a><a href="#rollback"><span class="no">06</span>Rollback &rarr;</a></nav>
+</article>
+<article class="panel" id="p-rollback">
+<header>
+  <p class="eyebrow">operator</p>
+  <h1>Rollback</h1>
+  
+</header>
+<ul class="check">
+  <li><b>Image</b>: run <code>deploy-prod.yml</code> again pinned to the <code>aws</code> commit before #295 (<code>0dcac584</code>). There is no migration, so rolling back is direct. <code>splitter_workers</code> can stay in the config: the v3.9.2 image ignores it and falls back to one worker.</li>
+  <li><b>The SQL should not be rolled back</b>: that restores "lock the market when no external record arrives", and A-Book markets get forced reduce-only again. If it is really needed:</li>
+</ul>
+<pre>UPDATE portfolio_manager_perp.perps_markets
+SET external_funding_wait_seconds = 120, updated_at = now()
+WHERE execution_book = 'A_BOOK';</pre>
+<p>Then rolling-restart PM Perp.</p>
+<nav class="pager"><a href="#verify"><span class="no">05</span>&larr; Verification</a><a href="#log"><span class="no">07</span>Execution log &rarr;</a></nav>
+</article>
+<article class="panel" id="p-log">
+<header>
+  <p class="eyebrow">operator</p>
+  <h1>Execution log</h1>
+  
+</header>
+<div class="tw"><table class="wide wrap"><thead><tr><th>Time (UTC)</th><th>Step</th><th>By</th><th>Result</th></tr></thead><tbody>
+<tr><td></td><td>1 Merge #295</td><td></td><td></td></tr>
+<tr><td></td><td>2 SQL (UPDATE N)</td><td></td><td></td></tr>
+<tr><td></td><td>3 deploy-prod.yml</td><td></td><td></td></tr>
+<tr><td></td><td>4 Restart quote</td><td></td><td></td></tr>
+<tr><td></td><td>5 Verification</td><td></td><td></td></tr>
+</tbody></table></div>
+<nav class="pager"><a href="#rollback"><span class="no">06</span>&larr; Rollback</a><span></span></nav>
+</article>
+
+</div>
+</div>
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('#tabs a'));
+  var panels=[].slice.call(document.querySelectorAll('article.panel'));
+  var ids=tabs.map(function(a){return a.getAttribute('href').slice(1);});
+  function show(id,scroll){
+    if(ids.indexOf(id)<0) id=ids[0];
+    panels.forEach(function(p){p.hidden=p.id!=='p-'+id;});
+    tabs.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+id);});
+    if(scroll) window.scrollTo({top:0,behavior:'instant'});
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('a[href^="#"]');
+    if(!a) return;
+    var id=a.getAttribute('href').slice(1);
+    if(ids.indexOf(id)<0) return;
+    e.preventDefault();
+    history.replaceState(null,'','#'+id);
+    show(id,true);
+  });
+  window.addEventListener('hashchange',function(){show(location.hash.slice(1),true);});
+  show(location.hash.slice(1),false);
+})();
+</script>
+</body>
+</html>
