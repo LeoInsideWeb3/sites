@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Faster neodax builds and releases</title>
+<style>
+/* spec — long-form design proposal. Three columns on wide screens:
+   sticky TOC | reading column | margin column. Wide tables break out of the text
+   column. Revisions are first-class: ins/del marks, per-section "Updated" pills,
+   margin change notes, a changelog banner and a "since you last read" memory. */
+:root{
+  --bg:#FBFAF7; --card:#fff; --ink:#16181D; --ink2:#4A4D55; --ink3:#8A8C92;
+  --hair:#E4E2DB; --hair2:#EFEDE7; --chip:#F0EEE8; --accent:#1F2A44;
+  --amber:#97690A; --amber-bg:#FBF1DC;
+  --ins:#E3F1E8; --ins-b:#2E7D4F; --del:#F8E3E0; --del-b:#C0392B;
+  --new:#EEE9FB; --new-b:#6A3FB5;
+  --serif:"Noto Serif SC","Songti SC","Source Han Serif SC",Georgia,serif;
+  --sans:Inter,"PingFang SC","Noto Sans SC","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 var(--sans)}
+code{font:.86em var(--mono);background:var(--chip);padding:1px 6px;border-radius:3px}
+a{color:var(--accent)}
+/* top bar + changelog banner */
+.bar{position:sticky;top:0;z-index:20;background:rgba(251,250,247,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--hair)}
+.bar .in{max-width:1640px;margin:0 auto;padding:0 32px;height:56px;display:flex;align-items:center;gap:18px}
+.logo{font:600 22px var(--serif)}
+.crumb{padding-left:18px;border-left:1px solid var(--hair);color:var(--ink2);font-size:14px}
+.sp{flex:1}
+.pill{font:600 12px var(--sans);padding:2px 10px;border-radius:99px;background:var(--amber-bg);color:var(--amber);border:1px solid #EBD6A6}
+.lang{font-size:14px;color:var(--ink2);text-decoration:none;border:1px solid var(--hair);border-radius:4px;padding:3px 12px;background:var(--card)}
+.banner{background:var(--amber-bg);border-bottom:1px solid #EBD6A6}
+.banner .in{max-width:1640px;margin:0 auto;padding:12px 32px;display:flex;gap:22px;align-items:center;flex-wrap:wrap;font-size:14px}
+.banner b{font-weight:700}
+.tog{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink2);user-select:none}
+.tog input{accent-color:var(--accent)}
+.btn{border:1px solid #D9C48F;background:#fff;border-radius:4px;padding:3px 12px;font:13px var(--sans);cursor:pointer;color:var(--ink)}
+.chg-list{display:none;max-width:1640px;margin:0 auto;padding:0 32px 14px}
+.chg-list.open{display:block}
+.chg-list table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border:1px solid #EBD6A6}
+.chg-list th,.chg-list td{padding:6px 12px;border-bottom:1px solid var(--hair2);text-align:left}
+.chg-list th{background:#FFF8E8;font-weight:600}
+/* shell */
+.shell{max-width:1640px;margin:0 auto;padding:0 32px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px}
+.toc{position:sticky;top:112px;align-self:start;max-height:calc(100vh - 130px);overflow:auto;padding:28px 0}
+.toc .k{font-size:12px;letter-spacing:.08em;color:var(--ink3);margin-bottom:10px}
+.toc a{display:flex;justify-content:space-between;gap:8px;align-items:center;text-decoration:none;color:var(--ink2);font-size:14px;line-height:1.5;padding:6px 10px 6px 12px;border-left:2px solid var(--hair)}
+.toc a:hover{color:var(--ink);background:var(--hair2)}
+.toc a.on{color:var(--ink);font-weight:600;border-left-color:var(--accent);background:var(--card)}
+.toc a .no{font:12px var(--mono);color:var(--ink3);margin-right:8px}
+.toc .b{font:700 10px var(--sans);padding:1px 6px;border-radius:99px;background:var(--ins);color:var(--ins-b);flex-shrink:0}
+.toc .b.new{background:var(--new);color:var(--new-b)}
+body.only-changed .toc a:not([data-ch]){display:none}
+/* article */
+.hero{padding:44px 0 26px;border-bottom:2px solid var(--ink)}
+.hero .eyebrow{font:600 12px var(--sans);letter-spacing:.14em;color:var(--amber)}
+.hero h1{margin:8px 0 8px;font:500 40px/1.25 var(--serif);letter-spacing:.3px}
+.hero p{margin:0;color:var(--ink2);font-size:17px}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.chip{background:var(--chip);border:1px solid var(--hair);border-radius:3px;padding:2px 11px;font:13px var(--mono);color:var(--ink2)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:36px;margin:28px 0 8px}
+.kpi{border-top:2px solid var(--ink);padding-top:12px}
+.kpi .k{font-size:13px;color:var(--ink2)} .kpi .v{font:500 34px/1.4 var(--serif)} .kpi .v small{font:14px var(--serif);color:var(--ink2);margin-left:4px}
+/* section = reading column + margin column; .wide spans both */
+.sec{display:grid;grid-template-columns:minmax(0,1fr) 320px;column-gap:48px;padding:40px 0 24px;border-bottom:1px solid var(--hair);position:relative}
+.sec>.main{grid-column:1}
+.sec>.margin{grid-column:2;padding-top:6px}
+.sec>.wide{grid-column:1/-1;margin:8px 0 8px;overflow-x:auto;background:var(--card);border:1px solid var(--hair);border-radius:6px}
+.sec h2{margin:0 0 10px;font:500 28px/1.35 var(--serif)}
+.sec h2 .no{font:15px var(--mono);color:var(--ink3);margin-right:12px}
+.sec h3{margin:26px 0 6px;font:600 16px var(--sans)}
+.sec p{margin:0 0 14px}
+.lede{font-size:17px;color:var(--ink2)}
+pre{background:#16181F;color:#E8E6DF;border-radius:6px;padding:14px 18px;overflow:auto;font:13px/1.8 var(--mono);margin:12px 0 16px}
+pre .c{color:#8A8C92}
+/* margin notes */
+.mn{font-size:13px;line-height:1.65;color:var(--ink2);border-left:2px solid var(--hair);padding:2px 0 2px 14px;margin:0 0 18px}
+.mn b.lb{display:block;font-size:11px;letter-spacing:.08em;color:var(--ink3);margin-bottom:2px}
+.mn.chg{border-left-color:var(--ins-b);background:linear-gradient(90deg,#F2F9F5,transparent)}
+.mn.chg b.lb{color:var(--ins-b)}
+.mn.todo{border-left-color:var(--amber)} .mn.todo b.lb{color:var(--amber)}
+/* revision markup */
+.pillrev{display:inline-block;vertical-align:middle;margin-left:12px;font:700 11px var(--sans);letter-spacing:.04em;padding:2px 9px;border-radius:99px;background:var(--ins);color:var(--ins-b)}
+.pillrev.new{background:var(--new);color:var(--new-b)}
+.sec.upd::before{content:"";position:absolute;left:-18px;top:44px;bottom:28px;width:3px;border-radius:3px;background:var(--ins-b);opacity:0}
+.sec.upd.fresh::before{opacity:1}
+.sec.upd.fresh.isnew::before{background:var(--new-b)}
+body:not(.show-changes) .pillrev,body:not(.show-changes) .sec.upd::before{display:none}
+ins{text-decoration:none;background:var(--ins);border-bottom:2px solid var(--ins-b);padding:0 2px}
+del{background:var(--del);color:var(--del-b);text-decoration:line-through;padding:0 2px}
+body:not(.show-changes) ins{background:none;border-bottom:0}
+body:not(.show-changes) del{display:none}
+body.hide-del del{display:none}
+body.only-changed .sec:not(.upd){display:none}
+/* tables */
+table.t{width:100%;border-collapse:collapse;font-size:14px;line-height:1.6}
+table.t th{position:sticky;top:0;background:#FAF9F5;text-align:left;font-weight:600;padding:10px 14px;border-bottom:1px solid var(--ink);white-space:nowrap}
+table.t td{padding:10px 14px;border-bottom:1px solid var(--hair2);vertical-align:top;min-width:160px}
+table.t td:first-child,table.t th:first-child{position:sticky;left:0;background:#fff;font-weight:600;min-width:130px;border-right:1px solid var(--hair2);z-index:1}
+table.t tr:hover td{background:#FDFCF8} table.t tr:hover td:first-child{background:#FDFCF8}
+.tag{display:inline-block;font:500 .72em var(--mono);padding:1px .6em;border-radius:4px;vertical-align:1px;white-space:nowrap}
+.tag.keep{background:#E3F1E8;color:#2E7D4F}.tag.stop{background:#F8E3E0;color:#C0392B}
+.note{border:1px solid var(--hair);background:var(--card);border-radius:6px;padding:12px 16px;margin:14px 0}
+.note h4{margin:0 0 4px;font-size:13px;color:var(--ink3);letter-spacing:.06em}
+.foot{padding:40px 0 80px;color:var(--ink3);font-size:13px}
+@media(max-width:1200px){.shell{grid-template-columns:1fr}.toc{display:none}.sec{grid-template-columns:minmax(0,1fr)}.sec>.margin{grid-column:1;order:3;padding-top:0}}
+@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}.hero h1{font-size:30px}}
+@media print{.bar,.banner,.toc{display:none}.shell{display:block}ins,del{print-color-adjust:exact}}
+ul.pts{list-style:none;margin:10px 0 14px;padding:0}
+ul.pts li{position:relative;padding:5px 0 5px 22px;color:var(--ink2)}
+ul.pts li::before{content:"";position:absolute;left:6px;top:15px;width:5px;height:5px;border-radius:50%;background:var(--amber)}
+td.mono{font:12.5px/22.4px var(--mono)}
+
+ol.seq{margin:10px 0 14px;padding-left:22px}ol.seq li{padding:3px 0;color:var(--ink2)}
+ul.check{list-style:none;margin:10px 0 14px;padding:0}ul.check li{position:relative;padding:4px 0 4px 24px;color:var(--ink2)}
+ul.check li::before{content:"\2713";position:absolute;left:4px;top:4px;color:var(--ins-b);font-weight:700}
+.tag.a{background:var(--amber-bg);color:var(--amber)}.tag.i{background:var(--new);color:var(--new-b)}
+.flow{background:#16181F;color:#E8E6DF;border-radius:6px;padding:14px 18px;font:13px/1.9 var(--mono);white-space:pre;overflow:auto;margin:12px 0 16px}
+.flow .g{color:#7FD1A0}.flow .r{color:#F19A8E}.flow .y{color:#E7C46A}.flow .c{color:#8A8C92}
+td.num{font:13px var(--mono);white-space:nowrap}
+</style>
+</head>
+<body class="show-changes">
+<div class="bar"><div class="in">
+  <div class="logo">Yellow<i style="font-style:normal">.</i></div>
+  <div class="crumb">NeoDAX · CI/CD · Build and release speed</div>
+  <div class="sp"></div>
+  <span class="pill">v1 · for review</span>
+  <a class="lang" href="ci-release-speedup-plan.html">中文</a>
+</div></div>
+<div class="banner"><div class="in">
+  <span><b>v1 · 2026-12-10</b>　First version, for review by Yehor</span>
+  <span style="color:var(--ink3)">Every number comes from real CI runs on 2026-12-10; run ids are in the tables and can be checked in GitHub Actions</span>
+</div></div>
+<div class="shell">
+<nav class="toc" id="toc">
+  <div class="k">Contents</div>
+  <a href="#summary"><span><span class="no">01</span>Summary</span></a>
+  <a href="#now"><span><span class="no">02</span>Measured today</span></a>
+  <a href="#why"><span><span class="no">03</span>Where the time goes</span></a>
+  <a href="#target"><span><span class="no">04</span>Target pipeline</span></a>
+  <a href="#pr1"><span><span class="no">05</span>PR 1: deploy without waiting</span></a>
+  <a href="#release"><span><span class="no">06</span>Release by retagging</span></a>
+  <a href="#pr2"><span><span class="no">07</span>PR 2: deploy affected services</span></a>
+  <a href="#pr3"><span><span class="no">08</span>PR 3: split the PM perp client</span></a>
+  <a href="#guard"><span><span class="no">09</span>Safeguards and rollback</span></a>
+  <a href="#plan"><span><span class="no">10</span>Expected results and plan</span></a>
+  <a href="#decide"><span><span class="no">11</span>Decisions for Yehor</span></a>
+</nav>
+<main>
+
+  <header class="hero" id="summary">
+    <div class="eyebrow">NEODAX · CI/CD · RELEASE SPEED</div>
+    <h1>Faster neodax builds and releases</h1>
+    <p>A master merge takes 24 minutes to reach UAT, and a release takes 34 minutes from branch cut to staging. The machines are not the problem; the waiting is. The image is pushed only after the slowest test (15 minutes) finishes, and every build compiles from a cold cache. The plan is three PRs and one release-flow change: UAT deploys without waiting for tests, and test results gate staging and prod; builds and tests reuse the Go cache; a release adds a tag to the master image that was already tested; master deploys only the services a change affects. Afterwards master reaches UAT in about 9 minutes and a release takes 3 to 7 minutes.</p>
+    <div class="chips"><span class="chip">draft v1</span><span class="chip">2026-12-10</span><span class="chip">for review</span><span class="chip">no code yet</span></div>
+    <div class="kpis">
+      <div class="kpi"><div class="k">master to UAT deployed</div><div class="v">24 → 9<small>min</small></div></div>
+      <div class="kpi"><div class="k">release to staging deployed</div><div class="v">34 → 3–7<small>min</small></div></div>
+      <div class="kpi"><div class="k">all test results in</div><div class="v">15 → 6<small>min</small></div></div>
+      <div class="kpi"><div class="k">UAT rollout, one-service change</div><div class="v">6 → 2<small>min</small></div></div>
+    </div>
+  </header>
+
+  <section class="sec" id="now">
+    <div class="main">
+      <h2><span class="no">02</span>Measured today</h2>
+      <p class="lede">Two runs from 2026-12-10: a master push (commit d8fba008) and the release/v3.9.3 push.</p>
+      <h3>master: merge to UAT deployed, 24 minutes</h3>
+<div class="flow"><span class="c"># run 48507302256 · 08:43:19 to 09:07:14</span>
+08:43 → 08:52  Build image   9.1 min (docker build 519 s)
+08:44 → 08:53  unit × 8      5.4–9.3 min
+08:43 → 08:49  cage × 5      5.2–6.2 min
+<span class="r">08:43 → 08:58  Integration   14.9 min   ← critical path, publish waits for it</span>
+08:58 → 08:59  publish       0.8 min (builds again, pushes to ECR)
+08:59          bump UAT values
+<span class="y">08:59 → 09:01  waiting for the self-hosted runner, about 1.5 min</span>
+09:01 → 09:07  ArgoCD batched rollout, 6.1 min</div>
+      <h3>release: branch cut to staging deployed, about 34 minutes</h3>
+<div class="flow"><span class="c"># run 48489210709 (release/v3.9.3) · image pushed 06:40 to 07:03; then update-values + deploy-staging</span>
+tests and build   06:40 to 06:53   Integration 13.5 min, Build 7.3 min
+<span class="r">unit-3 flake       06:55 to 07:01   Kafka in a testcontainer refused connections, rerun 6.3 min</span>
+publish           07:01 to 07:03   1.2 min
+update-values     07:03 to 07:04
+deploy-staging    07:04 to 07:14   first attempt hit auth Degraded and was rerun; ArgoCD itself 2.0 min</div>
+    </div>
+    <div class="margin">
+      <div class="mn"><b class="lb">How the numbers were taken</b>startedAt / completedAt from <code>gh run view &lt;id&gt; --json jobs</code>, plus the "batch complete" timestamps in the ArgoCD rollout log.</div>
+      <div class="mn"><b class="lb">Master runs cancelled today</b>48452928890, 48454768907, 48477268871. <code>cancel-in-progress: true</code> cancels the whole run on a new push, including an ArgoCD rollout that may be in progress.</div>
+    </div>
+    <div class="wide"><table class="t">
+      <thead><tr><th>ArgoCD batch (UAT, from 09:01:29)</th><th>Contents</th><th>Time</th><th>Note</th></tr></thead>
+      <tbody>
+      <tr><td>1-kafka-topics</td><td>Kafka topic provisioning Job</td><td class="num">29 s</td><td>The Job runs every time, even with no topic change</td></tr>
+      <tr><td>2-nacos-config</td><td>Nacos config sync Job</td><td class="num">14 s</td><td>Same</td></tr>
+      <tr><td>3-db-migrate</td><td>Database migration Job</td><td class="num">34 s</td><td>Same, runs even with no new migration</td></tr>
+      <tr><td>4-finex</td><td>Matching engine and 5 shards</td><td class="num">50 s</td><td></td></tr>
+      <tr><td>5-portfolio-manager</td><td>Spot PM, perp PM</td><td class="num">109 s</td><td>Slowest batch (rolling restart of 3 PM perp nodes)</td></tr>
+      <tr><td>6-services</td><td>The other 15 services</td><td class="num">101 s</td><td>Synced in parallel, waits for the slowest to be healthy</td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section class="sec" id="why">
+    <div class="main">
+      <h2><span class="no">03</span>Where the time goes</h2>
+      <p class="lede">Nine causes. The first four set today's critical path.</p>
+    </div>
+    <div class="margin">
+      <div class="mn"><b class="lb">Evidence of a cold cache</b>The integration step starts at 08:43:50 and the first test starts at 08:48:32: about 4.7 minutes go into compiling the test binary. The tests themselves take 591 s, and <code>TestMigratedPerpSuites</code> alone takes 395 s.</div>
+      <div class="mn"><b class="lb">In the code</b><code>cicd.yml</code>: <code>publish.needs: [route, ci-tests, build]</code>; <code>_ci-tests.yml</code>: unit shards assigned by <code>i % 8</code>; <code>Dockerfile</code>: 25 separate <code>go build</code> calls.</div>
+    </div>
+    <div class="wide"><table class="t">
+      <thead><tr><th>#</th><th>Cause</th><th>Evidence</th><th>Cost</th></tr></thead>
+      <tbody>
+      <tr><td>1 Image waits for tests</td><td><code>publish</code> depends on <code>ci-tests</code>, so the image is pushed only after the slowest test</td><td>On master, publish starts at 08:58; Build finished at 08:52</td><td class="num">+6 min</td></tr>
+      <tr><td>2 One serial integration job</td><td>The 33 tests in <code>./test/v2</code> run in one 4-core job with no <code>t.Parallel()</code></td><td>873 s, of which about 280 s is compiling and 395 s is the perp suite</td><td class="num">15 min critical path</td></tr>
+      <tr><td>3 Cold Go cache</td><td>The <code>setup-go</code> cache key is the hash of <code>go.sum</code>: it is saved again only when go.sum changes, so jobs restore an old cache. The test cache is almost never hit</td><td>Integration compiles for 4.7 min; every unit shard recompiles</td><td class="num">3–5 min per job</td></tr>
+      <tr><td>4 Cold compile in Docker</td><td>BuildKit <code>type=cache</code> mounts are not exported to the gha cache. Any source change rebuilds the compile layer from scratch, one binary at a time for 25 binaries</td><td>Build image 7.3–9.1 min</td><td class="num">7–9 min</td></tr>
+      <tr><td>5 Built twice</td><td>The <code>build</code> job builds without pushing; <code>publish</code> builds again from cache and pushes</td><td>publish 0.8–1.2 min</td><td class="num">+1 min</td></tr>
+      <tr><td>6 Uneven unit shards</td><td>Packages are dealt round-robin by count, not by time</td><td>8 shards take 5.4–9.3 min</td><td class="num">+4 min</td></tr>
+      <tr><td>7 Flaky test</td><td>Kafka in a testcontainer sometimes refuses connections</td><td>unit-3 rerun on v3.9.3</td><td class="num">+6–8 min</td></tr>
+      <tr><td>8 Release starts over</td><td>A release branch is tested and built again even when its code equals a master commit</td><td>The v3.9.3 image took 23 min</td><td class="num">+23 min</td></tr>
+      <tr><td>9 Full ArgoCD rollout</td><td>Every service and all three Jobs are synced on every deploy, changed or not</td><td>Batches 1–3 total 77 s, PM 109 s, about 1.5 min waiting for a runner</td><td class="num">6 min</td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section class="sec" id="target">
+    <div class="main">
+      <h2><span class="no">04</span>Target pipeline</h2>
+      <p class="lede">Build-and-push is one track and tests are another, fully in parallel. The UAT deploy depends only on the image. Test results gate staging and prod, and a failure sends a notification at once.</p>
+<div class="flow"><span class="c"># master push</span>
+<span class="g">build + push (one job, warm cache)  about 3 min ──► bump UAT ──► ArgoCD (affected services only) ──► UAT done in about 9 min</span>
+unit × 8 (balanced by time)  ┐
+cage × 5                     ├──► results recorded on the commit; failure → Lark message (commit, author, failed jobs)
+integration × 4              ┘    all results in about 6 min
+
+<span class="c"># release</span>
+<span class="y">release points at a green master commit ──► add a release tag to the existing image (about 10 s) ──► staging / prod</span>
+release with extra commits ──► the build above ──► staging / prod deploy checks the test results first</div>
+      <h3>Scope</h3>
+      <ul class="pts">
+        <li><strong>PR 1</strong> (workflows and Dockerfile in this repo): deploy without waiting for tests, build once, warm caches, shard integration, balance unit shards, test gate for staging and prod, deploys never cancelled by a new push.</li>
+        <li><strong>Release flow</strong>: a new workflow that adds a tag to an existing image.</li>
+        <li><strong>PR 2</strong>: compute the affected services from the Go dependency graph and update only those on UAT.</li>
+        <li><strong>PR 3</strong> (refactor): move <code>portfolio_manager_perp.Client</code> into its own package so PM perp changes stop touching other services.</li>
+      </ul>
+    </div>
+    <div class="margin">
+      <div class="mn"><b class="lb">Why UAT can go first</b>UAT is the integration environment. Running an untested build there for a few minutes is acceptable when a failure is announced right away and can be fixed or reverted. Staging and prod still take only images with green tests, and the deploy workflows enforce that automatically.</div>
+    </div>
+  </section>
+
+  <section class="sec" id="pr1">
+    <div class="main">
+      <h2><span class="no">05</span>PR 1: deploy without waiting for tests; faster builds and tests</h2>
+      <p class="lede">Only workflows and the Dockerfile in the neodax repo change. No application code.</p>
+
+      <h3>5.1 Job dependencies (cicd.yml)</h3>
+      <ul class="pts">
+        <li>Merge <code>build</code> and <code>publish</code> into one <code>build-push</code> job that pushes to ECR as soon as it has built.</li>
+        <li><code>build-push.needs: [route]</code>, no longer <code>ci-tests</code>; <code>deploy.needs: [route, build-push]</code>.</li>
+        <li>New <code>notify-tests</code> job: <code>needs: ci-tests</code>, <code>if: failure()</code>; on master and release it posts the failed jobs, commit and author to Lark.</li>
+        <li>Concurrency: at workflow level, cancel older runs only for PRs (<code>cancel-in-progress: ${{ github.event_name == 'pull_request' }}</code>). On master the test jobs have their own group and may be cancelled by a newer push; the deploy job uses group <code>uat-argocd-deploy</code> with <code>cancel-in-progress: false</code>, so deploys queue and are never cut off.</li>
+      </ul>
+
+      <h3>5.2 Build (about 9 minutes down to 2–3)</h3>
+      <p>Recommended: compile on the runner and let Docker only package.</p>
+<pre><span class="c"># build-push job</span>
+actions/cache  GOCACHE + GOMODCACHE  key: go-build-${{ github.sha }}  restore-keys: go-build-
+CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o dist/ \
+  ./quote/cmd/quote ./ledger/cmd/ledger ... ./tools/smoke      <span class="c"># one call, parallel compile and link</span>
+mv dist/perpetual_pm dist/portfolio_manager_perp              <span class="c"># keep today's binary name</span>
+docker build -f Dockerfile.runtime .                           <span class="c"># debian-slim + COPY dist + migrations only</span></pre>
+      <ul class="pts">
+        <li>The cache key includes the commit SHA, so every run saves a fresh cache and the next run restores the newest one. Only master writes the cache; PRs read it, so PRs cannot evict it.</li>
+        <li>The image content does not change: the same 25 binaries, the same migrations directories, the same user 1001. Today's <code>Dockerfile</code> stays for local builds.</li>
+        <li>Alternative: keep compiling inside Docker, persist the cache mounts into the gha cache with <code>buildkit-cache-dance</code>, and merge the 25 <code>go build</code> calls into one. Smaller change, but cache behaviour is harder to see.</li>
+      </ul>
+
+      <h3>5.3 Tests (critical path 15 minutes down to about 6)</h3>
+      <ul class="pts">
+        <li><strong>Warm cache</strong>: every test job restores the same master GOCACHE. Unit tests of unchanged packages report <code>(cached)</code>. Integration and cage add <code>-count=1</code> so they always run and only reuse compiled code.</li>
+        <li><strong>Four integration shards</strong>, split by measured time (seconds):
+          <ol class="seq">
+            <li><code>TestMigratedPerpSuites/(perp_position_lifecycle|perp_basic)</code>: 122</li>
+            <li><code>TestMigratedPerpSuites/(perp_trade|perp_transfer|perp_a_book)</code>: 141</li>
+            <li><code>TestMigratedPerpSuites/(perp_order|perp_settings)</code>: 117</li>
+            <li>Everything else: spot suite 117, the two Finex suites 79, small tests</li>
+          </ol>
+          A check step uses <code>go test -list</code> and the sub-suite list to confirm that every test belongs to exactly one shard. New tests go to shard 4 by default, so nothing is skipped.</li>
+        <li><strong>Unit shards balanced by time</strong>: each master run stores per-package durations (Elapsed in <code>go test -json</code>) in the cache. Sharding places the longest package first into the emptiest shard. Without history it falls back to today's round-robin.</li>
+        <li><strong>Flaky test</strong>: find the Kafka testcontainer test that failed in unit-3 on v3.9.3 and add a connection retry or a wait for broker readiness. Until fixed, isolate it in its own shard with one automatic retry.</li>
+        <li><strong>Runners</strong>: integration and cage move to <code>ubuntu-latest-m</code> (the build already uses it).</li>
+      </ul>
+
+      <h3>5.4 Test gate for staging and prod</h3>
+      <p><code>deploy-staging.yml</code> and <code>deploy-prod.yml</code> get one step before the ArgoCD sync:</p>
+<pre>1. Read each service's imageTag in apps-value at values_sha and take the trailing 8-character SHA
+2. Find the neodax CICD run (push event) for that SHA and require every "tests / *" job to be success
+3. Fail otherwise, naming the service, the tag and the test that did not pass</pre>
+      <p>Even when UAT runs a build whose tests are still running, staging and prod cannot receive it.</p>
+    </div>
+    <div class="margin">
+      <div class="mn"><b class="lb">Why compile on the runner</b>The build shares the same GOCACHE as the test jobs, cache hits are visible in the log, and Docker no longer needs the private-module token.</div>
+      <div class="mn"><b class="lb">For DevOps</b>Today the push goes through the shared workflow <code>neodax-gh-actions/go-build.yaml@v4</code>. The recommended option either pushes to ECR from this repo (same OIDC role <code>neodax-uat-gha-ecr-neodax</code>) or adds a "use prebuilt binaries" input to the shared workflow. See chapter 11.</div>
+      <div class="mn"><b class="lb">Binary names</b><code>go build -o dir/</code> names each binary after its directory. Only <code>portfolio_manager_perp/cmd/perpetual_pm</code> differs from today's name, so it is renamed once.</div>
+    </div>
+  </section>
+
+  <section class="sec" id="release">
+    <div class="main">
+      <h2><span class="no">06</span>Release by adding a tag to a tested image</h2>
+      <p class="lede">UAT, staging and prod pull from the same ECR repository (<code>329937296905.dkr.ecr.eu-west-1.amazonaws.com/neodax</code>), and every master commit already has an image <code>master-&lt;sha8&gt;</code>. A release does not need a new build.</p>
+      <h3>New workflow: release-tag.yml (manual)</h3>
+<pre>Inputs: version (e.g. v3.9.4), master_sha
+1. Check that master_sha is on master and that its CICD tests all passed
+2. Create branch release/v3.9.4 at master_sha (for the record)
+3. Add tag release-v3.9.4-&lt;sha8&gt; to image master-&lt;sha8&gt; (ECR put-image, about 10 s)
+4. Write the tag to the run summary; then deploy with update-values + deploy-staging</pre>
+      <ul class="pts">
+        <li>Release at a master commit: about 3 to 7 minutes from cut to staging deployed.</li>
+        <li>Release with extra commits (cherry-picks): still builds. After PR 1 the image is ready in about 3 minutes, and the staging deploy waits for green tests (about 6 minutes).</li>
+        <li>Suggested rule: fixes land on master first, then the release is cut from master. v3.9.3 carried one extra commit (5970f507), which forced a full rebuild.</li>
+        <li>Prod is unchanged: one PR on the apps-value <code>aws</code> branch, one <code>deploy-prod.yml</code>, every service on the same tag.</li>
+      </ul>
+    </div>
+    <div class="margin">
+      <div class="mn"><b class="lb">Checked</b>In apps-value, UAT quote runs <code>master-d8fba008</code> and prod quote runs <code>release-v3.9.2-96cee080</code>, with the same <code>imagePrefix</code> and <code>imageRepository</code>.</div>
+      <div class="mn"><b class="lb">Immutable tags</b>If the ECR repository has tag immutability on, adding a new tag still works; only overwriting an existing tag is refused.</div>
+    </div>
+  </section>
+
+  <section class="sec" id="pr2">
+    <div class="main">
+      <h2><span class="no">07</span>PR 2: master deploys only the affected services</h2>
+      <p class="lede">Modelled on moonhub's "build only the service that changed". neodax is a single Go module whose services share a lot of code, so the decision must come from the Go dependency graph, not from directories.</p>
+      <h3>Method</h3>
+      <ol class="seq">
+        <li>Run <code>go list -deps</code> on each service's main package to get the repo packages it depends on.</li>
+        <li>Take the packages of the non-test <code>.go</code> files changed by the push and intersect them with each service's dependency set.</li>
+        <li>A change under <code>&lt;service&gt;/migrations/</code> adds db-migrate and that service.</li>
+        <li>Fall back to everything for <code>go.mod</code>, <code>go.sum</code>, <code>Dockerfile</code>, <code>tools/kafka_topic_init</code>, <code>tools/dbctl</code>, proto, or any file the rules cannot classify.</li>
+        <li>Map the services to the ArgoCD apps in <code>.github/app-sets.json</code> (finex maps to six finex apps) and pass them as <code>app-list</code> to the existing bump step. With no new migration, topic or Nacos change, ArgoCD starts at batch 4 (the rollout tool already supports <code>--from-batch</code>).</li>
+      </ol>
+      <h3>Simulated on the last 30 master commits (15 services; cage depends on the private nitewatch module and was left out locally)</h3>
+    </div>
+    <div class="margin">
+      <div class="mn"><b class="lb">Why not directories</b>A change under <code>portfolio_manager_perp/...</code> can change the quote binary (see the import chain in chapter 08). A directory filter would miss such services and leave old code running on UAT, a bug that is hard to spot.</div>
+      <div class="mn"><b class="lb">UAT only</b>Staging and prod keep one tag for every service and one rollout, so it is always clear what runs there. The UAT run summary lists each service's current tag.</div>
+      <div class="mn"><b class="lb">More precise option (later)</b>Compare binary hashes and skip services whose binary did not change. Needs reproducible builds (<code>-trimpath -buildvcs=false</code>) and a measurement first.</div>
+    </div>
+    <div class="wide"><table class="t">
+      <thead><tr><th>Services affected per commit</th><th>Commits (today)</th><th>Commits (after PR 3)</th><th>Examples</th></tr></thead>
+      <tbody>
+      <tr><td>0</td><td class="num">1</td><td class="num">1</td><td>Docs only (4fa1dd2b runbook)</td></tr>
+      <tr><td>1</td><td class="num">7</td><td class="num">9</td><td>quote: #1989, #1990, F42; trading-api: #1992, F19, F23, F26; after PR 3 also ADL (e8bca8b0) and F35</td></tr>
+      <tr><td>3</td><td class="num">0</td><td class="num">7</td><td>After PR 3 most pm_perp fixes affect only portfolio_manager_perp, perp_trigger and trading-api</td></tr>
+      <tr><td>5</td><td class="num">1</td><td class="num">1</td><td>ledger F30</td></tr>
+      <tr><td>10–13</td><td class="num">13</td><td class="num">4</td><td>Changes to widely imported packages such as <code>portfolio_manager/spot</code>, <code>trading-api/legacy</code>, <code>models</code></td></tr>
+      <tr><td>15 (all)</td><td class="num">8</td><td class="num">8</td><td>Changes to <code>internal/metric</code>, <code>internal/kafka</code>, <code>internal/protocol</code></td></tr>
+      <tr><td>Average</td><td class="num">9.8</td><td class="num">6.7</td><td></td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section class="sec" id="pr3">
+    <div class="main">
+      <h2><span class="no">08</span>PR 3: move the PM perp client into its own package</h2>
+      <p class="lede">Almost every pm_perp fix touches 13 services because of this import chain:</p>
+<pre>quote → internal/pmrouter → portfolio_manager_perp (root package) → 55 packages: ADL, liquidation, funding...</pre>
+      <ul class="pts">
+        <li><code>internal/pmrouter</code> uses only <code>portfolio_manager_perp.Client</code>, but <code>client.go</code> lives in the same package as the whole PM service (<code>service.go</code>, raft, usecases).</li>
+        <li>Through pmrouter, admin, fee_engine, finex, quote, referral and trade_behavior_detector depend on the PM, and so do <code>tools/marketctl</code> and <code>test/v2</code>.</li>
+        <li><code>client.go</code> itself needs only 8 repo packages (protocol, pb, models, tracer, log and a few more). Move it and <code>client_testing.go</code> to <code>portfolio_manager_perp/client</code>, keep a type alias in the root package during the transition, and update the callers' imports.</li>
+      </ul>
+      <p>Simulation: the average number of services affected per commit drops from 9.8 to 6.7, and 9 of the 30 commits drop from 13 services to 1–3. It also makes PR 2 and the unit-test cache more effective.</p>
+    </div>
+    <div class="margin">
+      <div class="mn"><b class="lb">The remaining "all" cases</b><code>internal/metric</code> holds the metric definitions of every service, so changing one metric touches all of them. It could be split per service later; not part of this plan.</div>
+      <div class="mn"><b class="lb">Risk</b>Code moves only, no behaviour change; a successful build plus the existing tests verify it.</div>
+    </div>
+  </section>
+
+  <section class="sec" id="guard">
+    <div class="main">
+      <h2><span class="no">09</span>Safeguards and rollback</h2>
+    </div>
+    <div class="wide"><table class="t">
+      <thead><tr><th>Risk</th><th>Handling</th></tr></thead>
+      <tbody>
+      <tr><td>Code with tests still running is already on UAT (QA uses it too)</td><td>A test failure posts a Lark message at once with commit, author, failed jobs and link; fix or revert and the pipeline runs again. UAT may briefly run a bad build; prod may not</td></tr>
+      <tr><td>An untested image reaches staging or prod</td><td>deploy-staging, deploy-prod and release-tag all check the test results automatically and fail if they are not green</td></tr>
+      <tr><td>A new push cuts off an ArgoCD rollout in progress</td><td>The deploy job has its own concurrency group, never cancelled, queued</td></tr>
+      <tr><td>The dependency graph misses a service (PR 2)</td><td>Fallback rules deploy everything; the first master deploy of each day is always full; the run summary lists each service's tag for checking</td></tr>
+      <tr><td>A polluted cache gives wrong test results</td><td>Only master writes the cache; integration and cage use <code>-count=1</code>; Go's test cache keys on the files and environment variables a test reads</td></tr>
+      <tr><td>An integration shard misses a new test</td><td><code>go test -list</code> checks that every test belongs to exactly one shard; new tests default to the last shard</td></tr>
+      </tbody></table></div>
+    <div class="main" style="grid-column:1/-1">
+      <h3>Rollback</h3>
+      <ul class="pts">
+        <li>PR 1: put <code>ci-tests</code> back into <code>publish.needs</code> to return to "push only after tests pass"; the cache and sharding changes can stay.</li>
+        <li>PR 2: drop the <code>app-list</code> computation to return to full updates.</li>
+        <li>PR 3: code moves only; revert.</li>
+        <li>release-tag: the existing release-branch build keeps working, so both paths can coexist.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec" id="plan">
+    <div class="main">
+      <h2><span class="no">10</span>Expected results and plan</h2>
+      <p class="lede">AI agents write the code; the calendar time goes into review, measuring on CI and watching a few real releases.</p>
+    </div>
+    <div class="wide"><table class="t">
+      <thead><tr><th>Scenario</th><th>Today</th><th>After PR 1</th><th>After PR 1 + 2 + 3</th></tr></thead>
+      <tbody>
+      <tr><td>master to UAT deployed</td><td class="num">about 24 min</td><td class="num">about 10 min</td><td class="num">about 6–9 min (about 6 when one or two services change)</td></tr>
+      <tr><td>All test results in</td><td class="num">about 15 min</td><td class="num">about 6 min</td><td class="num">about 4–6 min</td></tr>
+      <tr><td>Release to staging (at a master commit)</td><td class="num">about 34 min</td><td class="num">3–7 min (release-tag)</td><td class="num">3–7 min</td></tr>
+      <tr><td>Release with cherry-picks</td><td class="num">about 34 min</td><td class="num">about 9–12 min</td><td class="num">about 9–12 min</td></tr>
+      </tbody></table></div>
+    <div class="wide"><table class="t">
+      <thead><tr><th>Step</th><th>Content</th><th>Calendar time</th></tr></thead>
+      <tbody>
+      <tr><td>PR 1</td><td>Deploy without waiting, build once, warm caches, sharding, staging and prod test gate, concurrency groups</td><td>1–2 days (review plus at least 3 measured master runs)</td></tr>
+      <tr><td>release-tag</td><td>New workflow, with PR 1 or right after</td><td>Half a day; used for the next release</td></tr>
+      <tr><td>PR 2</td><td>Affected services from the dependency graph, app-list, from-batch</td><td>1–2 days; DevOps confirms the rollout inputs</td></tr>
+      <tr><td>PR 3</td><td>Move the client package</td><td>1 day, code move plus review</td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section class="sec" id="decide">
+    <div class="main">
+      <h2><span class="no">11</span>Decisions for Yehor</h2>
+      <ol class="seq">
+        <li><strong>UAT deploys before tests finish</strong>: accept that the UAT deploy does not wait, and that test results gate only staging and prod? The whole plan rests on this.</li>
+        <li><strong>How to build</strong>: recommended is compiling on the runner with Docker only packaging; the alternative is compiling in Docker with cache-dance.</li>
+        <li><strong>Who pushes the image</strong>: this repo pushes to ECR itself, or <code>neodax-gh-actions/go-build.yaml</code> gets a new input (a DevOps change in the shared repo)?</li>
+        <li><strong>Release rule</strong>: should every release point at a green master commit, with fixes landing on master first?</li>
+        <li><strong>Notifications</strong>: which Lark group and webhook should receive test failures?</li>
+        <li><strong>Runner cost</strong>: four integration shards on <code>ubuntu-latest-m</code> use about four more medium runners per run; each shard is shorter, so total minutes stay roughly the same.</li>
+        <li><strong>ArgoCD inputs for PR 2</strong>: <code>_deploy.yml</code> must pass <code>from-batch</code> to <code>argocd-rollout@v4</code> (supported by the tool; the input name needs confirming), and syncing only some apps may need a change on the DevOps side.</li>
+      </ol>
+    </div>
+    <div class="margin">
+      <div class="mn todo"><b class="lb">No code written yet</b>After review: PR 1, then release-tag, then PR 2, then PR 3.</div>
+    </div>
+  </section>
+
+  <div class="foot">Sources: GitHub Actions runs 48507302256 (master, 2026-12-10 08:43), 48489210709 (release/v3.9.3), 48492561301 (deploy staging). The dependency simulation uses <code>go list -deps</code> over the 30 first-parent commits up to origin/master d8fba008.</div>
+</main>
+</div>
+<script>
+(function(){
+  var B=document.body, REV=1, KEY='ci-speedup-lastSeen';
+  var last=parseInt(localStorage.getItem(KEY)||'0',10);
+  var secs=[].slice.call(document.querySelectorAll('.sec.upd'));
+  secs.forEach(function(s){ if(parseInt(s.dataset.rev,10)<=last) s.classList.remove('fresh'); });
+  var n=document.getElementById('nchg'); if(n) n.textContent=secs.length;
+  var lg=document.getElementById('b-log'); if(lg) lg.onclick=function(){document.getElementById('log').classList.toggle('open')};
+  var links=[].slice.call(document.querySelectorAll('#toc a'));
+  var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){links.forEach(function(a){a.classList.remove('on')});var a=map[e.target.id];if(a)a.classList.add('on');}});
+  },{rootMargin:'-20% 0px -70% 0px'});
+  [].forEach.call(document.querySelectorAll('header.hero[id],section.sec[id]'),function(s){io.observe(s)});
+})();
+</script>
+</body>
+</html>

@@ -24,6 +24,11 @@ p.lede{color:var(--ink-2);margin:0 0 28px}
   <h1>Published documents</h1>
   <p class="lede">Design proposals and reports published from the NeoDAX engineering team. Most documents are available in English and Chinese, with a language switch inside the page.</p>
   <div class="card">
+    <b>Faster neodax Builds and Releases</b>
+    <span>v1, 2026-12-10, for review. Today a master merge takes 24 minutes to reach UAT and a release takes 34 minutes to reach staging, mostly from waiting: the image is pushed only after the slowest test (15 minutes) and every build compiles from a cold cache. Measured on real CI runs, with nine causes and the plan: UAT deploys without waiting for tests while test results gate staging and prod; one build job with warm Go caches; integration split into four shards; releases add a tag to an already tested master image; master deploys only the services affected according to the Go dependency graph (simulated on 30 commits); and the PM perp client moved into its own package. Target: about 9 minutes to UAT, 3 to 7 minutes per release. Seven decisions for review.</span>
+    <div class="tags"><a href="ci-release-speedup-plan.en.html">English</a><a href="ci-release-speedup-plan.html">中文</a></div>
+  </div>
+  <div class="card">
     <b>Prod Release Runbook: v3.9.3</b>
     <span>v1, 2026-12-10. Rolling release from release-v3.9.2-96cee080 to release-v3.9.3-b392b5e0, no maintenance window: no migration, no new topic, no new required config. Fixes the SAFE_MODE episodes on the USDT perps since v3.9.2 (mark-price publishing sharded across 8 workers, verified on UAT with injected Kafka latency and running on staging) and stops A-Book markets from being forced reduce-only (funding wait window, already applied on UAT and staging). One config PR (apps-value #295), one SQL statement, one rollout, quote restarted last; read-only verification with ready-made Grafana queries; rollback.</span>
     <div class="tags"><a href="prod-release-runbook-v3.9.3.en.html">English</a><a href="prod-release-runbook-v3.9.3.html">中文</a></div>
