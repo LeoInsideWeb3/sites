@@ -24,6 +24,11 @@ p.lede{color:var(--ink-2);margin:0 0 28px}
   <h1>Published documents</h1>
   <p class="lede">Design proposals and reports published from the NeoDAX engineering team. Most documents are available in English and Chinese, with a language switch inside the page.</p>
   <div class="card">
+    <b>Yellow Router Redesign: One Balance</b>
+    <span>v1, 2026-12-11, for review, not built yet. Changes to clearnode example 4 after the investor demo: one balance instead of channel funds plus prepaid credit (funds are prepaid automatically by the channel session key, with no MetaMask prompt), why per-call channel payments stay on the roadmap, a separate devnet test-funds page, a friendly insufficient-funds error, activity feed filters, and the delivery and verification plan. Chinese only.</span>
+    <div class="tags"><a href="yellow-router-redesign.html">中文</a></div>
+  </div>
+  <div class="card">
     <b>Prod Order Endpoints Are Slow: Root Cause</b>
     <span>v1, 2026-12-11. Read-only prod investigation of slow order endpoints for the trading-bot and MM accounts. Placing and cancelling orders is fast (p99 under 0.25 s); three history endpoints are slow: GET /perpetual/orders 4.2 s, GET /spot/trades 1.2 to 1.5 s, GET /accounts/send_history about 1 s. Cause: their SQL cannot use an index that reads in order and stops at the LIMIT (a partial-only market index on perps_orders, and maker/taker OR on spot_trades and spot_sends), so Postgres walks table-wide indexes backwards; the MM account owns 40% of 191M perps_orders rows and 60% of spot_trades, so it is hit hardest. The database itself is not saturated. Fix: three indexes built concurrently and two OR queries rewritten as UNION ALL, with rollout and verification steps.</span>
     <div class="tags"><a href="prod-order-slowness-2026-12-11.en.html">English</a><a href="prod-order-slowness-2026-12-11.html">中文</a></div>

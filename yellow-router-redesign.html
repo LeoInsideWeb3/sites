@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yellow Router 改版方案</title>
+<style>
+/* spec — long-form design proposal. Three columns on wide screens:
+   sticky TOC | reading column | margin column. Wide tables break out of the text
+   column. Revisions are first-class: ins/del marks, per-section "Updated" pills,
+   margin change notes, a changelog banner and a "since you last read" memory. */
+:root{
+  --bg:#FBFAF7; --card:#fff; --ink:#16181D; --ink2:#4A4D55; --ink3:#8A8C92;
+  --hair:#E4E2DB; --hair2:#EFEDE7; --chip:#F0EEE8; --accent:#1F2A44;
+  --amber:#97690A; --amber-bg:#FBF1DC;
+  --ins:#E3F1E8; --ins-b:#2E7D4F; --del:#F8E3E0; --del-b:#C0392B;
+  --new:#EEE9FB; --new-b:#6A3FB5;
+  --serif:"Noto Serif SC","Songti SC","Source Han Serif SC",Georgia,serif;
+  --sans:Inter,"PingFang SC","Noto Sans SC","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 var(--sans)}
+code{font:.86em var(--mono);background:var(--chip);padding:1px 6px;border-radius:3px}
+a{color:var(--accent)}
+/* top bar + changelog banner */
+.bar{position:sticky;top:0;z-index:20;background:rgba(251,250,247,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--hair)}
+.bar .in{max-width:1640px;margin:0 auto;padding:0 32px;height:56px;display:flex;align-items:center;gap:18px}
+.logo{font:600 22px var(--serif)}
+.crumb{padding-left:18px;border-left:1px solid var(--hair);color:var(--ink2);font-size:14px}
+.sp{flex:1}
+.pill{font:600 12px var(--sans);padding:2px 10px;border-radius:99px;background:var(--amber-bg);color:var(--amber);border:1px solid #EBD6A6}
+.lang{font-size:14px;color:var(--ink2);text-decoration:none;border:1px solid var(--hair);border-radius:4px;padding:3px 12px;background:var(--card)}
+.banner{background:var(--amber-bg);border-bottom:1px solid #EBD6A6}
+.banner .in{max-width:1640px;margin:0 auto;padding:12px 32px;display:flex;gap:22px;align-items:center;flex-wrap:wrap;font-size:14px}
+.banner b{font-weight:700}
+.tog{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink2);user-select:none}
+.tog input{accent-color:var(--accent)}
+.btn{border:1px solid #D9C48F;background:#fff;border-radius:4px;padding:3px 12px;font:13px var(--sans);cursor:pointer;color:var(--ink)}
+.chg-list{display:none;max-width:1640px;margin:0 auto;padding:0 32px 14px}
+.chg-list.open{display:block}
+.chg-list table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border:1px solid #EBD6A6}
+.chg-list th,.chg-list td{padding:6px 12px;border-bottom:1px solid var(--hair2);text-align:left}
+.chg-list th{background:#FFF8E8;font-weight:600}
+/* shell */
+.shell{max-width:1640px;margin:0 auto;padding:0 32px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px}
+.toc{position:sticky;top:112px;align-self:start;max-height:calc(100vh - 130px);overflow:auto;padding:28px 0}
+.toc .k{font-size:12px;letter-spacing:.08em;color:var(--ink3);margin-bottom:10px}
+.toc a{display:flex;justify-content:space-between;gap:8px;align-items:center;text-decoration:none;color:var(--ink2);font-size:14px;line-height:1.5;padding:6px 10px 6px 12px;border-left:2px solid var(--hair)}
+.toc a:hover{color:var(--ink);background:var(--hair2)}
+.toc a.on{color:var(--ink);font-weight:600;border-left-color:var(--accent);background:var(--card)}
+.toc a .no{font:12px var(--mono);color:var(--ink3);margin-right:8px}
+.toc .b{font:700 10px var(--sans);padding:1px 6px;border-radius:99px;background:var(--ins);color:var(--ins-b);flex-shrink:0}
+.toc .b.new{background:var(--new);color:var(--new-b)}
+body.only-changed .toc a:not([data-ch]){display:none}
+/* article */
+.hero{padding:44px 0 26px;border-bottom:2px solid var(--ink)}
+.hero .eyebrow{font:600 12px var(--sans);letter-spacing:.14em;color:var(--amber)}
+.hero h1{margin:8px 0 8px;font:500 40px/1.25 var(--serif);letter-spacing:.3px}
+.hero p{margin:0;color:var(--ink2);font-size:17px}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.chip{background:var(--chip);border:1px solid var(--hair);border-radius:3px;padding:2px 11px;font:13px var(--mono);color:var(--ink2)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:36px;margin:28px 0 8px}
+.kpi{border-top:2px solid var(--ink);padding-top:12px}
+.kpi .k{font-size:13px;color:var(--ink2)} .kpi .v{font:500 34px/1.4 var(--serif)} .kpi .v small{font:14px var(--serif);color:var(--ink2);margin-left:4px}
+/* section = reading column + margin column; .wide spans both */
+.sec{display:grid;grid-template-columns:minmax(0,1fr) 320px;column-gap:48px;padding:40px 0 24px;border-bottom:1px solid var(--hair);position:relative}
+.sec>.main{grid-column:1}
+.sec>.margin{grid-column:2;padding-top:6px}
+.sec>.wide{grid-column:1/-1;margin:8px 0 8px;overflow-x:auto;background:var(--card);border:1px solid var(--hair);border-radius:6px}
+.sec h2{margin:0 0 10px;font:500 28px/1.35 var(--serif)}
+.sec h2 .no{font:15px var(--mono);color:var(--ink3);margin-right:12px}
+.sec h3{margin:26px 0 6px;font:600 16px var(--sans)}
+.sec p{margin:0 0 14px}
+.lede{font-size:17px;color:var(--ink2)}
+pre{background:#16181F;color:#E8E6DF;border-radius:6px;padding:14px 18px;overflow:auto;font:13px/1.8 var(--mono);margin:12px 0 16px}
+pre .c{color:#8A8C92}
+/* margin notes */
+.mn{font-size:13px;line-height:1.65;color:var(--ink2);border-left:2px solid var(--hair);padding:2px 0 2px 14px;margin:0 0 18px}
+.mn b.lb{display:block;font-size:11px;letter-spacing:.08em;color:var(--ink3);margin-bottom:2px}
+.mn.chg{border-left-color:var(--ins-b);background:linear-gradient(90deg,#F2F9F5,transparent)}
+.mn.chg b.lb{color:var(--ins-b)}
+.mn.todo{border-left-color:var(--amber)} .mn.todo b.lb{color:var(--amber)}
+/* revision markup */
+.pillrev{display:inline-block;vertical-align:middle;margin-left:12px;font:700 11px var(--sans);letter-spacing:.04em;padding:2px 9px;border-radius:99px;background:var(--ins);color:var(--ins-b)}
+.pillrev.new{background:var(--new);color:var(--new-b)}
+.sec.upd::before{content:"";position:absolute;left:-18px;top:44px;bottom:28px;width:3px;border-radius:3px;background:var(--ins-b);opacity:0}
+.sec.upd.fresh::before{opacity:1}
+.sec.upd.fresh.isnew::before{background:var(--new-b)}
+body:not(.show-changes) .pillrev,body:not(.show-changes) .sec.upd::before{display:none}
+ins{text-decoration:none;background:var(--ins);border-bottom:2px solid var(--ins-b);padding:0 2px}
+del{background:var(--del);color:var(--del-b);text-decoration:line-through;padding:0 2px}
+body:not(.show-changes) ins{background:none;border-bottom:0}
+body:not(.show-changes) del{display:none}
+body.hide-del del{display:none}
+body.only-changed .sec:not(.upd){display:none}
+/* tables */
+table.t{width:100%;border-collapse:collapse;font-size:14px;line-height:1.6}
+table.t th{position:sticky;top:0;background:#FAF9F5;text-align:left;font-weight:600;padding:10px 14px;border-bottom:1px solid var(--ink);white-space:nowrap}
+table.t td{padding:10px 14px;border-bottom:1px solid var(--hair2);vertical-align:top;min-width:160px}
+table.t td:first-child,table.t th:first-child{position:sticky;left:0;background:#fff;font-weight:600;min-width:130px;border-right:1px solid var(--hair2);z-index:1}
+table.t tr:hover td{background:#FDFCF8} table.t tr:hover td:first-child{background:#FDFCF8}
+.tag{display:inline-block;font:500 .72em var(--mono);padding:1px .6em;border-radius:4px;vertical-align:1px;white-space:nowrap}
+.tag.keep{background:#E3F1E8;color:#2E7D4F}.tag.stop{background:#F8E3E0;color:#C0392B}
+.note{border:1px solid var(--hair);background:var(--card);border-radius:6px;padding:12px 16px;margin:14px 0}
+.note h4{margin:0 0 4px;font-size:13px;color:var(--ink3);letter-spacing:.06em}
+.foot{padding:40px 0 80px;color:var(--ink3);font-size:13px}
+@media(max-width:1200px){.shell{grid-template-columns:1fr}.toc{display:none}.sec{grid-template-columns:minmax(0,1fr)}.sec>.margin{grid-column:1;order:3;padding-top:0}}
+@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}.hero h1{font-size:30px}}
+@media print{.bar,.banner,.toc{display:none}.shell{display:block}ins,del{print-color-adjust:exact}}
+ul.pts{list-style:none;margin:10px 0 14px;padding:0}
+ul.pts li{position:relative;padding:5px 0 5px 22px;color:var(--ink2)}
+ul.pts li::before{content:"";position:absolute;left:6px;top:15px;width:5px;height:5px;border-radius:50%;background:var(--amber)}
+td.mono{font:12.5px/22.4px var(--mono)}
+ul.check,ol.seq{margin:10px 0 14px;padding-left:22px;color:var(--ink2)}
+ol.seq li,ul.check li{padding:3px 0}
+.tag.a{background:var(--amber-bg);color:var(--amber)}
+.tag.new{background:var(--new);color:var(--new-b)}
+pre.mock{background:#0F1012;color:#E8E6DF;border:1px solid #2A2C31}
+pre.mock .y{color:#FDDA16} pre.mock .g{color:#5FCB8A} pre.mock .d{color:#8A8C92}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}
+.two>div{background:var(--card);border:1px solid var(--hair);border-radius:6px;padding:12px 16px}
+.two h4{margin:0 0 6px;font-size:13px;letter-spacing:.06em;color:var(--ink3)}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="show-changes">
+
+<div class="bar"><div class="in">
+  <div class="logo">Yellow<i style="font-style:normal">.</i></div>
+  <div class="crumb">clearnode · 示例 4 · Yellow Router 改版</div>
+  <div class="sp"></div>
+  <span class="pill">v1 · 待评审 · 尚未开发</span>
+</div></div>
+
+<div class="banner"><div class="in">
+  <span><b>v1 · 2026-12-11</b>　首版，<span id="nchg"></span> 个章节标为新增</span>
+  <label class="tog"><input type="checkbox" id="t-show" checked> 显示改动</label>
+  <label class="tog"><input type="checkbox" id="t-del"> 隐藏删除内容</label>
+  <label class="tog"><input type="checkbox" id="t-only"> 只看有改动的章节</label>
+  <button class="btn" id="b-log">改动清单 ⌄</button>
+  <button class="btn" id="b-read">全部标为已读</button>
+  <span style="color:var(--ink3)">快捷键　n 下一处　p 上一处</span>
+</div>
+<div class="chg-list" id="log"><table>
+<tr><th>版本</th><th>日期</th><th>改动</th><th>来源</th></tr>
+<tr><td>v1</td><td>2026-12-11</td><td>首版：一个余额、测试资金页、结算流水筛选、文档改法</td><td>投资人演示后的反馈</td></tr>
+</table></div></div>
+
+<div class="shell">
+<nav class="toc" id="toc">
+  <div class="k">目录</div>
+  <a href="#summary"><span><span class="no">01</span>结论</span></a>
+  <a href="#problems"><span><span class="no">02</span>演示暴露的问题</span></a>
+  <a href="#funding" data-ch><span><span class="no">03</span>一个余额</span><span class="b new">新增</span></a>
+  <a href="#metamask"><span><span class="no">04</span>哪些步骤弹 MetaMask</span></a>
+  <a href="#percall"><span><span class="no">05</span>为什么不按次走通道</span></a>
+  <a href="#recover"><span><span class="no">06</span>中断恢复与边界</span></a>
+  <a href="#lowfunds"><span><span class="no">07</span>钱包余额不足</span></a>
+  <a href="#testfunds" data-ch><span><span class="no">08</span>测试资金页与概览</span><span class="b new">新增</span></a>
+  <a href="#feed" data-ch><span><span class="no">09</span>结算流水</span><span class="b new">新增</span></a>
+  <a href="#docs"><span><span class="no">10</span>Quickstart 与文档</span></a>
+  <a href="#delivery"><span><span class="no">11</span>交付与验证</span></a>
+  <a href="#open"><span><span class="no">12</span>待确认</span></a>
+</nav>
+
+<main>
+  <header class="hero" id="summary">
+    <div class="eyebrow">CLEARNODE · EXAMPLE 4 · YELLOW ROUTER</div>
+    <h1>Yellow Router 改版：一个余额，产品和测试工具分开</h1>
+    <p>投资人演示很成功，但「通道金额」和「充值额度」两个数让人摸不着头脑，概览里的领水步骤也让网站显得像假的。方案：页面只保留一个「余额」，存入通道后自动全额预付，预付由浏览器里的 session key 签名，不弹 MetaMask；领水和网络配置挪到单独的测试资金页；结算流水改成真正的筛选。API 和 OpenAI SDK 的用法都不变，服务端和账本基本不动。</p>
+    <div class="chips"><span class="chip">draft v1</span><span class="chip">2026-12-11</span><span class="chip">待评审</span><span class="chip">尚未写代码</span></div>
+    <div class="kpis">
+      <div class="kpi"><div class="k">用户要理解的数字</div><div class="v">2 → 1<small>个</small></div></div>
+      <div class="kpi"><div class="k">自动预付时的 MetaMask 弹窗</div><div class="v">0<small>次</small></div></div>
+      <div class="kpi"><div class="k">API / SDK 改动</div><div class="v">0<small>处</small></div></div>
+      <div class="kpi"><div class="k">拟拆 PR</div><div class="v">2<small>个</small></div></div>
+    </div>
+  </header>
+
+  <section class="sec" id="problems">
+    <div class="main">
+      <h2><span class="no">02</span>演示暴露的问题</h2>
+      <p class="lede">五个问题都是设计问题，不是 bug。</p>
+    </div>
+    <div class="margin">
+      <div class="mn"><b class="lb">当前版本</b>main <code>40eca87d</code>，包含已合并的 #11（批量 RPC）和 #12（追加资金）。dev 上还是 <code>b1838fb9</code>。</div>
+    </div>
+    <div class="wide"><table class="t">
+      <thead><tr><th>#</th><th>问题</th><th>原因</th><th>本方案的处理</th></tr></thead>
+      <tbody>
+      <tr><td>1</td><td>通道金额和充值金额分不清</td><td>页面同时显示「通道里你的余额」和「额度」，要先懂通道才能看懂</td><td>只显示一个「余额」，存入即预付（第 03 节）</td></tr>
+      <tr><td>2</td><td>按次扣费是否可行，是否要 session key</td><td>session key 已经在用；但 API 调用不在浏览器里</td><td>默认不按次走通道，列为 roadmap 的 agent 模式（第 05 节）</td></tr>
+      <tr><td>3</td><td>概览里的领水步骤让网站像假的</td><td>devnet 工具和产品流程混在一起</td><td>单独的测试资金页，概览和 index 卡片放链接（第 08 节）</td></tr>
+      <tr><td>4</td><td>流水上方那行标题像筛选标签</td><td>它只是说明两条处理流程的文字</td><td>改成真正的筛选，点开一行看流程（第 09 节）</td></tr>
+      <tr><td>5</td><td>Quickstart 里的操作要不要改</td><td>担心改动波及接入方式</td><td>代码不变，只改文案（第 10 节）</td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section class="sec upd fresh isnew" id="funding" data-rev="1">
+    <div class="main">
+      <h2><span class="no">03</span>资金模型：一个余额<span class="pillrev new">v1 新增</span></h2>
+      <p class="lede">用户只看到「余额」，等于平台账本里可用的预付额度。「添加资金」和「提现」各是一个动作。</p>
+      <div class="two">
+        <div><h4>现在</h4>
+          <ul class="pts">
+            <li>开通道：存 $20 进通道</li>
+            <li>购买额度：再从通道里付 $X 给平台</li>
+            <li>页面显示：额度、通道里你的、通道里平台的</li>
+            <li>退款：额度退回通道；关闭：通道钱回钱包</li>
+          </ul></div>
+        <div><h4>改版后</h4>
+          <ul class="pts">
+            <li>添加资金 $20：存进通道，链上确认后自动全额预付</li>
+            <li>页面显示：余额 $20</li>
+            <li>提现：通道退回未用部分，再合作关闭通道</li>
+            <li>通道、双签版本号、节点收据放进「可验证凭证」</li>
+          </ul></div>
+      </div>
+      <h3>添加资金的流程</h3>
+<pre>添加资金 $20
+  ├─ approve + deposit                       <span class="c"># MetaMask 交易</span>
+  ├─ 首次：开通道，钱包签通道定义              <span class="c"># MetaMask 签名，同时授权 session key</span>
+  │  已有通道：addFunds                      <span class="c"># MetaMask 交易</span>
+  ├─ 等通道在链上确认
+  └─ cn.pay(channelId, 20)                   <span class="c"># session key 签名，不弹窗</span>
+       └─ 平台双签 → 节点收据 → 账本入账 → 余额 $20</pre>
+      <h3>提现的流程</h3>
+<pre>提现
+  ├─ 平台通过通道退回未用余额（双签，用户 SDK 自动签）
+  └─ 合作关闭通道 → 钱回到用户</pre>
+      <p>「可验证凭证」面板默认折叠，里面是通道余额、最新双签版本号、节点收据和账本不变式（平台在通道里的余额 = 预付 − 退款）。它还是卖点，只是不再当主数字。</p>
+    </div>
+    <div class="margin">
+      <div class="mn chg"><b class="lb">用户决定</b>选方案 1「一个余额，存入即预付」。</div>
+      <div class="mn"><b class="lb">代价</b>失去「只预付想用的额度」这个卖点；换成「没用完的钱随时通过通道即时退回，每一笔都有双签和节点收据」。</div>
+      <div class="mn"><b class="lb">服务端</b>账本、退款 hold、payout、不变式都不变；treasury 照常自动双签收款。没有协议改动。</div>
+    </div>
+  </section>
+
+  <section class="sec" id="metamask">
+    <div class="main">
+      <h2><span class="no">04</span>哪些步骤弹 MetaMask</h2>
+      <p class="lede">自动预付不会被 MetaMask 拦截：它是 clearnode 的 session key 在浏览器里签的，不经过钱包。</p>
+      <p>session key 存在浏览器 IndexedDB 里，首次开通道时钱包签的通道定义里包含它的授权。之后通道内的状态（预付、退款）都由它签名。</p>
+    </div>
+    <div class="margin">
+      <div class="mn"><b class="lb">和 ERC-7715 的关系</b>MetaMask Advanced Permissions 是链上委托（每笔、每天限额）。我们的 session key 是通道内的签名密钥，作用范围只在这个通道，效果类似「一次授权，之后不弹窗」。</div>
+    </div>
+    <div class="wide"><table class="t">
+      <thead><tr><th>步骤</th><th>谁签</th><th>弹 MetaMask</th><th>上链</th></tr></thead>
+      <tbody>
+      <tr><td>登录（SIWE）</td><td>钱包</td><td>是，签消息</td><td>否</td></tr>
+      <tr><td>连接结算网络</td><td>钱包</td><td>是，签消息</td><td>否</td></tr>
+      <tr><td>approve + deposit</td><td>钱包</td><td>是，交易</td><td>是</td></tr>
+      <tr><td>首次开通道</td><td>钱包</td><td>是，签通道定义</td><td>是（平台提交）</td></tr>
+      <tr><td>已有通道时追加 addFunds</td><td>钱包</td><td>是，交易</td><td>是</td></tr>
+      <tr><td>自动预付 cn.pay</td><td>session key</td><td><span class="tag keep">否</span></td><td>否，双签 + 节点收据</td></tr>
+      <tr><td>提现的退款</td><td>平台 + session key</td><td><span class="tag keep">否</span></td><td>否</td></tr>
+      <tr><td>关闭通道</td><td>双签由 session key 完成，上链交易由钱包发</td><td>是，交易</td><td>是</td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section class="sec" id="percall">
+    <div class="main">
+      <h2><span class="no">05</span>为什么不按次走通道</h2>
+      <p class="lede">按次扣费技术上可行：没有 gas、不弹窗，每次多一个双签状态（约 100–300ms）。问题在于谁来签。</p>
+      <p>API 调用来自开发者自己的代码（Python、OpenAI SDK、curl），浏览器里的 session key 不在那里。要按次走通道，调用方就必须跑我们的 SDK 或本地代理，标准 OpenAI SDK 不能直接用。</p>
+    </div>
+    <div class="margin">
+      <div class="mn"><b class="lb">roadmap</b>agent 模式：「预算钱包 + 本地代理」，代理持有通道 session key，每次调用付一个状态，完全非托管。</div>
+    </div>
+    <div class="wide"><table class="t">
+      <thead><tr><th>方案</th><th>用户看到</th><th>OpenAI SDK 直接用</th><th>托管</th><th>结论</th></tr></thead>
+      <tbody>
+      <tr><td>一个余额，存入即预付</td><td>一个数</td><td>能</td><td>预付部分由平台托管，可随时退回</td><td><span class="tag keep">采用</span></td></tr>
+      <tr><td>保留通道，控制台开着时小额自动预付</td><td>两个数</td><td>能</td><td>只托管小额</td><td><span class="tag stop">不采用</span>控制台关着就 402，仍要懂两个数</td></tr>
+      <tr><td>每次调用走通道</td><td>一个数</td><td>不能，要 SDK / 代理</td><td>非托管</td><td><span class="tag a">roadmap</span></td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section class="sec" id="recover">
+    <div class="main">
+      <h2><span class="no">06</span>中断恢复与边界</h2>
+      <ul class="pts">
+        <li><b>页面中途关掉</b>：添加资金时本地记一个待预付意图 <code>{channelId, amount}</code>；下次打开控制台，通道已确认就补完预付。</li>
+        <li><b>通道里还有用户的钱</b>（老账户，或意图丢了）：显示「通道里有 $X 未计入余额 → 计入余额」，一键完成。</li>
+        <li><b>提现期间不能自动预付</b>：提现开始先标记 closing；退款到账后直接关闭，不会把退回的钱再付出去。</li>
+        <li><b>换设备</b>：API 调用不受影响；添加资金和提现要先恢复 session key（现有行为）。</li>
+      </ul>
+    </div>
+    <div class="margin">
+      <div class="mn"><b class="lb">代码位置</b><code>src/ui/account.ts</code> 的 addFunds / openChannel / refund / close，复用 #12 的 <code>sync.ts awaitRecorded</code> 等入账。</div>
+    </div>
+  </section>
+
+  <section class="sec" id="lowfunds">
+    <div class="main">
+      <h2><span class="no">07</span>钱包余额不足</h2>
+      <p class="lede">按真实系统的做法：给友好的提示，用户自己想办法充值。不再自动从水龙头领钱。</p>
+      <ul class="pts">
+        <li>删掉 #12 加的 <code>#ensureWalletUsdc</code> 自动领水。</li>
+        <li>添加资金前检查 USDC、tYELLOW（节点手续费）和 ETH（gas）。</li>
+        <li>提示示例：「钱包里只有 12.00 USDC，本次需要 20.00。请先给钱包充值后再试。」中英文都有。</li>
+        <li>只在 devnet 上，提示后面附「领取测试资金」链接，指向第 08 节的页面。</li>
+      </ul>
+    </div>
+    <div class="margin">
+      <div class="mn chg"><b class="lb">用户决定</b>「提示友好的余额不足的错误，因为真实的系统就是这样」。</div>
+    </div>
+  </section>
+
+  <section class="sec upd fresh isnew" id="testfunds" data-rev="1">
+    <div class="main">
+      <h2><span class="no">08</span>测试资金页与概览<span class="pillrev new">v1 新增</span></h2>
+      <p class="lede">属于本系统的步骤留在概览；devnet 的工具挪到单独页面，只在 devnet 显示。</p>
+      <h3>概览：只留产品自己的四步</h3>
+<pre class="mock"><span class="y">开始使用</span>                         <span class="d">网络设置 ↗   领取测试资金 ↗</span>
+ <span class="g">✓</span> 01 连接钱包
+   02 登录          签一条消息，证明地址是你的
+   03 添加资金      存入后即可调用，没用完随时提现
+   04 创建 API key  并发起第一次调用</pre>
+      <h3>新页面「Devnet 设置 / 测试资金」</h3>
+<pre class="mock"><span class="y">测试资金（仅 devnet）</span>
+ 网络      链 ID 31337 · RPC https://router.&lt;suffix&gt;/rpc   [加到钱包]
+ 钱包余额  ETH 0.50 · USDC 12.00 · YELLOW 40
+ 领取      [ETH 1] [USDC 1000] [YELLOW 100]
+ <span class="d">限额：每次 1 ETH / 1000 USDC / 100 YELLOW；每地址每天 5 / 5000 / 500</span></pre>
+      <h3>index 卡片</h3>
+      <p>Yellow Router 卡片在 Open 旁边加第二个入口「Test funds」，指向新页面。</p>
+    </div>
+    <div class="margin">
+      <div class="mn"><b class="lb">文件</b><code>pages/Console.tsx</code> 的 Onboarding；新页面沿用控制台现有路由；<code>deploy/devnet/public/index/index.js</code> 的 router 卡片。</div>
+      <div class="mn"><b class="lb">「加到钱包」</b>用 <code>wallet_addEthereumChain</code>。</div>
+    </div>
+  </section>
+
+  <section class="sec upd fresh isnew" id="feed" data-rev="1">
+    <div class="main">
+      <h2><span class="no">09</span>结算流水<span class="pillrev new">v1 新增</span></h2>
+      <p class="lede">那行「请求 → 路由 → 计量 → 扣费 · 充值 → 双签状态 → 节点收据」只是说明两条处理流程的文字，不是筛选。改成真正的筛选。</p>
+<pre class="mock"><span class="y">05 结算流水</span>   [全部 42] [调用 31] [余额 7] [通道 4]
+ 10:45:49  <span class="y">调用</span>      0xf693…b0b5  Meridian M3 · 220 tok · $0.000221
+           <span class="d">└ 请求 → 路由 Meridian → 220 token → 扣费 $0.000221</span>
+ 10:44:20  <span class="g">添加资金</span>  0xf693…b0b5  $20.00
+           <span class="d">└ 存款交易 0x9b1c… → 双签 v1 → 节点收据</span>
+ 08:54:13  <span class="g">提现</span>      0x609c…4d03  $19.999574 · v2</pre>
+      <ul class="pts">
+        <li>筛选标签带数量：全部 · 调用 · 余额（添加资金 / 提现）· 通道。</li>
+        <li>类型改成友好名称，修好列宽，<code>REFUND_REQUESTED</code> 这种长名字不再溢出。</li>
+        <li>点开一行显示这条记录走过的流程，数据来自现有事件字段。</li>
+      </ul>
+    </div>
+    <div class="margin">
+      <div class="mn"><b class="lb">文件</b><code>pages/Public.tsx</code>（Live 页）。</div>
+    </div>
+  </section>
+
+  <section class="sec" id="docs">
+    <div class="main">
+      <h2><span class="no">10</span>Quickstart 与文档</h2>
+      <p class="lede">API 不变，Python / JS / curl 的代码都不用改。</p>
+      <ul class="pts">
+        <li>Quickstart 第一步的文案从「购买额度」改成「添加资金」。</li>
+        <li>改成「一个余额」说法的文档（按仓库规定先改英文，再同步中文、乌克兰文）：<code>examples/scenario4-ai-agent/README</code>、<code>examples/README</code>、<code>GUIDE</code>、<code>docs/DESIGN_PHASE3.html</code> §12（之后重新生成 6 个 md）。</li>
+        <li>roadmap 里写明「每次调用走通道（agent / 本地代理）」模式，以及它为什么不是默认。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec" id="delivery">
+    <div class="main">
+      <h2><span class="no">11</span>交付与验证</h2>
+      <h3>第 0 步：部署已合并的 #11、#12（遗留）</h3>
+      <ol class="seq">
+        <li>dev 同步到 main <code>40eca87d</code>，备份 Caddyfile 后跑 setup，补回 console 站点。</li>
+        <li>发布 router，跑 verify。</li>
+        <li>删掉 rpc-guard 的临时补丁，确认并发上限 16 来自 unit 文件。</li>
+      </ol>
+      <h3>PR 拆分</h3>
+      <ul class="pts">
+        <li><b>PR-D 控制台</b>：第 03、06、07、08、09 节和 i18n。</li>
+        <li><b>PR-E 文档与 index 卡片</b>：第 10 节和 index 卡片。</li>
+      </ul>
+      <p>每个 PR review 通过后再部署 dev。</p>
+      <h3>验证</h3>
+      <ul class="check">
+        <li>单元测试：待预付意图能补完；提现期间不预付；余额不足检查；流水筛选。<code>npm test</code> 和 typecheck 通过。</li>
+        <li>浏览器 e2e：登录 → 添加 $20（只有存款弹窗，预付不弹）→ 余额 $20 → 调用 → 提现 → 通道关闭；钱包不足显示友好提示；测试资金页能领水。</li>
+        <li><code>e2e/router.e2e.ts</code> 改成开通加自动预付，链上核对不变：用户拿回 = 存入 − 已用，平台收入 = 已用。</li>
+        <li><code>deploy/tests</code> 覆盖 index 卡片的链接。</li>
+        <li>dev 上截中英文两版的图。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec" id="open">
+    <div class="main">
+      <h2><span class="no">12</span>待确认</h2>
+      <ul class="pts">
+        <li><span class="tag a">待定</span> 提现是否允许部分提现。本方案是「全部退回 + 关闭通道」，最简单；部分提现要留着通道，只退一部分。</li>
+        <li><span class="tag a">待定</span> 「可验证凭证」面板默认折叠还是展开。给投资人演示时可能希望展开。</li>
+        <li><span class="tag a">待定</span> 测试资金页是否也放进控制台侧边栏，还是只从概览和 index 卡片进入。</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="foot">Yellow Router 改版方案 v1 · 2026-12-11 · 尚未开发，等评审确认。</div>
+</main>
+</div>
+<script>
+(function(){
+  var B=document.body, REV=1, KEY='yr-redesign-lastSeen';
+  var last=parseInt(localStorage.getItem(KEY)||'0',10);
+  var secs=[].slice.call(document.querySelectorAll('.sec.upd'));
+  secs.forEach(function(s){ if(parseInt(s.dataset.rev,10)<=last) s.classList.remove('fresh'); });
+  document.getElementById('nchg').textContent=secs.length;
+  function bind(id,cls,inv){var el=document.getElementById(id);el.onchange=function(){B.classList.toggle(cls,inv?!el.checked:el.checked)}}
+  bind('t-show','show-changes');
+  bind('t-del','hide-del');
+  bind('t-only','only-changed');
+  document.getElementById('b-log').onclick=function(){document.getElementById('log').classList.toggle('open')};
+  document.getElementById('b-read').onclick=function(){
+    localStorage.setItem(KEY,String(REV));
+    secs.forEach(function(s){s.classList.remove('fresh')});
+    this.textContent='已全部标为已读';
+  };
+  /* scroll-spy */
+  var links=[].slice.call(document.querySelectorAll('#toc a'));
+  var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){links.forEach(function(a){a.classList.remove('on')});var a=map[e.target.id];if(a)a.classList.add('on');}});
+  },{rootMargin:'-20% 0px -70% 0px'});
+  [].forEach.call(document.querySelectorAll('header.hero[id],section.sec[id]'),function(s){io.observe(s)});
+  /* n / p jump between changes */
+  var idx=-1;
+  document.addEventListener('keydown',function(e){
+    if(e.target.tagName==='INPUT')return;
+    var marks=[].slice.call(document.querySelectorAll('ins,del')).filter(function(m){return m.offsetParent!==null});
+    if(!marks.length)return;
+    if(e.key==='n'){idx=Math.min(idx+1,marks.length-1)}else if(e.key==='p'){idx=Math.max(idx-1,0)}else return;
+    marks[idx].scrollIntoView({behavior:'smooth',block:'center'});
+  });
+})();
+</script>
+</body>
+</html>
