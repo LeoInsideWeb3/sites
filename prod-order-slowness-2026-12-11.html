@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f3e8">
+<title>Prod 订单接口变慢：根因是索引和查询写法</title>
+<style>
+:root{
+  --paper:#f6f3e8; --paper-light:#fcfaf2; --panel:#edf0e2;
+  --ink:#263d32; --muted:#647065; --line:#d9ddcf;
+  --green:#315b43; --sage:#dfe7d7; --orange:#db8958; --yellow:#e7bd64; --shadow:#ccd2bc;
+  --mono:"Pixel","Courier New",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --body:Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+@font-face{font-family:Pixel;src:url('pixel.ttf') format('truetype');font-weight:400 900;font-display:swap}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased}
+::selection{background:var(--yellow);color:var(--ink)}
+a{color:var(--green)}
+.section-wrap{max-width:1640px;margin:0 auto;padding:0 28px}
+
+
+.site-header{position:sticky;top:0;z-index:50;background:var(--paper);border-bottom:1px solid var(--line)}
+.header-inner{max-width:1640px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font-family:var(--mono);font-size:14px;letter-spacing:1px;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand-icon{width:12px;height:12px;background:var(--green);display:inline-block;box-shadow:2px 2px 0 var(--shadow)}
+.brand-suffix{color:var(--muted)}
+.desktop-nav{display:flex;gap:4px;flex-wrap:wrap}
+.desktop-nav a{font-family:var(--mono);font-size:12px;letter-spacing:.5px;color:var(--muted);text-decoration:none;padding:5px 10px;border:1px solid transparent}
+.desktop-nav a:hover{color:var(--ink);border-color:var(--line);background:var(--paper-light)}
+.reading-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--orange);transition:width .1s linear}
+@media(max-width:760px){.desktop-nav{display:none}}
+
+
+.hero{padding:72px 0 56px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--orange);margin-bottom:16px}
+.hero h1{font-size:clamp(30px,4.6vw,52px);line-height:1.12;letter-spacing:-.5px;max-width:1200px}
+.hero h1 .hl{background:var(--sage);padding:0 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.hero-meta{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:18px;letter-spacing:.5px}
+.hero-intro{max-width:1200px;font-size:17.5px;color:var(--ink);margin-top:22px}
+.hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.tag{font-family:var(--mono);font-size:11px;letter-spacing:.5px;background:var(--sage);border:1px solid var(--line);padding:4px 10px;color:var(--green)}
+.tag.orange{background:#f7e5d8;color:#a15c33;border-color:#e6cdba}
+.hero-buttons{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap}
+.button{font-family:var(--mono);font-size:13px;letter-spacing:1px;text-decoration:none;padding:12px 22px;border:1px solid var(--ink);background:var(--paper-light);color:var(--ink);box-shadow:3px 3px 0 var(--shadow);transition:transform .15s,box-shadow .15s}
+.button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--shadow)}
+.button.primary{background:var(--green);color:#faf7ec;border-color:var(--green)}
+
+
+.impact-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));border:1px solid #cbd1bd;background:var(--panel);margin:44px 0 0}
+.impact-cell{padding:22px 26px;border-right:1px solid #cbd1bd}
+.impact-cell:last-child{border-right:none}
+.impact-number{font-family:var(--mono);font-size:30px;line-height:1;color:var(--green)}
+.impact-number.orange{color:var(--orange)}
+.impact-label{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+@media(max-width:760px){.impact-cell{border-right:none;border-bottom:1px solid #cbd1bd}.impact-cell:last-child{border-bottom:none}}
+
+
+section.doc-section{padding:64px 0;border-bottom:1px solid var(--line)}
+section.doc-section:last-of-type{border-bottom:none}
+.section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:18px;margin-bottom:34px}
+.section-kicker{font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--orange)}
+.section-heading h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.3px;margin-top:8px}
+.section-aside{font-family:var(--mono);font-size:22px;color:var(--line);flex:none}
+@media(max-width:760px){.section-heading{flex-direction:column;gap:6px}}
+
+
+.doc-copy{max-width:none}
+.doc-copy p{margin-bottom:16px}
+.doc-copy p.large-copy{font-size:19px;line-height:1.65}
+.doc-copy ul,.doc-copy ol{padding-left:22px;margin-bottom:16px}
+.doc-copy li{margin-bottom:8px}
+.doc-copy strong{background:var(--sage);padding:0 4px}
+.doc-copy code{font-family:var(--mono);font-size:.86em;background:var(--paper-light);border:1px solid var(--line);padding:1px 6px}
+.mini-toc{border:1px solid var(--line);background:var(--paper-light);padding:18px 24px;margin-bottom:22px;max-width:520px}
+.mini-toc-title{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:10px}
+.mini-toc a{display:block;text-decoration:none;font-size:14px;padding:3px 0;color:var(--ink)}
+.mini-toc a:hover{color:var(--orange)}
+
+
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.card{background:var(--paper-light);border:1px solid #c8d0b9;padding:22px 20px;position:relative;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--shadow)}
+.card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.card-index{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.card h3{font-size:17px;margin-bottom:8px}
+.card p{font-size:14px;color:var(--muted)}
+.card-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.card-footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px dashed var(--line);font-family:var(--mono);font-size:11px;color:var(--muted)}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}
+.status-dot.warn{background:var(--orange)}
+.status-dot.bad{background:#b34a3a}
+
+
+.quest-list{border-top:1px solid #bcc7ad}
+details.quest{border-bottom:1px solid #bcc7ad;background:var(--paper-light)}
+details.quest[open]{background:var(--paper-light)}
+.quest-head{display:grid;grid-template-columns:52px 92px 1fr 28px;gap:14px;align-items:center;padding:16px 18px;cursor:pointer;list-style:none}
+.quest-head::-webkit-details-marker{display:none}
+.quest-index{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.quest-type{font-family:var(--mono);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#faf7ec;background:var(--green);padding:3px 0;text-align:center}
+.quest-type.warn{background:var(--orange)}
+.quest-type.bad{background:#b34a3a}
+.quest-head h3{font-size:15.5px;font-weight:600}
+.quest-expand{font-family:var(--mono);color:var(--muted)}
+details.quest[open] .quest-expand::before{content:"-"}
+.quest-content{padding:4px 18px 22px 66px;font-size:14.5px;color:var(--ink)}
+.quest-content p{margin-bottom:12px}
+.quest-note{font-family:var(--mono);font-size:12px;color:var(--muted);border-left:3px solid var(--yellow);padding:8px 14px;background:var(--paper);margin:14px 0}
+@media(max-width:640px){.quest-head{grid-template-columns:44px 1fr 24px}.quest-type{display:none}.quest-content{padding-left:18px}}
+
+
+.tbl-wrap{overflow-x:auto;border:1px solid #cbd1bd;background:var(--paper-light);margin-bottom:22px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+thead th{font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--green);text-align:left;background:var(--panel);border-bottom:1px solid #cbd1bd;padding:11px 16px;white-space:nowrap}
+tbody td{padding:11px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:nth-child(even){background:#f3f0e4}
+td code{white-space:nowrap}
+
+
+pre.code{font-family:var(--mono);font-size:13px;line-height:1.7;background:var(--paper-light);border:1px solid #c8d0b9;border-left:4px solid var(--green);padding:18px 22px;overflow-x:auto;margin-bottom:22px}
+pre.code .cm{color:var(--muted)}
+pre.code .bad{color:#b34a3a}
+pre.code .ok{color:var(--green)}
+.code-title{font-family:var(--mono);font-size:11px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:-14px;position:relative;top:-8px}
+
+
+.callout{display:flex;gap:14px;border:1px solid #c8d0b9;background:var(--paper-light);padding:16px 20px;margin-bottom:22px;max-width:none}
+.callout-icon{font-family:var(--mono);font-size:12px;flex:none;padding:2px 8px;height:fit-content}
+.callout.note{border-left:4px solid var(--green)}  .callout.note .callout-icon{background:var(--sage);color:var(--green)}
+.callout.warn{border-left:4px solid var(--orange)}   .callout.warn .callout-icon{background:#f7e5d8;color:#a15c33}
+.callout.alarm{border-left:4px solid #b34a3a}        .callout.alarm .callout-icon{background:#f3dbd6;color:#8f3629}
+.callout p{font-size:14.5px}
+.callout p+p{margin-top:8px}
+
+
+.site-footer{border-top:1px solid var(--line);padding:34px 0;background:var(--panel)}
+.footer-inner{max-width:1640px;margin:0 auto;padding:0 28px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.footer-meta{font-family:var(--mono);font-size:11px;letter-spacing:.5px;color:var(--muted)}
+.back-top{font-family:var(--mono);font-size:12px;letter-spacing:1px;color:var(--ink);text-decoration:none;border:1px solid var(--ink);padding:8px 16px;background:var(--paper-light);box-shadow:3px 3px 0 var(--shadow)}
+.back-top:hover{transform:translate(-1px,-1px)}
+@media print{
+  .site-header,.hero-buttons,.back-top,.reading-progress{display:none!important}
+  body{background:#fff}
+  section.doc-section{padding:20px 0}
+}
+
+.lang{font-family:var(--mono);font-size:12px;color:var(--muted);text-decoration:none;border:1px solid var(--line);padding:4px 10px}
+td.num{font-family:var(--mono);text-align:right;white-space:nowrap}
+tr.key td{font-weight:600}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#main"><span class="brand-icon"></span>NEODAX / PROD DB<span class="brand-suffix">· v1</span></a>
+    <nav class="desktop-nav"><a href="#s1">01 结论</a><a href="#s2">02 现象：哪些接口慢</a><a href="#s3">03 慢 SQL</a><a href="#s4">04 数据规模和执行计划</a><a href="#s5">05 数据库整体负载</a><a href="#s6">06 修复方案</a><a href="#s7">07 上线和验证</a><a href="#s8">08 方法和安全</a><a href="#s9">09 顺带发现</a><a class="lang" href="prod-order-slowness-2026-12-11.en.html">EN</a></nav>
+  </div>
+  <div class="reading-progress" id="progress"></div>
+</header>
+<main id="main">
+<section class="hero section-wrap">
+  <div class="eyebrow">● Prod · 只读排查 · 2026-12-11</div>
+  <h1>订单相关接口变慢，根因是<span class="hl">索引和查询写法</span>，不是单纯数据量</h1>
+  <div class="hero-meta">2026-12-11 · prod 只读：trading-api / PM 日志、Grafana（CloudWatch RDS）、副本库的系统表和 EXPLAIN · 未读取任何客户明细</div>
+  <p class="hero-intro">下单和撤单本身不慢（p99 &lt; 0.25 s）。慢的是 trading-bot 和 MM 客户端反复轮询的三个历史查询接口：<code>GET /perpetual/orders</code> 稳定 4.2 s，<code>GET /spot/trades</code> 1.2–1.5 s，<code>GET /accounts/send_history</code> 约 1 s。原因是这些 SQL 用不上能“按顺序读到 LIMIT 条就停”的索引，只能沿全表索引往回扫、边扫边过滤；MM 账户占 <code>perps_orders</code> 40%、<code>spot_trades</code> 60%，所以它最慢。修复是加 3 个索引并把两处 <code>OR</code> 查询改成 <code>UNION ALL</code>（PR 已提交）。</p>
+  <div class="hero-tags"><span class="tag">根因：索引 + OR 写法</span><span class="tag">下单撤单不慢</span><span class="tag orange">加索引要 DevOps 低峰执行</span></div>
+  <div class="impact-strip"><div class="impact-cell"><span class="impact-number orange">4.2 s</span><span class="impact-label">GET /perpetual/orders 每次耗时（约 30 s 一次）</span></div><div class="impact-cell"><span class="impact-number orange">1.5 s</span><span class="impact-label">GET /spot/trades p90 慢 SQL</span></div><div class="impact-cell"><span class="impact-number">40%</span><span class="impact-label">最大账户占 perps_orders 1.91 亿行的比例</span></div><div class="impact-cell"><span class="impact-number">41%</span><span class="impact-label">主库 CPU（v3.9.2 前 24%），未饱和</span></div></div>
+</section>
+
+<section class="doc-section section-wrap" id="s1">
+  <div class="section-heading"><div><div class="section-kicker">Conclusion</div><h2>结论</h2></div><div class="section-aside">01</div></div>
+  <div class="doc-copy"><ul><li><strong>根因是索引和查询写法，数据量只是放大器。</strong>三条慢 SQL 都只取 51 或 101 行，但执行计划都是沿全表的主键或时间索引往回扫，边扫边按账户和市场过滤，凑够 LIMIT 才停。账户的数据越多、在目标市场里越稀疏，扫得越多。</li><li><strong>下单和撤单不慢</strong>，用户感觉到的“卡”是 bot 和 MM 客户端在等历史查询接口。</li><li><strong>数据库整体没被打满</strong>：主库 CPU 41%、IO 额度 99%、读延迟 0.6 ms。是个别查询慢，不是库慢。</li><li><strong>修复</strong>：<code>perps_orders</code> 加 1 个索引；<code>spot_trades</code> 加 2 个索引并把 maker/taker 的 <code>OR</code> 改成 <code>UNION ALL</code>；<code>spot_sends</code> 只改写法。索引用 <code>CONCURRENTLY</code> 建，需要 DevOps 在低峰期跑迁移。</li><li><strong>短期缓解</strong>：让 trading-bot 少轮询历史订单和成交，改用 WS 推送或只查 open_orders。</li></ul></div>
+</section>
+<section class="doc-section section-wrap" id="s2">
+  <div class="section-heading"><div><div class="section-kicker">Symptoms</div><h2>现象：哪些接口慢</h2></div><div class="section-aside">02</div></div>
+  <div class="doc-copy"><p>trading-api 两个 pod 的 gin 访问日志（约 2 分钟窗口，9,922 个请求；prod 开着 debug 日志，约 1,400 行/分钟，日志轮转太快只能拿到这么多）。</p></div><div class="tbl-wrap"><table><thead><tr><th>接口</th><th>请求数</th><th>p50</th><th>p95</th><th>p99</th><th>最大</th></tr></thead><tbody><tr><td>DELETE /perpetual/order</td><td class="num">2,530</td><td class="num">0.038</td><td class="num">0.086</td><td class="num">0.125</td><td class="num">0.150</td></tr><tr><td>POST /perpetual/order</td><td class="num">2,506</td><td class="num">0.070</td><td class="num">0.185</td><td class="num">0.242</td><td class="num">0.302</td></tr><tr><td>GET /spot/open_orders</td><td class="num">1,366</td><td class="num">0.009</td><td class="num">0.041</td><td class="num">0.082</td><td class="num">0.142</td></tr><tr><td>POST /spot/order</td><td class="num">926</td><td class="num">0.067</td><td class="num">0.168</td><td class="num">0.848</td><td class="num">0.934</td></tr><tr class="key"><td><b>GET /spot/trades</b></td><td class="num">176</td><td class="num">0.035</td><td class="num"><b>1.242</b></td><td class="num"><b>1.549</b></td><td class="num">1.549</td></tr><tr class="key"><td><b>GET /accounts/send_history</b></td><td class="num">90</td><td class="num">0.045</td><td class="num"><b>0.675</b></td><td class="num"><b>1.032</b></td><td class="num">1.032</td></tr><tr class="key"><td><b>GET /perpetual/orders</b></td><td class="num">42</td><td class="num">0.023</td><td class="num"><b>4.191</b></td><td class="num"><b>4.367</b></td><td class="num">4.367</td></tr></tbody></table></div><div class="callout note"><span class="callout-icon">NOTE</span><div><p>单位秒。<code>GET /perpetual/orders</code> 的慢请求来自同一个客户端，约每 30 秒一次，每次都是 4.2 s；普通用户的同一接口 p50 只有 23 ms。</p></div></div>
+</section>
+<section class="doc-section section-wrap" id="s3">
+  <div class="section-heading"><div><div class="section-kicker">Slow SQL</div><h2>慢 SQL</h2></div><div class="section-aside">03</div></div>
+  <div class="doc-copy"><p>来自 PM 和 PM Perp 的 GORM <code>SLOW SQL &gt;= 200ms</code> 日志。PM spot 三个节点约 10 分钟 136 条：p50 578 ms，p90 1.45 s，最大 1.54 s。</p></div><div class="tbl-wrap"><table><thead><tr><th>接口</th><th>SQL（账户值已脱敏）</th><th>耗时</th><th>代码位置</th></tr></thead><tbody><tr><td>GET /perpetual/orders</td><td><code>SELECT * FROM perps_orders WHERE perps_account_id=? AND market=? ORDER BY id DESC LIMIT 51</code></td><td>约 560 ms / 次</td><td><code>portfolio_manager_perp/perpetuals/repository/repository.go:1650</code></td></tr><tr><td>GET /spot/trades</td><td><code>SELECT spot_trades.*, … FROM spot_trades LEFT JOIN spot_orders ×2 WHERE (maker_account_id=? OR taker_account_id=?) AND market=? ORDER BY executed_at DESC, id DESC LIMIT 101</code></td><td>0.5–1.5 s，121 条</td><td><code>portfolio_manager/spot/archive_history.go:234</code></td></tr><tr><td>GET /accounts/send_history</td><td><code>SELECT * FROM spot_sends WHERE sender_app_session_id=? OR recipient_app_session_id=? ORDER BY created_at DESC, send_id DESC LIMIT 101</code></td><td>0.2–0.7 s，15 条</td><td><code>portfolio_manager/spot/cursor_repository.go:628</code></td></tr></tbody></table></div>
+</section>
+<section class="doc-section section-wrap" id="s4">
+  <div class="section-heading"><div><div class="section-kicker">Evidence</div><h2>数据规模和执行计划</h2></div><div class="section-aside">04</div></div>
+  <div class="tbl-wrap"><table><thead><tr><th>表</th><th>行数</th><th>大小</th><th>最大账户占比（pg_stats）</th></tr></thead><tbody><tr><td>portfolio_manager_perp.perps_orders</td><td class="num">1.91 亿</td><td class="num">57 GB</td><td>40% / 18% / 12%（前三名）</td></tr><tr><td>portfolio_manager.spot_orders</td><td class="num">1.63 亿</td><td class="num">42 GB</td><td>—</td></tr><tr><td>portfolio_manager.spot_trades</td><td class="num">840 万</td><td class="num">3.3 GB</td><td>maker 侧 60%</td></tr><tr><td>portfolio_manager.spot_sends</td><td class="num">366 万</td><td class="num">1.0 GB</td><td>—</td></tr></tbody></table></div><div class="doc-copy"><p><strong>perps_orders</strong>：带 <code>market</code> 的 <code>(perps_account_id, market, id DESC)</code> 索引只有部分索引（<code>WHERE state IN (0,50,100,150)</code>，只覆盖挂单），这条查询要所有状态，用不上。账户维度只有 <code>(perps_account_id, created_at DESC)</code>，但查询按 <code>id</code> 排序。优化器于是选择沿主键倒着扫：</p></div><pre class="code">Limit  (cost=0.57..417.77 rows=51)
+  -&gt;  Index Scan Backward using perps_orders_pkey on perps_orders  (rows=2329392)
+        Filter: ((perps_account_id = '…') AND (market = 'DOGEUSDT-PERP'))</pre><div class="doc-copy"><p><strong>spot_trades</strong>：maker、taker 各有 <code>(account_id, executed_at DESC, id DESC)</code> 索引，但 <code>OR</code> 加上 <code>market</code> 让两者都用不上，优化器沿全表的 <code>executed_at</code> 索引倒着扫：</p></div><pre class="code">Limit  (cost=0.77..38.06 rows=101)
+  -&gt;  Incremental Sort  (Sort Key: executed_at DESC, id DESC)
+        -&gt;  Index Scan using idx_spot_trades_executed_at on spot_trades  (rows=2555836)
+              Filter: ((market = 'YELLOWUSDT') AND ((maker_account_id = '…') OR (taker_account_id = '…')))</pre><div class="doc-copy"><p><strong>spot_sends</strong>：sender、recipient 的游标索引都在，但 <code>OR</code> 只能先 BitmapOr 两边所有行再排序，没法按序读够 101 条就停。</p></div><div class="callout warn"><span class="callout-icon">NOTE</span><div><p>副本上试过对前两条做 <code>EXPLAIN ANALYZE</code>，都被 <code>canceling statement due to conflict with recovery</code> 取消：副本回放很频繁，超过约 1 秒的查询会被打断。所以真实扫描行数没拿到，上面是代价估算；耗时以 GORM 慢日志为准。</p></div></div>
+</section>
+<section class="doc-section section-wrap" id="s5">
+  <div class="section-heading"><div><div class="section-kicker">DB load</div><h2>数据库整体负载</h2></div><div class="section-aside">05</div></div>
+  <div class="doc-copy"><p>主库 <code>prod-neodax-postgres</code>，CloudWatch 6 小时均值。从 12-09 14:00 UTC（v3.9.2）开始上涨，但没有饱和。</p></div><div class="tbl-wrap"><table><thead><tr><th>指标</th><th>v3.9.2 之前</th><th>现在</th></tr></thead><tbody><tr><td>CPU</td><td class="num">约 24%</td><td class="num">约 41%</td></tr><tr><td>DBLoad（AAS）</td><td class="num">0.7</td><td class="num">2.1</td></tr><tr><td>读 IOPS</td><td class="num">约 40</td><td class="num">约 500</td></tr><tr><td>写 IOPS</td><td class="num">约 110</td><td class="num">约 500</td></tr><tr><td>读延迟</td><td class="num">0.4 ms</td><td class="num">0.6 ms</td></tr><tr><td>EBS IO 额度</td><td class="num">99%</td><td class="num">99%</td></tr><tr><td>连接数</td><td class="num">约 50</td><td class="num">约 51</td></tr></tbody></table></div><div class="doc-copy"><p>读 IOPS 涨了约 10 倍，可能有一部分来自这些轮询；要确认需要 DevOps 导出主库 Performance Insights 的 Top SQL。</p></div>
+</section>
+<section class="doc-section section-wrap" id="s6">
+  <div class="section-heading"><div><div class="section-kicker">Fix</div><h2>修复方案</h2></div><div class="section-aside">06</div></div>
+  <div class="doc-copy"><ol><li><strong>perps_orders 加索引</strong>：<code>(perps_account_id, market, id DESC)</code>，覆盖所有状态。预计约 15 GB；表 57 GB，建索引期间 IO 较重。</li><li><strong>spot_trades 加两个索引</strong>：maker 和 taker 各一个 <code>(account_id, market, executed_at DESC, id DESC)</code>，每个约 600 MB。</li><li><strong>spot_trades 改写法</strong>：先用两个子查询（maker 一条、taker 一条，各自带全部过滤条件和游标、各自 <code>ORDER BY … LIMIT n+1</code>）<code>UNION ALL</code> 选出候选 id，再在外层做 JOIN、排序和 LIMIT。每条腿都能按序读够就停；自成交（maker 和 taker 是同一账户）由外层 <code>id IN</code> 去重。</li><li><strong>spot_sends 改写法</strong>：同样的两腿 <code>UNION ALL</code>，用现有的 sender/recipient 游标索引，不加索引。</li></ol></div><pre class="code"><span class="cm">-- portfolio_manager_perp (PR migration 20261211100000)</span>
+CREATE INDEX CONCURRENTLY idx_perps_orders_account_market_id_all
+    ON perps_orders (perps_account_id, market, id DESC);
+
+<span class="cm">-- portfolio_manager (PR migration 20261211100000)</span>
+CREATE INDEX CONCURRENTLY idx_spot_trades_maker_account_market_executed
+    ON spot_trades (maker_account_id, market, executed_at DESC, id DESC);
+CREATE INDEX CONCURRENTLY idx_spot_trades_taker_account_market_executed
+    ON spot_trades (taker_account_id, market, executed_at DESC, id DESC);</pre><div class="callout note"><span class="callout-icon">PR</span><div><p>代码和迁移见 neodax PR（链接见页尾更新）。迁移都是 <code>goose NO TRANSACTION</code> + <code>CREATE INDEX CONCURRENTLY</code> + <code>lock_timeout</code>，和仓库里已有的索引迁移写法一致。</p></div></div>
+</section>
+<section class="doc-section section-wrap" id="s7">
+  <div class="section-heading"><div><div class="section-kicker">Rollout</div><h2>上线和验证</h2></div><div class="section-aside">07</div></div>
+  <div class="doc-copy"><ol><li>DevOps 在低峰期执行迁移（或在 PR 合并前手工用 <code>CONCURRENTLY</code> 预建同名索引，迁移里有 <code>IF NOT EXISTS</code>）。</li><li>建完检查 <code>pg_index.indisvalid = true</code>；若为 false，<code>DROP INDEX CONCURRENTLY</code> 后重建。</li><li>发布 PM 和 PM Perp。</li><li>验证：PM / PM Perp 日志里 <code>repository.go:1650</code>、<code>archive_history.go:234</code>、<code>cursor_repository.go:628</code> 的 SLOW SQL 消失；trading-api 访问日志里这三个接口 p99 降到 100 ms 以内。</li></ol></div>
+</section>
+<section class="doc-section section-wrap" id="s8">
+  <div class="section-heading"><div><div class="section-kicker">Method</div><h2>方法和安全</h2></div><div class="section-aside">08</div></div>
+  <div class="doc-copy"><ul><li>全部只读：<code>kubectl logs</code>（prod context，只读）、Grafana（CloudWatch / Prometheus），副本库只查 <code>pg_class</code>、<code>pg_index</code>、<code>pg_stats</code> 和 <code>EXPLAIN</code>。</li><li>每条语句 60 秒超时、只读事务；没有读取任何客户明细，账户 ID、地址都已脱敏。</li><li>用到的临时凭据文件和日志临时文件已删除。</li></ul></div>
+</section>
+<section class="doc-section section-wrap" id="s9">
+  <div class="section-heading"><div><div class="section-kicker">Side notes</div><h2>顺带发现</h2></div><div class="section-aside">09</div></div>
+  <div class="doc-copy"><ul><li>Loki 里没有 trading-api 的日志流，只能 <code>kubectl logs</code>。</li><li>prod trading-api 开着 debug 日志（约 1,400 行/分钟），日志轮转太快，<code>--since=30m</code> 实际只有约 2 分钟。</li><li>PM Perp 慢 SQL 后紧跟 <code>Rollback failed: tx closed</code>，原因未查。</li></ul></div>
+</section>
+</main>
+<footer class="site-footer"><div class="footer-inner"><span class="footer-meta">NeoDAX · prod 订单接口变慢排查 · v1 · 2026-12-11</span><a class="back-top" href="#main">TOP ↑</a></div></footer>
+<script>
+const bar=document.getElementById('progress');
+addEventListener('scroll',()=>{
+  const h=document.documentElement;
+  bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+},{passive:true});
+</script>
+</body>
+</html>

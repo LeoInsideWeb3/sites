@@ -24,6 +24,11 @@ p.lede{color:var(--ink-2);margin:0 0 28px}
   <h1>Published documents</h1>
   <p class="lede">Design proposals and reports published from the NeoDAX engineering team. Most documents are available in English and Chinese, with a language switch inside the page.</p>
   <div class="card">
+    <b>Prod Order Endpoints Are Slow: Root Cause</b>
+    <span>v1, 2026-12-11. Read-only prod investigation of slow order endpoints for the trading-bot and MM accounts. Placing and cancelling orders is fast (p99 under 0.25 s); three history endpoints are slow: GET /perpetual/orders 4.2 s, GET /spot/trades 1.2 to 1.5 s, GET /accounts/send_history about 1 s. Cause: their SQL cannot use an index that reads in order and stops at the LIMIT (a partial-only market index on perps_orders, and maker/taker OR on spot_trades and spot_sends), so Postgres walks table-wide indexes backwards; the MM account owns 40% of 191M perps_orders rows and 60% of spot_trades, so it is hit hardest. The database itself is not saturated. Fix: three indexes built concurrently and two OR queries rewritten as UNION ALL, with rollout and verification steps.</span>
+    <div class="tags"><a href="prod-order-slowness-2026-12-11.en.html">English</a><a href="prod-order-slowness-2026-12-11.html">中文</a></div>
+  </div>
+  <div class="card">
     <b>Kafka Offset Commits 1s to 10s: Local Benchmark</b>
     <span>v1, 2026-12-11. Measures what moving trading-api's per-pod consumer groups from a 1s to a 10s auto-commit interval saves on the brokers. A 3-broker local cluster with the prod topic mix (scaled to 1/5) and 80 consumer groups: broker CPU fell from 36.5% to 29.7% (18%), commit records fell 81%, produce latency unchanged, two consistent rounds per mode. One commit record costs about 0.86 of a normal message. Scaled to prod by ratio: about 5 to 9 CPU points (most likely about 7), so CPU goes from about 78% to 66 to 72%; getting under 60% needs fewer messages on the produce side (AccountUpdated, BalanceUpdated, orderbook, trade behaviour). Method, raw results, caveats and how to rerun.</span>
     <div class="tags"><a href="kafka-offset-commit-benchmark.en.html">English</a><a href="kafka-offset-commit-benchmark.html">中文</a></div>
