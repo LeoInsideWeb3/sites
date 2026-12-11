@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f3e8">
+<title>Kafka offset 提交间隔 1s → 10s：本地基准测试</title>
+<style>
+:root{
+  --paper:#f6f3e8; --paper-light:#fcfaf2; --panel:#edf0e2;
+  --ink:#263d32; --muted:#647065; --line:#d9ddcf;
+  --green:#315b43; --sage:#dfe7d7; --orange:#db8958; --yellow:#e7bd64; --shadow:#ccd2bc;
+  --mono:"Pixel","Courier New",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --body:Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+@font-face{font-family:Pixel;src:url('pixel.ttf') format('truetype');font-weight:400 900;font-display:swap}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased}
+::selection{background:var(--yellow);color:var(--ink)}
+a{color:var(--green)}
+.section-wrap{max-width:1640px;margin:0 auto;padding:0 28px}
+
+
+.site-header{position:sticky;top:0;z-index:50;background:var(--paper);border-bottom:1px solid var(--line)}
+.header-inner{max-width:1640px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font-family:var(--mono);font-size:14px;letter-spacing:1px;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand-icon{width:12px;height:12px;background:var(--green);display:inline-block;box-shadow:2px 2px 0 var(--shadow)}
+.brand-suffix{color:var(--muted)}
+.desktop-nav{display:flex;gap:4px;flex-wrap:wrap}
+.desktop-nav a{font-family:var(--mono);font-size:12px;letter-spacing:.5px;color:var(--muted);text-decoration:none;padding:5px 10px;border:1px solid transparent}
+.desktop-nav a:hover{color:var(--ink);border-color:var(--line);background:var(--paper-light)}
+.reading-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--orange);transition:width .1s linear}
+@media(max-width:760px){.desktop-nav{display:none}}
+
+
+.hero{padding:72px 0 56px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--orange);margin-bottom:16px}
+.hero h1{font-size:clamp(30px,4.6vw,52px);line-height:1.12;letter-spacing:-.5px;max-width:1200px}
+.hero h1 .hl{background:var(--sage);padding:0 8px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.hero-meta{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:18px;letter-spacing:.5px}
+.hero-intro{max-width:1200px;font-size:17.5px;color:var(--ink);margin-top:22px}
+.hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.tag{font-family:var(--mono);font-size:11px;letter-spacing:.5px;background:var(--sage);border:1px solid var(--line);padding:4px 10px;color:var(--green)}
+.tag.orange{background:#f7e5d8;color:#a15c33;border-color:#e6cdba}
+.hero-buttons{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap}
+.button{font-family:var(--mono);font-size:13px;letter-spacing:1px;text-decoration:none;padding:12px 22px;border:1px solid var(--ink);background:var(--paper-light);color:var(--ink);box-shadow:3px 3px 0 var(--shadow);transition:transform .15s,box-shadow .15s}
+.button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--shadow)}
+.button.primary{background:var(--green);color:#faf7ec;border-color:var(--green)}
+
+
+.impact-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));border:1px solid #cbd1bd;background:var(--panel);margin:44px 0 0}
+.impact-cell{padding:22px 26px;border-right:1px solid #cbd1bd}
+.impact-cell:last-child{border-right:none}
+.impact-number{font-family:var(--mono);font-size:30px;line-height:1;color:var(--green)}
+.impact-number.orange{color:var(--orange)}
+.impact-label{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+@media(max-width:760px){.impact-cell{border-right:none;border-bottom:1px solid #cbd1bd}.impact-cell:last-child{border-bottom:none}}
+
+
+section.doc-section{padding:64px 0;border-bottom:1px solid var(--line)}
+section.doc-section:last-of-type{border-bottom:none}
+.section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:18px;margin-bottom:34px}
+.section-kicker{font-family:var(--mono);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--orange)}
+.section-heading h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.3px;margin-top:8px}
+.section-aside{font-family:var(--mono);font-size:22px;color:var(--line);flex:none}
+@media(max-width:760px){.section-heading{flex-direction:column;gap:6px}}
+
+
+.doc-copy{max-width:none}
+.doc-copy p{margin-bottom:16px}
+.doc-copy p.large-copy{font-size:19px;line-height:1.65}
+.doc-copy ul,.doc-copy ol{padding-left:22px;margin-bottom:16px}
+.doc-copy li{margin-bottom:8px}
+.doc-copy strong{background:var(--sage);padding:0 4px}
+.doc-copy code{font-family:var(--mono);font-size:.86em;background:var(--paper-light);border:1px solid var(--line);padding:1px 6px}
+.mini-toc{border:1px solid var(--line);background:var(--paper-light);padding:18px 24px;margin-bottom:22px;max-width:520px}
+.mini-toc-title{font-family:var(--mono);font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:10px}
+.mini-toc a{display:block;text-decoration:none;font-size:14px;padding:3px 0;color:var(--ink)}
+.mini-toc a:hover{color:var(--orange)}
+
+
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.card{background:var(--paper-light);border:1px solid #c8d0b9;padding:22px 20px;position:relative;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--shadow)}
+.card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.card-index{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.card h3{font-size:17px;margin-bottom:8px}
+.card p{font-size:14px;color:var(--muted)}
+.card-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.card-footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px dashed var(--line);font-family:var(--mono);font-size:11px;color:var(--muted)}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}
+.status-dot.warn{background:var(--orange)}
+.status-dot.bad{background:#b34a3a}
+
+
+.quest-list{border-top:1px solid #bcc7ad}
+details.quest{border-bottom:1px solid #bcc7ad;background:var(--paper-light)}
+details.quest[open]{background:var(--paper-light)}
+.quest-head{display:grid;grid-template-columns:52px 92px 1fr 28px;gap:14px;align-items:center;padding:16px 18px;cursor:pointer;list-style:none}
+.quest-head::-webkit-details-marker{display:none}
+.quest-index{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.quest-type{font-family:var(--mono);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#faf7ec;background:var(--green);padding:3px 0;text-align:center}
+.quest-type.warn{background:var(--orange)}
+.quest-type.bad{background:#b34a3a}
+.quest-head h3{font-size:15.5px;font-weight:600}
+.quest-expand{font-family:var(--mono);color:var(--muted)}
+details.quest[open] .quest-expand::before{content:"-"}
+.quest-content{padding:4px 18px 22px 66px;font-size:14.5px;color:var(--ink)}
+.quest-content p{margin-bottom:12px}
+.quest-note{font-family:var(--mono);font-size:12px;color:var(--muted);border-left:3px solid var(--yellow);padding:8px 14px;background:var(--paper);margin:14px 0}
+@media(max-width:640px){.quest-head{grid-template-columns:44px 1fr 24px}.quest-type{display:none}.quest-content{padding-left:18px}}
+
+
+.tbl-wrap{overflow-x:auto;border:1px solid #cbd1bd;background:var(--paper-light);margin-bottom:22px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+thead th{font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--green);text-align:left;background:var(--panel);border-bottom:1px solid #cbd1bd;padding:11px 16px;white-space:nowrap}
+tbody td{padding:11px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:nth-child(even){background:#f3f0e4}
+td code{white-space:nowrap}
+
+
+pre.code{font-family:var(--mono);font-size:13px;line-height:1.7;background:var(--paper-light);border:1px solid #c8d0b9;border-left:4px solid var(--green);padding:18px 22px;overflow-x:auto;margin-bottom:22px}
+pre.code .cm{color:var(--muted)}
+pre.code .bad{color:#b34a3a}
+pre.code .ok{color:var(--green)}
+.code-title{font-family:var(--mono);font-size:11px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;margin-bottom:-14px;position:relative;top:-8px}
+
+
+.callout{display:flex;gap:14px;border:1px solid #c8d0b9;background:var(--paper-light);padding:16px 20px;margin-bottom:22px;max-width:none}
+.callout-icon{font-family:var(--mono);font-size:12px;flex:none;padding:2px 8px;height:fit-content}
+.callout.note{border-left:4px solid var(--green)}  .callout.note .callout-icon{background:var(--sage);color:var(--green)}
+.callout.warn{border-left:4px solid var(--orange)}   .callout.warn .callout-icon{background:#f7e5d8;color:#a15c33}
+.callout.alarm{border-left:4px solid #b34a3a}        .callout.alarm .callout-icon{background:#f3dbd6;color:#8f3629}
+.callout p{font-size:14.5px}
+.callout p+p{margin-top:8px}
+
+
+.site-footer{border-top:1px solid var(--line);padding:34px 0;background:var(--panel)}
+.footer-inner{max-width:1640px;margin:0 auto;padding:0 28px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.footer-meta{font-family:var(--mono);font-size:11px;letter-spacing:.5px;color:var(--muted)}
+.back-top{font-family:var(--mono);font-size:12px;letter-spacing:1px;color:var(--ink);text-decoration:none;border:1px solid var(--ink);padding:8px 16px;background:var(--paper-light);box-shadow:3px 3px 0 var(--shadow)}
+.back-top:hover{transform:translate(-1px,-1px)}
+@media print{
+  .site-header,.hero-buttons,.back-top,.reading-progress{display:none!important}
+  body{background:#fff}
+  section.doc-section{padding:20px 0}
+}
+
+.lang{font-family:var(--mono);font-size:12px;color:var(--muted);text-decoration:none;border:1px solid var(--line);padding:4px 10px}
+td.num{font-family:var(--mono);text-align:right;white-space:nowrap}
+tr.key td{font-weight:600}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="#main"><span class="brand-icon"></span>NEODAX / KAFKA<span class="brand-suffix">· v1</span></a>
+    <nav class="desktop-nav"><a href="#s1">01 结论</a><a href="#s2">02 测试方法</a><a href="#s3">03 测试环境</a><a href="#s4">04 结果</a><a href="#s5">05 换算到 prod</a><a href="#s6">06 和之前判断的对比</a><a href="#s7">07 改完 10 秒后的预期</a><a href="#s8">08 过程与局限</a><a href="#s9">09 复现</a><a class="lang" href="kafka-offset-commit-benchmark.en.html">EN</a></nav>
+  </div>
+  <div class="reading-progress" id="progress"></div>
+</header>
+<main id="main">
+<section class="hero section-wrap">
+  <div class="eyebrow">● Kafka · 基准测试 · 2026-12-11</div>
+  <h1>offset 提交 1s → 10s，broker CPU <span class="hl">下降 18%</span></h1>
+  <div class="hero-meta">2026-12-11 · 本机 Docker，3 个 broker（KRaft）· 代码 e2e/kafkabench</div>
+  <p class="hero-intro">在同样的写入负载下，trading-api 式的 consumer group 把自动提交间隔从 1 秒改成 10 秒后，broker CPU 从 36.5% 降到 29.7%，两轮结果一致；写入延迟不变。换算到 prod，预计降 <b>5–9 个点（最可能约 7 个点）</b>。改动只动配置、风险低，建议签字；但它只能把 CPU 从约 78% 降到 66–72%，要回到 60% 以下还得减少业务消息的写入量。</p>
+  <div class="hero-tags"><span class="tag">可以签</span><span class="tag">prod 预计 −5~9 点</span><span class="tag orange">回到 60% 还需写入端优化</span></div>
+  <div class="impact-strip"><div class="impact-cell"><span class="impact-number">−18%</span><span class="impact-label">本地 broker CPU：36.5% → 29.7%</span></div><div class="impact-cell"><span class="impact-number">−81%</span><span class="impact-label">offset 提交记录：118 → 22 条/秒</span></div><div class="impact-cell"><span class="impact-number orange">0.86</span><span class="impact-label">一条提交记录 ≈ 0.86 条普通消息的成本</span></div><div class="impact-cell"><span class="impact-number">5–9</span><span class="impact-label">prod 预计下降的 CPU 点数（中位约 7）</span></div></div>
+</section>
+
+<section class="doc-section section-wrap" id="s1">
+  <div class="section-heading"><div><div class="section-kicker">Conclusion</div><h2>结论</h2></div><div class="section-aside">01</div></div>
+  <div class="doc-copy"><ul><li><strong>broker CPU</strong>：1 秒提交 36.5%，10 秒提交 29.7%，两轮一致。</li><li><strong>省下的是消费端开销</strong>。consumer group 带来的拉取、心跳和提交一共占 15.9 个点，改 10 秒省掉其中 42%，即 6.7 个点。</li><li><strong>提交记录少 81%，不是 90%</strong>：118 → 22 条/秒。冷门 topic 的分区本来不是每秒都有新消息，没新消息的分区不提交。</li><li><strong>写入延迟不受影响</strong>：p50 约 4 ms，p99 约 34 ms。</li><li><strong>一条提交记录 ≈ 0.86 条普通消息的成本</strong>：broker 同样要写日志、复制给另外两个 broker。之前估 3–5 个点偏低，就是因为把提交当成了很便宜的小写入。</li><li><strong>建议签字</strong>。只改配置。但它只能把 CPU 从约 78% 降到 66–72%；要回到 60% 以下，还要处理写入端（第 7 节）。</li></ul></div>
+</section>
+<section class="doc-section section-wrap" id="s2">
+  <div class="section-heading"><div><div class="section-kicker">Method</div><h2>测试方法</h2></div><div class="section-aside">02</div></div>
+  <div class="doc-copy"><p>三种模式，写入负载完全一样，只有消费端不同。<code>commit1s − produce</code> 是消费端总开销，<code>commit1s − commit10s</code> 是改间隔省下的开销。</p></div><div class="tbl-wrap"><table><thead><tr><th>模式</th><th>写入</th><th>消费端</th></tr></thead><tbody><tr><td>produce</td><td>有</td><td>无（基线）</td></tr><tr><td>commit1s</td><td>有</td><td>80 个 consumer group，每 1 秒提交（现状）</td></tr><tr><td>commit10s</td><td>有</td><td>同上，每 10 秒提交（待签的改动）</td></tr></tbody></table></div><div class="doc-copy"><ul><li>每轮重建集群，预热 45 秒，测 3 分钟。</li><li>broker CPU 用 <code>docker stats</code> 每 3 秒采一次。</li><li>提交记录数用 <code>__consumer_offsets</code> 的 high-water mark 增量计算。</li></ul></div>
+</section>
+<section class="doc-section section-wrap" id="s3">
+  <div class="section-heading"><div><div class="section-kicker">Setup</div><h2>测试环境</h2></div><div class="section-aside">03</div></div>
+  <div class="tbl-wrap"><table><thead><tr><th>项目</th><th>本地</th><th>prod</th></tr></thead><tbody><tr><td>Broker</td><td>3 个，apache/kafka 3.9.1，每个限 2 核</td><td>MSK，3 个 broker</td></tr><tr><td>复制</td><td>3 副本，min ISR 2</td><td>相同</td></tr><tr><td>Topic</td><td>161 个，每个 3 分区：trading-api 订阅的 160 个最热 topic，其余 113 个合并成 1 个，总写入量不变</td><td>273 个</td></tr><tr><td>写入</td><td>按 prod 最近 6 小时各 topic 实测写入量分配，缩到 1/5，约 251 条/秒；每条 530 B，snappy，acks=all，8 个 SyncProducer</td><td>约 1,256 条/秒</td></tr><tr><td>消费端</td><td>1 个 pod × 80 个 group（最热的 80 个 topic）</td><td>2 个 pod × 约 160 个 group</td></tr><tr><td>Consumer 参数</td><td>sarama v1.46.3，与 <code>internal/kafka</code> 一致：Newest、range、session 10s、心跳 3s、MaxWait 500ms、每条 MarkMessage</td><td>相同</td></tr><tr><td>主机保护</td><td>保留 4 个逻辑 CPU（2 个物理核）；压测程序限 2 个 CPU、nice 10；1 分钟负载连续 60 秒 &gt; 8 自动终止</td><td>—</td></tr></tbody></table></div>
+</section>
+<section class="doc-section section-wrap" id="s4">
+  <div class="section-heading"><div><div class="section-kicker">Results</div><h2>结果</h2></div><div class="section-aside">04</div></div>
+  <div class="doc-copy"><p>每种模式 2 轮，取平均。原始数据在 <code>e2e/kafkabench/results.jsonl</code>。</p></div><div class="tbl-wrap"><table><thead><tr><th>指标</th><th>produce</th><th>commit1s</th><th>commit10s</th></tr></thead><tbody><tr class="key"><td>broker CPU（每个 broker 2 核预算）</td><td class="num">20.6%</td><td class="num">36.5%</td><td class="num">29.7%</td></tr><tr><td>两轮分别</td><td class="num">20.5 / 20.7</td><td class="num">37.5 / 35.4</td><td class="num">29.4 / 30.1</td></tr><tr><td>提交记录（条/秒）</td><td class="num">0</td><td class="num">118.0</td><td class="num">22.4</td></tr><tr><td>写入 / 消费（条/秒）</td><td class="num">251.9 / 0</td><td class="num">250.8 / 229.8</td><td class="num">250.9 / 229.8</td></tr><tr><td>写入延迟 p50 / p99（ms）</td><td class="num">3.9 / 29.9</td><td class="num">4.1 / 34.5</td><td class="num">4.1 / 33.7</td></tr><tr><td>写入错误</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr></tbody></table></div><div class="tbl-wrap"><table><thead><tr><th>拆分</th><th>CPU 点数</th><th>说明</th></tr></thead><tbody><tr><td>纯写入（基线）</td><td class="num">20.6</td><td>—</td></tr><tr><td>消费端合计（1 秒提交）</td><td class="num">15.9</td><td>占总量 44%</td></tr><tr class="key"><td>其中改 10 秒省掉</td><td class="num">6.7</td><td>占总量 18%，占消费端 42%</td></tr><tr><td>其中 10 秒后剩下的</td><td class="num">9.1</td><td>拉取、心跳、仍要做的提交</td></tr></tbody></table></div><div class="callout note"><span class="callout-icon">NOTE</span><div><p>本机单位成本：每 100 条/秒写入约 <b>8.2</b> 个点，每 100 条/秒提交约 <b>7.0</b> 个点（6.7 ÷ 95.6 × 100）。比值约 <b>0.86</b>。</p></div></div>
+</section>
+<section class="doc-section section-wrap" id="s5">
+  <div class="section-heading"><div><div class="section-kicker">Extrapolation</div><h2>换算到 prod</h2></div><div class="section-aside">05</div></div>
+  <div class="doc-copy"><p>Mac 上每条消息的 CPU 成本约是 prod 的 2.3 倍（8.2 对 3.5 个点/100 条每秒），所以只按比例换算，不搬绝对值。</p></div><div class="tbl-wrap"><table><thead><tr><th>步骤</th><th>数值</th><th>依据</th></tr></thead><tbody><tr><td>prod 每 100 条/秒写入的成本</td><td>约 3.5 个点</td><td>DevOps 实测</td></tr><tr><td>× 提交与普通消息的成本比</td><td>0.86 → 每 100 条/秒提交约 3.0 个点</td><td>本次实测</td></tr><tr><td>prod 当前提交量</td><td><code>__consumer_offsets</code> 约 53 KB/s，按每条 150–250 B 算，约 220–360 条/秒</td><td>CloudWatch，12-10 17:00 至 12-11 03:00 UTC 均值</td></tr><tr><td>× 提交记录降幅</td><td>81%</td><td>本次实测</td></tr><tr class="key"><td><b>prod 预计下降</b></td><td><b>约 5–9 个点，中位约 7 个点</b></td><td>220–360 × 81% × 3.0 ÷ 100</td></tr></tbody></table></div><div class="callout note"><span class="callout-icon">CHECK</span><div><p>交叉验证：昨天 trading-api 换成 2 个 pod 时，提交写入少了 22 KB/s（约 90–150 条/秒），按 3.0 个点/100 条每秒算应降 3–4.5 个点；实际降了 4–5 个点，多出的部分来自少掉的拉取和心跳。系数基本靠得住。</p></div></div><div class="doc-copy"><p>不确定性：</p><ul><li><strong>每条提交记录的字节数</strong>决定 53 KB/s 折合多少条，是最大的不确定来源。数一下 prod <code>__consumer_offsets</code> 的 high-water mark 增量就能收窄。</li><li>81% 是在最热 topic 上测的；prod 冷门 topic 更多，降幅可能略低，结果偏向区间下沿。</li><li>本地没开 TLS/SASL，prod 开了，每次请求更贵，实际收益可能略高。</li></ul></div>
+</section>
+<section class="doc-section section-wrap" id="s6">
+  <div class="section-heading"><div><div class="section-kicker">Comparison</div><h2>和之前判断的对比</h2></div><div class="section-aside">06</div></div>
+  <div class="tbl-wrap"><table><thead><tr><th>来源</th><th>估计</th><th>评价</th></tr></thead><tbody><tr><td>DevOps</td><td>约 10 个点</td><td>量级对，偏乐观</td></tr><tr><td>之前的口头估计</td><td>3–5 个点</td><td>偏低：把提交当成了很便宜的小写入</td></tr><tr class="key"><td>本次实测换算</td><td><b>约 5–9 个点</b></td><td>—</td></tr></tbody></table></div>
+</section>
+<section class="doc-section section-wrap" id="s7">
+  <div class="section-heading"><div><div class="section-kicker">Outlook</div><h2>改完 10 秒后的预期</h2></div><div class="section-aside">07</div></div>
+  <div class="tbl-wrap"><table><thead><tr><th>阶段</th><th>broker CPU</th></tr></thead><tbody><tr><td>v3.9.2 之前</td><td>50–60%</td></tr><tr><td>现在（2 个 pod，每 1 秒提交）</td><td>约 73–78%</td></tr><tr class="key"><td>改成每 10 秒提交（预计）</td><td><b>约 66–72%</b></td></tr><tr><td>回到 60% 还差</td><td>6–12 个点，只能从写入端拿</td></tr></tbody></table></div><div class="doc-copy"><p>写入端最值得做的几项（prod 各 topic 写入字节，v3.9.2 前 → 现在）：</p><ul><li><code>events.EventPerpetualsAccountUpdated</code>：1.8 → 47 KB/s。PM Perp 每 3 秒给每个有持仓的账户全量推一次，改成内容变化时才推。</li><li><code>events.EventPerpetualsBalanceUpdated</code>：0 → 24 KB/s，每次 order lock 都发一条。</li><li><code>orderbook.updates</code>：8 → 39 KB/s；<code>events.UserTradeBehavior</code>：9 → 36 KB/s。</li></ul><p>broker 按条消耗 CPU，所以对这些 topic 做合并或批量发送，效果和减少提交是同一个道理。</p></div>
+</section>
+<section class="doc-section section-wrap" id="s8">
+  <div class="section-heading"><div><div class="section-kicker">Caveats</div><h2>过程与局限</h2></div><div class="section-aside">08</div></div>
+  <div class="callout warn"><span class="callout-icon">WARN</span><div><p>第一次按 prod 原规模跑（SCALE=1，broker 不限 CPU）时，Docker Desktop 吃满整机 CPU，造成断网，那次数据作废。之后加了主机保护。</p></div></div><div class="doc-copy"><ul><li>加保护后按原规模（320 个 group）试了两次，都在 group 启动阶段被自动终止，所以改为写入 1/5、group 数 1/4，按比例换算。</li><li>另有 commit1s、commit10s 各 1 轮在启动阶段被自动终止，没有数据，不计入结果。</li><li>规模缩小，只看比例；本地没开 TLS/SASL；每种模式只有 2 轮，但轮间差异约 ±1 个点，远小于 6.7 个点的效应。</li><li>最直接的验证：prod 上线 10 秒配置后，对比 <code>__consumer_offsets</code> 写入量和 broker CPU。</li></ul></div>
+</section>
+<section class="doc-section section-wrap" id="s9">
+  <div class="section-heading"><div><div class="section-kicker">Reproduce</div><h2>复现</h2></div><div class="section-aside">09</div></div>
+  <pre class="code"><span class="cm"># 本机（6 核 i7）：本报告使用的参数</span>
+cd e2e
+PODS=1 POD_GROUPS=80 SCALE=0.2 REPEAT=2 WARMUP=45s MEASURE=3m kafkabench/run.sh
+<span class="cm"># Linux 机器：prod 原规模</span>
+SCALE=1 PODS=2 POD_GROUPS=160 REPEAT=2 kafkabench/run.sh
+python3 kafkabench/summarize.py kafkabench/results.jsonl</pre><div class="tbl-wrap"><table><thead><tr><th>文件（e2e/kafkabench/）</th><th>内容</th></tr></thead><tbody><tr><td><code>main.go</code></td><td>压测程序（setup / run）</td></tr><tr><td><code>docker-compose.yml</code></td><td>3 broker 集群</td></tr><tr><td><code>run.sh</code></td><td>运行脚本，含 CPU 预算和看门狗</td></tr><tr><td><code>summarize.py</code></td><td>汇总</td></tr><tr><td><code>prod-topic-bytes.json</code></td><td>prod 各 topic 写入字节（MSK CloudWatch，最近 6 小时均值）</td></tr><tr><td><code>results.jsonl</code></td><td>6 轮原始结果</td></tr></tbody></table></div>
+</section>
+</main>
+<footer class="site-footer"><div class="footer-inner"><span class="footer-meta">NeoDAX · Kafka offset 提交基准测试 · v1 · 2026-12-11</span><a class="back-top" href="#main">TOP ↑</a></div></footer>
+<script>
+const bar=document.getElementById('progress');
+addEventListener('scroll',()=>{
+  const h=document.documentElement;
+  bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%';
+},{passive:true});
+</script>
+</body>
+</html>
