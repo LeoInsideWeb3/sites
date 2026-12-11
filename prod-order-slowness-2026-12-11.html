@@ -166,7 +166,7 @@ tr.key td{font-weight:600}
   <div class="eyebrow">● Prod · 只读排查 · 2026-12-11</div>
   <h1>订单相关接口变慢，根因是<span class="hl">索引和查询写法</span>，不是单纯数据量</h1>
   <div class="hero-meta">2026-12-11 · prod 只读：trading-api / PM 日志、Grafana（CloudWatch RDS）、副本库的系统表和 EXPLAIN · 未读取任何客户明细</div>
-  <p class="hero-intro">下单和撤单本身不慢（p99 &lt; 0.25 s）。慢的是 trading-bot 和 MM 客户端反复轮询的三个历史查询接口：<code>GET /perpetual/orders</code> 稳定 4.2 s，<code>GET /spot/trades</code> 1.2–1.5 s，<code>GET /accounts/send_history</code> 约 1 s。原因是这些 SQL 用不上能“按顺序读到 LIMIT 条就停”的索引，只能沿全表索引往回扫、边扫边过滤；MM 账户占 <code>perps_orders</code> 40%、<code>spot_trades</code> 60%，所以它最慢。修复是加 3 个索引并把两处 <code>OR</code> 查询改成 <code>UNION ALL</code>（PR 已提交）。</p>
+  <p class="hero-intro">下单和撤单本身不慢（p99 &lt; 0.25 s）。慢的是 trading-bot 和 MM 客户端反复轮询的三个历史查询接口：<code>GET /perpetual/orders</code> 稳定 4.2 s，<code>GET /spot/trades</code> 1.2–1.5 s，<code>GET /accounts/send_history</code> 约 1 s。原因是这些 SQL 用不上能“按顺序读到 LIMIT 条就停”的索引，只能沿全表索引往回扫、边扫边过滤；MM 账户占 <code>perps_orders</code> 40%、<code>spot_trades</code> 60%，所以它最慢。修复是加 3 个索引并把两处 <code>OR</code> 查询改成 <code>UNION ALL</code>（<a href='https://github.com/layer-3/neodax/pull/1994'>neodax #1994</a>）。</p>
   <div class="hero-tags"><span class="tag">根因：索引 + OR 写法</span><span class="tag">下单撤单不慢</span><span class="tag orange">加索引要 DevOps 低峰执行</span></div>
   <div class="impact-strip"><div class="impact-cell"><span class="impact-number orange">4.2 s</span><span class="impact-label">GET /perpetual/orders 每次耗时（约 30 s 一次）</span></div><div class="impact-cell"><span class="impact-number orange">1.5 s</span><span class="impact-label">GET /spot/trades p90 慢 SQL</span></div><div class="impact-cell"><span class="impact-number">40%</span><span class="impact-label">最大账户占 perps_orders 1.91 亿行的比例</span></div><div class="impact-cell"><span class="impact-number">41%</span><span class="impact-label">主库 CPU（v3.9.2 前 24%），未饱和</span></div></div>
 </section>
@@ -206,7 +206,7 @@ CREATE INDEX CONCURRENTLY idx_perps_orders_account_market_id_all
 CREATE INDEX CONCURRENTLY idx_spot_trades_maker_account_market_executed
     ON spot_trades (maker_account_id, market, executed_at DESC, id DESC);
 CREATE INDEX CONCURRENTLY idx_spot_trades_taker_account_market_executed
-    ON spot_trades (taker_account_id, market, executed_at DESC, id DESC);</pre><div class="callout note"><span class="callout-icon">PR</span><div><p>代码和迁移见 neodax PR（链接见页尾更新）。迁移都是 <code>goose NO TRANSACTION</code> + <code>CREATE INDEX CONCURRENTLY</code> + <code>lock_timeout</code>，和仓库里已有的索引迁移写法一致。</p></div></div>
+    ON spot_trades (taker_account_id, market, executed_at DESC, id DESC);</pre><div class="callout note"><span class="callout-icon">PR</span><div><p>代码和迁移见 <a href='https://github.com/layer-3/neodax/pull/1994'>neodax #1994</a>。迁移都是 <code>goose NO TRANSACTION</code> + <code>CREATE INDEX CONCURRENTLY</code> + <code>lock_timeout</code>，和仓库里已有的索引迁移写法一致。</p></div></div>
 </section>
 <section class="doc-section section-wrap" id="s7">
   <div class="section-heading"><div><div class="section-kicker">Rollout</div><h2>上线和验证</h2></div><div class="section-aside">07</div></div>
