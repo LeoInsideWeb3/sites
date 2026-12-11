@@ -131,15 +131,16 @@ pre.mock .y{color:#FDDA16} pre.mock .g{color:#5FCB8A} pre.mock .r{color:#F07167}
   <div class="logo">Yellow<i style="font-style:normal">.</i></div>
   <div class="crumb">clearnode · 示例 4 · Yellow Router 改版</div>
   <div class="sp"></div>
-  <span class="pill">v3.2 · 1 个开放问题</span>
+  <span class="pill">v3.3 · 定稿</span>
 </div></div>
 
 <div class="banner"><div class="in">
-  <span><b>v3.2 · 2026-12-11</b>　正文为已定结论；第 15 节是一个开放问题，待决定</span>
+  <span><b>v3.3 · 2026-12-11</b>　全部为已定结论，待开发</span>
   <button class="btn" id="b-log">版本记录 ⌄</button>
 </div>
 <div class="chg-list" id="log"><table>
 <tr><th>版本</th><th>日期</th><th>内容</th></tr>
+<tr><td>v3.3</td><td>2026-12-11</td><td>第 15 节选定「节点当中间人」：按量结算、自动续期（截止日期）、自动补额，和订阅的区别，落地顺序</td></tr>
 <tr><td>v3.2</td><td>2026-12-11</td><td>第 15 节加入第五种做法：clearnode 节点当中间人（按量结算的 hub trade）</td></tr>
 <tr><td>v3.1</td><td>2026-12-11</td><td>新增第 15 节开放问题：平台停止服务时的预付风险</td></tr>
 <tr><td>v3</td><td>2026-12-11</td><td>定稿：加入平台签名的用量收据；少退事件在 Live 页公开；所有评审结论写入正文</td></tr>
@@ -164,14 +165,14 @@ pre.mock .y{color:#FDDA16} pre.mock .g{color:#5FCB8A} pre.mock .r{color:#F07167}
   <a href="#feed"><span><span class="no">12</span>结算流水</span></a>
   <a href="#docs"><span><span class="no">13</span>Quickstart 与文档</span></a>
   <a href="#delivery"><span><span class="no">14</span>交付与验证</span></a>
-  <a href="#open"><span><span class="no">15</span>开放问题：预付风险</span></a>
+  <a href="#open"><span><span class="no">15</span>预付风险：节点当中间人</span></a>
 </nav>
 
 <main>
   <header class="hero" id="summary">
     <div class="eyebrow">CLEARNODE · EXAMPLE 4 · YELLOW ROUTER</div>
     <h1>Yellow Router 改版：一个余额，每笔扣款有平台签名</h1>
-    <p>页面只保留一个「余额」：存入通道后由 session key 自动全额预付，不弹 MetaMask；API 调用只在平台账本里扣，和 OpenRouter 一样，OpenAI SDK 不用改；关闭通道时退回全部余额。每次调用附一张平台签名的用量收据，平台多扣或少退都会留下它自己签名的证据；少退会在 Live 页公开。领水和网络配置挪到 index 站点，router 里不再出现。</p>
+    <p>页面只保留一个「余额」：存入通道后由 session key 自动全额预付，不弹 MetaMask；API 调用只在平台账本里扣，和 OpenRouter 一样，OpenAI SDK 不用改；关闭通道时退回全部余额。每次调用附一张平台签名的用量收据，平台多扣或少退都会留下它自己签名的证据；少退会在 Live 页公开。领水和网络配置挪到 index 站点，router 里不再出现。下一阶段由 clearnode 节点当中间人托管预付款，平台按签名用量认领、跑路自动退款（第 15 节）。</p>
     <div class="chips"><span class="chip">v3 定稿</span><span class="chip">2026-12-11</span><span class="chip">待开发</span></div>
     <div class="kpis">
       <div class="kpi"><div class="k">用户要理解的数字</div><div class="v">2 → 1<small>个</small></div></div>
@@ -510,7 +511,7 @@ pre.mock .y{color:#FDDA16} pre.mock .g{color:#5FCB8A} pre.mock .r{color:#F07167}
 
   <section class="sec" id="open">
     <div class="main">
-      <h2><span class="no">15</span>开放问题：平台停止服务时的预付风险</h2>
+      <h2><span class="no">15</span>平台停止服务时的预付风险：节点当中间人</h2>
       <p class="lede">用户通过通道预付了 20U，平台突然停止服务、不让用户使用，也不肯退款。这 20U 在当前方案下拿不回来。</p>
       <h3>为什么拿不回来</h3>
 <pre>预付（cn.pay 20U）之后，通道的最新双签状态：
@@ -527,7 +528,7 @@ pre.mock .y{color:#FDDA16} pre.mock .g{color:#5FCB8A} pre.mock .r{color:#F07167}
       <p>通道只保护<b>还没付给平台</b>的钱：平台消失时，用户随时可以单方面关闭通道拿回这部分。所以关键在于「一次预付多少」。</p>
     </div>
     <div class="margin">
-      <div class="mn todo"><b class="lb">待决定</b>本次采用哪种做法控制预付风险；节点当中间人是否作为下一阶段的协议提案。</div>
+      <div class="mn"><b class="lb">结论</b>选定「节点当中间人」：本次改版先加单次上限并写清风险，下一阶段以协议提案落地。</div>
       <div class="mn"><b class="lb">为什么平台不能替用户续预付</b>续预付要用户的 session key 签名，它只在用户浏览器里。如果平台服务端能替用户签，平台就能随意拿走用户的钱。</div>
     </div>
     <div class="wide"><table class="t">
@@ -577,22 +578,79 @@ pre.mock .y{color:#FDDA16} pre.mock .g{color:#5FCB8A} pre.mock .r{color:#F07167}
         <li><b>平台跑路</b>：本方案下用户损失全部预付；新方案下钱在节点托管，平台不来认领就自动退回，用户最多损失平台已认领且用户没有争议的部分。</li>
         <li><b>协议改动</b>：节点（Go）新增一种 trade 类型（按量结算、默认退款），SDK 加对应接口；托管款本来就在节点名下，合约可能不用改。按仓库规矩，要先在 <code>docs/DESIGN.html</code> 里讨论定稿才能写代码。</li>
         <li><b>多报仍靠争议</b>：收据是平台的一面之词，用户只能事后争议；好在有节点仲裁，钱也还在托管里没付出去。</li>
-        <li><b>托管期限</b>：一笔 trade 有截止时间，长期使用要按周期（例如每月）结算后再续一笔，续的时候用户要签名，也就是要打开控制台。</li>
+        <li><b>托管期限</b>：一笔 trade 有截止时间，到期结一次账；想继续用就要续期，靠下面的「自动续期授权」解决。</li>
       </ul>
-      <h3>两个方向</h3>
+      <h3>选定方向：节点当中间人</h3>
+      <p>在上面五种做法里，<b>节点当中间人</b>最靠谱：平台跑路时钱自动退回用户，开发者照样用标准 OpenAI SDK，用户要信任的是有质押金和赔付机制的 clearnode 节点，而不是平台。它需要节点支持三项「用户预先签好的规则」：</p>
+    </div>
+    <div class="wide"><table class="t">
+      <thead><tr><th>协议能力</th><th>用户预先签的话</th><th>解决什么</th><th>限制</th></tr></thead>
+      <tbody>
+      <tr><td>按量结算</td><td>开托管时签：按平台签名收据的累计已用付给平台，其余退我</td><td>用多少付多少；平台到期不认领就全额退回</td><td>认领不超过托管金额；用户在争议期内可争议，节点审核</td></tr>
+      <tr><td>自动续期</td><td>到期后把剩下的钱转进一笔条件相同的新托管，授权有效到某日</td><td>到期不用打开控制台，API 不中断</td><td>只用托管里剩下的钱；条件不能改；有截止日期；随时可取消</td></tr>
+      <tr><td>自动补额</td><td>余额低于 $2 时，从我和节点的通道里再托管 $10，每月最多 $50</td><td>没到期就用完时自动补上</td><td>单次金额和每月上限；通道里没钱就补不了</td></tr>
+      </tbody></table></div>
+    <div class="main" style="grid-column:1">
+      <h3>托管期限：为什么要续期</h3>
+<pre>1 号   开托管：$20 进节点托管，约定 30 号到期   <span class="c"># 用户签名</span>
+1–30 号 正常调 API，平台持续出用量收据
+30 号  到期结算：用了 $3 → 节点付 $3 给平台，退 $17 给用户
+31 号  继续用 → 剩下的 $17 进入新一期托管       <span class="c"># 手动续要签名；有自动续期授权则节点自动办</span></pre>
       <ul class="pts">
-        <li><b>主打「和 OpenRouter 一样好用」</b>：保持一个余额，加单次添加上限和风险说明。对投资人讲：默认模式风险和 OpenRouter 相同，但每笔扣款可验证、少退会被公开；要做到不用信平台，用 agent 模式。</li>
-        <li><b>主打「钱始终在用户手里」</b>：改回按块预付，风险上限是一块；代价是两个数，控制台关着时可能 402。</li>
+        <li>三方签的条款里写着截止时间，和示例 2 买机票一样。</li>
+        <li>「平台不认领就退给用户」需要一个判断的时间点，没有截止时间就永远判断不了。</li>
+        <li>节点替人托管，也不能无限期挂着，否则责任和风险没有边界。</li>
       </ul>
-      <p>倾向分两步：</p>
+      <p>手动续期的麻烦：续期要用户的 session key 签名，它只在用户浏览器里。用户一个月没打开控制台，到期后 API 就返回 402，虽然钱还在节点那里。</p>
+      <h3>和订阅套餐的区别</h3>
+      <p>体验上像订阅：到期前续一下就接着用一个周期。但续的不是「再交一份钱」，而是「把剩下的钱继续托管一个周期」，更像一张有效期一个月、可以延期的预付卡。</p>
+    </div>
+    <div class="wide"><table class="t">
+      <thead><tr><th></th><th>订阅套餐（例如每月 100U）</th><th>节点托管 + 续期</th></tr></thead>
+      <tbody>
+      <tr><td>每个周期付多少</td><td>固定 100U，用不用都付</td><td>用多少付多少</td></tr>
+      <tr><td>续期时</td><td>再扣 100U</td><td>不另外扣钱，剩下的钱接着托管</td></tr>
+      <tr><td>没用完的钱</td><td>归平台</td><td>退回或留给用户</td></tr>
+      </tbody></table></div>
+    <div class="main" style="grid-column:1">
+      <p>每月固定金额的订阅，现有 hub trade 不用改就能做：一笔 trade 固定金额，到期全额付给平台，正好符合「全有或全无」。Yellow Router 是按 token 计费的 API 模式，所以要用按量结算。</p>
+      <h3>自动续期授权：只签一次</h3>
+<pre>手动续期：每期到期前提醒 → 打开控制台 → 签名续期（忘了就停）
+自动续期：第一次开托管时多签一句
+          「到期后，把剩下的钱自动转进一笔条件相同的新托管，授权有效到 2027-12-11」
+          之后节点按这句授权自动续期，用户不需要在线</pre>
+      <p>和手机「自动续费」的区别：手机自动续费会扣新钱，这里只是让剩下的钱继续托管。</p>
+      <h3>授权的期限</h3>
+      <p>授权要有终点，和信用卡有效期、MetaMask 高级权限的有效期一样，防止三种情况：用户早已不用这个平台，钱还被一直锁着续下去；平台换了团队、口碑变差，旧授权还在替它续；设备丢失或 session key 泄露时，永不过期的授权风险最大。</p>
+    </div>
+    <div class="wide"><table class="t">
+      <thead><tr><th>设法</th><th>例子</th><th>结论</th></tr></thead>
+      <tbody>
+      <tr><td>按截止日期</td><td>授权有效到 2027-12-11</td><td><span class="tag keep">采用</span>最直观；默认一年，用户可改短，随时可取消；到期前提醒，签一次再延一年</td></tr>
+      <tr><td>按总额</td><td>累计付给平台不超过 $200</td><td><span class="tag keep">可选</span>和截止日期一起用，控制花费</td></tr>
+      <tr><td>按次数</td><td>最多续 12 次</td><td><span class="tag stop">不采用</span>周期长短不同时总时长不直观</td></tr>
+      </tbody></table></div>
+    <div class="main" style="grid-column:1">
+      <p>对用户的说法：「自动续期有效到 2027-12-11，随时可以关闭。」</p>
+      <h3>没到期，余额就用完了</h3>
+<pre>1 号   托管 $20（到期 30 号）
+15 号  $20 用完 → API 返回 402
+15 号  追加 $10 → 新开一笔 $10 的托管（用户签名；有自动补额授权则节点自动办）
+       两笔托管并存，各自到期结算；扣费先用早到期的那笔</pre>
+      <ul class="pts">
+        <li>追加的钱要先在用户和节点之间的通道里：链上存款仍需 MetaMask 确认，之后从通道放进托管不弹窗。</li>
+        <li>自动补额像信用卡「自动充值」，有单次金额和每月上限；通道里的钱也用完了，只能用户自己存钱。</li>
+      </ul>
+      <h3>落地顺序</h3>
       <ol class="seq">
-        <li><b>本次改版</b>：维持用户 ↔ 平台通道、一个余额、签名收据，加单次添加上限并写清风险。</li>
-        <li><b>下一阶段</b>：把「按量结算的 hub trade」作为协议提案写进 <code>docs/DESIGN.html</code> 讨论；定稿后 Yellow Router 改为节点托管。对投资人：「钱放在 Yellow 网络节点，平台只能按签名用量认领，跑路自动退款，节点有质押金兜底」，开发者照样用标准 OpenAI SDK，比 agent 模式更容易落地。</li>
+        <li><b>本次改版</b>：维持用户 ↔ 平台通道、一个余额、签名收据，加单次添加上限并写清风险。签名收据正好是按量结算要用的凭证，可以直接沿用。</li>
+        <li><b>下一阶段</b>：把「按量结算、自动续期、自动补额」三项能力作为一个协议提案写进 <code>docs/DESIGN.html</code> 讨论；定稿后实现节点和 SDK，Yellow Router 改为节点托管。</li>
       </ol>
+      <p>对投资人：「钱放在 Yellow 网络节点，平台只能按签名用量认领，跑路自动退款，节点有质押金兜底；开发者照样用标准 OpenAI SDK，续期和补额都按用户预先签好的规则自动完成。」</p>
     </div>
   </section>
 
-  <div class="foot">Yellow Router 改版方案 v3（定稿）· 2026-12-11</div>
+  <div class="foot">Yellow Router 改版方案 v3.3（定稿）· 2026-12-11</div>
 </main>
 </div>
 <script>
