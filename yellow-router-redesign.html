@@ -131,15 +131,16 @@ pre.mock .y{color:#FDDA16} pre.mock .g{color:#5FCB8A} pre.mock .r{color:#F07167}
   <div class="logo">Yellow<i style="font-style:normal">.</i></div>
   <div class="crumb">clearnode · 示例 4 · Yellow Router 改版</div>
   <div class="sp"></div>
-  <span class="pill">v3 · 定稿 · 待开发</span>
+  <span class="pill">v3.1 · 1 个开放问题</span>
 </div></div>
 
 <div class="banner"><div class="in">
-  <span><b>v3 · 2026-12-11 · 定稿</b>　评审结论已全部写入正文，待开发</span>
+  <span><b>v3.1 · 2026-12-11</b>　正文为已定结论；第 15 节是一个开放问题，待决定</span>
   <button class="btn" id="b-log">版本记录 ⌄</button>
 </div>
 <div class="chg-list" id="log"><table>
 <tr><th>版本</th><th>日期</th><th>内容</th></tr>
+<tr><td>v3.1</td><td>2026-12-11</td><td>新增第 15 节开放问题：平台停止服务时的预付风险</td></tr>
 <tr><td>v3</td><td>2026-12-11</td><td>定稿：加入平台签名的用量收据；少退事件在 Live 页公开；所有评审结论写入正文</td></tr>
 <tr><td>v2</td><td>2026-12-11</td><td>只保留关闭通道；API 扣款流程；信任模型；收据方案；测试资金页移到 index 站点</td></tr>
 <tr><td>v1</td><td>2026-12-11</td><td>首版：一个余额、测试资金页、结算流水筛选</td></tr>
@@ -162,6 +163,7 @@ pre.mock .y{color:#FDDA16} pre.mock .g{color:#5FCB8A} pre.mock .r{color:#F07167}
   <a href="#feed"><span><span class="no">12</span>结算流水</span></a>
   <a href="#docs"><span><span class="no">13</span>Quickstart 与文档</span></a>
   <a href="#delivery"><span><span class="no">14</span>交付与验证</span></a>
+  <a href="#open"><span><span class="no">15</span>开放问题：预付风险</span></a>
 </nav>
 
 <main>
@@ -502,6 +504,46 @@ pre.mock .y{color:#FDDA16} pre.mock .g{color:#5FCB8A} pre.mock .r{color:#F07167}
       </ul>
     </div>
     <div class="margin">
+    </div>
+  </section>
+
+  <section class="sec" id="open">
+    <div class="main">
+      <h2><span class="no">15</span>开放问题：平台停止服务时的预付风险</h2>
+      <p class="lede">用户通过通道预付了 20U，平台突然停止服务、不让用户使用，也不肯退款。这 20U 在当前方案下拿不回来。</p>
+      <h3>为什么拿不回来</h3>
+<pre>预付（cn.pay 20U）之后，通道的最新双签状态：
+  用户 0U，平台 20U        <span class="c"># 双方都签过名</span>
+
+平台消失 → 用户单方面关闭通道（节点作为 watchtower 配合，不需要平台同意）
+         → 链上按最新双签状态结算：用户拿回 0U，平台拿走 20U</pre>
+      <ul class="pts">
+        <li>现有实现里「用户单方面关闭时，treasury 用 <code>vaultTransfer</code> 退回未用额度」需要平台配合，平台跑路时不会发生。</li>
+        <li>第 07 节的收据只能证明平台欠了多少，钱追不回来。</li>
+        <li>OpenRouter 也一样：平台倒闭，充进去的 credit 就没了。</li>
+      </ul>
+      <h3>通道能保护的部分</h3>
+      <p>通道只保护<b>还没付给平台</b>的钱：平台消失时，用户随时可以单方面关闭通道拿回这部分。所以关键在于「一次预付多少」。</p>
+    </div>
+    <div class="margin">
+      <div class="mn todo"><b class="lb">待决定</b>在「一个余额、OpenRouter 一样好用」和「钱始终在用户手里」之间取舍。</div>
+      <div class="mn"><b class="lb">为什么平台不能替用户续预付</b>续预付要用户的 session key 签名，它只在用户浏览器里。如果平台服务端能替用户签，平台就能随意拿走用户的钱。</div>
+    </div>
+    <div class="wide"><table class="t">
+      <thead><tr><th>做法</th><th>平台跑路时最多损失</th><th>用户看到</th><th>体验</th></tr></thead>
+      <tbody>
+      <tr><td>存入即全额预付（本方案）</td><td>全部存入金额</td><td>一个数</td><td>最简单</td></tr>
+      <tr><td>存入即全额预付 + 单次添加上限 + 风险说明</td><td>不超过上限，例如 $50</td><td>一个数</td><td>简单；添加资金时写明「预付后由平台托管，平台停止服务时无法通过通道取回」</td></tr>
+      <tr><td>按块预付：只预付一块（例如 $5），余额低时控制台自动再预付一块</td><td>一块，例如 $5</td><td>两个数：通道余额、API 可用额度</td><td>控制台关着时，这一块用完就返回 402</td></tr>
+      <tr><td>按次走通道（第 08 节，agent 模式）</td><td>一次调用的钱</td><td>一个数</td><td>要跑代理，OpenAI SDK 不能直接用</td></tr>
+      </tbody></table></div>
+    <div class="main" style="grid-column:1">
+      <h3>两个方向</h3>
+      <ul class="pts">
+        <li><b>主打「和 OpenRouter 一样好用」</b>：保持一个余额，加单次添加上限和风险说明。对投资人讲：默认模式风险和 OpenRouter 相同，但每笔扣款可验证、少退会被公开；要做到不用信平台，用 agent 模式。</li>
+        <li><b>主打「钱始终在用户手里」</b>：改回按块预付，风险上限是一块；代价是两个数，控制台关着时可能 402。</li>
+      </ul>
+      <p>倾向第一个方向：一个余额、单次上限、写清风险，把「不用信平台」作为 agent 模式的下一阶段卖点。</p>
     </div>
   </section>
 
