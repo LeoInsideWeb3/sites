@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Yellow Router 改版方案（定稿）</title>
+<title>Yellow Router 改版方案</title>
 <style>
 /* spec — long-form design proposal. Three columns on wide screens:
    sticky TOC | reading column | margin column. Wide tables break out of the text
@@ -131,21 +131,20 @@ pre.mock .y{color:#FDDA16} pre.mock .g{color:#5FCB8A} pre.mock .r{color:#F07167}
   <div class="logo">Yellow<i style="font-style:normal">.</i></div>
   <div class="crumb">clearnode · 示例 4 · Yellow Router 改版</div>
   <div class="sp"></div>
-  <span class="pill">v3.3 · 定稿</span>
+  <span class="pill">v4 · 定稿 · 待开发</span>
 </div></div>
 
 <div class="banner"><div class="in">
-  <span><b>v3.3 · 2026-12-11</b>　全部为已定结论，待开发</span>
+  <span><b>v4 · 2026-12-12 · 定稿</b>　沿用现有设计，补上「自动预付」；全部为已定结论</span>
   <button class="btn" id="b-log">版本记录 ⌄</button>
 </div>
 <div class="chg-list" id="log"><table>
 <tr><th>版本</th><th>日期</th><th>内容</th></tr>
-<tr><td>v3.3</td><td>2026-12-11</td><td>第 15 节选定「节点当中间人」：按量结算、自动续期（截止日期）、自动补额，和订阅的区别，落地顺序</td></tr>
-<tr><td>v3.2</td><td>2026-12-11</td><td>第 15 节加入第五种做法：clearnode 节点当中间人（按量结算的 hub trade）</td></tr>
-<tr><td>v3.1</td><td>2026-12-11</td><td>新增第 15 节开放问题：平台停止服务时的预付风险</td></tr>
-<tr><td>v3</td><td>2026-12-11</td><td>定稿：加入平台签名的用量收据；少退事件在 Live 页公开；所有评审结论写入正文</td></tr>
-<tr><td>v2</td><td>2026-12-11</td><td>只保留关闭通道；API 扣款流程；信任模型；收据方案；测试资金页移到 index 站点</td></tr>
-<tr><td>v1</td><td>2026-12-11</td><td>首版：一个余额、测试资金页、结算流水筛选</td></tr>
+<tr><td>v4</td><td>2026-12-12</td><td>回到现有设计：「可用余额 / 预付金额」两个概念；手动预付和自动预付合成一个功能（SSE 推送 + session key）；余额不足的边界；关闭通道合并退款；平台托管上限缩小到预付金额；「存入即全额预付」作废</td></tr>
+<tr><td>v3.3</td><td>2026-12-11</td><td>选定「节点当中间人」作为预付风险的长期方案</td></tr>
+<tr><td>v3</td><td>2026-12-11</td><td>加入平台签名的用量收据；少退事件在 Live 页公开</td></tr>
+<tr><td>v2</td><td>2026-12-11</td><td>只保留关闭通道；API 扣款流程；信任模型；测试资金页移到 index 站点</td></tr>
+<tr><td>v1</td><td>2026-12-11</td><td>首版</td></tr>
 </table></div></div>
 
 <div class="shell">
@@ -153,31 +152,33 @@ pre.mock .y{color:#FDDA16} pre.mock .g{color:#5FCB8A} pre.mock .r{color:#F07167}
   <div class="k">目录</div>
   <a href="#summary"><span><span class="no">01</span>结论</span></a>
   <a href="#problems"><span><span class="no">02</span>演示暴露的问题</span></a>
-  <a href="#funding"><span><span class="no">03</span>一个余额</span></a>
-  <a href="#billing"><span><span class="no">04</span>API 调用怎么扣款</span></a>
-  <a href="#metamask"><span><span class="no">05</span>哪些步骤弹 MetaMask</span></a>
-  <a href="#trust"><span><span class="no">06</span>信任模型</span></a>
-  <a href="#receipts"><span><span class="no">07</span>平台签名的用量收据</span></a>
-  <a href="#percall"><span><span class="no">08</span>为什么不按次走通道</span></a>
-  <a href="#recover"><span><span class="no">09</span>中断恢复与边界</span></a>
-  <a href="#lowfunds"><span><span class="no">10</span>钱包余额不足</span></a>
-  <a href="#testfunds"><span><span class="no">11</span>测试资金页与概览</span></a>
-  <a href="#feed"><span><span class="no">12</span>结算流水</span></a>
-  <a href="#docs"><span><span class="no">13</span>Quickstart 与文档</span></a>
-  <a href="#delivery"><span><span class="no">14</span>交付与验证</span></a>
-  <a href="#open"><span><span class="no">15</span>预付风险：节点当中间人</span></a>
+  <a href="#concepts"><span><span class="no">03</span>两个概念</span></a>
+  <a href="#prepay"><span><span class="no">04</span>预付：手动与自动合一</span></a>
+  <a href="#flow"><span><span class="no">05</span>自动预付流程</span></a>
+  <a href="#guards"><span><span class="no">06</span>防重复与安全上限</span></a>
+  <a href="#lastreq"><span><span class="no">07</span>预付不足的最后一次请求</span></a>
+  <a href="#close"><span><span class="no">08</span>关闭通道</span></a>
+  <a href="#metamask"><span><span class="no">09</span>哪些步骤弹 MetaMask</span></a>
+  <a href="#trust"><span><span class="no">10</span>信任模型</span></a>
+  <a href="#receipts"><span><span class="no">11</span>平台签名的用量收据</span></a>
+  <a href="#testfunds"><span><span class="no">12</span>测试资金页与概览</span></a>
+  <a href="#feed"><span><span class="no">13</span>结算流水</span></a>
+  <a href="#lowfunds"><span><span class="no">14</span>钱包余额不足</span></a>
+  <a href="#docs"><span><span class="no">15</span>Quickstart 与文档</span></a>
+  <a href="#delivery"><span><span class="no">16</span>交付与验证</span></a>
+  <a href="#roadmap"><span><span class="no">17</span>Roadmap</span></a>
 </nav>
 
 <main>
   <header class="hero" id="summary">
     <div class="eyebrow">CLEARNODE · EXAMPLE 4 · YELLOW ROUTER</div>
-    <h1>Yellow Router 改版：一个余额，每笔扣款有平台签名</h1>
-    <p>页面只保留一个「余额」：存入通道后由 session key 自动全额预付，不弹 MetaMask；API 调用只在平台账本里扣，和 OpenRouter 一样，OpenAI SDK 不用改；关闭通道时退回全部余额。每次调用附一张平台签名的用量收据，平台多扣或少退都会留下它自己签名的证据；少退会在 Live 页公开。领水和网络配置挪到 index 站点，router 里不再出现。下一阶段由 clearnode 节点当中间人托管预付款，平台按签名用量认领、跑路自动退款（第 15 节）。</p>
-    <div class="chips"><span class="chip">v3 定稿</span><span class="chip">2026-12-11</span><span class="chip">待开发</span></div>
+    <h1>Yellow Router 改版：可用余额 + 预付金额，自动预付</h1>
+    <p>现有的通道 + 预付设计保留，只做三件事：把两个数字改成好懂的「可用余额」（通道里归你的钱）和「预付金额」（已付给平台、API 从这里扣）；手动预付和自动预付合成一个功能，预付金额低于阈值时平台通过 SSE 通知控制台，浏览器用 session key 自动补上，不弹 MetaMask；关闭通道时自动先退回预付金额。平台手里始终只有一小块预付金额，每次调用有平台签名的收据。</p>
+    <div class="chips"><span class="chip">v4 定稿</span><span class="chip">2026-12-12</span><span class="chip">待开发</span><span class="chip">不改协议</span></div>
     <div class="kpis">
-      <div class="kpi"><div class="k">用户要理解的数字</div><div class="v">2 → 1<small>个</small></div></div>
-      <div class="kpi"><div class="k">自动预付时的 MetaMask 弹窗</div><div class="v">0<small>次</small></div></div>
-      <div class="kpi"><div class="k">每次调用的通道签名</div><div class="v">0<small>次，只有平台收据</small></div></div>
+      <div class="kpi"><div class="k">自动预付的 MetaMask 弹窗</div><div class="v">0<small>次</small></div></div>
+      <div class="kpi"><div class="k">平台托管上限</div><div class="v">≈ 目标<small>预付金额，例如 $5</small></div></div>
+      <div class="kpi"><div class="k">OpenAI SDK 改动</div><div class="v">0<small>处</small></div></div>
       <div class="kpi"><div class="k">拟拆 PR</div><div class="v">3<small>个</small></div></div>
     </div>
   </header>
@@ -185,305 +186,256 @@ pre.mock .y{color:#FDDA16} pre.mock .g{color:#5FCB8A} pre.mock .r{color:#F07167}
   <section class="sec" id="problems">
     <div class="main">
       <h2><span class="no">02</span>演示暴露的问题</h2>
-      <p class="lede">五个问题都是设计问题，不是 bug。</p>
+      <p class="lede">都是设计上的问题，现有架构不用推倒。</p>
     </div>
     <div class="margin">
-      <div class="mn"><b class="lb">当前版本</b>main <code>40eca87d</code>，包含已合并的 #11（批量 RPC）和 #12（追加资金）。dev 上还是 <code>b1838fb9</code>。</div>
+      <div class="mn"><b class="lb">当前版本</b>main <code>40eca87d</code>（含 #11 批量 RPC、#12 追加资金）；dev 上仍是 <code>b1838fb9</code>。</div>
     </div>
     <div class="wide"><table class="t">
-      <thead><tr><th>#</th><th>问题</th><th>原因</th><th>本方案的处理</th></tr></thead>
+      <thead><tr><th>#</th><th>问题</th><th>处理</th></tr></thead>
       <tbody>
-      <tr><td>1</td><td>通道金额和充值金额分不清</td><td>页面同时显示「通道里你的余额」和「额度」，要先懂通道才能看懂</td><td>只显示一个「余额」，存入即预付（第 03 节）</td></tr>
-      <tr><td>2</td><td>按次扣费是否可行，是否要 session key</td><td>session key 已经在用；但 API 调用不在浏览器里</td><td>默认不按次走通道，用平台签名收据补信任（第 04、06、07 节）；按次通道列为 roadmap（第 08 节）</td></tr>
-      <tr><td>3</td><td>概览里的领水步骤让网站像假的</td><td>devnet 工具和产品流程混在一起</td><td>测试资金页放到 index 站点，router 里不出现（第 11 节）</td></tr>
-      <tr><td>4</td><td>流水上方那行标题像筛选标签</td><td>它只是说明两条处理流程的文字</td><td>改成真正的筛选，点开一行看流程（第 12 节）</td></tr>
-      <tr><td>5</td><td>Quickstart 里的操作要不要改</td><td>担心改动波及接入方式</td><td>代码不变，只改文案（第 13 节）</td></tr>
+      <tr><td>1</td><td>「通道金额」和「充值额度」分不清</td><td>改名为「可用余额」「预付金额」，并说明各自含义（第 03 节）</td></tr>
+      <tr><td>2</td><td>预付要手动点，额度用完 API 就停</td><td>自动预付：低于阈值时平台推送，浏览器用 session key 自动补（第 04–06 节）</td></tr>
+      <tr><td>3</td><td>概览里的领水步骤让网站像假的</td><td>测试资金页放到 index 站点，router 里不出现（第 12 节）</td></tr>
+      <tr><td>4</td><td>流水上方那行标题像筛选标签</td><td>改成真正的筛选，点开一行看流程（第 13 节）</td></tr>
+      <tr><td>5</td><td>Quickstart 要不要改</td><td>代码不变，只改文案（第 15 节）</td></tr>
       </tbody></table></div>
   </section>
 
-  <section class="sec" id="funding">
+  <section class="sec" id="concepts">
     <div class="main">
-      <h2><span class="no">03</span>资金模型：一个余额</h2>
-      <p class="lede">用户只看到「余额」，等于平台账本里可用的预付额度。用户只有两个资金动作：「添加资金」和「关闭通道」。</p>
-      <div class="two">
-        <div><h4>现在</h4>
-          <ul class="pts">
-            <li>开通道：存 $20 进通道</li>
-            <li>购买额度：再从通道里付 $X 给平台</li>
-            <li>页面显示：额度、通道里你的、通道里平台的</li>
-            <li>退款：额度退回通道；关闭：通道钱回钱包</li>
-          </ul></div>
-        <div><h4>改版后</h4>
-          <ul class="pts">
-            <li>添加资金 $20：存进通道，链上确认后自动全额预付</li>
-            <li>页面显示：余额 $20</li>
-            <li>关闭通道：平台先退回全部剩余余额，再合作关闭，钱回到用户</li>
-            <li>通道余额、双签版本号放进折叠的「通道详情」</li>
-          </ul></div>
-      </div>
-      <h3>添加资金的流程</h3>
-<pre>添加资金 $20
-  ├─ approve + deposit                       <span class="c"># MetaMask 交易</span>
-  ├─ 首次：开通道，钱包签通道定义              <span class="c"># MetaMask 签名，同时授权 session key</span>
-  │  已有通道：addFunds                      <span class="c"># MetaMask 交易</span>
-  ├─ 等通道在链上确认
-  └─ cn.pay(channelId, 20)                   <span class="c"># session key 签名，不弹窗</span>
-       └─ 平台双签 → 节点收据 → 账本入账 → 余额 $20</pre>
-      <h3>关闭通道的流程</h3>
-<pre>关闭通道
-  ├─ 平台通过通道退回全部剩余余额（双签，用户 SDK 自动签，不弹窗）
-  ├─ 浏览器核对：退款 = 预付 − 最后一张收据的累计已用（第 07 节）
-  └─ 合作关闭上链（MetaMask 交易）→ 钱回到用户</pre>
-      <p>没有「部分提现」。想取回钱就关闭通道；想继续用，再添加资金开新通道。这样不会出现「退款后通道还开着、余额又被自动预付出去」的情况。</p>
-      <p>「通道详情」不是新数据：就是现在概览里那张「通道」卡（通道里你的、平台的、状态版本号 vN、账本对账 ✓），改版后折叠在余额下面，不再当主数字。</p>
+      <h2><span class="no">03</span>两个概念：可用余额、预付金额</h2>
+      <p class="lede">概念不变，只改名字和说明。</p>
+<pre>钱包 ──存入（MetaMask）──▶ 通道
+                          ├─ 可用余额：还归你，随时可关闭通道拿回
+                          └─ 预付金额：已通过通道付给平台，API 调用从这里扣
+                                        └─ 用多少扣多少；关闭通道时剩下的全部退回</pre>
     </div>
     <div class="margin">
-      <div class="mn"><b class="lb">服务端</b>账本、退款 hold、payout、不变式都不变；treasury 照常自动双签收款。没有协议改动。</div>
+      <div class="mn"><b class="lb">账本</b>不变式不变：平台在通道里的余额 = 预付 − 退款；预付金额 = 预付 − 退款 − 已用 − 冻结。</div>
+    </div>
+    <div class="wide"><table class="t">
+      <thead><tr><th>位置</th><th>现在</th><th>改为</th></tr></thead>
+      <tbody>
+      <tr><td>左侧余额卡</td><td>额度 $4.9993</td><td>预付金额 $4.9993，下方小字「可用余额 $15.00」</td></tr>
+      <tr><td>进度条图例</td><td>通道里归你的 $15.00 · 已买额度（在路由那边）$5.00</td><td>可用余额 $15.00 · 预付金额 $5.00</td></tr>
+      <tr><td>预付卡片</td><td>购买额度 · 支付 5.00 USDC</td><td>预付 · 预付 5.00 USDC</td></tr>
+      <tr><td>退款卡片</td><td>退回未用额度</td><td>移除，合并进关闭通道（第 08 节）</td></tr>
+      <tr><td>追加卡片</td><td>向通道追加资金</td><td>向可用余额追加资金（链上交易，两次 MetaMask 确认）</td></tr>
+      <tr><td>API 错误文案</td><td>Insufficient credit … Buy credit</td><td>Insufficient prepaid balance … Prepay in the console</td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section class="sec" id="prepay">
+    <div class="main">
+      <h2><span class="no">04</span>预付：手动与自动合一</h2>
+      <p class="lede">只有一个动作 <code>prepay(金额)</code>：session key 从可用余额付给平台。手动和自动只是触发方式不同。</p>
+<pre class="mock"><span class="y">预付金额  $4.9993</span>                       可用余额  $15.00
+──────────────────────────────────────────────────────────
+预付    [$1] [$5] [$10] [$20] [  5 ]    <span class="y">[⚡ 预付 5.00 USDC]</span>
+
+<span class="g">☑</span> 自动预付   低于 [$1.00] 时补到 [$5.00]，每天最多 [$50.00]
+   <span class="d">只在控制台打开时生效 · 今天已自动预付 3 次，共 $12.00</span></pre>
+      <ul class="pts">
+        <li><b>手动</b>：点按钮，金额由用户选。</li>
+        <li><b>自动</b>：预付金额低于阈值时，补到目标金额。默认开启：阈值 $1、目标 $5、每天上限 $50，用户可改。</li>
+        <li>两者走同一段代码，同样的入账等待、同样的流水记录；流水里自动预付标为「自动」。</li>
+      </ul>
+    </div>
+    <div class="margin">
+      <div class="mn"><b class="lb">为什么目标不设很大</b>目标金额就是平台手里最多托管的钱。目标 $5 意味着平台跑路，用户最多损失约 $5（第 10 节）。</div>
+      <div class="mn"><b class="lb">设置存哪</b>阈值、目标、每日上限存服务端账户设置，因为扣费可能来自外部 API 调用，判断「低于阈值」要在服务端。</div>
     </div>
   </section>
 
-  <section class="sec" id="billing">
+  <section class="sec" id="flow">
     <div class="main">
-      <h2><span class="no">04</span>API 调用怎么扣款</h2>
-      <p class="lede">API 调用不碰通道，也不需要任何签名。通道只在两头用：进钱一次，出钱一次；中间成千上万次调用都是平台账本里的扣减，和 OpenRouter 一样。</p>
-<pre>① 添加资金 $20（走通道，一次）
-   存款上链 → session key 自动付 $20 给平台（一个双签状态 + 节点收据）
-   → 平台账本：余额 +$20
-
-② 每次 API 调用（不走通道）
-   OpenAI SDK 带 API key 请求 /v1/chat/completions
-   → 网关按 max_tokens 估算最大费用，先冻结；余额不够返回 402
-   → 模型回答完，按实际 token 算费用，在账本里扣掉，释放多冻结的部分
-   → 平台签一张用量收据，随响应返回（第 07 节）
-   → 余额 $20 → $19.9998 → …
-
-③ 关闭通道（走通道，一次）
-   平台把剩余余额（比如 $19.95）通过通道退给用户（一个双签状态）
-   → 合作关闭上链：用户拿回 $19.95，平台拿到已用的 $0.05</pre>
-      <p>①、③ 和第 ② 步的冻结、扣减沿用现有实现（<code>server/ledger.ts</code> 的 reserve / settle），本次新增收据。</p>
+      <h2><span class="no">05</span>自动预付流程</h2>
+      <p class="lede">平台用 SSE 通知打开着的控制台，浏览器用 session key 签名补预付，不弹 MetaMask。</p>
+<pre>开发者代码调 API（或 Playground）→ 平台扣费 → 预付金额 $0.98，低于阈值 $1
+  → 平台推送   credit_low { available: 0.98, target: 5.00 }
+  → 浏览器     prepay(5.00 − 0.98 = 4.02)          <span class="c"># session key 签名，不弹窗</span>
+  → 平台双签 → 节点收据 → 账本入账
+  → 平台推送   credit_updated { available: 5.00 }</pre>
+      <h3>接口</h3>
+      <ul class="pts">
+        <li><code>GET /api/events</code>：SSE，用登录 cookie 鉴权，只推当前用户自己的事件：<code>credit_low</code>、<code>credit_updated</code>、<code>channel_updated</code>。</li>
+        <li><code>GET / PUT /api/settings/auto-prepay</code>：读写开关、阈值、目标、每日上限。</li>
+        <li>扣费结算后（<code>settle</code>）判断是否低于阈值，是就推送 <code>credit_low</code>；同一用户 10 秒内只推一次。</li>
+      </ul>
+      <h3>断线兜底</h3>
+      <p>SSE 断线后浏览器自动重连；重连成功、页面重新可见、每 30 秒，都主动查一次预付金额，低于阈值同样触发。漏掉推送也不会漏补。</p>
     </div>
     <div class="margin">
-      <div class="mn"><b class="lb">计费精度</b>全部 bigint，USDC 最小单位；<code>cost = ceil((in·pIn + out·pOut) / 1e6)</code>。</div>
+      <div class="mn"><b class="lb">为什么用 SSE</b>只需要平台单向通知浏览器；网关和 Caddy 已经支持 SSE 流式返回（<code>flush_interval -1</code>），不用引入 WebSocket。</div>
+      <div class="mn"><b class="lb">代码位置</b>服务端 <code>server/console.ts</code>、<code>ledger.ts</code>；前端 <code>src/ui/account.ts</code>、<code>pages/Console.tsx</code>，入账等待复用 <code>sync.ts awaitRecorded</code>。</div>
+    </div>
+  </section>
+
+  <section class="sec" id="guards">
+    <div class="main">
+      <h2><span class="no">06</span>防重复与安全上限</h2>
+      <ul class="pts">
+        <li><b>多个标签页只执行一次</b>：用浏览器 Web Locks，同一账户同一时刻只有一个标签页能自动预付。</li>
+        <li><b>一次入账前不发下一次</b>：上一笔预付确认入账（或明确失败）之前，不再发起自动预付。</li>
+        <li><b>单次上限</b>：一次最多补到目标金额。</li>
+        <li><b>每日上限</b>：自动预付当天累计达到上限就停，提示「今天的自动预付已达上限」，手动预付不受影响。</li>
+        <li><b>可用余额不够</b>：补多少算多少，然后提示「可用余额不足，请向通道追加资金」。追加资金是链上交易，必须用户自己点。</li>
+        <li><b>暂停</b>：关闭通道、通道未开通或另一设备持有通道时，不自动预付。</li>
+        <li><b>失败</b>：节点或平台超时按现有规则处理（结果未知时不重复发），连续失败 3 次关闭自动预付并提示。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec" id="lastreq">
+    <div class="main">
+      <h2><span class="no">07</span>预付不足的最后一次请求</h2>
+      <p class="lede">不会先扣到 0 再报错：请求开始前按最坏情况冻结，不够就直接返回 402，模型不跑，一分钱不扣。</p>
+<pre>请求进来 → 最坏费用 = 输入 token + max_tokens，按模型价格计算
+  ├─ 预付金额 ≥ 最坏费用：冻结 → 生成 → 按实际 token 扣费，多冻结的退回
+  └─ 预付金额 &lt; 最坏费用：返回 402「预付金额不足，请预付或调小 max_tokens」</pre>
+      <ul class="pts">
+        <li><b>永不透支</b>：不会出现「回答已生成、用户付不起」的坏账，和 OpenRouter 一致。</li>
+        <li><b>零头不丢</b>：剩下的零头（例如 $0.0007）留在预付金额里，关闭通道时一并退回。</li>
+        <li><b>有自动预付时很少触发</b>：阈值高于常见请求的最坏费用，冻结前就已经补上。</li>
+        <li><b>控制台关着</b>：没人补，预付金额用完后外部 API 调用返回 402，这是预期行为。</li>
+      </ul>
+    </div>
+    <div class="margin">
+      <div class="mn"><b class="lb">现有实现</b><code>server/gateway.ts</code> 的 reserve → settle，<code>ledger.ts</code> 的 <code>reserve()</code>；本次只改错误文案。</div>
+    </div>
+  </section>
+
+  <section class="sec" id="close">
+    <div class="main">
+      <h2><span class="no">08</span>关闭通道</h2>
+      <p class="lede">不单独做「退回预付」：关闭通道一步完成，先退回全部预付金额，再合作关闭，钱回到用户钱包。</p>
+<pre>关闭通道
+  ├─ 暂停自动预付
+  ├─ 平台退回全部预付金额（双签，session key 自动签，不弹窗）
+  ├─ 浏览器核对：退款 = 预付 − 退款 − 最后一张收据的累计已用（第 11 节）
+  └─ 合作关闭上链（MetaMask 交易）→ 可用余额 + 退回的预付金额回到钱包</pre>
+      <p>现在页面上「退回未用额度」和「关闭并结算」两个按钮合成一个「关闭通道」。</p>
     </div>
   </section>
 
   <section class="sec" id="metamask">
     <div class="main">
-      <h2><span class="no">05</span>哪些步骤弹 MetaMask</h2>
-      <p class="lede">自动预付不会被 MetaMask 拦截：它是 clearnode 的 session key 在浏览器里签的，不经过钱包。</p>
-      <p>session key 存在浏览器 IndexedDB 里，首次开通道时钱包签的通道定义里包含它的授权。之后通道内的状态（预付、退款）都由它签名。</p>
-    </div>
-    <div class="margin">
-      <div class="mn"><b class="lb">和 ERC-7715 的关系</b>MetaMask Advanced Permissions 是链上委托（每笔、每天限额）。我们的 session key 是通道内的签名密钥，作用范围只在这个通道，效果类似「一次授权，之后不弹窗」。</div>
+      <h2><span class="no">09</span>哪些步骤弹 MetaMask</h2>
+      <p class="lede">session key 是开通道时钱包授权的签名密钥，存在浏览器里，只签这个通道的链下凭证，不签链上交易，也提不走钱。</p>
     </div>
     <div class="wide"><table class="t">
-      <thead><tr><th>步骤</th><th>谁签</th><th>弹 MetaMask</th><th>上链</th></tr></thead>
+      <thead><tr><th>步骤</th><th>谁签</th><th>弹 MetaMask</th></tr></thead>
       <tbody>
-      <tr><td>登录（SIWE）</td><td>钱包</td><td>是，签消息</td><td>否</td></tr>
-      <tr><td>连接结算网络</td><td>钱包</td><td>是，签消息</td><td>否</td></tr>
-      <tr><td>approve + deposit</td><td>钱包</td><td>是，交易</td><td>是</td></tr>
-      <tr><td>首次开通道</td><td>钱包</td><td>是，签通道定义</td><td>是（平台提交）</td></tr>
-      <tr><td>已有通道时追加 addFunds</td><td>钱包</td><td>是，交易</td><td>是</td></tr>
-      <tr><td>自动预付 cn.pay</td><td>session key</td><td><span class="tag keep">否</span></td><td>否，双签 + 节点收据</td></tr>
-      <tr><td>每次 API 调用</td><td>不签；平台出收据</td><td><span class="tag keep">否</span></td><td>否</td></tr>
-      <tr><td>关闭前的退款</td><td>平台 + session key</td><td><span class="tag keep">否</span></td><td>否</td></tr>
-      <tr><td>关闭通道</td><td>双签由 session key 完成，上链交易由钱包发</td><td>是，交易</td><td>是</td></tr>
+      <tr><td>登录、连接结算网络</td><td>钱包</td><td>是，签消息</td></tr>
+      <tr><td>开通道（approve + deposit + 签通道定义）</td><td>钱包</td><td>是</td></tr>
+      <tr><td>向可用余额追加资金</td><td>钱包</td><td>是，交易</td></tr>
+      <tr><td>手动预付、自动预付</td><td>session key</td><td><span class="tag keep">否</span></td></tr>
+      <tr><td>每次 API 调用</td><td>不签；平台出收据</td><td><span class="tag keep">否</span></td></tr>
+      <tr><td>关闭前退回预付金额</td><td>平台 + session key</td><td><span class="tag keep">否</span></td></tr>
+      <tr><td>关闭通道上链</td><td>钱包</td><td>是，交易</td></tr>
       </tbody></table></div>
   </section>
 
   <section class="sec" id="trust">
     <div class="main">
-      <h2><span class="no">06</span>信任模型：平台可能怎么作恶</h2>
-      <p class="lede">预付部分要信平台，这是「存入即预付」模型本身的代价。通道只保证进来的钱和退回的钱两头有双签；中间的账是平台记的。</p>
+      <h2><span class="no">10</span>信任模型</h2>
+      <p class="lede">平台只托管预付金额；可用余额始终在通道里归用户。自动预付把预付金额控制在目标附近，平台托管的风险也就控制在目标金额附近。</p>
       <ul class="pts">
-        <li><b>多报 token</b>：实际 200 个记成 2000 个。</li>
-        <li><b>偷换模型</b>：收贵模型的钱，跑便宜模型。</li>
-        <li><b>关闭时少退钱</b>：账本说剩 $19.95，实际只退 $10。</li>
-        <li><b>编造调用</b>：记一笔用户没发过的请求。</li>
+        <li><b>平台跑路</b>：用户单方面关闭通道（节点作为 watchtower 配合），拿回全部可用余额；损失最多是当时的预付金额，约等于自动预付目标（例如 $5）。</li>
+        <li><b>多扣、少退</b>：每次调用有平台签名的收据，多扣能发现，少退能证明并公开（第 11 节）。</li>
+        <li><b>偷换模型</b>：任何 LLM API 都无法从支付层防住，不在本方案范围。</li>
+        <li><b>session key 泄露</b>：只在本通道内有效、提不走钱，损失上限是本通道的可用余额；可由钱包签名更换。</li>
       </ul>
-      <p>OpenRouter、OpenAI 也一样要信平台。我们的不同：风险上限是用户预付的那部分；进出两头有双签和节点收据；加上第 07 节的收据后，平台作恶会留下它自己签名的证据。</p>
     </div>
     <div class="margin">
-      <div class="mn"><b class="lb">证明与阻止</b>收据和公开机制负责「证明」；能自动「阻止」的只有按次走通道（第 08 节，roadmap）。</div>
+      <div class="mn"><b class="lb">对比</b>OpenRouter：充值全部托管在平台。Yellow Router：平台只拿着几美元的预付金额，其余始终在用户自己的通道里。</div>
     </div>
-    <div class="wide"><table class="t">
-      <thead><tr><th>手段</th><th>多报 token</th><th>偷换模型</th><th>少退钱</th><th>代价</th><th>本次</th></tr></thead>
-      <tbody>
-      <tr><td>平台签名的用量收据</td><td>能发现，有签名证据</td><td>不能</td><td>能证明，并在 Live 页公开</td><td>小；OpenAI SDK 照样能用</td><td><span class="tag keep">采用</span></td></tr>
-      <tr><td>用户自己重数 token</td><td>能发现（推理模型的隐藏思考 token 数不了）</td><td>不能</td><td>—</td><td>小</td><td><span class="tag a">接入真实模型时做</span></td></tr>
-      <tr><td>按次走通道</td><td>能阻止：多报就不签</td><td>不能</td><td>不存在预付</td><td>大；调用方要跑代理</td><td><span class="tag a">roadmap</span></td></tr>
-      <tr><td>TEE / 零知识证明</td><td>能</td><td>能</td><td>—</td><td>很大，行业仍在研究</td><td><span class="tag stop">不做</span></td></tr>
-      </tbody></table></div>
   </section>
 
   <section class="sec" id="receipts">
     <div class="main">
-      <h2><span class="no">07</span>平台签名的用量收据</h2>
-      <p class="lede">每次 API 调用结束，平台生成一张收据并签名。签名人就是和用户开通道、双签状态的那个平台地址，平台没法否认。</p>
-      <h3>收据内容</h3>
-<pre>{
-  "channel":   "0x4b1b…fbd5",
-  "seq":       57,                  <span class="c"># 本通道第 57 张，必须连续</span>
-  "request":   "0x9e3f…",           <span class="c"># 请求内容的哈希</span>
-  "model":     "northwind/atlas-2-pro",
-  "tokensIn":  120, "tokensOut": 220,
-  "cost":      "0.000221",          <span class="c"># 本次扣费</span>
-  "used":      "0.050112",          <span class="c"># 累计已用 = 上一张 used + 本次 cost</span>
-  "prev":      "0x77ac…",           <span class="c"># 上一张收据的哈希，串成链</span>
-  "sig":       "0x…"                <span class="c"># 平台签名（EIP-712）</span>
-}</pre>
-      <h3>体现在哪里 ① API 响应</h3>
-<pre>usage: { prompt_tokens: 120, completion_tokens: 220, cost: 0.000221,
-         receipt: { seq: 57, used: "0.050112", sig: "0x…", … } }</pre>
-      <p>标准 OpenAI SDK 会忽略多出来的字段，开发者不受影响；想留证据的把 <code>receipt</code> 存进自己的日志。</p>
-      <h3>② 控制台流水</h3>
-<pre class="mock"> 10:45:49  <span class="y">调用</span>  Meridian M3 · 220 tok · $0.000221   <span class="g">✓ 收据 #57</span>
-           <span class="d">└ 点开：收据全文</span>
-             签名人 0x680D…8f85 = 通道对手方        <span class="g">✓</span>
-             接在 #56 后面，哈希连续                 <span class="g">✓</span>
-             累计已用 0.049891 + 0.000221 = 0.050112 <span class="g">✓</span></pre>
-      <p>校验在用户自己的浏览器里完成，不依赖平台说「通过」。余额旁边显示「累计已用 $0.050112（收据 #57，签名有效）」，并提供「下载全部收据」。</p>
-      <h3>③ 关闭通道时自动核对，少退在 Live 页公开</h3>
-<pre class="mock"> 预付合计       $20.000000   <span class="d">（通道双签状态）</span>
- 最后一张收据   已用 $0.050112 <span class="d">（#57，平台签名）</span>
- 应退           $19.949888
- 平台实际退款   $19.949888   <span class="g">✓ 一致</span>
- <span class="d">不一致时：</span><span class="r">✗ 少退 $9.949888</span> <span class="d">→ 下载证据包，并提交公开</span></pre>
-      <p>不一致时：</p>
-      <ol class="seq">
-        <li>页面用红色标出差额，用户可以下载证据包（通道双签状态 + 全部收据）。</li>
-        <li>浏览器自动把证据包提交给 <code>POST /api/disputes</code>。服务端只校验签名和哈希链，校验通过就公开，不做人工审核。</li>
-        <li>Live 页结算流水出现「平台少退」事件，任何访客都能看到差额，并下载证据包独立验证。</li>
-      </ol>
-<pre class="mock"> 11:02:13  <span class="r">平台少退</span>  0x609c…4d03  应退 $19.949888 · 实退 $10.000000 · 差 $9.949888  <span class="d">[证据包]</span></pre>
-      <h3>能防什么</h3>
+      <h2><span class="no">11</span>平台签名的用量收据</h2>
+      <p class="lede">每次 API 调用结束，平台签一张收据，签名人就是和用户开通道的平台地址。</p>
+<pre>{ "channel": "0x4b1b…fbd5", "seq": 57, "request": "0x9e3f…",
+  "model": "northwind/atlas-2-pro", "tokensIn": 120, "tokensOut": 220,
+  "cost": "0.000221", "used": "0.050112", "prev": "0x77ac…", "sig": "0x…" }</pre>
       <ul class="pts">
-        <li><b>少退钱</b>：能证明，平台自己签的累计已用摆在那里，并在 Live 页公开。</li>
-        <li><b>事后改账、删记录</b>：能发现，序号连续、哈希成链，删一张或改一张都会断。</li>
-        <li><b>单次多报 token</b>：能发现，收据里写着 token 数，可以拿回答文本重数。</li>
-        <li><b>编造调用</b>：部分能发现，收据带请求哈希，用户日志里没有这个请求就能指出；没留日志就很难证明。</li>
-        <li><b>偷换模型</b>：防不了，任何 LLM API 都一样。</li>
-      </ul>
-      <p>收据能<b>证明</b>平台作恶，但不能<b>阻止</b>：证据会公开，可以据此追责、停用平台，但钱不会自动回来。要自动阻止，只能用第 08 节的按次通道模式。</p>
-    </div>
-    <div class="margin">
-      <div class="mn"><b class="lb">密钥隔离</b>API 进程按设计不持有资金私钥。treasury 用平台私钥签一份授权「这个收据密钥代表我」，API 进程只持有收据密钥；用户校验收据时同时校验这份授权。API 进程被攻破也不会泄露资金私钥。</div>
-      <div class="mn"><b class="lb">存储</b>收据存进 SQLite（新表 <code>receipts</code>，迁移 4）；少退证据存进新表 <code>disputes</code>。控制台从 API 读取收据后在浏览器里校验。</div>
-      <div class="mn"><b class="lb">Playground</b>Playground 的调用同样出收据，和 API key 调用共用一条链。</div>
-    </div>
-  </section>
-
-  <section class="sec" id="percall">
-    <div class="main">
-      <h2><span class="no">08</span>为什么不按次走通道</h2>
-      <p class="lede">按次扣费技术上可行：没有 gas、不弹窗，每次多一个双签状态（约 100–300ms）。问题在于谁来签。</p>
-      <p>API 调用来自开发者自己的代码（Python、OpenAI SDK、curl），浏览器里的 session key 不在那里。要按次走通道，调用方就必须跑我们的 SDK 或本地代理，标准 OpenAI SDK 不能直接用。</p>
-    </div>
-    <div class="margin">
-      <div class="mn"><b class="lb">roadmap</b>agent 模式：「预算钱包 + 本地代理」，代理持有通道 session key，每次调用先核对再付一个状态，平台多收一分钱都签不下来，完全非托管。</div>
-    </div>
-    <div class="wide"><table class="t">
-      <thead><tr><th>方案</th><th>用户看到</th><th>OpenAI SDK 直接用</th><th>托管</th><th>结论</th></tr></thead>
-      <tbody>
-      <tr><td>一个余额，存入即预付 + 签名收据</td><td>一个数</td><td>能</td><td>预付部分由平台托管，关闭时全部退回</td><td><span class="tag keep">采用</span></td></tr>
-      <tr><td>保留通道，控制台开着时小额自动预付</td><td>两个数</td><td>能</td><td>只托管小额</td><td><span class="tag stop">不采用</span>控制台关着就 402，仍要懂两个数</td></tr>
-      <tr><td>每次调用走通道</td><td>一个数</td><td>不能，要 SDK / 代理</td><td>非托管</td><td><span class="tag a">roadmap</span></td></tr>
-      </tbody></table></div>
-  </section>
-
-  <section class="sec" id="recover">
-    <div class="main">
-      <h2><span class="no">09</span>中断恢复与边界</h2>
-      <ul class="pts">
-        <li><b>页面中途关掉</b>：添加资金时本地记一个待预付意图 <code>{channelId, amount}</code>；下次打开控制台，通道已确认就补完预付。</li>
-        <li><b>通道里还有用户的钱</b>（老账户，或意图丢了）：显示「通道里有 $X 未计入余额 → 计入余额」，一键完成。</li>
-        <li><b>关闭期间不能自动预付</b>：点「关闭通道」后先标记 closing；退款到账后直接关闭，不会把退回的钱再付出去。</li>
-        <li><b>换设备</b>：API 调用不受影响；添加资金和关闭通道要先恢复 session key（现有行为）。</li>
+        <li><b>API 响应</b>：放在 <code>usage.receipt</code>，标准 OpenAI SDK 会忽略多出的字段。</li>
+        <li><b>控制台流水</b>：每次调用显示「✓ 收据 #57」，点开在浏览器里校验签名、序号连续、哈希成链、累计已用正确。</li>
+        <li><b>关闭核对</b>：退款必须等于「预付 − 退款 − 最后一张收据的累计已用」。不一致时红色标出差额，证据包（通道双签状态 + 全部收据）自动提交到 <code>POST /api/disputes</code>；服务端只校验签名和哈希链，通过就在 Live 页公开「平台少退」事件，任何人可下载证据包验证。</li>
       </ul>
     </div>
     <div class="margin">
-      <div class="mn"><b class="lb">代码位置</b><code>src/ui/account.ts</code> 的 addFunds / openChannel / refund / close，复用 #12 的 <code>sync.ts awaitRecorded</code> 等入账。</div>
-    </div>
-  </section>
-
-  <section class="sec" id="lowfunds">
-    <div class="main">
-      <h2><span class="no">10</span>钱包余额不足</h2>
-      <p class="lede">按真实系统的做法：给友好的提示，用户自己想办法给钱包充值。不再自动从水龙头领钱。</p>
-      <ul class="pts">
-        <li>删掉 #12 加的 <code>#ensureWalletUsdc</code> 自动领水。</li>
-        <li>添加资金前检查 USDC、YELLOW（节点手续费）和 ETH（gas）。</li>
-        <li>提示示例：「钱包里只有 12.00 USDC，本次需要 20.00。请先给钱包充值后再试。」中英文都有。</li>
-        <li>不附任何领水链接。</li>
-      </ul>
-    </div>
-    <div class="margin">
+      <div class="mn"><b class="lb">密钥隔离</b>treasury 用平台私钥签一份授权，API 进程只持有收据密钥；用户校验收据时同时校验授权。</div>
+      <div class="mn"><b class="lb">存储</b>新表 <code>receipts</code>、<code>disputes</code>（迁移 4）。</div>
     </div>
   </section>
 
   <section class="sec" id="testfunds">
     <div class="main">
-      <h2><span class="no">11</span>测试资金页与概览</h2>
-      <p class="lede">router 站点只有产品本身；devnet 工具放到 index 站点，只从 index 进入，router 里完全不出现。</p>
-      <h3>概览：只留产品自己的四步</h3>
+      <h2><span class="no">12</span>测试资金页与概览</h2>
+      <p class="lede">router 站点只有产品本身；devnet 的网络配置和领水放在 index 站点，只从 index 进入。</p>
 <pre class="mock"><span class="y">开始使用</span>
  <span class="g">✓</span> 01 连接钱包
    02 登录          签一条消息，证明地址是你的
-   03 添加资金      存入后即可调用，关闭通道时全部退回
+   03 开通通道      把 USDC 存进你和路由之间的通道，钱仍然归你
    04 创建 API key  并发起第一次调用</pre>
-      <p>概览不放任何 devnet 链接。</p>
-      <h3>测试资金页（index 站点）</h3>
-<pre class="mock"><span class="y">Devnet 测试资金</span>
+<pre class="mock"><span class="y">Devnet 测试资金（index 站点）</span>
  网络      链 ID 31337 · RPC https://index.&lt;suffix&gt;/rpc   [加到钱包]
  钱包余额  ETH 0.50 · USDC 12.00 · YELLOW 40
  领取      [ETH 1] [USDC 1000] [YELLOW 100]
  <span class="d">限额：每次 1 ETH / 1000 USDC / 100 YELLOW；每地址每天 5 / 5000 / 500</span></pre>
-      <h3>index 卡片</h3>
-      <p>Yellow Router 卡片在 Open 旁边加「Test funds」，指向 index 站点上的这个页面。</p>
+      <p>index 上的 Yellow Router 卡片在 Open 旁加「Test funds」入口。</p>
     </div>
     <div class="margin">
-      <div class="mn"><b class="lb">路由</b>Caddyfile 的 index 站点提供 <code>/faucet/mint</code> 和 <code>/rpc</code>，和其他示例站点一样经过 rpc-guard 限流。</div>
-      <div class="mn"><b class="lb">文件</b><code>deploy/devnet/public/index/</code>（新页面 + 卡片），<code>Caddyfile</code>；router 侧删掉 Onboarding 里的网络和领水步骤。</div>
+      <div class="mn"><b class="lb">路由</b>Caddyfile 的 index 站点提供 <code>/faucet/mint</code> 和 <code>/rpc</code>，经过 rpc-guard 限流。</div>
     </div>
   </section>
 
   <section class="sec" id="feed">
     <div class="main">
-      <h2><span class="no">12</span>结算流水</h2>
-      <p class="lede">那行「请求 → 路由 → 计量 → 扣费 · 充值 → 双签状态 → 节点收据」只是说明两条处理流程的文字，不是筛选。改成真正的筛选。</p>
-<pre class="mock"><span class="y">05 结算流水</span>   [全部 43] [调用 31] [余额 7] [通道 4] [争议 1]
+      <h2><span class="no">13</span>结算流水</h2>
+      <p class="lede">原来那行「请求 → 路由 → …」只是说明文字，改成真正的筛选。</p>
+<pre class="mock"><span class="y">05 结算流水</span>   [全部 43] [调用 31] [预付 7] [通道 4] [争议 1]
  10:45:49  <span class="y">调用</span>      0xf693…b0b5  Meridian M3 · 220 tok · $0.000221  <span class="g">✓ #57</span>
-           <span class="d">└ 请求 → 路由 Meridian → 220 token → 扣费 $0.000221 → 收据 #57</span>
- 10:44:20  <span class="g">添加资金</span>  0xf693…b0b5  $20.00
-           <span class="d">└ 存款交易 0x9b1c… → 双签 v1 → 节点收据</span>
+ 10:45:50  <span class="g">自动预付</span>  0xf693…b0b5  $4.02 · 双签 v6 · 节点收据
+ 10:44:20  <span class="g">预付</span>      0xf693…b0b5  $5.00 · 双签 v5
  08:54:13  <span class="g">关闭退款</span>  0x609c…4d03  $19.999574 · v2</pre>
       <ul class="pts">
-        <li>筛选标签带数量：全部 · 调用 · 余额（添加资金 / 关闭退款）· 通道 · 争议（平台少退）。</li>
-        <li>类型改成友好名称，修好列宽，<code>REFUND_REQUESTED</code> 这种长名字不再溢出。</li>
-        <li>点开一行显示这条记录走过的流程，数据来自现有事件字段。</li>
+        <li>筛选：全部 · 调用 · 预付（手动 / 自动 / 关闭退款）· 通道 · 争议。</li>
+        <li>类型改成友好名称，修好列宽，长名字不再溢出。</li>
+        <li>点开一行显示它走过的流程（请求 → 路由 → token → 扣费 → 收据；预付 → 双签 vN → 节点收据）。</li>
       </ul>
     </div>
-    <div class="margin">
-      <div class="mn"><b class="lb">文件</b><code>pages/Public.tsx</code>（Live 页）。</div>
+  </section>
+
+  <section class="sec" id="lowfunds">
+    <div class="main">
+      <h2><span class="no">14</span>钱包余额不足</h2>
+      <p class="lede">开通道或追加资金时钱包不够，给友好提示，不自动领水。</p>
+      <ul class="pts">
+        <li>删掉 #12 加的 <code>#ensureWalletUsdc</code> 自动领水。</li>
+        <li>操作前检查 USDC、YELLOW（节点手续费）、ETH（gas）。</li>
+        <li>提示：「钱包里只有 12.00 USDC，本次需要 20.00。请先给钱包充值后再试。」中英文都有，不附领水链接。</li>
+      </ul>
     </div>
   </section>
 
   <section class="sec" id="docs">
     <div class="main">
-      <h2><span class="no">13</span>Quickstart 与文档</h2>
-      <p class="lede">API 不变，Python / JS / curl 的代码都不用改。</p>
+      <h2><span class="no">15</span>Quickstart 与文档</h2>
       <ul class="pts">
-        <li>Quickstart 第一步的文案从「购买额度」改成「添加资金」；补一句响应里的 <code>usage.receipt</code> 是什么、怎么验证。</li>
-        <li>改成「一个余额 + 签名收据」说法的文档（按仓库规定先改英文，再同步中文、乌克兰文）：<code>examples/scenario4-ai-agent/README</code>、<code>examples/README</code>、<code>GUIDE</code>、<code>docs/DESIGN_PHASE3.html</code> §12（之后重新生成 6 个 md）。</li>
-        <li>信任模型写清楚：预付部分要信平台，收据能证明作恶但不能阻止；roadmap 写按次走通道的 agent 模式。</li>
+        <li>Python / JS / curl 代码不变；步骤文案改为「开通通道并预付（可开启自动预付）」，补一句 <code>usage.receipt</code> 的说明。</li>
+        <li>按仓库规定先英文、再中文和乌克兰文，更新 <code>examples/scenario4-ai-agent/README</code>、<code>examples/README</code>、<code>GUIDE</code>、<code>docs/DESIGN_PHASE3.html</code> §12（之后重新生成 6 个 md）。</li>
       </ul>
     </div>
   </section>
 
   <section class="sec" id="delivery">
     <div class="main">
-      <h2><span class="no">14</span>交付与验证</h2>
-      <h3>第 0 步：部署已合并的 #11、#12（遗留）</h3>
+      <h2><span class="no">16</span>交付与验证</h2>
+      <h3>第 0 步：部署已合并的 #11、#12</h3>
       <ol class="seq">
         <li>dev 同步到 main <code>40eca87d</code>，备份 Caddyfile 后跑 setup，补回 console 站点。</li>
         <li>发布 router，跑 verify。</li>
@@ -491,166 +443,34 @@ pre.mock .y{color:#FDDA16} pre.mock .g{color:#5FCB8A} pre.mock .r{color:#F07167}
       </ol>
       <h3>PR 拆分</h3>
       <ul class="pts">
-        <li><b>PR-D 服务端收据</b>：收据密钥与授权、<code>receipts</code> 和 <code>disputes</code> 表、响应里的 <code>usage.receipt</code>、收据读取接口、<code>POST /api/disputes</code>（校验后公开）；单元测试。</li>
-        <li><b>PR-E 控制台</b>：一个余额、关闭通道、中断恢复、余额不足提示、收据校验与关闭核对、少退证据提交、流水筛选（含争议）、去掉 devnet 步骤，含 i18n。</li>
-        <li><b>PR-F index 与文档</b>：index 站点的测试资金页和卡片、Caddy 路由、第 13 节的文档。</li>
+        <li><b>PR-D 自动预付</b>：<code>/api/events</code>（SSE）、自动预付设置、低于阈值推送；前端改名、预付卡片合一、自动预付（Web Locks、每日上限、兜底轮询）、关闭通道合并退款、余额不足提示、402 文案，含中英文。</li>
+        <li><b>PR-E 收据与争议</b>：收据密钥与授权、<code>receipts</code> / <code>disputes</code> 表、<code>usage.receipt</code>、浏览器校验、关闭核对、Live 页争议事件、流水筛选。</li>
+        <li><b>PR-F index 与文档</b>：index 测试资金页和卡片、Caddy 路由、概览只留产品四步、第 15 节文档。</li>
       </ul>
       <p>每个 PR review 通过后部署 dev。</p>
       <h3>验证</h3>
       <ul class="check">
-        <li>单元测试：待预付意图能补完；关闭期间不预付；余额不足检查；流水筛选；收据序号连续、哈希成链、累计已用正确、签名和授权能校验、篡改任一字段校验失败；伪造或篡改的少退证据被拒绝，真实的少退证据被公开。</li>
-        <li>浏览器 e2e：登录 → 添加 $20（只有存款弹窗，预付不弹）→ 余额 $20 → 调用 → 流水显示 ✓ 收据 → 关闭通道（核对一致）→ 通道关闭；钱包不足显示友好提示。</li>
-        <li><code>e2e/router.e2e.ts</code> 改成开通加自动预付，用官方 openai 包检查 <code>usage.receipt</code> 可校验；链上核对不变：用户拿回 = 存入 − 已用，平台收入 = 已用。</li>
-        <li><code>deploy/tests</code> 覆盖 index 卡片、测试资金页和 Caddy 路由。</li>
-        <li>dev 上截中英文两版的图。</li>
+        <li>单元测试：低于阈值推送且 10 秒去重；两个标签页只预付一次；每日上限；可用余额不足时部分补额并提示；关闭期间不预付；402 不扣费、零头保留；收据链校验与篡改检测。</li>
+        <li>浏览器 e2e：开通道 $20 → 开启自动预付（阈值 $1、目标 $5）→ 用外部 API 连续调用把预付金额压到阈值以下 → 不弹窗自动补到 $5 → 关闭通道，核对一致，钱回钱包。</li>
+        <li>控制台关闭时：外部 API 用完预付金额后返回 402，预付金额保留零头。</li>
+        <li><code>e2e/router.e2e.ts</code>：链上核对不变，用户拿回 = 存入 − 已用，平台收入 = 已用。</li>
+        <li><code>deploy/tests</code> 覆盖 index 测试资金页、卡片和 Caddy 路由；dev 上截中英文两版的图。</li>
       </ul>
-    </div>
-    <div class="margin">
     </div>
   </section>
 
-  <section class="sec" id="open">
+  <section class="sec" id="roadmap">
     <div class="main">
-      <h2><span class="no">15</span>平台停止服务时的预付风险：节点当中间人</h2>
-      <p class="lede">用户通过通道预付了 20U，平台突然停止服务、不让用户使用，也不肯退款。这 20U 在当前方案下拿不回来。</p>
-      <h3>为什么拿不回来</h3>
-<pre>预付（cn.pay 20U）之后，通道的最新双签状态：
-  用户 0U，平台 20U        <span class="c"># 双方都签过名</span>
-
-平台消失 → 用户单方面关闭通道（节点作为 watchtower 配合，不需要平台同意）
-         → 链上按最新双签状态结算：用户拿回 0U，平台拿走 20U</pre>
+      <h2><span class="no">17</span>Roadmap</h2>
       <ul class="pts">
-        <li>现有实现里「用户单方面关闭时，treasury 用 <code>vaultTransfer</code> 退回未用额度」需要平台配合，平台跑路时不会发生。</li>
-        <li>第 07 节的收据只能证明平台欠了多少，钱追不回来。</li>
-        <li>OpenRouter 也一样：平台倒闭，充进去的 credit 就没了。</li>
+        <li><b>控制台关着也能自动预付</b>：提供一个持有 session key 的小程序（基于 clearnode SDK），开发者跑在自己服务器上，订阅同一个 SSE 事件自动补额。</li>
+        <li><b>节点当中间人</b>：预付金额改由 clearnode 节点托管（按量结算的 hub trade，平台按签名收据认领、不认领默认退回；自动续期授权有截止日期；自动补额有上限），平台跑路时钱自动退回。属于协议改动，先在 <code>docs/DESIGN.html</code> 讨论定稿。</li>
+        <li><b>按次走通道（agent 模式）</b>：每次调用付一个双签状态，完全非托管，调用方需运行代理。</li>
       </ul>
-      <h3>通道能保护的部分</h3>
-      <p>通道只保护<b>还没付给平台</b>的钱：平台消失时，用户随时可以单方面关闭通道拿回这部分。所以关键在于「一次预付多少」。</p>
-    </div>
-    <div class="margin">
-      <div class="mn"><b class="lb">结论</b>选定「节点当中间人」：本次改版先加单次上限并写清风险，下一阶段以协议提案落地。</div>
-      <div class="mn"><b class="lb">为什么平台不能替用户续预付</b>续预付要用户的 session key 签名，它只在用户浏览器里。如果平台服务端能替用户签，平台就能随意拿走用户的钱。</div>
-    </div>
-    <div class="wide"><table class="t">
-      <thead><tr><th>做法</th><th>平台跑路时最多损失</th><th>用户看到</th><th>体验</th></tr></thead>
-      <tbody>
-      <tr><td>存入即全额预付（本方案）</td><td>全部存入金额</td><td>一个数</td><td>最简单</td></tr>
-      <tr><td>存入即全额预付 + 单次添加上限 + 风险说明</td><td>不超过上限，例如 $50</td><td>一个数</td><td>简单；添加资金时写明「预付后由平台托管，平台停止服务时无法通过通道取回」</td></tr>
-      <tr><td>按块预付：只预付一块（例如 $5），余额低时控制台自动再预付一块</td><td>一块，例如 $5</td><td>两个数：通道余额、API 可用额度</td><td>控制台关着时，这一块用完就返回 402</td></tr>
-      <tr><td>按次走通道（第 08 节，agent 模式）</td><td>一次调用的钱</td><td>一个数</td><td>要跑代理，OpenAI SDK 不能直接用</td></tr>
-      <tr><td>节点当中间人：按量结算的 hub trade（下文）</td><td>平台已认领且用户未争议的部分；平台不认领就自动退回</td><td>一个数</td><td>OpenAI SDK 照用；要给节点加新的 trade 类型，属于协议改动</td></tr>
-      </tbody></table></div>
-    <div class="main" style="grid-column:1">
-      <h3>第五种做法：clearnode 节点当中间人</h3>
-      <p>示例 2（机票）和 marketplace 用的 hub trade 本来就是「节点当中间人」：买家把钱付进节点托管，节点按规则付给卖家或退回买家。</p>
-    </div>
-    <div class="wide"><table class="t">
-      <thead><tr><th>示例</th><th>资金结构</th><th>节点角色</th><th>钱由谁托管</th></tr></thead>
-      <tbody>
-      <tr><td>示例 1（双人通道）</td><td>用户 ↔ 用户 的通道</td><td>只做 watchtower</td><td>不托管，按双签状态结算</td></tr>
-      <tr><td>Yellow Router（本方案）</td><td>用户 ↔ 平台 的通道</td><td>只做 watchtower</td><td>预付部分在平台手里</td></tr>
-      <tr><td>示例 2（机票）</td><td>买家 ↔ 节点、卖家 ↔ 节点 两条通道</td><td>中间人</td><td>节点托管（hub trade 托管款）</td></tr>
-      <tr><td>marketplace</td><td>同示例 2，每个订单是一笔 hub trade</td><td>中间人</td><td>节点托管</td></tr>
-      </tbody></table></div>
-    <div class="main" style="grid-column:1">
-      <p>设计文档里 hub trade 托管款的信任模型是「链上属于节点，由节点信用 + 质押金（有限赔付）保障，受管理员监督」。改成节点当中间人后，用户要信任的对象从平台变成 clearnode 节点：节点有公开质押金和赔付机制，这正是 Yellow 网络的卖点。</p>
-<pre>用户 A ──通道── 节点 N ──通道── 平台 B
-        付款进托管          按规则付给平台</pre>
-      <h3>直接套用现有 hub trade 的问题</h3>
-      <p>现有规则（<code>docs/DESIGN.html</code> §8.3）：</p>
-      <ul class="pts">
-        <li><code>ship_deadline</code> 前卖家没发货 → 全额退给买家。</li>
-        <li>发货后到 <code>confirm_deadline</code> 时买家没确认、也没争议 → 全额付给卖家。</li>
-        <li>买家发起争议 → 节点审核，判付款或退款。</li>
-      </ul>
-      <ul class="pts">
-        <li><b>全有或全无</b>：用户存 $20 用了 $1，到期要么平台拿 $20，要么用户拿回 $20，都不对。</li>
-        <li><b>按小块（每块 $1 一笔 trade）也不顺</b>：没发货的块自动退款、已发货的块可以争议，能解决停服问题；但每开一块都要用户的 session key 签名，浏览器关着就续不上；每笔都有 hub 手续费，争议要交 YELLOW 审核费；节点容量目标是每秒 200 笔 trade，不可能每次调用开一笔。</li>
-      </ul>
-      <h3>需要的新能力：按量结算的 hub trade</h3>
-<pre>用户把 $20 付进节点托管（一笔 trade，用户签一次）
-平台提供服务，持续给出签名的用量收据（累计已用 x，第 07 节）
-结算时：节点付 x 给平台，退 $20 − x 给用户
-  · 平台到期不提交收据（停服、跑路）→ 默认全额退给用户
-  · 平台多报 x → 用户在争议期内凭证据争议，节点审核
-  · x 不能超过 $20</pre>
-      <ul class="pts">
-        <li><b>平台跑路</b>：本方案下用户损失全部预付；新方案下钱在节点托管，平台不来认领就自动退回，用户最多损失平台已认领且用户没有争议的部分。</li>
-        <li><b>协议改动</b>：节点（Go）新增一种 trade 类型（按量结算、默认退款），SDK 加对应接口；托管款本来就在节点名下，合约可能不用改。按仓库规矩，要先在 <code>docs/DESIGN.html</code> 里讨论定稿才能写代码。</li>
-        <li><b>多报仍靠争议</b>：收据是平台的一面之词，用户只能事后争议；好在有节点仲裁，钱也还在托管里没付出去。</li>
-        <li><b>托管期限</b>：一笔 trade 有截止时间，到期结一次账；想继续用就要续期，靠下面的「自动续期授权」解决。</li>
-      </ul>
-      <h3>选定方向：节点当中间人</h3>
-      <p>在上面五种做法里，<b>节点当中间人</b>最靠谱：平台跑路时钱自动退回用户，开发者照样用标准 OpenAI SDK，用户要信任的是有质押金和赔付机制的 clearnode 节点，而不是平台。它需要节点支持三项「用户预先签好的规则」：</p>
-    </div>
-    <div class="wide"><table class="t">
-      <thead><tr><th>协议能力</th><th>用户预先签的话</th><th>解决什么</th><th>限制</th></tr></thead>
-      <tbody>
-      <tr><td>按量结算</td><td>开托管时签：按平台签名收据的累计已用付给平台，其余退我</td><td>用多少付多少；平台到期不认领就全额退回</td><td>认领不超过托管金额；用户在争议期内可争议，节点审核</td></tr>
-      <tr><td>自动续期</td><td>到期后把剩下的钱转进一笔条件相同的新托管，授权有效到某日</td><td>到期不用打开控制台，API 不中断</td><td>只用托管里剩下的钱；条件不能改；有截止日期；随时可取消</td></tr>
-      <tr><td>自动补额</td><td>余额低于 $2 时，从我和节点的通道里再托管 $10，每月最多 $50</td><td>没到期就用完时自动补上</td><td>单次金额和每月上限；通道里没钱就补不了</td></tr>
-      </tbody></table></div>
-    <div class="main" style="grid-column:1">
-      <h3>托管期限：为什么要续期</h3>
-<pre>1 号   开托管：$20 进节点托管，约定 30 号到期   <span class="c"># 用户签名</span>
-1–30 号 正常调 API，平台持续出用量收据
-30 号  到期结算：用了 $3 → 节点付 $3 给平台，退 $17 给用户
-31 号  继续用 → 剩下的 $17 进入新一期托管       <span class="c"># 手动续要签名；有自动续期授权则节点自动办</span></pre>
-      <ul class="pts">
-        <li>三方签的条款里写着截止时间，和示例 2 买机票一样。</li>
-        <li>「平台不认领就退给用户」需要一个判断的时间点，没有截止时间就永远判断不了。</li>
-        <li>节点替人托管，也不能无限期挂着，否则责任和风险没有边界。</li>
-      </ul>
-      <p>手动续期的麻烦：续期要用户的 session key 签名，它只在用户浏览器里。用户一个月没打开控制台，到期后 API 就返回 402，虽然钱还在节点那里。</p>
-      <h3>和订阅套餐的区别</h3>
-      <p>体验上像订阅：到期前续一下就接着用一个周期。但续的不是「再交一份钱」，而是「把剩下的钱继续托管一个周期」，更像一张有效期一个月、可以延期的预付卡。</p>
-    </div>
-    <div class="wide"><table class="t">
-      <thead><tr><th></th><th>订阅套餐（例如每月 100U）</th><th>节点托管 + 续期</th></tr></thead>
-      <tbody>
-      <tr><td>每个周期付多少</td><td>固定 100U，用不用都付</td><td>用多少付多少</td></tr>
-      <tr><td>续期时</td><td>再扣 100U</td><td>不另外扣钱，剩下的钱接着托管</td></tr>
-      <tr><td>没用完的钱</td><td>归平台</td><td>退回或留给用户</td></tr>
-      </tbody></table></div>
-    <div class="main" style="grid-column:1">
-      <p>每月固定金额的订阅，现有 hub trade 不用改就能做：一笔 trade 固定金额，到期全额付给平台，正好符合「全有或全无」。Yellow Router 是按 token 计费的 API 模式，所以要用按量结算。</p>
-      <h3>自动续期授权：只签一次</h3>
-<pre>手动续期：每期到期前提醒 → 打开控制台 → 签名续期（忘了就停）
-自动续期：第一次开托管时多签一句
-          「到期后，把剩下的钱自动转进一笔条件相同的新托管，授权有效到 2027-12-11」
-          之后节点按这句授权自动续期，用户不需要在线</pre>
-      <p>和手机「自动续费」的区别：手机自动续费会扣新钱，这里只是让剩下的钱继续托管。</p>
-      <h3>授权的期限</h3>
-      <p>授权要有终点，和信用卡有效期、MetaMask 高级权限的有效期一样，防止三种情况：用户早已不用这个平台，钱还被一直锁着续下去；平台换了团队、口碑变差，旧授权还在替它续；设备丢失或 session key 泄露时，永不过期的授权风险最大。</p>
-    </div>
-    <div class="wide"><table class="t">
-      <thead><tr><th>设法</th><th>例子</th><th>结论</th></tr></thead>
-      <tbody>
-      <tr><td>按截止日期</td><td>授权有效到 2027-12-11</td><td><span class="tag keep">采用</span>最直观；默认一年，用户可改短，随时可取消；到期前提醒，签一次再延一年</td></tr>
-      <tr><td>按总额</td><td>累计付给平台不超过 $200</td><td><span class="tag keep">可选</span>和截止日期一起用，控制花费</td></tr>
-      <tr><td>按次数</td><td>最多续 12 次</td><td><span class="tag stop">不采用</span>周期长短不同时总时长不直观</td></tr>
-      </tbody></table></div>
-    <div class="main" style="grid-column:1">
-      <p>对用户的说法：「自动续期有效到 2027-12-11，随时可以关闭。」</p>
-      <h3>没到期，余额就用完了</h3>
-<pre>1 号   托管 $20（到期 30 号）
-15 号  $20 用完 → API 返回 402
-15 号  追加 $10 → 新开一笔 $10 的托管（用户签名；有自动补额授权则节点自动办）
-       两笔托管并存，各自到期结算；扣费先用早到期的那笔</pre>
-      <ul class="pts">
-        <li>追加的钱要先在用户和节点之间的通道里：链上存款仍需 MetaMask 确认，之后从通道放进托管不弹窗。</li>
-        <li>自动补额像信用卡「自动充值」，有单次金额和每月上限；通道里的钱也用完了，只能用户自己存钱。</li>
-      </ul>
-      <h3>落地顺序</h3>
-      <ol class="seq">
-        <li><b>本次改版</b>：维持用户 ↔ 平台通道、一个余额、签名收据，加单次添加上限并写清风险。签名收据正好是按量结算要用的凭证，可以直接沿用。</li>
-        <li><b>下一阶段</b>：把「按量结算、自动续期、自动补额」三项能力作为一个协议提案写进 <code>docs/DESIGN.html</code> 讨论；定稿后实现节点和 SDK，Yellow Router 改为节点托管。</li>
-      </ol>
-      <p>对投资人：「钱放在 Yellow 网络节点，平台只能按签名用量认领，跑路自动退款，节点有质押金兜底；开发者照样用标准 OpenAI SDK，续期和补额都按用户预先签好的规则自动完成。」</p>
     </div>
   </section>
 
-  <div class="foot">Yellow Router 改版方案 v3.3（定稿）· 2026-12-11</div>
+  <div class="foot">Yellow Router 改版方案 v4（定稿）· 2026-12-12</div>
 </main>
 </div>
 <script>

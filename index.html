@@ -24,8 +24,8 @@ p.lede{color:var(--ink-2);margin:0 0 28px}
   <h1>Published documents</h1>
   <p class="lede">Design proposals and reports published from the NeoDAX engineering team. Most documents are available in English and Chinese, with a language switch inside the page.</p>
   <div class="card">
-    <b>Yellow Router Redesign: One Balance, Signed Usage Receipts, Node as Intermediary</b>
-    <span>v3.3 final, 2026-12-11. Changes to clearnode example 4 after the investor demo: one balance instead of channel funds plus prepaid credit (prepaid automatically by the channel session key, no MetaMask prompt); API calls charged in the platform ledger with a platform-signed usage receipt per call; closing the channel refunds everything, and an under-refund is published on the Live page with evidence; the devnet test-funds page on the index site; activity feed filters; delivery in three PRs. Next stage: the clearnode node holds the prepaid funds as intermediary, with three pre-signed rules (metered settlement that refunds by default, auto-renewal until a date, auto top-up with limits). Chinese only.</span>
+    <b>Yellow Router Redesign: Available Balance, Prepaid Balance, Auto Prepay</b>
+    <span>v4 final, 2026-12-12. Keeps the current channel plus prepaid design for clearnode example 4 and adds what the investor demo showed was missing: clear names ("available balance" in the channel, "prepaid balance" held by the router); manual and automatic prepay as one feature (the router pushes a low-balance event over SSE and the console tops up with the channel session key, no MetaMask prompt, with daily limits); the 402 boundary (worst-case hold, never overdrawn); closing the channel refunds the prepaid balance first; platform-signed usage receipts with published under-refunds; the devnet test-funds page on the index site; activity feed filters; delivery in three PRs and a roadmap. Chinese only.</span>
     <div class="tags"><a href="yellow-router-redesign.html">中文</a></div>
   </div>
   <div class="card">
