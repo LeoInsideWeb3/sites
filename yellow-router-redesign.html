@@ -131,15 +131,16 @@ pre.mock .y{color:#FDDA16} pre.mock .g{color:#5FCB8A} pre.mock .r{color:#F07167}
   <div class="logo">Yellow<i style="font-style:normal">.</i></div>
   <div class="crumb">clearnode · 示例 4 · Yellow Router 改版</div>
   <div class="sp"></div>
-  <span class="pill">v4.1 · 定稿 · 待开发</span>
+  <span class="pill">v4.2 · 定稿 · 待开发</span>
 </div></div>
 
 <div class="banner"><div class="in">
-  <span><b>v4.1 · 2026-12-12 · 定稿</b>　沿用现有设计，补上「自动预付」；全部为已定结论</span>
+  <span><b>v4.2 · 2026-12-12 · 定稿</b>　沿用现有设计，补上「自动预付」；全部为已定结论</span>
   <button class="btn" id="b-log">版本记录 ⌄</button>
 </div>
 <div class="chg-list" id="log"><table>
 <tr><th>版本</th><th>日期</th><th>内容</th></tr>
+<tr><td>v4.2</td><td>2026-12-12</td><td>演示定价调到约 25 倍（Atlas 2 Pro $100 / $1000）；长度分布改为短 30% / 中 40% / 长 30%；Playground 默认 Atlas 2 Pro、max_tokens 2048、「连续发送 10 条」；开通即第一次自动预付</td></tr>
 <tr><td>v4.1</td><td>2026-12-12</td><td>自动预付默认阈值 $5、目标 $10，可用余额不够时全部划转，每日上限 $50 可改为不限；公开文档与控制台分开；演示定价（Claude 当前价 × 5）；模拟回答长短随机</td></tr>
 <tr><td>v4</td><td>2026-12-12</td><td>回到现有设计：「可用余额 / 预付金额」两个概念；手动预付和自动预付合成一个功能（SSE 推送 + session key）；余额不足的边界；关闭通道合并退款；平台托管上限缩小到预付金额；「存入即全额预付」作废</td></tr>
 <tr><td>v3.3</td><td>2026-12-11</td><td>选定「节点当中间人」作为预付风险的长期方案</td></tr>
@@ -170,15 +171,16 @@ pre.mock .y{color:#FDDA16} pre.mock .g{color:#5FCB8A} pre.mock .r{color:#F07167}
   <a href="#docsplit"><span><span class="no">18</span>公开文档与控制台分开</span></a>
   <a href="#pricing"><span><span class="no">19</span>演示定价</span></a>
   <a href="#lengths"><span><span class="no">20</span>模拟回答长短随机</span></a>
-  <a href="#roadmap"><span><span class="no">21</span>Roadmap</span></a>
+  <a href="#demo"><span><span class="no">21</span>演示路径</span></a>
+  <a href="#roadmap"><span><span class="no">22</span>Roadmap</span></a>
 </nav>
 
 <main>
   <header class="hero" id="summary">
     <div class="eyebrow">CLEARNODE · EXAMPLE 4 · YELLOW ROUTER</div>
     <h1>Yellow Router 改版：可用余额 + 预付金额，自动预付</h1>
-    <p>现有的通道 + 预付设计保留，只做三件事：把两个数字改成好懂的「可用余额」（通道里归你的钱）和「预付金额」（已付给平台、API 从这里扣）；手动预付和自动预付合成一个功能，预付金额低于 $5 时平台通过 SSE 通知控制台，浏览器用 session key 自动补到 $10（可用余额不够就全部划转），不弹 MetaMask；文档改为公开页面，与个人账户分开；演示模型调高价格、回答长短随机，几次调用就能看到自动预付；关闭通道时自动先退回预付金额。平台手里始终只有一小块预付金额，每次调用有平台签名的收据。</p>
-    <div class="chips"><span class="chip">v4.1 定稿</span><span class="chip">2026-12-12</span><span class="chip">待开发</span><span class="chip">不改协议</span></div>
+    <p>现有的通道 + 预付设计保留，主要改这些：把两个数字改成好懂的「可用余额」（通道里归你的钱）和「预付金额」（已付给平台、API 从这里扣）；手动预付和自动预付合成一个功能，预付金额低于 $5 时平台通过 SSE 通知控制台，浏览器用 session key 自动补到 $10（可用余额不够就全部划转），不弹 MetaMask；文档改为公开页面，与个人账户分开；演示模型按约 25 倍定价、回答长短随机，开通即第一次自动预付，旗舰模型对话约 7 次或一键连发 10 条即可看到第二次；关闭通道时自动先退回预付金额。平台手里始终只有一小块预付金额，每次调用有平台签名的收据。</p>
+    <div class="chips"><span class="chip">v4.2 定稿</span><span class="chip">2026-12-12</span><span class="chip">待开发</span><span class="chip">不改协议</span></div>
     <div class="kpis">
       <div class="kpi"><div class="k">自动预付的 MetaMask 弹窗</div><div class="v">0<small>次</small></div></div>
       <div class="kpi"><div class="k">平台托管上限</div><div class="v">≈ $10<small>自动预付目标</small></div></div>
@@ -302,7 +304,7 @@ pre.mock .y{color:#FDDA16} pre.mock .g{color:#5FCB8A} pre.mock .r{color:#F07167}
       <ul class="pts">
         <li><b>永不透支</b>：不会出现「回答已生成、用户付不起」的坏账，和 OpenRouter 一致。</li>
         <li><b>零头不丢</b>：剩下的零头（例如 $0.0007）留在预付金额里，关闭通道时一并退回。</li>
-        <li><b>有自动预付时很少触发</b>：阈值 $5 高于单次最坏费用（Atlas 2 Pro、max_tokens 4096 约 $0.86），补额到账前还够冻结好几次。</li>
+        <li><b>有自动预付时很少触发</b>：阈值 $5 高于单次最坏费用（Atlas 2 Pro、max_tokens 2048 约 $2.05），补额到账前不会被拒。</li>
         <li><b>控制台关着</b>：没人补，预付金额用完后外部 API 调用返回 402，这是预期行为。</li>
       </ul>
     </div>
@@ -451,13 +453,13 @@ pre.mock .y{color:#FDDA16} pre.mock .g{color:#5FCB8A} pre.mock .r{color:#F07167}
         <li><b>PR-D 自动预付</b>：<code>/api/events</code>（SSE）、自动预付设置、低于阈值推送；前端改名、预付卡片合一、自动预付（阈值 $5 / 目标 $10 / 每日上限可设不限、余额不足全部划转、Web Locks、兜底轮询）、关闭通道合并退款、余额不足提示、402 文案，含中英文。</li>
         <li><b>PR-E 收据与争议</b>：收据密钥与授权、<code>receipts</code> / <code>disputes</code> 表、<code>usage.receipt</code>、浏览器校验、关闭核对、Live 页争议事件、流水筛选。</li>
         <li><b>PR-F index 与文档</b>：index 测试资金页和卡片、Caddy 路由、概览只留产品四步、公开文档页与控制台分开（第 18 节）、第 15 节文档。</li>
-        <li><b>PR-D 同时包含</b>演示定价（第 19 节）和模拟回答长短随机（第 20 节），一起验证自动预付的演示效果。</li>
+        <li><b>PR-D 同时包含</b>演示定价（第 19 节）、模拟回答长短随机（第 20 节）、Playground 默认 Atlas 2 Pro 与「连续发送 10 条」（第 21 节），一起验证自动预付的演示效果。</li>
       </ul>
       <p>每个 PR review 通过后部署 dev。</p>
       <h3>验证</h3>
       <ul class="check">
         <li>单元测试：低于阈值推送且 10 秒去重；两个标签页只预付一次；每日上限与「不限」；可用余额不足时划转全部可用余额并提示；关闭期间不预付；402 不扣费、零头保留；收据链校验与篡改检测。</li>
-        <li>浏览器 e2e：开通道 $20 → 默认自动预付（阈值 $5、目标 $10）→ 用 Atlas 2 Pro 连续调用把预付金额压到 $5 以下 → 不弹窗自动补到 $10；可用余额不足 $10 时划转全部可用余额 → 关闭通道，核对一致，钱回钱包。</li>
+        <li>浏览器 e2e：开通道 $20 → 默认自动预付（阈值 $5、目标 $10）→ 开通后立即自动预付到 $10 → 点「连续发送 10 条」（Atlas 2 Pro）把预付金额压到 $5 以下 → 不弹窗自动补到 $10；可用余额不足 $10 时划转全部可用余额 → 关闭通道，核对一致，钱回钱包。</li>
         <li>控制台关闭时：外部 API 用完预付金额后返回 402，预付金额保留零头。</li>
         <li><code>e2e/router.e2e.ts</code>：链上核对不变，用户拿回 = 存入 − 已用，平台收入 = 已用。</li>
         <li><code>deploy/tests</code> 覆盖 index 测试资金页、卡片和 Caddy 路由；dev 上截中英文两版的图。</li>
@@ -488,51 +490,75 @@ pre.mock .y{color:#FDDA16} pre.mock .g{color:#5FCB8A} pre.mock .r{color:#F07167}
   <section class="sec" id="pricing">
     <div class="main">
       <h2><span class="no">19</span>演示定价</h2>
-      <p class="lede">为了几次调用就能看到预付金额明显变化，演示模型的服务商价格按当前 Claude 对应档位的 5 倍定（最便宜一档 10 倍），再加 5% 路由费。</p>
+      <p class="lede">目标：用旗舰模型正常对话约 7 次、或点一次「连续发送 10 条」，就能看到预付金额降到 $5 以下并自动补回 $10。为此演示价格约为真实顶级模型的 25 倍。</p>
     </div>
     <div class="margin">
       <div class="mn"><b class="lb">参考价</b>Claude 官方价（每百万 token，输入 / 输出）：Fable 5.2 $8 / $40；Opus 5.5 $4 / $20；Sonnet 5.5 $2 / $10；Haiku 5.5 $0.10 / $0.50。</div>
-      <div class="mn"><b class="lb">页面说明</b>模型页和文档写明「演示定价，约为真实顶级模型的 5 倍，便于观察计费」，避免误导。</div>
+      <div class="mn"><b class="lb">页面说明</b>模型页和文档写明「演示定价，约为真实顶级模型的 25 倍，便于观察计费和自动预付」，避免误导。</div>
+      <div class="mn"><b class="lb">为什么这么高</b>阈值 $5、目标 $10，每次触发要花掉 $5。按 v4.1 的定价，旗舰模型平均每次只花约 $0.18，要聊约 28 次才触发一次。</div>
     </div>
     <div class="wide"><table class="t">
-      <thead><tr><th>演示模型</th><th>对标</th><th>服务商价格（输入 / 输出，$/百万）</th><th>用户价格（加 5%）</th></tr></thead>
+      <thead><tr><th>演示模型</th><th>用户价格（输入 / 输出，$/百万，含 5% 路由费）</th><th>平均每次花费</th><th>从 $10 降到 $5 需要调用</th></tr></thead>
       <tbody>
-      <tr><td>Atlas 2 Pro（旗舰）</td><td>Fable 5.2 × 5</td><td>$40 / $200</td><td>$42 / $210</td></tr>
-      <tr><td>K2 Reasoner（推理）</td><td>Opus 5.5 × 5</td><td>$20 / $100</td><td>$21 / $105</td></tr>
-      <tr><td>Meridian M3（均衡）</td><td>Sonnet 5.5 × 5</td><td>$10 / $50</td><td>$10.5 / $52.5</td></tr>
-      <tr><td>Swift Mini（极速）</td><td>Haiku 5.5 × 10</td><td>$1 / $5</td><td>$1.05 / $5.25</td></tr>
+      <tr><td>Atlas 2 Pro（旗舰）</td><td>$100 / $1000</td><td>约 $0.70</td><td>约 7 次</td></tr>
+      <tr><td>K2 Reasoner（推理）</td><td>$50 / $500</td><td>约 $0.35</td><td>约 14 次</td></tr>
+      <tr><td>Meridian M3（均衡）</td><td>$20 / $200</td><td>约 $0.14</td><td>约 35 次</td></tr>
+      <tr><td>Swift Mini（极速）</td><td>$2 / $20</td><td>约 $0.014</td><td>约 350 次</td></tr>
       </tbody></table></div>
+    <div class="main" style="grid-column:1">
+      <p>服务商价格 = 用户价格 ÷ 1.05，模型页照旧同时显示两者。<code>yellow/auto</code> 仍路由到最便宜的 Swift Mini。</p>
+    </div>
   </section>
 
   <section class="sec" id="lengths">
     <div class="main">
       <h2><span class="no">20</span>模拟回答长短随机</h2>
-      <p class="lede">每次调用随机抽一个回答长度，费用从 $0.0002 到约 $0.85 不等，很快就会触发自动预付。</p>
+      <p class="lede">每次调用随机抽一个回答长度。花钱的主要是中长回答，所以中长回答占七成。</p>
     </div>
     <div class="wide"><table class="t">
-      <thead><tr><th>回答类型</th><th>概率</th><th>输出 token</th><th>Atlas 2 Pro 费用</th><th>Swift Mini 费用</th></tr></thead>
+      <thead><tr><th>回答类型</th><th>概率</th><th>输出 token</th><th>Atlas 2 Pro 费用</th><th>Meridian M3 费用</th><th>Swift Mini 费用</th></tr></thead>
       <tbody>
-      <tr><td>短</td><td>40%</td><td>30–150</td><td>$0.006–0.03</td><td>$0.0002–0.0008</td></tr>
-      <tr><td>中</td><td>40%</td><td>300–1000</td><td>$0.06–0.21</td><td>$0.002–0.005</td></tr>
-      <tr><td>长</td><td>20%</td><td>1500–4000</td><td>$0.32–0.84</td><td>$0.008–0.02</td></tr>
+      <tr><td>短</td><td>30%</td><td>30–150</td><td>$0.03–0.15</td><td>$0.006–0.03</td><td>$0.0006–0.003</td></tr>
+      <tr><td>中</td><td>40%</td><td>300–800</td><td>$0.30–0.80</td><td>$0.06–0.16</td><td>$0.006–0.016</td></tr>
+      <tr><td>长</td><td>30%</td><td>1000–2000</td><td>$1.00–2.00</td><td>$0.20–0.40</td><td>$0.02–0.04</td></tr>
       </tbody></table></div>
     <div class="main" style="grid-column:1">
+      <p>平均每次输出约 700 token；单次费用从 $0.0006（Swift Mini 短回答）到 $2（Atlas 2 Pro 长回答）。</p>
       <ul class="pts">
         <li><b>不超过 max_tokens</b>：抽到的长度超过 max_tokens 就截断，<code>finish_reason</code> 返回 <code>length</code>，和真实模型一致。</li>
-        <li><b>Playground 默认 max_tokens 改为 4096</b>，长回答才抽得到。</li>
-        <li><b>模拟速度提高到 400–800 tok/s</b>：长回答 5–10 秒出完；模型页的速度标「模拟」。</li>
+        <li><b>Playground 默认 max_tokens 改为 2048</b>，覆盖最长的 2000 token；Atlas 2 Pro 单次冻结约 $2.05，低于阈值 $5，补额到账前不会被 402 拒绝。</li>
+        <li><b>模拟速度提高到 400–800 tok/s</b>：长回答 2–5 秒出完；模型页的速度标「模拟」。</li>
         <li><b>随机种子取自请求 ID</b>：同一请求可复现，查日志对得上。</li>
-        <li><b>和自动预付配合</b>：Atlas 2 Pro 单次最坏约 $0.86；阈值 $5、目标 $10，连续调用几次就能看到预付金额降到 $5 以下后自动补回 $10。</li>
       </ul>
     </div>
     <div class="margin">
-      <div class="mn"><b class="lb">文件</b><code>server/simulated.ts</code>（长度分布、速度）、<code>server/models.ts</code>（价格）、Playground 默认 max_tokens。</div>
+      <div class="mn"><b class="lb">文件</b><code>server/simulated.ts</code>（长度分布、速度）、<code>server/models.ts</code>（价格）、Playground 默认值。</div>
+    </div>
+  </section>
+
+  <section class="sec" id="demo">
+    <div class="main">
+      <h2><span class="no">21</span>演示路径：两次看到自动预付</h2>
+<pre>① 开通通道 $20 → 预付金额 $0，低于阈值 $5
+   → 控制台立刻自动预付到 $10（不弹 MetaMask）         <span class="c"># 第一次，不用先花钱</span>
+② Playground（默认 Atlas 2 Pro）正常对话约 7 次
+   或点「连续发送 10 条」（约 30 秒，约花 $7）
+   → 预付金额降到 $5 以下 → 自动补回 $10               <span class="c"># 第二次</span>
+③ 结算流水里能看到两条「自动预付」，每条都有双签版本号和节点收据</pre>
+      <ul class="pts">
+        <li><b>Playground 默认模型改为 Atlas 2 Pro</b>（现在是 Meridian M3，要聊约 35 次）。</li>
+        <li><b>「连续发送 10 条」按钮</b>：用当前模型依次发 10 条内置问题，逐条显示 token 和费用；可随时停止；切换账户或退出时自动停止。复用 Live 页「演示流量」的实现。</li>
+        <li>第一次自动预付发生在开通后：开通完成、通道确认上链后，预付金额为 0，直接触发。</li>
+      </ul>
+    </div>
+    <div class="margin">
+      <div class="mn"><b class="lb">文件</b><code>pages/Console.tsx</code> 的 Playground；复用 <code>pages/Public.tsx</code> 演示流量的 AbortController 逻辑。</div>
     </div>
   </section>
 
   <section class="sec" id="roadmap">
     <div class="main">
-      <h2><span class="no">21</span>Roadmap</h2>
+      <h2><span class="no">22</span>Roadmap</h2>
       <ul class="pts">
         <li><b>控制台关着也能自动预付</b>：提供一个持有 session key 的小程序（基于 clearnode SDK），开发者跑在自己服务器上，订阅同一个 SSE 事件自动补额。</li>
         <li><b>节点当中间人</b>：预付金额改由 clearnode 节点托管（按量结算的 hub trade，平台按签名收据认领、不认领默认退回；自动续期授权有截止日期；自动补额有上限），平台跑路时钱自动退回。属于协议改动，先在 <code>docs/DESIGN.html</code> 讨论定稿。</li>
@@ -541,7 +567,7 @@ pre.mock .y{color:#FDDA16} pre.mock .g{color:#5FCB8A} pre.mock .r{color:#F07167}
     </div>
   </section>
 
-  <div class="foot">Yellow Router 改版方案 v4.1（定稿）· 2026-12-12</div>
+  <div class="foot">Yellow Router 改版方案 v4.2（定稿）· 2026-12-12</div>
 </main>
 </div>
 <script>
