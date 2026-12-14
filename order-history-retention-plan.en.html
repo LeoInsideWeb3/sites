@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order table 7-day retention plan</title>
+<style>
+/* spec — long-form design proposal. Three columns on wide screens:
+   sticky TOC | reading column | margin column. Wide tables break out of the text
+   column. Revisions are first-class: ins/del marks, per-section "Updated" pills,
+   margin change notes, a changelog banner and a "since you last read" memory. */
+:root{
+  --bg:#FBFAF7; --card:#fff; --ink:#16181D; --ink2:#4A4D55; --ink3:#8A8C92;
+  --hair:#E4E2DB; --hair2:#EFEDE7; --chip:#F0EEE8; --accent:#1F2A44;
+  --amber:#97690A; --amber-bg:#FBF1DC;
+  --ins:#E3F1E8; --ins-b:#2E7D4F; --del:#F8E3E0; --del-b:#C0392B;
+  --new:#EEE9FB; --new-b:#6A3FB5;
+  --serif:"Noto Serif SC","Songti SC","Source Han Serif SC",Georgia,serif;
+  --sans:Inter,"PingFang SC","Noto Sans SC","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 var(--sans)}
+code{font:.86em var(--mono);background:var(--chip);padding:1px 6px;border-radius:3px}
+a{color:var(--accent)}
+/* top bar + changelog banner */
+.bar{position:sticky;top:0;z-index:20;background:rgba(251,250,247,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--hair)}
+.bar .in{max-width:1640px;margin:0 auto;padding:0 32px;height:56px;display:flex;align-items:center;gap:18px}
+.logo{font:600 22px var(--serif)}
+.crumb{padding-left:18px;border-left:1px solid var(--hair);color:var(--ink2);font-size:14px}
+.sp{flex:1}
+.pill{font:600 12px var(--sans);padding:2px 10px;border-radius:99px;background:var(--amber-bg);color:var(--amber);border:1px solid #EBD6A6}
+.lang{font-size:14px;color:var(--ink2);text-decoration:none;border:1px solid var(--hair);border-radius:4px;padding:3px 12px;background:var(--card)}
+.banner{background:var(--amber-bg);border-bottom:1px solid #EBD6A6}
+.banner .in{max-width:1640px;margin:0 auto;padding:12px 32px;display:flex;gap:22px;align-items:center;flex-wrap:wrap;font-size:14px}
+.banner b{font-weight:700}
+.tog{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink2);user-select:none}
+.tog input{accent-color:var(--accent)}
+.btn{border:1px solid #D9C48F;background:#fff;border-radius:4px;padding:3px 12px;font:13px var(--sans);cursor:pointer;color:var(--ink)}
+.chg-list{display:none;max-width:1640px;margin:0 auto;padding:0 32px 14px}
+.chg-list.open{display:block}
+.chg-list table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border:1px solid #EBD6A6}
+.chg-list th,.chg-list td{padding:6px 12px;border-bottom:1px solid var(--hair2);text-align:left}
+.chg-list th{background:#FFF8E8;font-weight:600}
+/* shell */
+.shell{max-width:1640px;margin:0 auto;padding:0 32px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px}
+.toc{position:sticky;top:112px;align-self:start;max-height:calc(100vh - 130px);overflow:auto;padding:28px 0}
+.toc .k{font-size:12px;letter-spacing:.08em;color:var(--ink3);margin-bottom:10px}
+.toc a{display:flex;justify-content:space-between;gap:8px;align-items:center;text-decoration:none;color:var(--ink2);font-size:14px;line-height:1.5;padding:6px 10px 6px 12px;border-left:2px solid var(--hair)}
+.toc a:hover{color:var(--ink);background:var(--hair2)}
+.toc a.on{color:var(--ink);font-weight:600;border-left-color:var(--accent);background:var(--card)}
+.toc a .no{font:12px var(--mono);color:var(--ink3);margin-right:8px}
+.toc .b{font:700 10px var(--sans);padding:1px 6px;border-radius:99px;background:var(--ins);color:var(--ins-b);flex-shrink:0}
+.toc .b.new{background:var(--new);color:var(--new-b)}
+body.only-changed .toc a:not([data-ch]){display:none}
+/* article */
+.hero{padding:44px 0 26px;border-bottom:2px solid var(--ink)}
+.hero .eyebrow{font:600 12px var(--sans);letter-spacing:.14em;color:var(--amber)}
+.hero h1{margin:8px 0 8px;font:500 40px/1.25 var(--serif);letter-spacing:.3px}
+.hero p{margin:0;color:var(--ink2);font-size:17px}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.chip{background:var(--chip);border:1px solid var(--hair);border-radius:3px;padding:2px 11px;font:13px var(--mono);color:var(--ink2)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:36px;margin:28px 0 8px}
+.kpi{border-top:2px solid var(--ink);padding-top:12px}
+.kpi .k{font-size:13px;color:var(--ink2)} .kpi .v{font:500 34px/1.4 var(--serif)} .kpi .v small{font:14px var(--serif);color:var(--ink2);margin-left:4px}
+/* section = reading column + margin column; .wide spans both */
+.sec{display:grid;grid-template-columns:minmax(0,1fr) 320px;column-gap:48px;padding:40px 0 24px;border-bottom:1px solid var(--hair);position:relative}
+.sec>.main{grid-column:1}
+.sec>.margin{grid-column:2;padding-top:6px}
+.sec>.wide{grid-column:1/-1;margin:8px 0 8px;overflow-x:auto;background:var(--card);border:1px solid var(--hair);border-radius:6px}
+.sec h2{margin:0 0 10px;font:500 28px/1.35 var(--serif)}
+.sec h2 .no{font:15px var(--mono);color:var(--ink3);margin-right:12px}
+.sec h3{margin:26px 0 6px;font:600 16px var(--sans)}
+.sec p{margin:0 0 14px}
+.lede{font-size:17px;color:var(--ink2)}
+pre{background:#16181F;color:#E8E6DF;border-radius:6px;padding:14px 18px;overflow:auto;font:13px/1.8 var(--mono);margin:12px 0 16px}
+pre .c{color:#8A8C92}
+/* margin notes */
+.mn{font-size:13px;line-height:1.65;color:var(--ink2);border-left:2px solid var(--hair);padding:2px 0 2px 14px;margin:0 0 18px}
+.mn b.lb{display:block;font-size:11px;letter-spacing:.08em;color:var(--ink3);margin-bottom:2px}
+.mn.chg{border-left-color:var(--ins-b);background:linear-gradient(90deg,#F2F9F5,transparent)}
+.mn.chg b.lb{color:var(--ins-b)}
+.mn.todo{border-left-color:var(--amber)} .mn.todo b.lb{color:var(--amber)}
+/* revision markup */
+.pillrev{display:inline-block;vertical-align:middle;margin-left:12px;font:700 11px var(--sans);letter-spacing:.04em;padding:2px 9px;border-radius:99px;background:var(--ins);color:var(--ins-b)}
+.pillrev.new{background:var(--new);color:var(--new-b)}
+.sec.upd::before{content:"";position:absolute;left:-18px;top:44px;bottom:28px;width:3px;border-radius:3px;background:var(--ins-b);opacity:0}
+.sec.upd.fresh::before{opacity:1}
+.sec.upd.fresh.isnew::before{background:var(--new-b)}
+body:not(.show-changes) .pillrev,body:not(.show-changes) .sec.upd::before{display:none}
+ins{text-decoration:none;background:var(--ins);border-bottom:2px solid var(--ins-b);padding:0 2px}
+del{background:var(--del);color:var(--del-b);text-decoration:line-through;padding:0 2px}
+body:not(.show-changes) ins{background:none;border-bottom:0}
+body:not(.show-changes) del{display:none}
+body.hide-del del{display:none}
+body.only-changed .sec:not(.upd){display:none}
+/* tables */
+table.t{width:100%;border-collapse:collapse;font-size:14px;line-height:1.6}
+table.t th{position:sticky;top:0;background:#FAF9F5;text-align:left;font-weight:600;padding:10px 14px;border-bottom:1px solid var(--ink);white-space:nowrap}
+table.t td{padding:10px 14px;border-bottom:1px solid var(--hair2);vertical-align:top;min-width:160px}
+table.t td:first-child,table.t th:first-child{position:sticky;left:0;background:#fff;font-weight:600;min-width:130px;border-right:1px solid var(--hair2);z-index:1}
+table.t tr:hover td{background:#FDFCF8} table.t tr:hover td:first-child{background:#FDFCF8}
+.tag{display:inline-block;font:500 .72em var(--mono);padding:1px .6em;border-radius:4px;vertical-align:1px;white-space:nowrap}
+.tag.keep{background:#E3F1E8;color:#2E7D4F}.tag.stop{background:#F8E3E0;color:#C0392B}
+.note{border:1px solid var(--hair);background:var(--card);border-radius:6px;padding:12px 16px;margin:14px 0}
+.note h4{margin:0 0 4px;font-size:13px;color:var(--ink3);letter-spacing:.06em}
+.foot{padding:40px 0 80px;color:var(--ink3);font-size:13px}
+@media(max-width:1200px){.shell{grid-template-columns:1fr}.toc{display:none}.sec{grid-template-columns:minmax(0,1fr)}.sec>.margin{grid-column:1;order:3;padding-top:0}}
+@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}.hero h1{font-size:30px}}
+@media print{.bar,.banner,.toc{display:none}.shell{display:block}ins,del{print-color-adjust:exact}}
+ul.pts{list-style:none;margin:10px 0 14px;padding:0}
+ul.pts li{position:relative;padding:5px 0 5px 22px;color:var(--ink2)}
+ul.pts li::before{content:"";position:absolute;left:6px;top:15px;width:5px;height:5px;border-radius:50%;background:var(--amber)}
+td.mono{font:12.5px/22.4px var(--mono)}
+
+ol.seq{margin:10px 0 14px;padding-left:22px}ol.seq li{padding:3px 0;color:var(--ink2)}
+ul.check{list-style:none;margin:10px 0 14px;padding:0}ul.check li{position:relative;padding:4px 0 4px 24px;color:var(--ink2)}
+ul.check li::before{content:"\2713";position:absolute;left:4px;top:4px;color:var(--ins-b);font-weight:700}
+.tag.a{background:var(--amber-bg);color:var(--amber)}.tag.i{background:var(--new);color:var(--new-b)}
+.flow{background:#16181F;color:#E8E6DF;border-radius:6px;padding:14px 18px;font:13px/1.9 var(--mono);white-space:pre;overflow:auto;margin:12px 0 16px}
+.flow .g{color:#7FD1A0}.flow .r{color:#F19A8E}.flow .y{color:#E7C46A}.flow .c{color:#8A8C92}
+td.num{font:13px var(--mono);white-space:nowrap}
+ul.gate{list-style:none;margin:10px 0 14px;padding:0}ul.gate li{padding:5px 0;color:var(--ink2)}ul.gate li .tag{margin-right:8px;min-width:4.5em;text-align:center;display:inline-block}
+</style>
+</head>
+<body class="show-changes">
+<div class="bar"><div class="in">
+  <div class="logo">Yellow<i style="font-style:normal">.</i></div>
+  <div class="crumb">NeoDAX · Database · Order retention</div>
+  <div class="sp"></div>
+  <span class="pill">v1 · for review</span>
+  <a class="lang" href="order-history-retention-plan.html">中文</a>
+</div></div>
+<div class="banner"><div class="in">
+  <span><b>v1 · 2026-12-14</b>　First draft, for Yehor's review</span>
+  <span style="color:var(--ink3)">Code references are from neodax master (including #1994). Table sizes are from the prod read replica's statistics on 2026-12-11.</span>
+</div></div>
+<div class="shell">
+<nav class="toc" id="toc">
+  <div class="k">Contents</div>
+  <a href="#summary"><span><span class="no">01</span>Summary</span></a>
+  <a href="#now"><span><span class="no">02</span>Where we are</span></a>
+  <a href="#rule"><span><span class="no">03</span>Retention rule</span></a>
+  <a href="#impact"><span><span class="no">04</span>What deletion affects</span></a>
+  <a href="#backlog"><span><span class="no">05</span>Step 1: clear the backlog</span></a>
+  <a href="#daily"><span><span class="no">06</span>Step 2: daily purge</span></a>
+  <a href="#export"><span><span class="no">07</span>Export before delete</span></a>
+  <a href="#rollout"><span><span class="no">08</span>Rollout</span></a>
+  <a href="#risk"><span><span class="no">09</span>Risks and rollback</span></a>
+  <a href="#decide"><span><span class="no">10</span>Decisions for Yehor</span></a>
+</nav>
+<main>
+
+  <header class="hero" id="summary">
+    <div class="eyebrow">NEODAX · DATABASE · ORDER RETENTION</div>
+    <h1>Keep only 7 days of order history plus all active orders</h1>
+    <p>In prod, <code>perps_orders</code> holds 191M rows (57 GB) and <code>spot_orders</code> holds 163M rows, and that volume is what makes the order history endpoints slow. The new rule: keep every active order; keep a finished order for 7 days after it finished; export anything older to S3, then delete it. Trades, positions and ledger tables are not touched. The work has two steps. First, delete the backlog online in small batches and reclaim the disk space with pg_repack, with no trading halt. After that, a daily job deletes orders that have just passed 7 days. The code changes are small: the purge job itself, a guard on the manual lock reconciler, and handling of <code>client_order_id</code> in trade history. Yehor needs to decide three things first: whether users can still see orders older than 7 days, how long to keep the exports, and whether trade history should keep its <code>client_order_id</code>.</p>
+    <div class="chips"><span class="chip">draft v1</span><span class="chip">2026-12-14</span><span class="chip">for review</span><span class="chip">no code yet</span></div>
+    <div class="kpis">
+      <div class="kpi"><div class="k">perps_orders</div><div class="v">191M<small>rows · 57 GB</small></div></div>
+      <div class="kpi"><div class="k">spot_orders</div><div class="v">163M<small>rows</small></div></div>
+      <div class="kpi"><div class="k">Rows kept after cleanup</div><div class="v"><span class="tag a">TODO</span><small>replica estimate</small></div></div>
+      <div class="kpi"><div class="k">Trading halt needed</div><div class="v">No<small>recommended option</small></div></div>
+    </div>
+  </header>
+
+  <section class="sec" id="now">
+    <div class="main">
+      <h2><span class="no">02</span>Where we are</h2>
+      <p class="lede">The order tables have only grown since launch. The repo has an archive tool, but it has never been enabled, and its design does not fit a 7-day target.</p>
+      <h3>Size (prod read replica, 2026-12-11)</h3>
+      <ul class="pts">
+        <li><code>perps_orders</code>: 191M rows, 57 GB. The largest account holds 40% of them (about 77M orders); the next two hold 18% and 12%. All three are market-making and bot accounts.</li>
+        <li><code>spot_orders</code>: 163M rows.</li>
+        <li>This volume stretches the order history queries to 1–4 s. See the <a href="prod-order-slowness-2026-12-11.en.html">order slowness analysis</a> and fix PR #1994.</li>
+      </ul>
+      <h3>The existing archive tool, archivectl</h3>
+      <ul class="pts">
+        <li><code>tools/archivectl</code> (#1547, about 13k lines) copies old rows into a separate <code>neodax_archive</code> database. Only after checks, two approvals and a restore rehearsal does it delete them from the main database, in batches.</li>
+        <li>PM Perp and PM Spot already have code that merges main and archive reads (<code>archive.enabled</code>), but it is off in prod, staging and UAT, and prod has no archive database.</li>
+        <li>It was built for "90 days online, archived by calendar month, every batch approved by hand". Using it for a rolling 7-day purge means either an approval every day or a large rework.</li>
+      </ul>
+    </div>
+    <div class="margin">
+      <div class="mn"><b class="lb">Config evidence</b>No <code>archive:</code> block under <code>neodax-nacos/prod</code>, staging or uat on the apps-value <code>aws</code> branch. <code>online_retention: 2160h</code> in <code>archivectl.example.yaml</code> is 90 days.</div>
+      <div class="mn"><b class="lb">Suggestion</b>If Yehor decides that orders older than 7 days are no longer visible to users (see 10), leave archivectl and the archive read code in place for now and decide later whether to remove them.</div>
+    </div>
+  </section>
+
+  <section class="sec" id="rule">
+    <div class="main">
+      <h2><span class="no">03</span>Retention rule</h2>
+      <p class="lede">Delete only orders that are finished and finished more than 7 days ago. The test uses <code>completed_at</code>, not <code>created_at</code>: an order placed 10 days ago and cancelled yesterday must stay.</p>
+      <ul class="gate">
+        <li><span class="tag">keep</span>All active orders. Perp: Pending, TriggerWait (50), Wait, TriggerTriggered (150). Spot: <code>wait</code>, <code>trigger_waiting</code>, <code>trigger_triggered</code>.</li>
+        <li><span class="tag">keep</span>Finished orders with <code>completed_at</code> in the last 7 days.</li>
+        <li><span class="tag">delete</span>Finished orders with <code>completed_at &lt; now() - 7 days</code>. Perp finished states: 200, -100, -150, -200, -50, -250. Spot: <code>done</code>, <code>canceled</code>, <code>reject(ed)</code>, <code>expired</code>, and the <code>trigger_cancel(l)ed</code> and <code>trigger_reject(ed)</code> variants.</li>
+        <li><span class="tag">untouched</span>Trades (<code>perps_trades</code>, <code>spot_trades</code>), positions, trade-position links, ledger entries, funding payments.</li>
+      </ul>
+      <p>This condition matches the existing indexes <code>idx_perps_orders_archive_candidates_v2</code> and <code>idx_spot_orders_archive_candidate</code> exactly. Both are on <code>(completed_at, id)</code> and cover only finished orders, so the purge can use them directly and <strong>needs no new index</strong>. Any state not on the finished list, including states added later, is kept, so the rule fails safe.</p>
+    </div>
+    <div class="margin">
+      <div class="mn"><b class="lb">To verify</b><span class="tag a">TODO</span>How many finished orders have an empty <code>completed_at</code>. They will not be deleted; if there are many, backfill <code>completed_at</code> from <code>updated_at</code> first. Estimate from the query plan on the replica; no full count.</div>
+      <div class="mn"><b class="lb">Code evidence</b>Active states come from <code>perpOpenStates</code> and <code>spotOpenStates</code> in <code>internal/openorders/persist/list.go</code>; finished states come from the migrations that create the two archive candidate indexes.</div>
+    </div>
+  </section>
+
+  <section class="sec" id="impact">
+    <div class="main">
+      <h2><span class="no">04</span>What deletion affects</h2>
+      <p class="lede">I checked every place in the code that reads these two tables directly. Three of them need attention, and none needs a large change.</p>
+    </div>
+    <div class="margin">
+      <div class="mn"><b class="lb">Correction</b>I earlier said the orphaned-lock reconciler would wrongly release margin and was a hard prerequisite. After checking the code: the in-service reconciler only scans the previous day (or the last few hours), so a 7-day purge does not affect it. The risk is limited to a manual <code>perpctl lock-reconciler</code> run over a window older than 7 days.</div>
+    </div>
+    <div class="wide"><table class="t">
+      <thead><tr><th>Where</th><th>How it uses the orders table today</th><th>Problem after deletion</th><th>Handling</th></tr></thead>
+      <tbody>
+      <tr><td>Trade history (perp and spot)</td><td>LEFT JOINs the orders table for the maker and taker <code>client_order_id</code> (<code>repository.go:2194</code>, <code>cursor_repository.go:98</code>)</td><td>Trades older than 7 days show an empty <code>client_order_id</code></td><td>Either accept it, or add the column to the trades tables, write it on new trades, and backfill existing trades before the purge. See 10</td></tr>
+      <tr><td>Manual <code>perpctl lock-reconciler</code></td><td>Treats a missing order as "the order command was never published" and releases its lock</td><td>A manual scan of a window older than 7 days would release locks of deleted orders as orphans</td><td>Change <code>archive_source_removed_before</code> from a fixed time to a rolling "now minus 7 days" and refuse any scan below it. The in-service reconciler is unaffected</td></tr>
+      <tr><td><code>GetLastEligibleFill</code> (internal last-price mark)</td><td>JOINs the orders table and uses <code>source_reference</code> to exclude liquidation fills</td><td>On a quiet market with no fills for over 7 days whose last fill was a liquidation, the order is gone, so the fill counts as a normal one</td><td>Narrow case. Either store a flag on the trade, or accept it and log when the newest fill found is older than 7 days</td></tr>
+      <tr><td>Order history endpoints, admin dashboard, <code>perp_trigger</code> trigger history</td><td>Read the orders table directly</td><td>Only 7 days are visible</td><td>Matches the new rule, no code change. Tell MM and bot operators in advance</td></tr>
+      <tr><td>Get a single order by id</td><td>Looks up by uuid</td><td>Orders finished more than 7 days ago return not found</td><td>Same as above: tell callers</td></tr>
+      <tr><td>Active orders, margin, matching</td><td>Read active orders only</td><td>None</td><td>None</td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section class="sec" id="backlog">
+    <div class="main">
+      <h2><span class="no">05</span>Step 1: clear the backlog</h2>
+      <p class="lede">More than a hundred million rows have to go, which makes this the heaviest step. The recommendation is to delete online in batches and then reclaim the space with pg_repack, with no trading halt.</p>
+    </div>
+    <div class="margin">
+      <div class="mn"><b class="lb">Why DELETE alone is not enough</b>PostgreSQL does not give space back to the OS after a delete: the table file stays at 57 GB and the indexes stay just as large, only emptier. The options are VACUUM FULL, which locks the table and is not acceptable, or pg_repack, which only takes short locks at the start and end.</div>
+      <div class="mn"><b class="lb">DevOps to confirm</b><span class="tag a">TODO</span>Whether the prod RDS instance has the pg_repack extension, and the privileges it needs. RDS for PostgreSQL supports it.</div>
+    </div>
+    <div class="wide"><table class="t">
+      <thead><tr><th>Option</th><th>How</th><th>Trading halt</th><th>Time</th><th>Main risk</th></tr></thead>
+      <tbody>
+      <tr><td><b>A Online batched delete + pg_repack (recommended)</b></td><td>Walk the <code>(completed_at, id)</code> index and delete a few thousand rows per batch, sleeping between batches. Run only off-peak, over several nights. Then rebuild the table and indexes with pg_repack to reclaim the space</td><td>None</td><td>The delete takes several nights (rate-limited); pg_repack only copies the small set of rows that remain</td><td>Heavy WAL and higher replica lag. Watch database CPU, IO and replica lag during the delete and pause automatically above a threshold</td></tr>
+      <tr><td>B Table swap in a maintenance window</td><td>Create a table with the same schema and copy active orders plus the last 7 days into it. In the window, stop writes, copy the remaining changes, and swap the table names. Export the old table, then drop it</td><td>Yes, writes stop for minutes to tens of minutes</td><td>The copy is fast; the window length depends on how many rows are kept</td><td>Writes from PM, PM Perp and perp_trigger must stop, which is a trading halt. Many steps, and a mistake has a wide blast radius</td></tr>
+      </tbody></table></div>
+    <div class="main">
+      <h3>Option A in detail</h3>
+      <ol class="seq">
+        <li>Export first: export the orders to be deleted to S3 by day (see 07). Only days with a successful export may be deleted.</li>
+        <li>Delete in batches: <code>DELETE ... WHERE id IN (SELECT id FROM orders WHERE completed_at &lt; :cutoff AND state IN (...) ORDER BY completed_at, id LIMIT :n)</code>. Each batch is one short transaction with short <code>lock_timeout</code> and <code>statement_timeout</code>.</li>
+        <li>Rate-limit: start at 1,000 rows per batch; pause when replica lag exceeds 30 s or primary CPU exceeds 70%. Run off-peak only.</li>
+        <li>Do <code>spot_orders</code> first (fewer writes, lower risk), then <code>perps_orders</code>.</li>
+        <li>Run pg_repack once the deletes are done, spot first, then perp. The table and its indexes shrink to the remaining data.</li>
+        <li>#1994's new index <code>idx_perps_orders_account_market_id_all</code>: if it is not built in prod yet, build it after the cleanup and repack. It then takes minutes.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec" id="daily">
+    <div class="main">
+      <h2><span class="no">06</span>Step 2: daily purge</h2>
+      <p class="lede">Once the backlog is gone, each day only one day's worth of orders has to be deleted. A scheduled job running the same logic is enough.</p>
+      <ul class="pts">
+        <li><strong>Where it runs</strong>: a separate Kubernetes CronJob (a small Go command), once a day off-peak. Not inside PM or PM Perp, so it does not compete with matching and settlement for database connections, and a failure cannot affect trading services.</li>
+        <li><strong>What it does</strong>: export the orders that just passed 7 days to S3, then delete them in batches with the same settings as step 1.</li>
+        <li><strong>Settings</strong>: retention days (default 7), batch size, sleep time, pause thresholds, and a dry-run mode that deletes nothing.</li>
+        <li><strong>Monitoring</strong>: each run reports rows deleted, duration, and whether a threshold paused it; failures alert. Several days without a successful run should also alert, or the table will grow again.</li>
+        <li><strong>Space</strong>: autovacuum reuses the space freed each day, so the table stops growing and no further repack is needed.</li>
+      </ul>
+    </div>
+    <div class="margin">
+      <div class="mn"><b class="lb">Why not table partitioning</b>Time partitions would let us simply drop old partitions, which is the cheapest delete. But an active order can stay open for a long time and would pin its old partition. Converting a 191M-row table to a partitioned one is also a large migration on its own. Deleting one day at a time in batches is enough.</div>
+    </div>
+  </section>
+
+  <section class="sec" id="export">
+    <div class="main">
+      <h2><span class="no">07</span>Export before delete</h2>
+      <p class="lede">Deleted orders are first exported to S3 by day, for audits, disputes and later investigation. Files only, no online query.</p>
+      <ul class="pts">
+        <li>How: RDS <code>aws_s3.query_export_to_s3</code>, or <code>COPY ... TO STDOUT</code> into a gzip file inside the purge job, then upload. One file per table per day.</li>
+        <li>Record the row count and checksum of each export; delete only when the count matches.</li>
+        <li>Enable versioning and a lifecycle rule on the bucket. Yehor decides the retention period (see 10).</li>
+        <li>To recover data: load that day's file from S3 into a temporary database and query it there. Never load it back into prod.</li>
+      </ul>
+    </div>
+    <div class="margin">
+      <div class="mn"><b class="lb">Needed from DevOps</b><span class="tag a">TODO</span>A dedicated S3 bucket, and a database user for the purge job with read and delete on the two orders tables and nothing else.</div>
+    </div>
+  </section>
+
+  <section class="sec" id="rollout">
+    <div class="main">
+      <h2><span class="no">08</span>Rollout</h2>
+      <ol class="seq">
+        <li><strong>Decide</strong>: Yehor settles the questions in 10.</li>
+        <li><strong>Estimate</strong>: on the prod read replica, estimate rows kept and deleted, and finished orders with an empty <code>completed_at</code>, from query plans.</li>
+        <li><strong>PR 1: code prerequisites</strong> (per the decisions in 10): the rolling guard on the manual reconciler; <code>client_order_id</code> in trade history; <code>GetLastEligibleFill</code>.</li>
+        <li><strong>PR 2: purge command and CronJob</strong>: export, batched delete, rate limiting, dry-run, metrics. Postgres integration tests prove that no active order and no order from the last 7 days is ever deleted.</li>
+        <li><strong>Notify</strong> MM and bot operators in advance that order history only goes back 7 days.</li>
+        <li><strong>UAT and staging</strong>: dry-run first, then a real delete. Check that active order counts are unchanged and the frontend and API still work.</li>
+        <li><strong>Prod backlog cleanup</strong>: DevOps runs it off-peak over several nights, spot first, then perp, checking metrics after each night.</li>
+        <li><strong>pg_repack</strong>: spot first, then perp.</li>
+        <li><strong>Enable the daily CronJob</strong>, and build #1994's index if it is not built yet.</li>
+      </ol>
+      <h3>Acceptance checks for each step</h3>
+      <ul class="check">
+        <li>The number of active orders per table is exactly the same before and after.</li>
+        <li>No remaining finished order has a <code>completed_at</code> older than 7 days.</li>
+        <li>Every deleted day has a file in S3, and its row count equals the rows deleted.</li>
+        <li>p99 of the order history and trade history endpoints goes down; order placement and cancel latency are unchanged.</li>
+        <li>Replica lag and primary CPU stay within the thresholds throughout the delete.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec" id="risk">
+    <div class="main">
+      <h2><span class="no">09</span>Risks and rollback</h2>
+    </div>
+    <div class="wide"><table class="t">
+      <thead><tr><th>Risk</th><th>Protection</th><th>If it happens</th></tr></thead>
+      <tbody>
+      <tr><td>An active order is deleted</td><td>The delete only matches the finished-state list; every other state is kept. Integration tests cover every state</td><td>Recover it from that day's S3 file. Deletes run in batches and can be stopped at once</td></tr>
+      <tr><td>The delete slows trading</td><td>Small batches, short transactions, off-peak only, automatic pause above the replica lag or CPU threshold</td><td>Stop the job. Rows already deleted do not affect the business</td></tr>
+      <tr><td>pg_repack fails or hangs</td><td>Rehearse at the same scale on staging; run off-peak in prod</td><td>A failed pg_repack leaves temporary objects; clean them up with its documented steps. The original table is unaffected</td></tr>
+      <tr><td>An external system depends on old orders</td><td>Before launch, confirm whether any BI, reconciliation or reporting system reads these tables directly</td><td>Serve it from the S3 files loaded into a temporary database</td></tr>
+      <tr><td>The daily job stops and nobody notices</td><td>Each run emits metrics; repeated failures alert</td><td>Rerun it. The job is idempotent</td></tr>
+      </tbody></table></div>
+    <div class="margin">
+      <div class="mn"><b class="lb">To confirm</b><span class="tag a">TODO</span>Whether any analytics, finance reconciliation or reporting system reads the prod orders tables directly, besides the services themselves.</div>
+    </div>
+  </section>
+
+  <section class="sec" id="decide">
+    <div class="main">
+      <h2><span class="no">10</span>Decisions for Yehor</h2>
+      <ol class="seq">
+        <li><strong>Should users still see orders older than 7 days?</strong> Recommended: no, keep them only as an S3 backup. If yes, we need the archive database plus the merged reads that already exist in PM, which costs much more to build and to run.</li>
+        <li><strong>How long should the S3 exports be kept?</strong> Recommended: at least a year, or whatever compliance requires.</li>
+        <li><strong><code>client_order_id</code> in trade history:</strong> recommended: add the column to the trades tables, write it on new trades, and backfill existing trades before the purge, so trades older than 7 days still match the user's own order ids. The alternative is to accept an empty value and skip one migration and one backfill.</li>
+        <li><strong>Backlog cleanup with option A (no trading halt) or option B (table swap in a window)?</strong> Recommended: A.</li>
+      </ol>
+    </div>
+    <div class="margin">
+      <div class="mn"><b class="lb">Timeline estimate</b>AI writes the code, so the time goes to review, the staging rehearsal and the multi-night prod run: about a week after the decisions for the PRs and the staging rehearsal, then 3–5 nights for the prod backlog.</div>
+    </div>
+  </section>
+
+  <div class="foot">Code references: neodax master (including #1994): <code>internal/openorders/persist/list.go</code>, <code>portfolio_manager_perp/perpetuals/repository/{repository.go,last_eligible_fill.go}</code>, <code>portfolio_manager/spot/cursor_repository.go</code>, <code>portfolio_manager_perp/perpetuals/usecase/lockreconcile</code>, <code>tools/archivectl</code>, and the archive candidate index migrations of both services. Table sizes are from the prod read replica's statistics on 2026-12-11.</div>
+</main>
+</div>
+<script>
+(function(){
+  var B=document.body, REV=1, KEY='order-retention-lastSeen';
+  var last=parseInt(localStorage.getItem(KEY)||'0',10);
+  var secs=[].slice.call(document.querySelectorAll('.sec.upd'));
+  secs.forEach(function(s){ if(parseInt(s.dataset.rev,10)<=last) s.classList.remove('fresh'); });
+  var n=document.getElementById('nchg'); if(n) n.textContent=secs.length;
+  var lg=document.getElementById('b-log'); if(lg) lg.onclick=function(){document.getElementById('log').classList.toggle('open')};
+  var links=[].slice.call(document.querySelectorAll('#toc a'));
+  var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){links.forEach(function(a){a.classList.remove('on')});var a=map[e.target.id];if(a)a.classList.add('on');}});
+  },{rootMargin:'-20% 0px -70% 0px'});
+  [].forEach.call(document.querySelectorAll('header.hero[id],section.sec[id]'),function(s){io.observe(s)});
+})();
+</script>
+</body>
+</html>
