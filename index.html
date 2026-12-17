@@ -24,6 +24,11 @@ p.lede{color:var(--ink-2);margin:0 0 28px}
   <h1>Published documents</h1>
   <p class="lede">Design proposals and reports published from the NeoDAX engineering team. Most documents are available in English and Chinese, with a language switch inside the page.</p>
   <div class="card">
+    <b>clearnode Fee Credit Refunds: User Stories and QA Guide</b>
+    <span>v1, 2026-12-17. Covers the YELLOW fee credit refund work merged to clearnode main (#59 design, #62 refund reserve per open channel and automatic refunds, #65 get_fee_account reserved / refundable, #66 Yellow Router fee credit card, shortfall-only top-up and refund after close). 11 user stories for channel users, operators and app developers, each with acceptance criteria. 22 numbered test cases for the dev environment, 8 of them in the operator console, with exact steps and expected results. Also covers the refundable formula with a worked example for 0, 1 and 2 open channels, prerequisites (test wallets, faucet, operator sign-in, an SDK helper script checked against dev), known limits and where to look when something fails. Before testing: the node's YELLOW fund_allowance on dev read 0, which blocks automatic refunds until it is set.</span>
+    <div class="tags"><a href="fee-credit-refund-qa.en.html">English</a><a href="fee-credit-refund-qa.html">中文</a></div>
+  </div>
+  <div class="card">
     <b>Order Tables: Keep 7 Days of History plus All Active Orders</b>
     <span>v1, 2026-12-14, for review. perps_orders (191M rows, 57 GB) and spot_orders (163M rows) have never been pruned. Proposal: keep every active order and finished orders for 7 days after completed_at; export older orders to S3 by day, then delete them. Trades, positions and ledger stay. Step 1 clears the backlog online in rate-limited batches on the existing (completed_at, id) indexes and reclaims space with pg_repack, with no trading halt; step 2 is a daily CronJob. Covers why the dormant archivectl does not fit, the code that reads these tables (trade history client_order_id, manual lock reconciler guard, last eligible fill), rollout, acceptance checks, risks, and four decisions for Yehor.</span>
     <div class="tags"><a href="order-history-retention-plan.en.html">English</a><a href="order-history-retention-plan.html">中文</a></div>

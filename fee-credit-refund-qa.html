@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>手续费额度退款：用户故事与 QA 验证指南</title>
+<style>
+/* audit — editorial review system. Warm off-white ground, serif display type,
+   hairline rules, almost no colour: red / amber / green / grey appear only as status. */
+:root{
+  --bg:#FBFAF7; --card:#FFFFFF; --ink:#16181D; --ink2:#4A4D55; --ink3:#8A8C92;
+  --rule:#16181D; --hair:#E4E2DB; --hair2:#EFEDE7; --chip:#F0EEE8;
+  --accent:#1F2A44;            /* selected-item bar, active tab underline */
+  --bad:#C0392B; --bad-bg:#F8E3E0;
+  --warn:#B46A1C; --ok:#2E7D4F; --info:#6A3FB5; --mute:#8A8C92;
+  --add-bg:#E9EEF8;
+  --serif:"Noto Serif SC","Songti SC","Source Han Serif SC","Source Han Serif CN",Georgia,"Times New Roman",serif;
+  --sans:Inter,"PingFang SC","Noto Sans SC","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 var(--sans)}
+a{color:inherit}
+.topbar{height:56px;display:flex;align-items:center;gap:20px;padding:0 32px;border-bottom:1px solid var(--hair);background:var(--bg)}
+.logo{font:600 24px var(--serif);letter-spacing:-.5px}
+.logo i{font-style:normal}
+.crumb{padding-left:20px;border-left:1px solid var(--hair);color:var(--ink2);font-size:14px}
+.topbar .sp{flex:1}
+.user{color:var(--ink2);font-size:14px}
+.page{max-width:1640px;margin:0 auto;padding:0 32px 80px}
+.title{display:flex;align-items:flex-end;justify-content:space-between;padding:28px 0 10px;border-bottom:2px solid var(--rule)}
+.title h1{margin:0;font:500 34px/1.25 var(--serif);letter-spacing:.5px}
+.title .aux{color:var(--ink2);font-size:14px}
+.lead{padding:26px 0 22px;display:flex;justify-content:space-between;gap:24px;align-items:flex-start;border-bottom:1px solid var(--hair)}
+.lead p{margin:0;font-size:16px;color:var(--ink2)}
+.btns{display:flex;gap:10px;align-items:center;flex-shrink:0}
+.btn{border:1px solid var(--hair);background:var(--card);color:var(--ink);padding:6px 14px;border-radius:4px;font:14px var(--sans);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink3)}
+details.fold{border-bottom:1px solid var(--hair)}
+details.fold>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:18px 0;font-size:15px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"⌄";color:var(--ink2);font-size:18px}
+details.fold[open]>summary::after{content:"⌃"}
+details.fold .body{padding:0 0 20px;color:var(--ink2)}
+.doc{padding:34px 0 8px}
+.doc h2{margin:0 0 6px;font:500 28px/1.3 var(--serif)}
+.doc .meta{margin:0 0 16px;color:var(--ink3);font-size:14px}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.chip{background:var(--chip);border:1px solid var(--hair);border-radius:3px;padding:2px 11px;font:13px var(--mono);color:var(--ink2)}
+.verdict{margin:0 0 28px;font-size:17px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:40px}
+.kpi{border-top:2px solid var(--rule);padding-top:14px}
+.kpi .k{font-size:14px;color:var(--ink2)}
+.kpi .v{font:500 36px/1.4 var(--serif);margin-top:6px}
+.kpi .v small{font:14px var(--serif);color:var(--ink2);margin-left:4px}
+.scope{margin:14px 0 24px;font-size:14px;color:var(--ink2)}
+.split{display:grid;grid-template-columns:340px 1fr;border-top:2px solid var(--rule);background:transparent;min-height:520px}
+.idx{border-right:1px solid var(--hair);padding:16px 14px;background:var(--bg)}
+.idx .hd{display:flex;justify-content:space-between;color:var(--ink3);font-size:13px;padding:0 6px 10px;border-bottom:1px solid var(--hair)}
+.search{margin:14px 0;border:1px solid var(--rule);border-radius:3px;background:var(--card);display:flex;align-items:center;gap:8px;padding:8px 10px}
+.search input{border:0;outline:0;background:transparent;font:14px var(--sans);width:100%}
+.item{display:block;width:100%;text-align:left;border:0;border-left:3px solid transparent;background:transparent;padding:12px 14px;cursor:pointer;font:inherit}
+.item b{display:block;font-weight:600;font-size:15px}
+.item span{display:flex;align-items:center;gap:8px;color:var(--ink2);font-size:13px;margin-top:3px}
+.item.on{background:var(--card);border-left-color:var(--accent);box-shadow:0 0 0 1px var(--hair)}
+.item:hover:not(.on){background:var(--hair2)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--mute)}
+.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}.dot.ok{background:var(--ok)}.dot.info{background:var(--info)}
+.pane{padding:24px 30px 40px}
+.pane .ph{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding-bottom:16px;border-bottom:1px solid var(--hair)}
+.pane h3{margin:0 0 6px;font:500 26px/1.3 var(--serif)}
+.pane .sub{display:flex;gap:12px;align-items:center;color:var(--ink2);font-size:13px}
+.pane .sub .sep{color:var(--hair)}
+.pane .text{padding:20px 0;max-width:none}
+.pane .text p{margin:0 0 12px}
+.pane .text strong{font-weight:700}
+.law{font-size:13px;color:var(--ink2)}
+.law sup{font:12px var(--mono);color:var(--accent)}
+.two{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);background:var(--card)}
+.two>div{padding:16px 20px}
+.two>div+div{border-left:1px solid var(--hair)}
+.two .lbl{font-size:12px;color:var(--ink3);margin-bottom:6px}
+.two p{margin:0;font-size:14px;color:var(--ink)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin:22px 0 14px;gap:16px;flex-wrap:wrap}
+.legend{display:flex;gap:18px;align-items:center;font-size:13px;color:var(--ink2)}
+.u{background:var(--add-bg);border-bottom:2px solid var(--accent);padding:0 3px;font-weight:600;color:var(--ink)}
+.d{background:var(--bad-bg);color:var(--bad);text-decoration:line-through;padding:0 3px}
+.seg{display:inline-flex;border:1px solid var(--hair);border-radius:4px;background:var(--hair2);padding:3px}
+.seg button{border:0;background:transparent;padding:6px 16px;font:14px var(--sans);color:var(--ink2);cursor:pointer;border-bottom:2px solid transparent}
+.seg button.on{background:var(--card);color:var(--ink);border-bottom-color:var(--accent);border-radius:3px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.cmp .col h4{margin:0 0 10px;padding-bottom:8px;border-bottom:2px solid var(--rule);font:500 15px var(--sans)}
+.cmp .col pre,.single pre{margin:0;white-space:pre-wrap;word-break:break-word;font:13px/1.9 var(--mono)}
+.single{max-width:1200px}
+.repro{margin:22px 0 6px;padding:16px 20px;border:1px solid var(--hair);background:var(--card)}.repro h4{margin:0 0 10px;font:500 15px var(--sans)}.repro p,.repro li{font-size:14px;margin:0 0 8px}.repro pre{margin:8px 0;padding:10px 12px;background:var(--chip);border:1px solid var(--hair);white-space:pre-wrap;word-break:break-word;font:12.5px/1.7 var(--mono)}.repro ol{margin:6px 0 10px;padding-left:22px}.repro code{font:12.5px var(--mono);background:var(--chip);padding:0 4px}.repro a{color:var(--accent)}
+.foot{margin-top:28px;border-top:1px solid var(--hair);padding-top:12px;color:var(--ink3);font-size:13px}
+@media(max-width:900px){.split{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.cmp,.two{grid-template-columns:1fr}.two>div+div{border-left:0;border-top:1px solid var(--hair)}}
+@media print{.topbar,.btns,.search{display:none}.split{border-top:1px solid #000}}
+
+/* v2 index: filters, groups, independent scroll */
+.split{height:calc(100vh - 16px);min-height:560px}
+.idx{display:flex;flex-direction:column;padding:0;min-height:0;overflow:hidden}
+.idx .top{padding:14px 14px 10px;border-bottom:1px solid var(--hair);background:var(--bg)}
+.idx .search{margin:10px 0 10px}
+.idx #list{flex:1;overflow-y:auto;padding:4px 10px 24px}
+.pane{overflow-y:auto;min-height:0}
+.tabs{display:flex;border:1px solid var(--hair);border-radius:4px;background:var(--hair2);padding:3px;gap:2px}
+.tabs button{flex:1;border:0;background:transparent;padding:5px 6px;font:13px var(--sans);color:var(--ink2);cursor:pointer;border-radius:3px}
+.tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--hair);font-weight:600}
+.tabs button em,.fchip em{font-style:normal;color:var(--ink3);font:11px var(--mono);margin-left:3px}
+.fchips{display:flex;flex-wrap:wrap;gap:6px}
+.fchip{border:1px solid var(--hair);background:var(--card);border-radius:12px;padding:2px 10px;font:12.5px var(--sans);color:var(--ink2);cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.fchip.on{border-color:var(--accent);color:var(--ink);background:#EEF0F5;font-weight:600}
+.fchip .dot{width:7px;height:7px}
+.grp{display:flex;justify-content:space-between;align-items:center;margin:14px 4px 4px;padding:0 4px 4px;border-bottom:1px solid var(--hair);font:600 12px var(--sans);color:var(--ink3);letter-spacing:.04em;cursor:pointer;user-select:none}
+.grp em{font:11px var(--mono);font-style:normal}
+.grp.closed+.gbody{display:none}
+.grp::before{content:"▾";margin-right:6px}
+.grp.closed::before{content:"▸"}
+.grp span{flex:1}
+.item{padding:9px 12px}
+.item b{font-size:14px;line-height:1.45}
+.item b code{font:600 12px var(--mono);color:var(--accent);margin-right:6px}
+.item span{font-size:12.5px}
+.empty{padding:24px 8px;color:var(--ink3);font-size:13px}
+.badge{display:inline-block;font:12px var(--mono);border:1px solid var(--hair);border-radius:3px;padding:0 6px;color:var(--ink2);background:var(--chip);margin-right:8px}
+@media(max-width:900px){.split{height:auto}.idx #list{max-height:60vh}}
+.lead{display:block}
+.lead p{max-width:none}
+.must{margin:18px 0 0;padding:14px 18px;border:1px solid var(--hair);border-left:3px solid #b42318;background:#fff;border-radius:3px}
+.must h3{margin:0 0 8px;font:600 14px/1.4 var(--sans,inherit);color:#b42318;letter-spacing:.3px}
+.must ol{margin:0;padding-left:20px;font-size:15px;color:var(--ink)}
+.must li{margin:4px 0}
+.must li b{font-weight:600}
+.sum{margin:30px 0 20px;border-top:1px solid var(--hair)}
+.sum .row{display:grid;grid-template-columns:150px 1fr;gap:24px;padding:13px 0;border-bottom:1px solid var(--hair);font-size:15px;align-items:start}
+.sum .lb{font-weight:600;color:var(--ink)}
+.sum .lb small{display:block;font-weight:400;color:var(--ink3);font-size:12.5px;margin-top:2px}
+.sum ul{margin:0;padding-left:18px}
+.sum li{margin:3px 0}
+.sum .fx{display:grid;grid-template-columns:150px 1fr;gap:4px 16px;align-items:baseline}
+.sum .fx code{font:12.5px var(--mono);color:var(--ink2)}
+.sum .none{color:var(--ink3)}
+@media(max-width:900px){.sum .row{grid-template-columns:1fr;gap:4px}.sum .fx{grid-template-columns:1fr}}
+
+
+.tb{border-collapse:collapse;width:100%;font-size:14px;margin:0 0 8px}
+.tb td,.tb th{border-bottom:1px solid var(--hair);padding:7px 10px;text-align:left;vertical-align:top}
+.tb th{font-weight:600;color:var(--ink2);font-size:13px;border-bottom:1px solid var(--rule)}
+.tb.num td:not(:first-child),.tb.num th:not(:first-child){font-family:var(--mono);font-size:13px;text-align:right}
+.tb a{color:var(--accent)}
+.note{font-size:13.5px;color:var(--ink2);margin:6px 0 0}
+pre.f{margin:0 0 10px;padding:12px 14px;background:var(--card);border:1px solid var(--hair);font:13px/1.8 var(--mono);white-space:pre;overflow-x:auto}
+pre.cmd{margin:8px 0;padding:10px 12px;background:var(--chip);border:1px solid var(--hair);font:12.5px/1.65 var(--mono);white-space:pre;overflow-x:auto}
+details.inl{margin:6px 0 8px}details.inl summary{cursor:pointer;color:var(--accent);font-size:14px}
+ol.pl{margin:0;padding-left:20px}ol.pl>li{margin:0 0 10px}
+.sum .row ul{margin:0}
+.sum code,.pane code,.must code,.lead code,.fold code{font:12.5px var(--mono);background:var(--chip);padding:0 4px;border-radius:2px}
+.sum a{color:var(--accent)}
+.pane h4{margin:20px 0 8px;font:600 14px var(--sans);color:var(--ink);padding-bottom:6px;border-bottom:1px solid var(--hair)}
+.pane ol,.pane ul{margin:0;padding-left:22px}.pane li{margin:0 0 7px;font-size:14.5px}
+.pane .asa{font:17px/1.7 var(--serif);color:var(--ink);margin:16px 0 4px;padding-left:14px;border-left:3px solid var(--accent)}
+.pane .pre{font-size:14px;color:var(--ink2);background:var(--card);border:1px solid var(--hair);padding:10px 14px}
+.pane .nt{font-size:13.5px;color:var(--ink2);background:#FFF8EC;border:1px solid #F0E2C4;padding:10px 14px;margin-top:14px}
+.pane a{color:var(--accent)}
+.tclinks a{font:12.5px var(--mono);margin-right:10px;color:var(--accent);cursor:pointer;text-decoration:underline}
+.opb{display:inline-block;font:11.5px var(--mono);padding:0 6px;border-radius:3px;border:1px solid #E5C9C4;color:var(--bad);background:var(--bad-bg);margin-left:6px}
+.opb.r{border-color:#E8D7BC;color:var(--warn);background:#FBF1E2}
+
+</style>
+</head>
+<body>
+<div class="topbar"><div class="logo">Yellow<i>.</i></div><div class="crumb">clearnode · 手续费额度退款 ⌄</div><div class="sp"></div><div class="user"><a href="fee-credit-refund-qa.en.html" style="color:inherit;margin-right:14px">English</a>clearnode ⌄</div></div>
+<div class="page">
+  <div class="title"><h1>手续费额度退款：用户故事与 QA 验证指南</h1><div class="aux">clearnode main @ e400905e · 2026-12-17</div></div>
+  <div class="lead"><p>clearnode 现在会为用户每个未关闭的通道保留一部分 YELLOW 手续费额度，用户申请时把其余部分自动退回。<code>get_fee_account</code> 返回预留和可退额，Yellow Router 用它们显示额度、开通时只补差额，并可在关闭后退回剩余额度。本页把已合并的工作（PR #59、#62、#65、#66）整理成三类角色的用户故事，以及 dev 环境的测试计划：11 个用户故事、22 个编号用例。其中 8 个要用运营方控制台，4 个需要 operate 角色。</p>
+  <div class="must"><h3>在 dev 上测试之前先确认</h3><ol><li><b>dev 上节点的 YELLOW fund_allowance 为 0</b>（2026-12-17 读取，节点钱包 1108 YELLOW）。节点所有者调用 <code>setFundAllowance(YELLOW, …)</code> 之前，所有自动退款都会停在 <code>pending</code>，note 为 <code>auto_refund_skipped: insufficient_allowance</code>，手动 <code>op_refund_credit</code> 也会失败。这会阻塞 TC-10、TC-11（付款步骤）、TC-12 第 3 步和 TC-17。请先找 devnet 负责人；检查方法见 TC-02。</li><li><b>需要运营方的用例</b>（TC-01、TC-11 到 TC-15，以及 TC-04、TC-10 中的控制台检查）要用 devnet 运营方钱包。TC-11、TC-12、TC-13、TC-15 会改全节点设置：先约好时间，测完把自动退款恢复为开、退款预留恢复为 1。</li><li>只用专门为这次 QA 新建的测试钱包。不要用真实钱包，也不要把私钥贴到任何页面或工单里。</li></ol></div></div>
+  <details class="fold"><summary>范围与依据</summary><div class="body">全部已合并到 layer-3/clearnode 的 <code>main</code>：<b>#59</b> 设计（DESIGN §10 规则 9，§16 Q26 于 2026-12-16 定案）；<b>#62</b> 每个未关闭通道的退款预留和自动退款（<code>fees.refund_reserve_per_channel</code>、<code>fees.auto_refund</code>、<code>op_set_refund_reserve</code>、<code>op_set_auto_refund</code>、控制台账户页和配置页、迁移 0055）；<b>#65</b> <code>get_fee_account</code> 的 <code>reserved</code> / <code>refundable</code> 及 SDK；<b>#66</b> Yellow Router 手续费额度卡片、开通时只补差额、关闭后退款。依据：<a href="https://github.com/layer-3/clearnode/blob/main/docs/mvp/DESIGN.html">docs/mvp/DESIGN §10 Rule 9, §16 Q26</a>, <a href="https://github.com/layer-3/clearnode/blob/main/docs/FEAT-fee-refund-auto/DESIGN.md">FEAT-fee-refund-auto</a>, <a href="https://github.com/layer-3/clearnode/blob/main/docs/FEAT-fee-account-refundable/DESIGN.md">FEAT-fee-account-refundable</a>, <a href="https://github.com/layer-3/clearnode/blob/main/docs/FEAT-router-fee-credit/DESIGN.md">FEAT-router-fee-credit</a>, <a href="https://github.com/layer-3/clearnode/blob/main/deploy/devnet/README.md">deploy/devnet/README</a>, <a href="https://github.com/layer-3/clearnode/blob/main/deploy/devnet/public/README.md">deploy/devnet/public/README</a> · PR：<a href="https://github.com/layer-3/clearnode/pull/59">#59</a> · <a href="https://github.com/layer-3/clearnode/pull/62">#62</a> · <a href="https://github.com/layer-3/clearnode/pull/65">#65</a> · <a href="https://github.com/layer-3/clearnode/pull/66">#66</a>.</div></details>
+  <section class="doc">
+    <div class="chips"><span class="chip">dev · 34-141-50-162.sslip.io</span><span class="chip">#59 #62 #65 #66</span><span class="chip">refund_reserve 1</span><span class="chip">auto_refund on</span><span class="chip">min_refund 1 YELLOW</span><span class="chip">unit price 1 YELLOW</span></div>
+    <div class="kpis"><div class="kpi"><div class="k">用户故事</div><div class="v">11<small></small></div></div><div class="kpi"><div class="k">测试用例</div><div class="v">22<small></small></div></div><div class="kpi"><div class="k">用到运营方控制台</div><div class="v">8<small></small></div></div><div class="kpi"><div class="k">角色</div><div class="v">3<small>用户、运营方、开发者</small></div></div></div>
+    <div class="sum"><div class="row" id="s0"><div class="lb">Dev 环境</div><div><table class="tb"><tbody><tr><td><a href="https://router.34-141-50-162.sslip.io/">router.34-141-50-162.sslip.io</a></td><td>Yellow Router（示例 4）：进入控制台 → 引导、预付页的手续费额度卡片和关闭卡片</td></tr><tr><td><a href="https://console.34-141-50-162.sslip.io/console/">console.34-141-50-162.sslip.io/console/</a></td><td>运营方控制台，钱包登录：账户、配置、审计</td></tr><tr><td><a href="https://index.34-141-50-162.sslip.io/funds.html">index.34-141-50-162.sslip.io/funds.html</a></td><td>测试资金：添加网络，从水龙头领 ETH / tUSDC / tYELLOW，查看余额和代币流水</td></tr><tr><td><a href="https://channel.34-141-50-162.sslip.io/">channel.34-141-50-162.sslip.io</a></td><td>Scenario 1（两人通道，节点做 watchtower）：用来开第二个通道</td></tr><tr><td><a href="https://index.34-141-50-162.sslip.io/">index.34-141-50-162.sslip.io</a></td><td>Devnet 索引：所有站点和入口</td></tr><tr><td><code>https://router.34-141-50-162.sslip.io/rpc</code><br><code>wss://router.34-141-50-162.sslip.io/ws</code></td><td>公开链 RPC（chain id 31337，经 rpc-guard 过滤）和 SDK 用的节点 WebSocket</td></tr></tbody></table><p class="note">Devnet 取值：每个状态单价 <b>1 YELLOW</b>（节点注册值），<code>fees.refund_reserve_per_channel: 1</code>，<code>fees.auto_refund: true</code>，<code>fees.min_refund</code> 默认 <b>1 YELLOW</b>，5 分钟、10 分钟后重试（共 3 次），最终确认 2 个区块（每 2 秒一个块）。Router 策略：手续费额度目标 5 YELLOW，低于 2 YELLOW 提醒，用户扣费上限 50 YELLOW，最少申请退款 1 YELLOW。</p></div></div><div class="row" id="s1"><div class="lb">规则</div><div><pre class="f">refundable = credit − refund_pending − Σ pending requests − reserved
+reserved   = Σ over the user&#x27;s not-yet-closed channels with this node
+               max(0, min(reserve × locked unit price, max_fee[user] − ch_cum[user]))
+credit     = topped_up − charged_total − dispute_fees_total</pre><ul><li><b>credit</b>：手续费账户余额。<b>refund_pending</b>：已上链排队、尚未最终确认的退款（状态 <code>sent</code>）。<b>Σ 待处理申请</b>：仍为 <code>pending</code> 的申请。<b>reserved</b>：为让每个未关闭通道付得起下一笔扣费（关闭）而保留的额度。</li><li>通道从节点记录到最终确认的开通开始计入，到关闭最终确认为止；被挑战中的通道也计入。Hub 通道（节点是参与方，单价 0）不预留。</li><li>同一个上限适用于 <code>request_fee_refund</code>、自动退款（在账户锁内重新检查）和 <code>op_refund_credit</code>（不扣所选申请自身的金额）。</li><li>自动退款条件：金额 ≤ 可退额；用户没有手续费欠款；用户没有未最终确认的充值 / 退款 / 欠款事件；节点可用的 YELLOW 额度和钱包余额够用；节点自己没有手续费欠款。否则停在 <code>pending</code>，note 为 <code>auto_refund_skipped: &lt;原因&gt;</code>。</li></ul></div></div><div class="row" id="s2"><div class="lb">算例</div><div><table class="tb num"><thead><tr><th>未关闭通道</th><th>credit</th><th>refund_pending</th><th>Σ 待处理</th><th>reserved</th><th>refundable</th></tr></thead><tbody><tr><td>0</td><td>5</td><td>0</td><td>0</td><td>0</td><td>5</td></tr><tr><td>1</td><td>5</td><td>0</td><td>0</td><td>min(1×1, 50−0) = 1</td><td>4</td></tr><tr><td>2</td><td>5</td><td>0</td><td>0</td><td>1 + 1 = 2</td><td>3</td></tr><tr><td>2, 另有 1.5 的待处理申请</td><td>5</td><td>0</td><td>1.5</td><td>2</td><td>1.5</td></tr><tr><td>2, 该 1.5 已 sent（未最终确认）</td><td>5</td><td>1.5</td><td>0</td><td>2</td><td>1.5</td></tr><tr><td>1, 其扣费上限只剩 0.4</td><td>5</td><td>0</td><td>0</td><td>min(1×1, 0.4) = 0.4</td><td>4.6</td></tr><tr><td>1, 预留改为 3</td><td>5</td><td>0</td><td>0</td><td>min(3×1, 50) = 3</td><td>2</td></tr></tbody></table><p class="note">金额单位 YELLOW，devnet 单价 1 YELLOW，未注明时预留 1 次。一个通道开着时申请 4 YELLOW 能通过；4.01 返回 <code>exceeds_refundable { refundable: 4, reserved: 1 }</code>。sent 那一行里 1.5 从 Σ 待处理移到了 refund_pending，只扣一次，不会扣两次。实际测试中扣费会持续降低 credit，所以要用同一次调用读到的值。</p></div></div><div class="row" id="s3"><div class="lb">前置准备</div><div><ol class="pl"><li><b>P1 钱包。</b>浏览器钱包（MetaMask 或 Rabby）里新建两个测试账户：A（主账户）和 B（Scenario 1 的另一方）。不要用 anvil 公开账户 3–6：rpc-guard 会拒绝它们签的交易。</li><li><b>P2 测试资金。</b>打开 <a href="https://index.34-141-50-162.sslip.io/funds.html">https://index.34-141-50-162.sslip.io/funds.html</a>，点<b>Add to wallet</b>（chain 31337），然后给 A 和 B 领 ETH、tUSDC 和 tYELLOW。水龙头限额：每次 100 tYELLOW，每个地址每 24 小时 500。A 跑完全部用例约需 30 tYELLOW。</li><li><b>P3 运营方控制台。</b><a href="https://console.34-141-50-162.sslip.io/console/">https://console.34-141-50-162.sslip.io/console/</a> → 用 devnet 运营方钱包 <code>0x976E…0aa9</code> 登录（角色 read、operate、security；它是 deploy/devnet/README 第 2 步里写的 anvil 测试账户；请找 devnet 负责人，不要到处传私钥）。登录和每次修改都会让钱包在 chain 31337 上签名。</li><li><b>P4 Router。</b><a href="https://router.34-141-50-162.sslip.io/">https://router.34-141-50-162.sslip.io/</a> → <b>进入控制台</b>。预付页（和手续费额度卡片）只在有开着的通道时出现；没有通道时显示引导，第 3 步有手续费那一行和<b>查看手续费额度</b>按钮。</li><li><b>P5 SDK 辅助脚本（读数值、发申请）。</b>用户账户页还没有做，Router 之外的申请要通过 SDK 发。一次性准备：<pre class="cmd">mkdir qa-fee &amp;&amp; cd qa-fee
+# build the SDK from a local clearnode checkout (main): (cd &lt;clearnode&gt;/sdk/ts &amp;&amp; npm ci &amp;&amp; npm run build)
+npm init -y &gt;/dev/null &amp;&amp; npm pkg set type=module
+npm install &lt;clearnode&gt;/sdk/ts viem@^2.58.8
+# save the script below as qa-fee.ts, then (Node 22+):
+export QA_PK=0x...        # key of the throwaway test wallet you also use in the browser
+node --experimental-strip-types qa-fee.ts show          # credit, toppedUp, refundPending, available, reserved, refundable
+node --experimental-strip-types qa-fee.ts info          # get_node_info.refund_reserve
+node --experimental-strip-types qa-fee.ts list          # your last 10 refund requests: id, status, amount, note
+node --experimental-strip-types qa-fee.ts request 1.5   # request_fee_refund; prints the reply or the decoded error</pre><details class="inl"><summary>qa-fee.ts（2026-12-17 已在 dev 上验证）</summary><pre class="cmd">// qa-fee.ts: read and request YELLOW fee credit refunds on the clearnode devnet with the SDK (QA helper).
+// Usage: QA_PK=0x&lt;test wallet key&gt; node --experimental-strip-types qa-fee.ts [show | info | list | request &lt;YELLOW&gt;]
+import { mkdirSync } from &quot;node:fs&quot;;
+import { homedir } from &quot;node:os&quot;;
+import { join } from &quot;node:path&quot;;
+import { createPublicClient, createWalletClient, defineChain, formatUnits, http, parseUnits, type Address, type Hex } from &quot;viem&quot;;
+import { privateKeyToAccount } from &quot;viem/accounts&quot;;
+import { Clearnode } from &quot;@clearnode/sdk&quot;;
+import { CustodyClient, localPendingTxStore } from &quot;@clearnode/sdk/chain&quot;;
+import { custodyChain } from &quot;@clearnode/sdk/channel&quot;;
+import { custodyFeeCredits } from &quot;@clearnode/sdk/fee&quot;;
+import { NodeRpcError, decodeFeeRefundErrorData } from &quot;@clearnode/sdk/node&quot;;
+import { privateKeyWalletSigner } from &quot;@clearnode/sdk/signer&quot;;
+import { FileStore } from &quot;@clearnode/sdk/store&quot;;
+import { domain as makeDomain } from &quot;@clearnode/sdk/types&quot;;
+
+const SITE = process.env.QA_SITE ?? &quot;https://router.34-141-50-162.sslip.io&quot;;
+const info = (await (await fetch(`${SITE}/devnet.json`)).json()) as {
+  instanceId: string; chainId: number; custody: Address; node: Address; deployBlock: string; publicRpcUrl: string; publicWsUrl: string;
+};
+const pk = process.env.QA_PK as Hex;
+if (!/^0x[0-9a-fA-F]{64}$/.test(pk ?? &quot;&quot;)) throw new Error(&quot;set QA_PK to the private key of a devnet test wallet&quot;);
+const chain = defineChain({ id: info.chainId, name: &quot;clearnode devnet&quot;, nativeCurrency: { name: &quot;Ether&quot;, symbol: &quot;ETH&quot;, decimals: 18 }, rpcUrls: { default: { http: [info.publicRpcUrl] } } });
+const publicClient = createPublicClient({ chain, transport: http(info.publicRpcUrl) });
+const wallet = privateKeyWalletSigner(pk);
+const dir = join(homedir(), &quot;.clearnode-qa&quot;, info.instanceId, wallet.address.toLowerCase());
+mkdirSync(dir, { recursive: true, mode: 0o700 });
+const store = await FileStore.open(dir);
+const walletClient = createWalletClient({ account: privateKeyToAccount(pk), chain, transport: http(info.publicRpcUrl) });
+const custody = new CustodyClient({ address: info.custody, chain, publicClient, walletClient, pendingTxStore: localPendingTxStore(store), tracker: { pollingIntervalMs: 1000, autoStart: true } });
+const cn = new Clearnode({
+  wallet, store, domain: makeDomain(info.chainId, info.custody), chain: custodyChain(custody), custody,
+  node: { url: info.publicWsUrl, expectedNode: info.node, options: { custody } },
+  fee: { listFeeCredits: custodyFeeCredits(custody, info.node, wallet.address), feeCreditsFromBlock: BigInt(info.deployBlock) },
+});
+const y = (v: bigint | null | undefined) =&gt; (v == null ? &quot;null&quot; : `${formatUnits(v, 18)} YELLOW`);
+const [cmd = &quot;show&quot;, arg] = process.argv.slice(2);
+try {
+  await cn.connect();
+  if (cmd === &quot;show&quot;) {
+    const r = await cn.getFeeAccount();
+    const a = r.account;
+    console.log({ wallet: wallet.address, credit: y(a.credit), toppedUp: y(a.toppedUp), refundPending: y(a.refundPending), available: y(a.available), reserved: y(r.reserved), refundable: y(r.refundable) });
+  } else if (cmd === &quot;info&quot;) {
+    console.log({ refundReserve: (await cn.getNodeInfo()).refundReserve });
+  } else if (cmd === &quot;list&quot;) {
+    const l = await cn.listFeeRefundRequests({ limit: 10 });
+    if (l.items.length === 0) console.log(&quot;(no refund requests)&quot;);
+    for (const q of l.items) console.log(q.requestId, q.status, y(q.amount), q.note ?? &quot;&quot;);
+  } else if (cmd === &quot;request&quot;) {
+    try {
+      console.log(await cn.requestFeeRefund(parseUnits(arg ?? &quot;&quot;, 18)));
+    } catch (e) {
+      if (!(e instanceof NodeRpcError)) throw e;
+      const d = decodeFeeRefundErrorData(e);
+      console.log(e.code, d?.reason, { refundable: y(d?.refundable), reserved: y(d?.reserved), minAmount: y(d?.minAmount) });
+    }
+  } else throw new Error(`unknown command ${cmd}`);
+} catch (e) {
+  console.error(e);
+  process.exitCode = 1;
+} finally {
+  await cn.close();
+  await new Promise((r) =&gt; process.stdout.write(&quot;&quot;, () =&gt; r(null)));
+  process.exit(process.exitCode ?? 0);
+}
+</pre></details>脚本只读链、只和节点通信，不发交易。本地状态在 <code>~/.clearnode-qa/</code>。和浏览器用同一个钱包没有问题。</li><li><b>P6 只读链上检查</b>（Foundry 的 <code>cast</code> 和 <code>jq</code>）：<pre class="cmd">export PATH=&quot;$HOME/.foundry/bin:$PATH&quot;
+RPC=https://router.34-141-50-162.sslip.io/rpc
+curl -s https://router.34-141-50-162.sslip.io/devnet.json -o /tmp/devnet.json
+C=$(jq -r .custody /tmp/devnet.json); N=$(jq -r .node /tmp/devnet.json); Y=$(jq -r .tokens.YELLOW /tmp/devnet.json)
+echo &quot;fund allowance (YELLOW): $(cast call --rpc-url $RPC $C &#x27;getFundAllowance(address,address)(uint256)&#x27; $N $Y)&quot;
+echo &quot;node wallet (YELLOW):    $(cast call --rpc-url $RPC $C &#x27;balanceOf(address,address)(uint256)&#x27; $N $Y)&quot;
+A=0x...   # your test wallet
+echo &quot;wallet A Custody YELLOW:  $(cast call --rpc-url $RPC $C &#x27;balanceOf(address,address)(uint256)&#x27; $A $Y)&quot;</pre>数值单位为 wei（1 YELLOW = 10<sup>18</sup>）。</li></ol></div></div><div class="row" id="s4"><div class="lb">已知限制</div><div><ul><li><b>没有用户账户页。</b>Q26 把面向用户的账户页列为后续工作，尚未实现。在 Router 之外，用户只能通过 SDK（或基于 SDK 的应用）查看数值和申请退款。</li><li><b>min_refund 没有公开。</b><code>get_node_info</code> 不返回 <code>fees.min_refund</code>。Router 手工保存了一份（1 YELLOW）。运营方调高最低额时，节点返回 <code>below_minimum</code>，Router 显示<i>…低于节点的最低退款额 x YELLOW</i>而不是报错；调低时 Router 仍然跳过 1 YELLOW 以下的退款。</li><li><b>先读后提议的竞争（示例中接受）。</b>开通时的充值额用提议前刚读到的可退额。期间在另一个标签页申请了退款，新通道的额度可能不够；节点会拒绝付不起的扣费，卡片上的偏低提醒和充值入口可以补救。</li><li><b>小额余额。</b>不足 1 YELLOW 时用户无法申请退款，即使通道全部关闭（待定问题 Q-P4-16）。运营方可以用不关联申请的 <code>op_refund_credit</code> 退还。</li><li><b>数值仅供参考。</b><code>get_fee_account</code> 和控制台读的是快照；节点在账户锁内重新检查上限，所以申请仍可能返回 <code>exceeds_refundable</code>。</li><li><b>预留起点和已排队退款。</b>节点记录到最终确认的开通后才计入通道（Q-P4-9），所以开通后几秒内 reserved 可能为 0。已排队的退款不会针对之后新开的通道重新检查（Q-P4-10）。8 条上限只计 <code>pending</code> 申请（Q-P4-11）。</li><li><b>显示。</b>Router 卡片把负的可退额显示为 0。告警（<code>auto_refund_exhausted</code>、<code>auto_refund_skipped</code>）只写节点日志，每条申请每个原因最多一次。</li></ul></div></div><div class="row" id="s5"><div class="lb">不在范围内</div><div><ul><li>面向用户的账户页（Q26 后续工作，未实现）。</li><li>合约改动：没有；预留是节点参数，不是 Custody 参数。</li><li>自动退款的预算控制（余额或额度下限、每用户上限；Q-P4-15）和告警聚合（Q-P4-7）：仅为提案。</li><li>其他示例（marketplace、scenario 2、scenario 3 商城）；testnet 部署（其 <code>fees.min_refund</code> 为 0.1）。</li><li>新旧版本混跑和恢复路径（0055 之前的副本、leader 切换）：#62 的单元和集成测试覆盖，不做手工 QA。</li></ul></div></div><div class="row" id="s6"><div class="lb">出问题时看哪里</div><div><table class="tb"><tbody><tr><td><code>auto_refund_skipped: insufficient_allowance / insufficient_balance</code></td><td>YELLOW fund_allowance 或节点钱包不足（TC-02）。节点日志有告警；下次尝试时重查。</td></tr><tr><td><code>auto_refund_skipped: topups_unfinalized</code></td><td>用户有充值、退款或欠款事件尚未最终确认。5 分钟、10 分钟后重试。</td></tr><tr><td><code>auto_refund_skipped: debt / exceeds_refundable / node_address</code></td><td>立即交给运营方（不重试）：用户有手续费欠款、金额已超可退额、或是节点自己的地址。</td></tr><tr><td><code>auto_refund_skipped: node_debt</code></td><td>节点自己在某处有已登记的手续费欠款。有告警；会重查。</td></tr><tr><td><code>auto_refund_exhausted</code></td><td>3 次尝试已用完。手动处理：账户 → 退款并了结…</td></tr><tr><td><code>auto_refund_retry: refund transaction did not execute</code></td><td>refundTopUp 失败或被丢弃；申请回到 pending，稍后重试。</td></tr><tr><td><code>pending, no note</code></td><td>自动退款已暂停（配置页），或者还没到下次评估时间（任务每 30 秒一次）。</td></tr></tbody></table><ul><li>申请状态和 note：<code>qa-fee.ts list</code>，或控制台账户 → 手续费额度退款申请。</li><li>谁改了设置、自动付款记录：控制台<b>审计</b>页（<code>op_set_refund_reserve</code>、<code>op_set_auto_refund</code>、<code>op_refund_credit</code>、<code>system</code> 执行的 <code>auto_refund</code>）。</li><li>节点告警和错误：在 devnet VM 上 <code>journalctl -u clearnode-node</code>（搜 <code>auto_refund</code>）。Router 后端和 treasury（例如 <i>user fee prepayment outside policy</i>）：<code>sudo journalctl -u clearnode-yellow-router -n 50 -o cat</code>。VM 权限找 devnet 负责人。</li><li>Router 页面错误：浏览器开发者控制台。关闭后退款看似卡住：节点释放预留期间忙碌提示最多持续约 3 分钟。</li><li>链上：P6 的命令；<a href="https://index.34-141-50-162.sslip.io/funds.html">funds.html</a> 的代币流水页能看到 Custody 的存取。</li><li>提交问题时附上钱包地址、时间（UTC）、申请编号、<code>show</code> 输出和截图；不要附私钥。</li></ul></div></div></div>
+  </section>
+  <div class="split" id="split"><aside class="idx"><div class="top"><div class="hd" style="padding:0 2px 10px;border:0"><span>索引</span><span id="cnt"></span></div><div class="tabs" id="kinds"></div><label class="search"><span>⌕</span><input id="q" placeholder="搜索编号、标题、内容..."></label><div class="fchips" id="sts"></div></div><div id="list"></div></aside><main class="pane" id="pane"></main></div>
+  <div class="foot">根据 clearnode 仓库 e400905e（main，2026-12-17）整理。标注“2026-12-17 验证/读取”的事实来自 dev 环境，其余来自已合并的代码、PR 描述和 docs/FEAT-*。本页不含任何私钥或凭据。</div>
+</div>
+<script>
+var ITEMS=[{"title": "在 Yellow Router 里看到我的 YELLOW 手续费额度", "asa": "作为 Yellow Router 的通道用户，我想看到自己在节点上有多少 YELLOW 手续费额度、其中多少为未关闭通道预留、现在能退多少，这样我知道要不要充值、退款能拿回多少。", "ac": ["预付页有一张<b>YELLOW 手续费额度<\/b>卡片，显示三项：<b>额度<\/b>、<b>现在可退<\/b>、<b>为未关闭通道预留<\/b>，数据来自 <code>get_fee_account<\/code>。", "结算客户端还没连上时，卡片显示<b>查看手续费额度<\/b>；点击后连接（钱包为节点登录签一次名）并显示金额。<b>刷新<\/b>重新读取。", "节点返回负的可退额时，现在可退显示 0。节点不提供这两个字段时显示“—”，并提示<i>该节点暂不提供可退金额。<\/i>"], "tc": ["TC-03", "TC-04", "TC-14"], "id": "US-1", "kind": "story", "grp": "router", "op": ""}, {"title": "不重复预付我已有的手续费额度", "asa": "作为开通道的 Router 用户，我希望开通时只补足缺的手续费额度，这样之前通道剩下的 YELLOW 会被继续使用，而不是越积越多。", "ac": ["用户的 <code>fee_topup<\/code> = <code>max(0, 5 YELLOW − max(0, refundable))<\/code>；空闲额度够 5 YELLOW 时为 0。", "引导第 3 步在用户签名前显示计划：<i>你的空闲 YELLOW 手续费额度（x）足够这个通道使用：开通时不再充值手续费。<\/i>或<i>这个通道需要 5 YELLOW 手续费额度。你有 x 空闲额度，开通时充值 y YELLOW。<\/i>", "读不到额度、或节点不返回 <code>refundable<\/code> 时按 5 YELLOW 全额充值（不会不够）。", "Treasury 接受 0 到 5 YELLOW 之间的用户 <code>fee_topup<\/code>，并要求用户的 <code>max_fee<\/code> 等于策略值（50 YELLOW）。"], "tc": ["TC-03", "TC-05", "TC-06"], "id": "US-2", "kind": "story", "grp": "router", "op": ""}, {"title": "额度偏低时补充手续费额度", "asa": "作为有开着通道的 Router 用户，我希望手续费额度偏低时收到提醒，并在同一张卡片上充值，以免通道内退款和关闭因为手续费欠款被拒。", "ac": ["卡片上一直有充值入口。可用额度（额度 − 在途退款）低于 2 YELLOW 时，卡片提示<i>手续费额度偏低…<\/i>，充值按钮变成主按钮。", "金额预填为把可用额度补回 5 YELLOW 所需的数，可以修改。", "充值最多 3 笔钱包交易（approve、补足 Custody 余额的 deposit、<code>topUp<\/code>）。之后卡片显示<i>手续费额度已充值 x YELLOW<\/i>；节点还没入账时显示<i>…的充值已上链。节点在交易最终确认后入账…<\/i>"], "tc": ["TC-07"], "id": "US-3", "kind": "story", "grp": "router", "op": ""}, {"title": "关闭时拿回剩余的 YELLOW", "asa": "作为要关闭通道的 Router 用户，我希望可以选择退回没用完的 YELLOW 手续费额度，这样用完之后钱不会留在节点上。", "ac": ["关闭卡片上有复选框<b>关闭后退还剩余的 YELLOW 手续费额度<\/b>，默认不勾选。", "不勾选：关闭不会产生退款申请，节点也不会自己退款（额度留给下一个通道）。", "勾选：协作关闭之后，控制台等待节点释放该通道的预留（最多约 3 分钟），可退额 ≥ 1 YELLOW 时调用 <code>request_fee_refund<\/code> 申请全部可退额。遇到 <code>exceeds_refundable<\/code> 竞争时重试一次。", "提示为<i>通道已关闭：… · 节点正在把 x YELLOW 手续费额度退回你的 Custody 余额<\/i>（sent），或<i>… 已申请退还 x YELLOW 手续费额度，节点稍后发出<\/i>（pending）；不足 1 YELLOW：<i>没有可退的手续费额度（剩余 x YELLOW）<\/i>。", "如果还有部分额度被预留（还有其他未关闭通道，或等待超时），提示里会追加<i>节点仍为其视为未关闭的通道预留 x YELLOW，这部分未退还…<\/i>", "退款申请失败时显示错误，但关闭本身仍然有效。"], "tc": ["TC-17", "TC-18", "TC-19", "TC-20"], "id": "US-4", "kind": "story", "grp": "router", "op": ""}, {"title": "退款申请有明确上限、结果清楚、自动执行", "asa": "作为任意应用的通道用户，我希望退款申请能明确告诉我最多能申请多少，并且不用等运营方就能到账，这样退款可预期又快，同时不会让我开着的通道付不起关闭的费用。", "ac": ["可退额 refundable = credit − refund_pending − Σ 待处理申请 − reserved；reserved = 我和该节点所有未关闭通道上 min(预留次数 × 锁定单价, max_fee − ch_cum) 之和。", "超过可退额的申请返回 <code>INVALID_PARAMS<\/code>，<code>data = { reason: &quot;exceeds_refundable&quot;, refundable, reserved }<\/code>；不会登记申请。", "低于 <code>fees.min_refund<\/code>（默认 1 YELLOW）的申请返回 <code>reason: &quot;below_minimum&quot;, min_amount<\/code>。", "自动退款打开时，有效申请返回 <code>sent<\/code>（或 <code>pending<\/code>，随后由定时任务处理），<code>refundTopUp<\/code> 最终确认后走完 <code>pending → sent → done<\/code>，YELLOW 回到我的 Custody 余额。", "节点无法自动退款时，申请停在 <code>pending<\/code>，<code>note = auto_refund_skipped: &lt;原因&gt;<\/code>（3 次尝试后为 <code>auto_refund_exhausted<\/code>），交给运营方处理。"], "tc": ["TC-04", "TC-08", "TC-09", "TC-10"], "id": "US-5", "kind": "story", "grp": "user", "op": ""}, {"title": "按手续费账户看到预留和可退额", "asa": "作为运营方，我想看到每个手续费账户为未关闭通道预留了多少、现在能退多少，这样回答用户和处理申请时不用手算。", "ac": ["控制台<b>账户<\/b>页的手续费账户表新增两列：<b>为未关闭通道预留<\/b>和<b>现在可退<\/b>（<code>op_list_fee_accounts<\/code> 的 <code>reserved<\/code> / <code>refundable<\/code>）。", "数值与用户同一时刻用 <code>get_fee_account<\/code> 读到的一致（各自在一个 REPEATABLE READ 快照内读取）。", "退款表单显示读取时间、额度、在途退款、<i>为未关闭通道预留（通道开着时不可退）<\/i>和可退额，确认时重新检查。"], "tc": ["TC-14", "TC-12"], "id": "US-6", "kind": "story", "grp": "operator", "op": ""}, {"title": "暂停和恢复自动退款", "asa": "作为运营方，我想不重启就能暂停自动退款，期间手动处理申请，这样核对节点 YELLOW 余额时可以先停掉出款。", "ac": ["控制台<b>配置<\/b>页有一行<b>自动退款<\/b>（开 / 已暂停）；修改时调用 <code>op_set_auto_refund({on})<\/code>，需要 <b>operate<\/b> 角色和钱包签名，并写审计。", "暂停：新申请停在 <code>pending<\/code>；已经排队的退款继续。恢复：仍在待处理的申请会被自动评估，用户不用重新申请。", "手动 <code>op_refund_credit<\/code>（账户页 → <b>退款并了结…<\/b> / <b>退还额度<\/b>）照常可用，受同样的预留限制。", "自动退款在审计日志里显示为 <code>system<\/code> 执行的 <code>auto_refund<\/code>。"], "tc": ["TC-11", "TC-15"], "id": "US-7", "kind": "story", "grp": "operator", "op": ""}, {"title": "调整每个未关闭通道的预留", "asa": "作为运营方，我想调整节点为每个未关闭通道保留几次扣费的额度，这样可以在退款便利和用户付不起关闭费用的风险之间取舍。", "ac": ["控制台<b>配置<\/b>页 → <b>退款预留（每个开着的通道留几次扣费）<\/b>；修改时调用 <code>op_set_refund_reserve({count})<\/code>（整数 0–1000，0 = 不预留），需要 operate 和签名，并写审计。", "新值发布在 <code>get_node_info.refund_reserve<\/code>（SDK <code>NodeInfo.refundReserve<\/code>），只对之后校验的申请和自动退款生效；已排队的退款不重新检查。", "之后每个未关闭通道预留 min(次数 × 锁定单价, max_fee − ch_cum)。"], "tc": ["TC-13", "TC-15"], "id": "US-8", "kind": "story", "grp": "operator", "op": ""}, {"title": "手动退款不会动用预留", "asa": "作为手动退款的运营方，我希望节点阻止我退掉未关闭通道还需要的额度，这样手动退款不会让通道付不起关闭扣费。", "ac": ["<code>op_refund_credit<\/code> 的上限是 credit − refund_pending − 其他待处理申请 − reserved（了结某条申请时不扣这条申请自己的金额）。", "超过上限时节点拒绝；对话框和审计显示 <code>credit<\/code>、<code>refund_pending<\/code>、<code>pending_requests<\/code>、<code>reserved<\/code> 和 <code>refundable<\/code>。", "要全部退还，需要用户先关闭通道。"], "tc": ["TC-11", "TC-12"], "id": "US-9", "kind": "story", "grp": "operator", "op": ""}, {"title": "通过 SDK 读取 reserved 和 refundable", "asa": "作为应用开发者，我希望 <code>getFeeAccount()<\/code> 返回预留和可退额，这样应用可以展示它们，并在不调用失败的情况下确定退款金额。", "ac": ["<code>FeeAccountReport.reserved<\/code> 和 <code>.refundable<\/code> 是 <code>bigint<\/code>；节点较旧时为 <code>null<\/code>（原始字段 <code>account.reserved?<\/code> / <code>account.refundable?<\/code> 是可选的）。", "<code>refundable<\/code> 可能为负（表示现在不能退）；<code>reserved<\/code> 不会为负。", "数值与 <code>op_list_fee_accounts<\/code> 一致；仅供参考，<code>requestFeeRefund<\/code> 时节点会重新检查上限。", "<code>getNodeInfo().refundReserve<\/code> 返回生效的预留次数。"], "tc": ["TC-16", "TC-21"], "id": "US-10", "kind": "story", "grp": "dev", "op": ""}, {"title": "在应用里处理退款结果和错误", "asa": "作为应用开发者，我需要清楚的申请状态和可解码的错误数据，这样应用能告诉用户发生了什么。", "ac": ["<code>requestFeeRefund(amount, { clientRef? })<\/code> 返回 <code>{ requestId, status, clientRef }<\/code>，status 为 <code>pending<\/code> 或 <code>sent<\/code>；之后用 <code>listFeeRefundRequests<\/code> 跟踪到 <code>done<\/code>。", "对 <code>INVALID_PARAMS<\/code> 的 <code>NodeRpcError<\/code> 调用 <code>decodeFeeRefundErrorData(e)<\/code>，得到 <code>reason<\/code>（<code>exceeds_refundable<\/code>、<code>below_minimum<\/code>、<code>too_many_pending<\/code>、<code>client_ref_reused<\/code>）和 <code>bigint<\/code> 金额。", "相同金额和 <code>clientRef<\/code> 重放返回原申请；金额不同返回 <code>client_ref_reused<\/code>。"], "tc": ["TC-08", "TC-09", "TC-10", "TC-22"], "id": "US-11", "kind": "story", "grp": "dev", "op": ""}, {"title": "预检：dev 节点和 Router 运行的是已合并的版本", "pre": "P1–P4。第 1 步需要运营方钱包（read 角色即可）。", "steps": ["打开 <a href=\"https://console.34-141-50-162.sslip.io/console/\">https://console.34-141-50-162.sslip.io/console/<\/a>，用运营方钱包登录，进入<b>配置<\/b>页。", "找到<b>退款预留（每个开着的通道留几次扣费）<\/b>和<b>自动退款<\/b>两行。", "用钱包 A 运行 <code>qa-fee.ts info<\/code> 和 <code>qa-fee.ts show<\/code>（P5）。", "打开 <a href=\"https://router.34-141-50-162.sslip.io/\">https://router.34-141-50-162.sslip.io/<\/a> → <b>进入控制台<\/b>；有通道后（TC-03）进入<b>预付<\/b>页，看<b>YELLOW 手续费额度<\/b>卡片。"], "exp": ["配置页显示退款预留 = <b>每个开着的通道 1 次<\/b>，自动退款 = <b>开<\/b>（devnet 的 <code>clearnode.yaml<\/code> 两项都显式设置；值不同说明有人用 op_set 方法改过，到审计页查）。", "<code>info<\/code> 输出 <code>{ refundReserve: 1 }<\/code>；<code>show<\/code> 输出的 <code>reserved<\/code> 和 <code>refundable<\/code> 不是 <code>null<\/code>。", "Router 卡片的<b>现在可退<\/b>显示数字，不是“—”。"], "note": "2026-12-17 已确认：dev 节点返回 refundReserve 1 和这两个字段；Router 的前端包里已有手续费额度卡片。", "id": "TC-01", "kind": "case", "grp": "pre", "op": "read", "surface": "Console · SDK", "stories": ["US-6", "US-8"]}, {"title": "预检：节点有能力支付 YELLOW 退款", "pre": "本地装有 Foundry 的 <code>cast<\/code>（通过公开 RPC 只读调用）。", "steps": ["运行 P6 中的命令。", "把 <code>fund allowance (YELLOW)<\/code> 和 <code>node wallet (YELLOW)<\/code> 与计划退款的金额（几个 YELLOW）比较。"], "exp": ["两者都不少于 TC-10、TC-11、TC-17 要退的总额。否则所有自动退款都会停在 <code>pending<\/code>，note 为 <code>auto_refund_skipped: insufficient_allowance<\/code>（或 <code>insufficient_balance<\/code>），手动 <code>op_refund_credit<\/code> 也会失败。", "如果额度是 0，请 devnet 负责人让节点所有者先调用 <code>setFundAllowance(YELLOW, amount)<\/code>，再跑 TC-10、TC-11、TC-17（devnet 的 <code>bootstrap.ts<\/code> 只设置了 tUSDC 的额度）。"], "note": "2026-12-17 读取：YELLOW fund_allowance = <b>0<\/b>，节点钱包 = 1108 YELLOW。按这次读数，dev 上的自动退款目前付不出去。", "id": "TC-02", "kind": "case", "grp": "pre", "op": "", "surface": "Chain (read-only)", "stories": ["US-5"]}, {"title": "第一次开 Router 通道、没有手续费额度时充值 5 YELLOW", "pre": "新钱包 A，已从水龙头领到 ETH、tUSDC、tYELLOW（P2）；还没有手续费额度（<code>qa-fee.ts show<\/code> → credit 0）。", "steps": ["打开 <a href=\"https://router.34-141-50-162.sslip.io/\">https://router.34-141-50-162.sslip.io/<\/a> → <b>进入控制台<\/b>，<b>连接钱包<\/b>，<b>Sign in with Ethereum<\/b>。", "在第 3 步<b>开通通道<\/b>，如有<b>查看手续费额度<\/b>按钮先点击，然后看手续费那一行。", "点击<b>存入 … USDC 开通通道<\/b>，在钱包里确认。", "进入控制台后打开<b>预付<\/b>页，看<b>YELLOW 手续费额度<\/b>卡片（约 10 秒后点<b>刷新<\/b>）。"], "exp": ["第 3 步显示<i>这个通道需要 5 YELLOW 手续费额度。你有 0 空闲额度，开通时充值 5 YELLOW。<\/i>", "开通成功；钱包 A 的 YELLOW 减少 5（随开通一起存入并充值）。", "卡片显示额度 ≈ 5 减去已发生的扣费，为未关闭通道预留 = <b>1<\/b>（预留 1 次 × 单价 1 YELLOW），现在可退 = 额度 − 1。", "刚开通的几秒内预留可能显示 0：节点在记录到最终确认的开通后才把通道计入。"], "note": "", "id": "TC-03", "kind": "case", "grp": "router", "op": "", "surface": "Router", "stories": ["US-1", "US-2"]}, {"title": "0、1、2 个未关闭通道时 refundable = credit − 在途 − 预留", "pre": "TC-03 之后的钱包 A（一个开着的 Router 通道）。Scenario 1 需要第二个钱包 B。运营方控制台可选（read）。", "steps": ["<b>1 个通道。<\/b>运行 <code>qa-fee.ts show<\/code> 和 <code>qa-fee.ts list<\/code>；在控制台<b>账户<\/b>页找到 A 的行。计算 credit − refundPending − Σ 待处理申请 − 1。", "<b>2 个通道。<\/b>打开 <a href=\"https://channel.34-141-50-162.sslip.io/\">https://channel.34-141-50-162.sslip.io/<\/a>，加载测试网络，A 作为 <b>Alice<\/b>、B 作为 Bob 连接并开通道（双方各充值 10 YELLOW）。重复第 1 步。", "<b>回到 1 个。<\/b>关闭 Scenario 1 的通道，等它最终确认。重复第 1 步。", "<b>0 个通道。<\/b>在 Router 的<b>预付<\/b>页关闭卡片上<b>不勾选<\/b>退款，点<b>关闭并结算<\/b>。重复第 1 步；在引导第 3 步点<b>查看手续费额度<\/b>。"], "exp": ["每次 <code>refundable<\/code> 都精确等于 credit − refundPending − Σ 待处理 − reserved，控制台该行的预留 / 现在可退与之相同。", "一个通道时 reserved = <b>1<\/b> YELLOW，两个时 <b>2<\/b>，没有时 <b>0<\/b>（devnet 单价 1 YELLOW、预留 1 次、扣费上限 50 YELLOW 远未用完）。", "开 Scenario 1 通道让 credit 增加 10、reserved 增加 1，所以 refundable 增加 9 再减去扣费。", "0 个通道时 refundable = credit − refundPending − Σ 待处理（全部正额度），引导页把它显示为空闲额度。"], "note": "测试过程中扣费会让 credit 下降（节点每保存一个状态向付费方收 1 YELLOW）。只比较同一次调用读到的数值，不要跨调用比较。", "id": "TC-04", "kind": "case", "grp": "user", "op": "read", "surface": "SDK · Console · Router · Scenario 1", "stories": ["US-1", "US-5", "US-6"]}, {"title": "空闲额度足够时开通不充值", "pre": "钱包 A 没有开着的通道，refundable ≥ 5 YELLOW（例如 TC-04 第 4 步之后，有 Scenario 1 带来的额度）。", "steps": ["打开 Router 控制台，在第 3 步点<b>查看手续费额度<\/b>。", "记下钱包 A 的 YELLOW 余额，然后点<b>存入 … USDC 开通通道<\/b>。", "开通后运行 <code>qa-fee.ts show<\/code>。"], "exp": ["第 3 步显示<i>你的空闲 YELLOW 手续费额度（x）足够这个通道使用：开通时不再充值手续费。<\/i>", "钱包 YELLOW 余额不变；没有 YELLOW 的 approve 或 deposit 弹窗。", "<code>toppedUp<\/code> 不变；reserved 变成 1；refundable 减少约 1（另加扣费）。", "通道开通成功；treasury 接受了用户的 <code>fee_topup = 0<\/code>。"], "note": "", "id": "TC-05", "kind": "case", "grp": "router", "op": "", "surface": "Router", "stories": ["US-2"]}, {"title": "额度不足时只补差额", "pre": "钱包 A 没有开着的通道，1 ≤ refundable < 5（例如用 <code>qa-fee.ts request &lt;x&gt;<\/code> 申请退款，留下约 2.5 YELLOW；需要 TC-02 满足，或者先暂停自动退款让申请停在 pending：待处理申请同样会减少 refundable）。", "steps": ["运行 <code>qa-fee.ts show<\/code>，记下 refundable r。", "Router 第 3 步 → <b>查看手续费额度<\/b>；看手续费那一行；开通通道。", "再运行 <code>qa-fee.ts show<\/code>。"], "exp": ["该行显示<i>这个通道需要 5 YELLOW 手续费额度。你有 r 空闲额度，开通时充值 (5 − r) YELLOW。<\/i>", "钱包 YELLOW 恰好减少 5 − r；<code>toppedUp<\/code> 增加 5 − r。", "refundable ≤ 0 时该行显示 0 空闲，充值全额 5 YELLOW。"], "note": "", "id": "TC-06", "kind": "case", "grp": "router", "op": "", "surface": "Router · SDK", "stories": ["US-2"]}, {"title": "额度偏低提醒和卡片上的充值", "pre": "钱包 A 有开着的 Router 通道，可用额度低于 2 YELLOW（多用 Playground 或多次预付；每个共签状态都会扣手续费额度）。", "steps": ["打开<b>预付<\/b>页，点手续费卡片上的<b>刷新<\/b>。", "检查预填金额，点<b>充值 x YELLOW<\/b> 并在钱包里确认。", "等约 10 秒再点<b>刷新<\/b>。"], "exp": ["卡片高亮并提示<i>手续费额度偏低。请先充值，以免退款和关闭因手续费欠款被拒。<\/i>；充值按钮是主按钮。", "预填金额为 5 − 可用额度。", "最多 3 笔钱包交易；之后显示<i>手续费额度已充值 x YELLOW<\/i>（最终确认前显示<i>x YELLOW 的充值已上链…<\/i>）。", "额度和可用额度增加 x；可用额度 ≥ 2 后提醒消失。"], "note": "", "id": "TC-07", "kind": "case", "grp": "router", "op": "", "surface": "Router", "stories": ["US-3"]}, {"title": "超过可退额的申请被拒（exceeds_refundable）", "pre": "钱包 A 有一个开着的通道（reserved 1）。<code>qa-fee.ts<\/code> 已准备好（P5）。", "steps": ["运行 <code>qa-fee.ts show<\/code>，记下 refundable r 和 reserved。", "运行 <code>qa-fee.ts request &lt;r + 0.5&gt;<\/code>（任意大于 r 且 ≥ 1 YELLOW 的金额）。", "运行 <code>qa-fee.ts list<\/code>。"], "exp": ["输出 <code>INVALID_PARAMS exceeds_refundable { refundable: r, reserved: 1 YELLOW }<\/code>（节点当前值）。", "列表里没有新申请。", "再试全部额度（credit − refundPending）：通道开着时同样被拒，因为它包含了预留。"], "note": "2026-12-17 用新钱包验证：<code>request 2<\/code> → <code>INVALID_PARAMS exceeds_refundable { refundable: 0, reserved: 0 }<\/code>。", "id": "TC-08", "kind": "case", "grp": "user", "op": "", "surface": "SDK", "stories": ["US-5", "US-11"]}, {"title": "低于最低额的申请被拒（below_minimum）", "pre": "任意钱包；<code>qa-fee.ts<\/code> 已准备好。", "steps": ["运行 <code>qa-fee.ts request 0.5<\/code>。", "运行 <code>qa-fee.ts request 0<\/code>。"], "exp": ["<code>INVALID_PARAMS below_minimum { minAmount: 1 YELLOW }<\/code>（devnet 用默认的 <code>fees.min_refund<\/code> = 1）。", "金额 0 在 SDK 里就被拒（<code>INVALID_USAGE<\/code>，金额必须为正），不会发到节点。", "没有开着的通道时最低额同样适用：不足 1 YELLOW 的余额申请不了（见已知限制）。"], "note": "2026-12-17 验证：<code>request 0.5<\/code> → <code>INVALID_PARAMS below_minimum { minAmount: 1 YELLOW }<\/code>。", "id": "TC-09", "kind": "case", "grp": "user", "op": "", "surface": "SDK", "stories": ["US-5", "US-11"]}, {"title": "自动退款：pending → sent → done", "pre": "TC-02 满足（YELLOW 额度和节点钱包余额够用）。自动退款为开。钱包 A 的 refundable ≥ 1、没有手续费欠款，最近一次充值已最终确认（充值后等约 10 秒）。", "steps": ["记下 A 的 Custody YELLOW 余额（P6，<code>balanceOf(A, YELLOW)<\/code>）和 <code>qa-fee.ts show<\/code>。", "运行 <code>qa-fee.ts request 1<\/code>。", "每隔几秒运行一次 <code>qa-fee.ts list<\/code>，最多 1 分钟。", "在控制台看<b>账户<\/b> → <b>手续费额度退款申请<\/b>，以及<b>审计<\/b>页。"], "exp": ["返回状态为 <code>sent<\/code>（立即排队），或 <code>pending<\/code> 后约 30 秒内变成 <code>sent<\/code>（链 leader 上的 <code>ledger_auto_refunds<\/code> 任务）。", "<code>refundTopUp<\/code> 最终确认后（2 个区块，几秒）列表显示 <code>done<\/code>。", "A 的 Custody YELLOW 余额增加 1；<code>toppedUp<\/code> 和 credit 减少 1；refundPending 回到原值。", "审计页有一条该申请的 <code>auto_refund<\/code>，执行者为 <code>system<\/code>。"], "note": "如果申请停在 pending，note 为 <code>auto_refund_skipped: insufficient_allowance<\/code> 或 <code>insufficient_balance<\/code>，说明环境没准备好（TC-02），记为阻塞而不是产品缺陷。充值后马上申请看到 <code>topups_unfinalized<\/code> 属于正常，会在 5 分钟、10 分钟后重试。", "id": "TC-10", "kind": "case", "grp": "user", "op": "read", "surface": "SDK · Console · Chain", "stories": ["US-5", "US-11"]}, {"title": "暂停自动退款时申请停在 pending；手动退款可用且受预留限制", "pre": "运营方钱包（operate）。手动付款需要 TC-02 满足。钱包 A 有一个开着的通道，refundable ≥ 2。", "steps": ["控制台<b>配置<\/b> → <b>自动退款<\/b> → <b>已暂停<\/b>；签名确认。", "运行两次 <code>qa-fee.ts request 1<\/code>（两条申请），等 2 分钟后运行 <code>qa-fee.ts list<\/code>。", "<b>账户<\/b> → 退款申请 → 第一条 → <b>退款并了结…<\/b>。输入超过 credit − refund_pending − 其他待处理 − reserved 的金额，确认。", "输入 1 YELLOW（申请金额）并确认，跟踪到 <code>done<\/code>。", "<b>配置<\/b> → <b>自动退款<\/b> → <b>开<\/b>；最多等 1 分钟再查列表。"], "exp": ["配置页显示已暂停；审计页有 <code>op_set_auto_refund<\/code>；<code>op_get_overview.config.auto_refund<\/code> 为 false。", "两条申请都返回并停在 <code>pending<\/code>（暂停期间不自动尝试）。", "过大的手动退款被拒；对话框显示额度、在途退款、其他待处理申请、<i>为开着的通道预留<\/i>和可退额。", "1 YELLOW 的手动退款走完 <code>sent → done<\/code>；A 的 Custody YELLOW 增加 1。", "切回开之后，第二条申请被自动评估并走完 <code>sent → done<\/code>，用户不用重新申请。"], "note": "如果中途失败，结束时把自动退款恢复为开。", "id": "TC-11", "kind": "case", "grp": "operator", "op": "operate", "surface": "Console · SDK", "stories": ["US-7", "US-9"]}, {"title": "不关联申请的手动退款不能动用预留", "pre": "运营方钱包（operate）。钱包 A 有一个开着的通道，没有待处理申请。第 3 步需要 TC-02 满足。", "steps": ["<b>账户<\/b> → A 的手续费账户 → <b>退还额度<\/b>（不关联申请）。查看说明行。", "输入 credit − refund_pending（全部额度）并确认。", "输入显示的可退额（≥ 1）并确认。"], "exp": ["说明行显示额度、在途退款、<i>为未关闭通道预留（通道开着时不可退）<\/i> = 1 YELLOW 和可退额。", "全额退款被拒，显示上限数据；不会排队。", "可退额被接受并走完 <code>sent → done<\/code>；之后 refundable 约为 0，reserved 仍为 1。"], "note": "", "id": "TC-12", "kind": "case", "grp": "operator", "op": "operate", "surface": "Console", "stories": ["US-6", "US-9"]}, {"title": "op_set_refund_reserve 修改后生效", "pre": "运营方钱包（operate）。钱包 A 有一个开着的 Router 通道。", "steps": ["<b>配置<\/b> → <b>修改退款预留<\/b> → 3；签名。", "运行 <code>qa-fee.ts info<\/code> 和 <code>qa-fee.ts show<\/code>；在 Router 手续费卡片上点<b>刷新<\/b>。", "把预留设为 0，重复第 2 步。", "改回 1，重复第 2 步。"], "exp": ["配置页显示<b>每个开着的通道 3 次<\/b>；审计页有 <code>op_set_refund_reserve<\/code>。", "<code>refundReserve: 3<\/code>；reserved = min(3 × 1, 50 − ch_cum) = 3；refundable 比之前少 2；Router 卡片显示<i>为未关闭通道预留 3<\/i>。", "设为 0：reserved 为 0，refundable = credit − refundPending − Σ 待处理（配置页显示<b>不预留<\/b>）。", "改回 1：reserved 为 1。修改前已排队的退款不重新检查。"], "note": "测完把预留留在 1（devnet 默认值）。", "id": "TC-13", "kind": "case", "grp": "operator", "op": "operate", "surface": "Console · SDK · Router", "stories": ["US-8"]}, {"title": "控制台账户页：预留和现在可退两列", "pre": "运营方钱包（read）。钱包 A 有一个开着的通道，最好再有一条待处理申请。", "steps": ["打开<b>账户<\/b>页，在手续费账户表里找到 A。", "同时运行 <code>qa-fee.ts show<\/code> 和 <code>qa-fee.ts list<\/code>。", "打开 A 的退款表单（不要确认）。"], "exp": ["表格有<b>为未关闭通道预留<\/b>和<b>现在可退<\/b>两列，单位 YELLOW。", "与 SDK 的 reserved / refundable 一致（两次读取之间可能有扣费）。", "待处理申请让现在可退减少其金额；<code>sent<\/code> 的退款只减一次（通过在途退款），不会减两次。", "表单说明行显示相同的预留和可退额。"], "note": "", "id": "TC-14", "kind": "case", "grp": "operator", "op": "read", "surface": "Console · SDK", "stories": ["US-6"]}, {"title": "控制台配置页的两行和表单", "pre": "有 operate 的运营方钱包；如有，再准备一个只读运营方。", "steps": ["打开<b>配置<\/b>页。", "打开<b>修改退款预留<\/b>；试 −1、1001 和 1.5；取消。", "打开自动退款表单，阅读暂停和恢复的说明；取消。", "如有只读运营方，用它登录并打开同一页。"], "exp": ["有<b>退款预留（每个开着的通道留几次扣费）<\/b>一行，说明提到锁定单价和剩余扣费上限；有<b>自动退款<\/b>一行（开 / 已暂停），说明它覆盖 <code>fees.auto_refund<\/code>。", "0–1000 以外的值或非整数提交不了。", "暂停说明：新申请留给你处理，已排队的退款继续。恢复说明：节点重新自动退有效申请。", "只读运营方能看到数值但不能修改（节点要求 operate 和个人签名）。"], "note": "", "id": "TC-15", "kind": "case", "grp": "operator", "op": "operate", "surface": "Console", "stories": ["US-7", "US-8"]}, {"title": "通过 SDK 读取 get_fee_account 新字段", "pre": "<code>qa-fee.ts<\/code> 已准备好；钱包 A 处于任意状态。", "steps": ["在 TC-04 的每个状态下运行 <code>qa-fee.ts show<\/code>。", "可选：在脚本里查看 <code>r.account.reserved<\/code> / <code>r.account.refundable<\/code>（原始值）。"], "exp": ["<code>reserved<\/code> 和 <code>refundable<\/code> 都有值（SDK 中为 bigint）；<code>FeeAccountReport.reserved<\/code> 等于 <code>account.reserved<\/code>。", "<code>refundable<\/code> = credit − refundPending − Σ 待处理 − reserved；可以为负（例如额度低于预留）；<code>reserved<\/code> 不会为负。", "没有手续费账户的钱包也能拿到 <code>credit 0<\/code>、其未关闭通道的 <code>reserved<\/code> 和 ≤ 0 的 <code>refundable<\/code>。"], "note": "2026-12-17 用新钱包验证：六个值都是 0，<code>refundReserve: 1<\/code>。", "id": "TC-16", "kind": "case", "grp": "dev", "op": "", "surface": "SDK", "stories": ["US-10"]}, {"title": "勾选“关闭后退还剩余的 YELLOW”再关闭", "pre": "TC-02 满足。钱包 A 只开着 Router 通道，关闭后可退额 ≥ 1 YELLOW。", "steps": ["<b>预付<\/b>页 → 关闭卡片 → 勾选<b>关闭后退还剩余的 YELLOW 手续费额度<\/b> → <b>关闭并结算<\/b>。", "保持页面打开，直到忙碌提示<i>正在等待关闭最终确认，然后请节点退还手续费额度……<\/i>消失。", "运行 <code>qa-fee.ts list<\/code> 和 <code>qa-fee.ts show<\/code>；查看 A 的 Custody YELLOW 余额。"], "exp": ["提示为<i>通道已关闭：x USDC 已回到你的 Custody 余额 · 节点正在把 y YELLOW 手续费额度退回你的 Custody 余额<\/i>（pending 时为<i>已申请退还 y YELLOW 手续费额度，节点稍后发出<\/i>）。", "y 等于预留释放后的可退额（credit − refundPending − Σ 待处理），没有“仍预留”的部分。", "申请走到 <code>done<\/code>；A 的 Custody YELLOW 增加 y；credit 约为 0，reserved 为 0。"], "note": "", "id": "TC-17", "kind": "case", "grp": "router", "op": "", "surface": "Router · SDK · Chain", "stories": ["US-4"]}, {"title": "部分额度仍被预留时的部分退款提示", "pre": "钱包 A 同时开着 Router 通道和 Scenario 1 通道（A 为 Alice）。", "steps": ["在 Router 勾选退款并点<b>关闭并结算<\/b>。", "看提示；运行 <code>qa-fee.ts show<\/code> 和 <code>qa-fee.ts list<\/code>。"], "exp": ["控制台只等 Router 通道的预留被释放（reserved 从 2 降到 1），然后申请可退额。", "提示末尾为<i>· 节点仍为其视为未关闭的通道预留 1 YELLOW，这部分未退还，仍作为你在节点上的手续费额度保留<\/i>。", "退款后 reserved = 1，credit ≈ 1（Scenario 1 通道的预留）。"], "note": "", "id": "TC-18", "kind": "case", "grp": "router", "op": "", "surface": "Router · Scenario 1", "stories": ["US-4"]}, {"title": "不勾选关闭：不退款，额度保留", "pre": "钱包 A 开着 Router 通道。", "steps": ["<b>不勾选<\/b>退款直接关闭。", "马上和 5 分钟后各运行一次 <code>qa-fee.ts list<\/code>；运行 <code>qa-fee.ts show<\/code>。"], "exp": ["提示只有<i>通道已关闭：x USDC 已回到你的 Custody 余额<\/i>。", "没有新的退款申请；除关闭扣费外 credit 不变；reserved 为 0，refundable = credit − refundPending − Σ 待处理。", "最后一个通道关闭时节点不会自己退款。"], "note": "", "id": "TC-19", "kind": "case", "grp": "router", "op": "", "surface": "Router · SDK", "stories": ["US-4", "US-5"]}, {"title": "勾选退款但可退额不足 1 YELLOW", "pre": "钱包 A 开着 Router 通道，关闭后可退额低于 1 YELLOW（多次预付花掉额度，或留一条占掉大部分额度的待处理申请）。", "steps": ["勾选退款并关闭。", "运行 <code>qa-fee.ts list<\/code>。"], "exp": ["提示为<i>… · 没有可退的手续费额度（剩余 x YELLOW）<\/i>。", "不产生申请，也不报错。"], "note": "", "id": "TC-20", "kind": "case", "grp": "router", "op": "", "surface": "Router", "stories": ["US-4"]}, {"title": "节点没有新字段时安全回退", "pre": "本地 clearnode 的 <code>main<\/code>。dev 节点已有这两个字段，所以本用例跑模拟旧节点的单元测试。", "steps": ["在 <code>sdk/ts<\/code>：<code>npm ci &amp;&amp; npx vitest run test/fee.test.ts test/node.wire.test.ts<\/code>。", "在 <code>examples/scenario4-ai-agent<\/code>：<code>npm ci &amp;&amp; npx vitest run src/core/feeCredit.test.ts<\/code>。"], "exp": ["SDK：没有 <code>reserved<\/code> / <code>refundable<\/code> 的回复能解码；<code>FeeAccountReport.reserved<\/code> 和 <code>.refundable<\/code> 为 <code>null<\/code>。", "Router 规则：可退额未知 → 开通时全额充值 5 YELLOW；关闭后退款退回用 <code>available<\/code>（节点对预留部分返回 <code>exceeds_refundable<\/code>，控制台按节点给的数重试一次）；没有预留字段视为已释放。", "界面（看 <code>FeeCredit.tsx<\/code>）：卡片显示“—”和<i>该节点暂不提供可退金额。<\/i>"], "note": "不部署旧节点就无法在 dev 上复现。", "id": "TC-21", "kind": "case", "grp": "dev", "op": "", "surface": "Unit tests (local)", "stories": ["US-10", "US-2"]}, {"title": "回归：client_ref 幂等、取消、8 条待处理上限（可选）", "pre": "自动退款已暂停（TC-11 第 1 步），让申请停在 pending；钱包 A 的 refundable ≥ 9。需要小改脚本：传 <code>{ clientRef }<\/code> 并调用 <code>cancelFeeRefundRequest<\/code>。", "steps": ["用 clientRef <code>qa-1<\/code> 申请两次 1 YELLOW；再用 <code>qa-1<\/code> 申请 2 YELLOW。", "取消一条待处理申请。", "继续创建待处理申请到 8 条，再多建一条。"], "exp": ["重放返回同一个 requestId 和状态；金额不同返回 <code>client_ref_reused<\/code> 和原 request_id。", "只有 <code>pending<\/code> 能取消；取消后金额重新计入可退额。", "第 9 条返回 <code>too_many_pending<\/code>（<code>MaxPendingFeeRefunds = 8<\/code>）。"], "note": "行为未变；有时间再跑。结束后恢复自动退款。", "id": "TC-22", "kind": "case", "grp": "dev", "op": "", "surface": "SDK", "stories": ["US-11"]}];
+var UI={"grp": {"pre": "预检", "router": "Yellow Router", "user": "退款申请（节点）", "operator": "运营方控制台", "dev": "SDK 与回退"}, "sgrp": {"router": "通道用户 · Yellow Router", "user": "通道用户 · 任意应用", "operator": "运营方", "dev": "应用开发者"}, "all": "全部", "stories": "用户故事", "cases": "测试用例", "op_chip": "用到运营方控制台", "op_read": "运营方：read", "op_operate": "运营方：operate", "nop": "不需要运营方权限", "lbl_asa": "故事", "lbl_ac": "验收标准", "lbl_tc": "对应用例", "lbl_pre": "开始前", "lbl_steps": "步骤", "lbl_exp": "预期结果", "lbl_note": "备注", "lbl_cov": "覆盖", "surface": "涉及", "items_word": "项", "nomatch": "没有匹配的条目"};
+var ORDER_S=['router','user','operator','dev'],ORDER_C=['pre','router','user','operator','dev'];
+var kind='all',opOnly=false,cur=null,closed={};
+function grpName(it){return it.kind==='story'?UI.sgrp[it.grp]:UI.grp[it.grp]}
+function base(){var q=document.getElementById('q').value.trim().toLowerCase();
+  return ITEMS.filter(function(it){return !q||JSON.stringify(it).toLowerCase().indexOf(q)>=0})}
+function visible(){return base().filter(function(it){if(kind!=='all'&&it.kind!==kind) return false; if(opOnly&&!it.op) return false; return true})}
+function opBadge(it){return it.op?'<span class="opb'+(it.op==='read'?' r':'')+'">'+(it.op==='read'?UI.op_read:UI.op_operate)+'</span>':''}
+function renderFilters(){var b=base();
+  var K=[['all',UI.all,b.length],['story',UI.stories,b.filter(function(x){return x.kind==='story'}).length],['case',UI.cases,b.filter(function(x){return x.kind==='case'}).length]];
+  document.getElementById('kinds').innerHTML=K.map(function(k){return '<button data-k="'+k[0]+'" class="'+(kind===k[0]?'on':'')+'">'+k[1]+'<em>'+k[2]+'</em></button>'}).join('');
+  var n=b.filter(function(x){return x.op}).length;
+  document.getElementById('sts').innerHTML='<button class="fchip'+(opOnly?' on':'')+'" id="opf"><i class="dot bad"></i>'+UI.op_chip+'<em>'+n+'</em></button>';
+  [].forEach.call(document.querySelectorAll('#kinds button'),function(x){x.onclick=function(){kind=x.dataset.k;render(true)}});
+  document.getElementById('opf').onclick=function(){opOnly=!opOnly;render(true)};}
+function list(){var v=visible(),box=document.getElementById('list');
+  document.getElementById('cnt').textContent=v.length+' '+UI.items_word;
+  if(!v.length){box.innerHTML='<div class="empty">'+UI.nomatch+'</div>';return v}
+  var h='';[['story',ORDER_S],['case',ORDER_C]].forEach(function(p){p[1].forEach(function(g){
+    var xs=v.filter(function(it){return it.kind===p[0]&&it.grp===g}); if(!xs.length) return;
+    var key=p[0]+':'+g, name=(p[0]==='story'?UI.stories:UI.cases)+' · '+(p[0]==='story'?UI.sgrp[g]:UI.grp[g]);
+    h+='<div class="grp'+(closed[key]?' closed':'')+'" data-c="'+key+'"><span>'+name+'</span><em>'+xs.length+'</em></div><div class="gbody">';
+    xs.forEach(function(it){h+='<button class="item'+(it.id===cur?' on':'')+'" data-id="'+it.id+'"><b><code>'+it.id+'</code>'+it.title+'</b><span><i class="dot '+(it.kind==='story'?'info':(it.op?'bad':'ok'))+'"></i>'+(it.kind==='story'?UI.sgrp[it.grp]:it.surface)+opBadge(it)+'</span></button>'});
+    h+='</div>';})});
+  box.innerHTML=h;
+  [].forEach.call(box.querySelectorAll('.grp'),function(x){x.onclick=function(){closed[x.dataset.c]=!closed[x.dataset.c];x.classList.toggle('closed')}});
+  [].forEach.call(box.querySelectorAll('.item'),function(x){x.onclick=function(){select(x.dataset.id,true)}});
+  return v;}
+function select(id,user){cur=id;
+  [].forEach.call(document.querySelectorAll('#list .item'),function(x){x.classList.toggle('on',x.dataset.id===id)});
+  pane();document.getElementById('pane').scrollTop=0;var el=document.querySelector('#list .item.on');if(el&&!user) el.scrollIntoView({block:'nearest'});
+  if(user){history.replaceState(null,'','#'+encodeURIComponent(id));var sp=document.getElementById('split'),r=sp.getBoundingClientRect();if(r.top<0||r.top>window.innerHeight*0.5) sp.scrollIntoView({block:'start'});}}
+function links(ids){return '<div class="tclinks">'+ids.map(function(i){return '<a data-go="'+i+'">'+i+'</a>'}).join('')+'</div>'}
+function ul(a,tag){return '<'+tag+'>'+a.map(function(x){return '<li>'+x+'</li>'}).join('')+'</'+tag+'>'}
+function pane(){var it=ITEMS.filter(function(x){return x.id===cur})[0]; if(!it) return;
+  var h='<div class="ph"><div><h3><span class="badge">'+it.id+'</span>'+it.title+'</h3><div class="sub"><span>'+grpName(it)+'</span>';
+  if(it.kind==='case') h+='<span class="sep">·</span><span>'+UI.surface+': '+it.surface+'</span><span class="sep">·</span><span>'+(it.op?opBadge(it):UI.nop)+'</span>';
+  h+='</div></div></div>';
+  if(it.kind==='story'){h+='<p class="asa">'+it.asa+'</p><h4>'+UI.lbl_ac+'</h4>'+ul(it.ac,'ol')+'<h4>'+UI.lbl_tc+'</h4>'+links(it.tc);}
+  else{h+='<h4>'+UI.lbl_pre+'</h4><div class="pre">'+it.pre+'</div><h4>'+UI.lbl_steps+'</h4>'+ul(it.steps,'ol')+'<h4>'+UI.lbl_exp+'</h4>'+ul(it.exp,'ul');
+    if(it.note) h+='<div class="nt"><b>'+UI.lbl_note+'.</b> '+it.note+'</div>';
+    h+='<h4>'+UI.lbl_cov+'</h4>'+links(it.stories);}
+  var p=document.getElementById('pane');p.innerHTML=h;
+  [].forEach.call(p.querySelectorAll('[data-go]'),function(x){x.onclick=function(){kind='all';opOnly=false;document.getElementById('q').value='';cur=x.dataset.go;render(false);select(cur,true)}});}
+function render(reset){renderFilters();var v=list();
+  if(!v.length){document.getElementById('pane').innerHTML='';return}
+  if(reset||!v.some(function(it){return it.id===cur})) select(v[0].id,false);}
+document.getElementById('q').oninput=function(){render(false)};
+(function(){var h=decodeURIComponent(location.hash.slice(1));if(h&&ITEMS.some(function(x){return x.id===h})) cur=h; render(false); if(cur) select(cur,false);})();
+</script>
+</body>
+</html>
