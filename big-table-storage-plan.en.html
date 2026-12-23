@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Large table storage plan: separating order holds from the ledger</title>
+<style>
+/* spec — long-form design proposal. Three columns on wide screens:
+   sticky TOC | reading column | margin column. Wide tables break out of the text
+   column. Revisions are first-class: ins/del marks, per-section "Updated" pills,
+   margin change notes, a changelog banner and a "since you last read" memory. */
+:root{
+  --bg:#FBFAF7; --card:#fff; --ink:#16181D; --ink2:#4A4D55; --ink3:#8A8C92;
+  --hair:#E4E2DB; --hair2:#EFEDE7; --chip:#F0EEE8; --accent:#1F2A44;
+  --amber:#97690A; --amber-bg:#FBF1DC;
+  --ins:#E3F1E8; --ins-b:#2E7D4F; --del:#F8E3E0; --del-b:#C0392B;
+  --new:#EEE9FB; --new-b:#6A3FB5;
+  --serif:"Noto Serif SC","Songti SC","Source Han Serif SC",Georgia,serif;
+  --sans:Inter,"PingFang SC","Noto Sans SC","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 var(--sans)}
+code{font:.86em var(--mono);background:var(--chip);padding:1px 6px;border-radius:3px}
+a{color:var(--accent)}
+/* top bar + changelog banner */
+.bar{position:sticky;top:0;z-index:20;background:rgba(251,250,247,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--hair)}
+.bar .in{max-width:1640px;margin:0 auto;padding:0 32px;height:56px;display:flex;align-items:center;gap:18px}
+.logo{font:600 22px var(--serif)}
+.crumb{padding-left:18px;border-left:1px solid var(--hair);color:var(--ink2);font-size:14px}
+.sp{flex:1}
+.pill{font:600 12px var(--sans);padding:2px 10px;border-radius:99px;background:var(--amber-bg);color:var(--amber);border:1px solid #EBD6A6}
+.lang{font-size:14px;color:var(--ink2);text-decoration:none;border:1px solid var(--hair);border-radius:4px;padding:3px 12px;background:var(--card)}
+.banner{background:var(--amber-bg);border-bottom:1px solid #EBD6A6}
+.banner .in{max-width:1640px;margin:0 auto;padding:12px 32px;display:flex;gap:22px;align-items:center;flex-wrap:wrap;font-size:14px}
+.banner b{font-weight:700}
+.tog{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--ink2);user-select:none}
+.tog input{accent-color:var(--accent)}
+.btn{border:1px solid #D9C48F;background:#fff;border-radius:4px;padding:3px 12px;font:13px var(--sans);cursor:pointer;color:var(--ink)}
+.chg-list{display:none;max-width:1640px;margin:0 auto;padding:0 32px 14px}
+.chg-list.open{display:block}
+.chg-list table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border:1px solid #EBD6A6}
+.chg-list th,.chg-list td{padding:6px 12px;border-bottom:1px solid var(--hair2);text-align:left}
+.chg-list th{background:#FFF8E8;font-weight:600}
+/* shell */
+.shell{max-width:1640px;margin:0 auto;padding:0 32px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px}
+.toc{position:sticky;top:112px;align-self:start;max-height:calc(100vh - 130px);overflow:auto;padding:28px 0}
+.toc .k{font-size:12px;letter-spacing:.08em;color:var(--ink3);margin-bottom:10px}
+.toc a{display:flex;justify-content:space-between;gap:8px;align-items:center;text-decoration:none;color:var(--ink2);font-size:14px;line-height:1.5;padding:6px 10px 6px 12px;border-left:2px solid var(--hair)}
+.toc a:hover{color:var(--ink);background:var(--hair2)}
+.toc a.on{color:var(--ink);font-weight:600;border-left-color:var(--accent);background:var(--card)}
+.toc a .no{font:12px var(--mono);color:var(--ink3);margin-right:8px}
+.toc .b{font:700 10px var(--sans);padding:1px 6px;border-radius:99px;background:var(--ins);color:var(--ins-b);flex-shrink:0}
+.toc .b.new{background:var(--new);color:var(--new-b)}
+body.only-changed .toc a:not([data-ch]){display:none}
+/* article */
+.hero{padding:44px 0 26px;border-bottom:2px solid var(--ink)}
+.hero .eyebrow{font:600 12px var(--sans);letter-spacing:.14em;color:var(--amber)}
+.hero h1{margin:8px 0 8px;font:500 40px/1.25 var(--serif);letter-spacing:.3px}
+.hero p{margin:0;color:var(--ink2);font-size:17px}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.chip{background:var(--chip);border:1px solid var(--hair);border-radius:3px;padding:2px 11px;font:13px var(--mono);color:var(--ink2)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:36px;margin:28px 0 8px}
+.kpi{border-top:2px solid var(--ink);padding-top:12px}
+.kpi .k{font-size:13px;color:var(--ink2)} .kpi .v{font:500 34px/1.4 var(--serif)} .kpi .v small{font:14px var(--serif);color:var(--ink2);margin-left:4px}
+/* section = reading column + margin column; .wide spans both */
+.sec{display:grid;grid-template-columns:minmax(0,1fr) 320px;column-gap:48px;padding:40px 0 24px;border-bottom:1px solid var(--hair);position:relative}
+.sec>.main{grid-column:1}
+.sec>.margin{grid-column:2;padding-top:6px}
+.sec>.wide{grid-column:1/-1;margin:8px 0 8px;overflow-x:auto;background:var(--card);border:1px solid var(--hair);border-radius:6px}
+.sec h2{margin:0 0 10px;font:500 28px/1.35 var(--serif)}
+.sec h2 .no{font:15px var(--mono);color:var(--ink3);margin-right:12px}
+.sec h3{margin:26px 0 6px;font:600 16px var(--sans)}
+.sec p{margin:0 0 14px}
+.lede{font-size:17px;color:var(--ink2)}
+pre{background:#16181F;color:#E8E6DF;border-radius:6px;padding:14px 18px;overflow:auto;font:13px/1.8 var(--mono);margin:12px 0 16px}
+pre .c{color:#8A8C92}
+/* margin notes */
+.mn{font-size:13px;line-height:1.65;color:var(--ink2);border-left:2px solid var(--hair);padding:2px 0 2px 14px;margin:0 0 18px}
+.mn b.lb{display:block;font-size:11px;letter-spacing:.08em;color:var(--ink3);margin-bottom:2px}
+.mn.chg{border-left-color:var(--ins-b);background:linear-gradient(90deg,#F2F9F5,transparent)}
+.mn.chg b.lb{color:var(--ins-b)}
+.mn.todo{border-left-color:var(--amber)} .mn.todo b.lb{color:var(--amber)}
+/* revision markup */
+.pillrev{display:inline-block;vertical-align:middle;margin-left:12px;font:700 11px var(--sans);letter-spacing:.04em;padding:2px 9px;border-radius:99px;background:var(--ins);color:var(--ins-b)}
+.pillrev.new{background:var(--new);color:var(--new-b)}
+.sec.upd::before{content:"";position:absolute;left:-18px;top:44px;bottom:28px;width:3px;border-radius:3px;background:var(--ins-b);opacity:0}
+.sec.upd.fresh::before{opacity:1}
+.sec.upd.fresh.isnew::before{background:var(--new-b)}
+body:not(.show-changes) .pillrev,body:not(.show-changes) .sec.upd::before{display:none}
+ins{text-decoration:none;background:var(--ins);border-bottom:2px solid var(--ins-b);padding:0 2px}
+del{background:var(--del);color:var(--del-b);text-decoration:line-through;padding:0 2px}
+body:not(.show-changes) ins{background:none;border-bottom:0}
+body:not(.show-changes) del{display:none}
+body.hide-del del{display:none}
+body.only-changed .sec:not(.upd){display:none}
+/* tables */
+table.t{width:100%;border-collapse:collapse;font-size:14px;line-height:1.6}
+table.t th{position:sticky;top:0;background:#FAF9F5;text-align:left;font-weight:600;padding:10px 14px;border-bottom:1px solid var(--ink);white-space:nowrap}
+table.t td{padding:10px 14px;border-bottom:1px solid var(--hair2);vertical-align:top;min-width:160px}
+table.t td:first-child,table.t th:first-child{position:sticky;left:0;background:#fff;font-weight:600;min-width:130px;border-right:1px solid var(--hair2);z-index:1}
+table.t tr:hover td{background:#FDFCF8} table.t tr:hover td:first-child{background:#FDFCF8}
+.tag{display:inline-block;font:500 .72em var(--mono);padding:1px .6em;border-radius:4px;vertical-align:1px;white-space:nowrap}
+.tag.keep{background:#E3F1E8;color:#2E7D4F}.tag.stop{background:#F8E3E0;color:#C0392B}
+.note{border:1px solid var(--hair);background:var(--card);border-radius:6px;padding:12px 16px;margin:14px 0}
+.note h4{margin:0 0 4px;font-size:13px;color:var(--ink3);letter-spacing:.06em}
+.foot{padding:40px 0 80px;color:var(--ink3);font-size:13px}
+@media(max-width:1200px){.shell{grid-template-columns:1fr}.toc{display:none}.sec{grid-template-columns:minmax(0,1fr)}.sec>.margin{grid-column:1;order:3;padding-top:0}}
+@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}.hero h1{font-size:30px}}
+@media print{.bar,.banner,.toc{display:none}.shell{display:block}ins,del{print-color-adjust:exact}}
+ul.pts{list-style:none;margin:10px 0 14px;padding:0}
+ul.pts li{position:relative;padding:5px 0 5px 22px;color:var(--ink2)}
+ul.pts li::before{content:"";position:absolute;left:6px;top:15px;width:5px;height:5px;border-radius:50%;background:var(--amber)}
+td.mono{font:12.5px/22.4px var(--mono)}
+
+ol.seq{margin:10px 0 14px;padding-left:22px}ol.seq li{padding:3px 0;color:var(--ink2)}
+ul.check{list-style:none;margin:10px 0 14px;padding:0}ul.check li{position:relative;padding:4px 0 4px 24px;color:var(--ink2)}
+ul.check li::before{content:"\2713";position:absolute;left:4px;top:4px;color:var(--ins-b);font-weight:700}
+.tag.a{background:var(--amber-bg);color:var(--amber)}.tag.i{background:var(--new);color:var(--new-b)}
+.flow{background:#16181F;color:#E8E6DF;border-radius:6px;padding:14px 18px;font:13px/1.9 var(--mono);white-space:pre;overflow:auto;margin:12px 0 16px}
+.flow .g{color:#7FD1A0}.flow .r{color:#F19A8E}.flow .y{color:#E7C46A}.flow .c{color:#8A8C92}
+td.num{font:13px var(--mono);white-space:nowrap}
+ul.gate{list-style:none;margin:10px 0 14px;padding:0}ul.gate li{padding:5px 0;color:var(--ink2)}ul.gate li .tag{margin-right:8px;min-width:4.5em;text-align:center;display:inline-block}
+</style>
+</head>
+<body>
+<div class="bar"><div class="in">
+  <div class="logo">Yellow<i style="font-style:normal">.</i></div>
+  <div class="crumb">NeoDAX · Database · Large tables</div>
+  <div class="sp"></div>
+  <a class="pill" href="big-table-storage-plan.html">中文</a>
+  <span class="pill">Awaiting confirmation from Yehor, Hongtao and DevOps</span>
+</div></div>
+<div class="banner"><div class="in">
+  <span><b>2026-12-23</b></span>
+  <span style="color:var(--ink3)">Code references: neodax master 896264c5. Data sizes come from statistics on the prod read replica on 2026-12-22 and are all estimates.</span>
+</div></div>
+<div class="shell">
+<nav class="toc" id="toc">
+  <div class="k">Contents</div>
+  <a href="#summary"><span><span class="no">01</span>Summary</span></a>
+  <a href="#now"><span><span class="no">02</span>Current state</span></a>
+  <a href="#why"><span><span class="no">03</span>Why this approach</span></a>
+  <a href="#tables"><span><span class="no">04</span>Plan for each table</span></a>
+  <a href="#holds"><span><span class="no">05</span>Separate table for order holds</span></a>
+  <a href="#swap"><span><span class="no">06</span>Existing ledger: copy and swap</span></a>
+  <a href="#hourly"><span><span class="no">07</span>Hourly balance snapshots</span></a>
+  <a href="#prs"><span><span class="no">08</span>Pull requests</span></a>
+  <a href="#rollout"><span><span class="no">09</span>Rollout steps and owners</span></a>
+  <a href="#verify"><span><span class="no">10</span>Acceptance criteria</span></a>
+  <a href="#risk"><span><span class="no">11</span>Risks and rollback</span></a>
+  <a href="#rejected"><span><span class="no">12</span>Rejected options</span></a>
+  <a href="#decide"><span><span class="no">13</span>To be confirmed by Yehor and Hongtao</span></a>
+</nav>
+<main>
+
+  <header class="hero" id="summary">
+    <div class="eyebrow">NEODAX · DATABASE · LARGE TABLES</div>
+    <h1>Move order holds out of the ledger and cut the database from 1.4 TB to about 300 GB</h1>
+    <p>The prod database is 1,398 GB. About 1 TB of that is four ledger tables, and about 90% of their rows only record funds being held when an order is placed and released when it is canceled. No money moves. This plan follows common banking practice. Hold records go into their own table, partitioned by day and kept for 30 days, and expire by dropping partitions. The ledger keeps only real money movements, forever. For existing data, we copy the 10% we need to keep and then swap table names, with no row-by-row deletes and no trading halt. The work takes 5 PRs in two phases: first the low-risk items (reclaiming space, dropping redundant indexes, cleaning up balance snapshots), then, once the gate conditions are met, separating holds and swapping the ledger tables.</p>
+    <div class="chips"><span class="chip">2026-12-23</span><span class="chip">Awaiting confirmation</span><span class="chip">PR 1 code complete, others not started</span></div>
+    <div class="kpis">
+      <div class="kpi"><div class="k">Database today</div><div class="v">1,398<small>GB</small></div></div>
+      <div class="kpi"><div class="k">After the plan (estimate)</div><div class="v">~300<small>GB</small></div></div>
+      <div class="kpi"><div class="k">Hold records in the ledger tables</div><div class="v">~90%<small>of rows</small></div></div>
+      <div class="kpi"><div class="k">Trading halt</div><div class="v">None<small>swap locks tables for 5 s at most</small></div></div>
+    </div>
+  </header>
+
+  <section class="sec" id="now">
+    <div class="main">
+      <h2><span class="no">02</span>Current state</h2>
+      <p class="lede">The database is 1,398 GB, and the five largest tables take about 87% of it. Four of them are ledger tables, where about 90% of rows are not money movements but holds placed with an order and released on cancel.</p>
+      <h3>How many hold records there are</h3>
+      <ul class="pts">
+        <li><code>perps_transactions</code>: about 87% of rows are <code>ORDER_OPEN_PLACED</code> and <code>ORDER_CANCELED</code>. Each order or cancel writes 1 transaction row and 2 ledger rows, and one of those, the TOTAL row, always has an amount of 0.</li>
+        <li><code>spot_transactions</code>: about 93% of rows have type <code>order</code>. Each one writes 1 transaction row and 2 ledger rows.</li>
+        <li><code>perps_transactions</code> has 11 indexes and <code>perps_ledger_entries</code> has 8. The indexes are larger than the data.</li>
+      </ul>
+      <h3>Who reads hold records</h3>
+      <ul class="pts">
+        <li>Online, only the orphan-lock reconciler (<code>lockreconcile</code>) reads them, and only for the previous day, or a few hours in hourly mode.</li>
+        <li>The perp transaction history API filters by an allowlist of types that contains no <code>ORDER_*</code> type.</li>
+        <li>The amount currently held comes from Raft in-memory state and <code>locked_balance</code> in the balance tables, not from summing the ledger.</li>
+      </ul>
+    </div>
+    <div class="margin">
+      <div class="mn"><b class="lb">Data source</b>Prod read replica, 2026-12-22: system catalogs, statistics, both ends of the indexes, and the latest 2,000 transactions. No large table was scanned, so row counts and ratios are estimates.</div>
+      <div class="mn"><b class="lb">Append-only</b>At runtime the services only INSERT into the four ledger tables, never UPDATE or DELETE. Only the manual repair commands in <code>archivectl</code> and <code>perpctl</code> change rows. This is what makes the online approach in 06 possible.</div></div>
+  </section>
+
+  <section class="sec" id="why">
+    <div class="main">
+      <h2><span class="no">03</span>Why this approach</h2>
+      <p class="lede">Banks and payment systems have an established way to handle this. It rests on three rules, and this plan applies each of them.</p>
+      <ul class="pts">
+        <li><strong>Keep holds apart from the ledger.</strong> A card pre-authorization only reduces the available balance. It is not posted to the ledger until the payment is captured. Today we post every order and cancel to the ledger, so the million-plus orders and cancels a market maker sends in a day all become permanent records.</li>
+        <li><strong>Partition data that expires by time, and drop whole partitions.</strong> Dropping a partition is a metadata operation. It produces little WAL, leaves no dead space and needs no repack.</li>
+        <li><strong>When most of the data must go, copy what stays instead of deleting what goes.</strong> We would delete 90%. Copying 10% and swapping table names writes about ten times less, and the accounts can be fully reconciled before the swap.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="sec" id="tables">
+    <div class="main">
+      <h2><span class="no">04</span>Plan for each table</h2>
+      <p class="lede">Tables under 4 GB are left alone, except <code>spot_orders</code>. Sizes after the plan are estimates; the UAT rehearsal and prod measurements will give the real numbers.</p>
+    </div>
+    <div class="margin"><div class="mn"><b class="lb">Space inside the database</b>"After" means space used inside the database. Storage already allocated to RDS does not shrink by itself, so the storage bill does not drop either. See 09.</div></div>
+    <div class="wide"><table class="t">
+      <thead><tr><th>Table</th><th>Today</th><th>Action</th><th>After</th><th>PR needed</th><th>Run by</th></tr></thead>
+      <tbody>
+      <tr><td>perps_ledger_entries</td><td>446 GB</td><td>Write new hold records to a separate partitioned table; copy only money movements from existing data, then swap tables</td><td>~40 GB</td><td>PR 2, PR 4</td><td>DevOps</td></tr>
+      <tr><td>perps_transactions</td><td>374 GB</td><td>Same, handled as a pair with the ledger table</td><td>~50 GB</td><td>PR 2, PR 4</td><td>DevOps</td></tr>
+      <tr><td>perps_orders</td><td>178 GB</td><td>Old orders are already deleted; run pg_repack to reclaim the space</td><td>~10 GB</td><td>No</td><td>DevOps</td></tr>
+      <tr><td>spot_ledger_entries</td><td>112 GB</td><td>Same as the perp ledger; drop the redundant index first (13 GB)</td><td>~8 GB</td><td>PR 1, 3, 4</td><td>DevOps</td></tr>
+      <tr><td>spot_transactions</td><td>102 GB</td><td>Same as the perp ledger</td><td>~7 GB</td><td>PR 3, PR 4</td><td>DevOps</td></tr>
+      <tr><td>analytics.hourly_balances</td><td>72 GB</td><td>Keep 100 days with a daily cleanup; repack once after the backlog is cleared</td><td>~35 GB</td><td>PR 5</td><td>Service + DevOps</td></tr>
+      <tr><td>perps_trade_position_links</td><td>28 GB</td><td>Keep all data; only drop 2 redundant indexes</td><td>~25 GB</td><td>PR 1</td><td>With the release</td></tr>
+      <tr><td>analytics.events</td><td>25 GB</td><td>Keep. 99.8% are trade events, and volume and campaign statistics query them directly by time range</td><td>No change</td><td>No</td><td>–</td></tr>
+      <tr><td>perps_trades / spot_trades</td><td>23 / 11 GB</td><td>Keep. Trades are financial evidence</td><td>No change</td><td>No</td><td>–</td></tr>
+      <tr><td>portfolio_equity_snapshots</td><td>17 GB</td><td>Keep. User equity charts and cumulative net deposits depend on it</td><td>No change</td><td>No</td><td>–</td></tr>
+      <tr><td>spot_orders</td><td>2 GB</td><td>Done. Enable the daily cleanup so it does not build up again</td><td>No change</td><td>Values change</td><td>DevOps</td></tr>
+      <tr><td>New: two hold tables</td><td>–</td><td>Partitioned by day, kept for 30 days</td><td>~27 GB</td><td>PR 2, PR 3</td><td>Service</td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section class="sec" id="holds">
+    <div class="main">
+      <h2><span class="no">05</span>Separate table for order holds</h2>
+      <p class="lede">Add <code>perps_order_hold_events</code> and <code>spot_order_hold_events</code>, partitioned by day. One hold writes 1 row instead of 3.</p>
+      <div class="flow"><span class="c">Today</span>
+order / cancel ──&gt; transactions 1 row + ledger 2 rows   <span class="r">kept forever</span>
+trade / fee / funding ──&gt; transactions + ledger
+
+<span class="c">After</span>
+order / cancel ──&gt; order_hold_events 1 row              <span class="y">daily partitions, dropped after 30 days</span>
+trade / fee / funding ──&gt; transactions + ledger         <span class="g">money movements only, kept forever</span></div>
+      <h3>What counts as a hold</h3>
+      <p>A record goes to the hold table only if it meets both conditions for its product. Otherwise it goes to the ledger as today. Anything unclear stays in the ledger.</p>
+      <ul class="pts">
+        <li>Perp: the type is one of <code>ORDER_*</code>, and every <code>total_delta</code> is 0.</li>
+        <li>Spot: the type is <code>order</code>, and every total change is 0, meaning available and held amounts move by the same amount in opposite directions.</li>
+        <li><code>TRADE_SETTLEMENT_FAILED_RECOVERY</code> and admin adjustments are rare and serve as evidence for incident handling, so they stay in the ledger.</li>
+      </ul>
+      <h3>Tables and partitions</h3>
+      <ul class="pts">
+        <li>Columns: time, type, source reference, account, session, market, asset, change in held amount. Only 2 indexes: source reference, and (type, time, id).</li>
+        <li>The PM leader checks once an hour. It creates partitions 7 days ahead and drops partitions older than 30 days.</li>
+        <li>A DEFAULT partition is the fallback. If partition maintenance stops, writes still succeed, and the data is moved to the right partition once it recovers.</li>
+        <li>Creating and dropping partitions uses a <code>lock_timeout</code> of 2 seconds. If the lock is not available, it tries again on the next run and does not block writes.</li>
+        <li>Retention must be at least 7 days. Lower values are rejected so data inside the reconciliation window is never dropped.</li>
+      </ul>
+      <h3>The orphan-lock reconciler must change too</h3>
+      <p>The reconciler treats "hold present, no release, no order" as an orphan lock and then <strong>releases the funds</strong>, so this is where a mistake matters most. It will scan both tables, and look for releases in both tables. That way, holds in the old table are still matched with releases in the new table in the days around the switch.</p>
+      <h3>Switch</h3>
+      <p>A new setting, <code>order_holds.separate</code>, is off by default and can be changed through Nacos without a restart. Release first, confirm that every node runs the new version, then turn it on.</p>
+      <h3>How the reconciler goes live</h3>
+      <p>On prod, only the perp reconciler releases funds automatically, so perp goes live in three steps:</p>
+      <ol class="seq">
+        <li><strong>Shadow run, at least 7 days.</strong> The switch stays off. The old logic works as usual, while the new logic only logs what it would release and moves no funds. The two must match exactly.</li>
+        <li><strong>Turn the switch on, report only for the first 7 days.</strong> During the shadow run the new table is empty, so it cannot prove that separation works. After the switch, nothing is released automatically: a person checks each report and releases manually.</li>
+        <li><strong>Resume automatic release.</strong> Only after every item in the 7 days of reports has been checked.</li>
+      </ol>
+      <p>Shadow mode and report-only mode are both part of PR 2. <code>perpctl lock-reconciler</code>, used for manual releases, must also read both tables. Spot is verified on UAT and stays off on prod; turning it on is a separate decision.</p>
+      <table class="t"><thead><tr><th>Environment</th><th>Spot reconciler</th><th>Perp reconciler</th></tr></thead><tbody><tr><td>UAT</td><td>On</td><td>On</td></tr><tr><td>staging</td><td>Off</td><td>On</td></tr><tr><td>prod</td><td>Off</td><td>On, scans the previous day at 02:00 UTC</td></tr></tbody></table>
+    </div>
+    <div class="margin">
+      <div class="mn"><b class="lb">Cost of report-only mode</b>For the first 7 days, orphan locks of a few users are released a little later, but no funds are released by mistake.</div>
+      <div class="mn"><b class="lb">Source of the settings</b>The <code>uat</code>, <code>staging</code> and <code>aws</code> branches of apps-value, checked on 2026-12-23.</div>
+      <div class="mn todo"><b class="lb">Manual release has a time limit</b><code>perpctl lock-reconciler</code> rejects a start time earlier than 00:00 UTC six days ago. Reports must be handled every day, not saved up for the end.</div>
+      <div class="mn"><b class="lb">Long-lived orders</b>If an order rests for 60 days, its hold record is dropped with its partition. This has no effect: the amount held is in memory, the balance table and the order table, and the reconciler never looks back that far.</div>
+      <div class="mn todo"><b class="lb">No direct version rollback after the switch</b>The old reconciler cannot see releases in the new table, so it could treat a lock that was already released as an orphan and release it again. If a rollback is needed, turn off <code>lock_reconcile.enabled</code> first.</div>
+      <div class="mn"><b class="lb">Why the ledger is not partitioned</b>After cleanup the ledger is about 100 GB and grows slowly at the current rate. Partitioning would force the time column into every unique and primary key: a large change for little gain. Partition by month once it passes a few hundred GB.</div></div>
+  </section>
+
+  <section class="sec" id="swap">
+    <div class="main">
+      <h2><span class="no">06</span>Existing ledger: copy and swap</h2>
+      <p class="lede">Once the switch has been on for 7 days, nothing reads the old hold records any more. We then create an empty table, copy only the money movements, reconcile, and swap table names.</p>
+      <ol class="seq">
+        <li><strong>Create the new table.</strong> Same structure, defaults and constraints as the old one. Indexes come later so the copy runs faster.</li>
+        <li><strong>Copy in id ranges.</strong> Read a range from the old table, filter out hold records and write the rest to the new table. Each range is one short transaction with recorded progress. The copy pauses when replica lag is too high and can resume after an interruption.</li>
+        <li><strong>Build indexes and run ANALYZE.</strong> Only the indexes still in use.</li>
+        <li><strong>Reconcile.</strong> Check against the rules in 10 and stop on any mismatch.</li>
+        <li><strong>Copy permissions.</strong> Copy the owner and grants from the old table to the new one and check each of them.</li>
+        <li><strong>Swap.</strong> In one transaction: lock the old table, copy the last few rows, rename the old table to <code>*_old</code>, give the new table the live name, and transfer sequence ownership. The whole swap may take 5 seconds at most. If it takes longer, it is rolled back and the old table stays as it was.</li>
+        <li><strong>Observe for at least 14 days.</strong> The old table is kept unchanged. If needed, switch back as described below.</li>
+        <li><strong>Archive, then drop the old table.</strong> Take an RDS snapshot and use the built-in snapshot export to S3 to save the old table as Parquet. DROP only when all three conditions are met and Yehor approves: the export has been verified, data can be restored from it and queried, and reconciliation showed no differences during the observation period.</li>
+      </ol>
+      <h3>How to switch back</h3>
+      <p>After the swap, new trades, fees and funding are written only to the new table, so <strong>simply swapping the names back would lose those records</strong>. The tool in PR 4 handles this: it copies the rows added since the swap to the old table, reconciles them, then copies the last few rows and swaps the names back in one short transaction. The full "swap, write, switch back" sequence must be rehearsed once on staging.</p>
+      <h3>When to stop</h3>
+      <ul class="check">
+        <li><strong>During the copy:</strong> pause automatically if replica lag exceeds 30 seconds or free disk space falls below 20%.</li>
+        <li><strong>Before the swap:</strong> do not swap if row counts, the amount of any asset or permissions differ, or if DB writes are backlogged.</li>
+        <li><strong>During the swap:</strong> roll back automatically if it is not finished within 5 seconds.</li>
+        <li><strong>After the swap:</strong> if DB writes fail or the backlog keeps growing, stop and investigate at once, and switch back if needed.</li>
+      </ul>
+      <h3>Effect on trading</h3>
+      <p>Trading does not stop. Matching and balances run in Raft memory, and a background writer saves to the database asynchronously. While the tables are locked for those few seconds, the writer waits, builds a short backlog and then catches up; transaction history queries are slower during that time. The swap runs in a low-traffic window. DevOps performs it, with Leo or Yehor online.</p>
+      <h3>Order</h3>
+      <p>Spot first, then perp. The spot tables are smaller, so they prove the whole process first.</p>
+    </div>
+    <div class="margin">
+      <div class="mn todo"><b class="lb">DevOps to confirm</b>Free RDS disk space. Old and new tables exist side by side, which needs about 100 GB more, plus WAL.</div>
+      <div class="mn"><b class="lb">Why check permissions</b>If a grant is missed, service or read-only accounts cannot query the new table.</div>
+      <div class="mn"><b class="lb">Why 5 seconds</b>We found no size limit on the queue of pending DB writes in the code, only backlog alerts, so the lock time needs a hard limit. Prod had plenty of spare memory on 2026-12-23: perp PM used about 1.7 of 10 GB, spot PM about 0.45 of 8 GB.</div>
+      <div class="mn"><b class="lb">Foreign keys</b><code>spot_ledger_entries</code> has 3 foreign keys. Add them to the new table as <code>NOT VALID</code> and VALIDATE them separately to avoid a long lock.</div>
+      <div class="mn"><b class="lb">Duration</b>There is no reliable basis for an estimate yet. We will project prod from the rows per second measured in the UAT rehearsal.</div></div>
+  </section>
+
+  <section class="sec" id="hourly">
+    <div class="main">
+      <h2><span class="no">07</span>Hourly balance snapshots</h2>
+      <p class="lede"><code>analytics.hourly_balances</code> stores one balance row per user, per asset, per hour. Nothing has been deleted since May. We keep 100 days and delete older rows every day.</p>
+      <ul class="pts">
+        <li><strong>Why 100 days:</strong> the protocol documents a maximum window of 90 days for the average balance API. This adds a 10-day margin.</li>
+        <li><strong>Add the missing check:</strong> the code does not enforce the 90-day limit today. The PR adds it and returns an invalid-argument error above the limit. Without it, averages would be silently wrong once old data is gone.</li>
+        <li><strong>How rows are deleted:</strong> the analytics service deletes hour by hour from the oldest, in small batches with pauses. The switch is off by default.</li>
+        <li><strong>Existing data:</strong> about half of the rows will go. They are exported to S3 first, then deleted, and DevOps runs pg_repack once afterwards. From then on each day removes one day of data and the space is reused.</li>
+        <li><strong>Older equity history is not affected:</strong> user charts read <code>portfolio_equity_snapshots</code>, which we keep.</li>
+      </ul>
+    </div>
+    <div class="margin">
+      <div class="mn todo"><b class="lb">To be confirmed</b>Whether points, campaigns or external reports use balances older than 100 days.</div></div>
+  </section>
+
+  <section class="sec" id="prs">
+    <div class="main">
+      <h2><span class="no">08</span>Pull requests</h2>
+      <p class="lede">There are 5 PRs. PR 1 and PR 5 are independent and can merge at any time. PRs 2, 3 and 4 are stacked in that order.</p>
+    </div>
+    <div class="wide"><table class="t">
+      <thead><tr><th>PR</th><th>Content</th><th>Risk</th><th>Default behavior</th><th>Status</th></tr></thead>
+      <tbody>
+      <tr><td>[1/5] Drop redundant indexes</td><td>7 indexes are prefixes of other indexes, about 40 GB in total. The migration first checks that the covering indexes exist and are valid, then runs <code>DROP INDEX CONCURRENTLY</code></td><td>Low</td><td>Takes effect on release</td><td>Code complete, local tests pass, not pushed</td></tr>
+      <tr><td>[2/5] Perp hold table</td><td>Partitioned table, partition maintenance, write routing, orphan-lock reconciler reading both tables, shadow mode and report-only mode</td><td>Medium: touches fund release logic</td><td>Switch off, no change in behavior</td><td>Not started</td></tr>
+      <tr><td>[3/5] Spot hold table</td><td>Same as PR 2, reusing the partition maintenance code</td><td>Medium</td><td>Switch off, no change in behavior</td><td>Not started</td></tr>
+      <tr><td>[4/5] Ledger swap tool</td><td>Four commands: copy, reconcile, swap and switch back. Switching back first copies the new rows. Dry run by default</td><td>High: changes the ledger tables, run by a person</td><td>Does not run with the service</td><td>Not started</td></tr>
+      <tr><td>[5/5] Balance snapshot retention</td><td>Daily cleanup and the 90-day window check</td><td>Low</td><td>Cleanup switch off; window check takes effect on release</td><td>Not started</td></tr>
+      </tbody></table></div>
+    <div class="main">
+      <h3>Indexes dropped in PR 1</h3>
+    </div>
+    <div class="wide"><table class="t">
+      <thead><tr><th>Dropped</th><th>Size</th><th>Covered by</th></tr></thead>
+      <tbody>
+      <tr><td>idx_spot_ledger_entries_transaction_id</td><td>13 GB</td><td><code>idx_spot_ledger_entries_by_transaction</code></td></tr>
+      <tr><td>idx_perps_ledger_app_session</td><td>8.1 GB</td><td><code>idx_perps_ledger_session_balance_created</code></td></tr>
+      <tr><td>idx_perps_ledger_account</td><td>7.6 GB</td><td><code>idx_perps_ledger_account_balance_type</code></td></tr>
+      <tr><td>idx_perps_transactions_app_session</td><td>4.3 GB</td><td><code>idx_perps_transactions_session_time_type</code></td></tr>
+      <tr><td>idx_perps_transactions_type</td><td>4.1 GB</td><td><code>idx_perps_transactions_type_time_id</code></td></tr>
+      <tr><td>idx_perps_trade_position_links_trade_uuid</td><td>1.6 GB</td><td><code>idx_perps_trade_position_links_trade_position_archive</code></td></tr>
+      <tr><td>idx_perps_trade_position_links_position_trade_archive</td><td>1.6 GB</td><td><code>idx_perps_trade_position_links_position_trade_fill</code></td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section class="sec" id="rollout">
+    <div class="main">
+      <h2><span class="no">09</span>Rollout steps and owners</h2>
+      <p class="lede">Every write on prod is done by a person. Each step is completed and accepted on UAT before prod. There are two phases with a gate between them.</p>
+    </div>
+    <div class="margin"><div class="mn"><b class="lb">Notes on two settings</b><code>--allow-backlog</code> is removed because the backlog is cleared, and large bulk deletes should no longer be allowed. <code>archive_source_removed_before</code> is a fixed point in time and only protects the history deleted so far. Rows deleted daily after that are safe because the reconciler scans only the previous day and the manual tool looks back about 6 days at most.</div><div class="mn"><b class="lb">Shrinking the disk</b>With an RDS blue/green deployment, the new size must be at least 1.2 times the space in use. The switchover drops connections briefly and needs its own window. Source: <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/blue-green-deployments-creating.html">AWS documentation</a>.</div></div>
+    <div class="wide"><table class="t">
+      <thead><tr><th>Step</th><th>Content</th><th>Owner</th><th>Precondition</th></tr></thead>
+      <tbody>
+      <tr><td colspan="4"><strong>Phase 1</strong></td></tr>
+      <tr><td>1</td><td>Run pg_repack on <code>perps_orders</code> with <code>--no-kill-backend</code>; freeze releases that touch this table while it runs</td><td>DevOps</td><td>pg_repack is available and there is enough disk space</td></tr>
+      <tr><td>2</td><td>Change the <code>aws</code> branch of apps-value. Perp: add <code>archive_source_removed_before</code>. Order cleanup: set <code>suspend: false</code>, add <code>--apply</code>, remove <code>--allow-backlog</code></td><td>Leo merges, DevOps releases</td><td>Step 1; the timestamp is checked against the actual deletion boundary</td></tr>
+      <tr><td>3</td><td>Merge and release PR 1</td><td>Leo merges, DevOps releases</td><td>Review passed</td></tr>
+      <tr><td>4</td><td>Merge and release PR 5. Export old snapshots to S3, then turn on the cleanup; repack when it is done</td><td>Leo merges, DevOps releases</td><td>Yehor and Hongtao confirm that nothing needs data older than 100 days</td></tr>
+      <tr><td>Gate</td><td>All four must hold: the <code>perps_orders</code> repack is done; the daily cleanup has run normally for 7 days in a row; no query got slower after PR 1; there is enough free disk for both old and new tables</td><td>DevOps + Leo</td><td>PRs 2 to 4 can be written and reviewed earlier</td></tr>
+      <tr><td colspan="4"><strong>Phase 2</strong></td></tr>
+      <tr><td>5</td><td>Merge and release PR 2 and PR 3 with the switch off; run the perp reconciler in shadow mode for at least 7 days</td><td>Leo merges, DevOps releases</td><td>Gate and review passed</td></tr>
+      <tr><td>6</td><td>Confirm that every node runs the new version, set the perp reconciler to report-only, then turn on <code>order_holds.separate</code>, spot first and perp second</td><td>DevOps</td><td>No differences in the shadow run; already turned on and accepted on UAT and staging</td></tr>
+      <tr><td>7</td><td>Observe for 7 days: writes and partition rotation work. Check the report and release orphan locks manually every day. Resume automatic release after it passes</td><td>DevOps</td><td>Step 6</td></tr>
+      <tr><td>8</td><td>Swap the spot ledger tables and observe for at least 14 days</td><td>DevOps</td><td>Step 7, PR 4, swap and switch-back rehearsed on staging</td></tr>
+      <tr><td>9</td><td>Swap the perp ledger tables and observe for at least 14 days</td><td>DevOps</td><td>Step 8 passed</td></tr>
+      <tr><td>10</td><td>Export the snapshot to S3, then drop the <code>*_old</code> tables once the three conditions in 06 are met</td><td>DevOps</td><td>Approved by Yehor</td></tr>
+      <tr><td>11</td><td>After usage has been stable for two weeks, evaluate shrinking the RDS disk with a blue/green deployment</td><td>DevOps</td><td>Step 10; check allocated storage and monthly cost first</td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section class="sec" id="verify">
+    <div class="main">
+      <h2><span class="no">10</span>Acceptance criteria</h2>
+      <h3>Shadow run (step 5)</h3>
+      <ul class="check">
+        <li>For 7 days in a row, the old and new logic produce exactly the same daily release list.</li>
+      </ul>
+      <h3>Hold separation (step 7)</h3>
+      <ul class="check">
+        <li>After the switch is on, no new hold records appear in the ledger.</li>
+        <li>The DEFAULT partition of the hold tables stays empty.</li>
+        <li>Sampled orders: both the hold and the release of the same order are in the hold table.</li>
+        <li>Every item in the orphan-lock report has been checked and really has no order and no release record.</li>
+      </ul>
+      <h3>Ledger swap (steps 8 and 9, all must pass before the swap)</h3>
+      <ul class="check">
+        <li>Row counts: old table = new table + filtered hold rows.</li>
+        <li>Perp: for every account and asset, the TOTAL debit/credit difference is <strong>exactly equal</strong> in the old and new tables. TOTAL is always 0 for hold records, so no difference is allowed.</li>
+        <li>Spot: for every account and asset, the debit/credit difference of "available + held" is <strong>exactly equal</strong> in the old and new tables.</li>
+        <li>For every type other than holds, row counts match.</li>
+        <li>Cumulative PnL and funding per market for the A-Book House account match. These are summed from the very beginning, so one missing row makes them wrong.</li>
+        <li>The owner and grants of the old and new tables are identical.</li>
+        <li>Transaction history API: sampled accounts return the same result before and after the swap.</li>
+      </ul>
+    </div>
+    <div class="margin">
+      <div class="mn"><b class="lb">Changes during reconciliation</b>The ledger is still being written during the copy, so every check is limited to a fixed maximum id. The last rows copied inside the swap transaction are checked separately.</div></div>
+  </section>
+
+  <section class="sec" id="risk">
+    <div class="main">
+      <h2><span class="no">11</span>Risks and rollback</h2>
+    </div>
+    <div class="wide"><table class="t">
+      <thead><tr><th>Risk</th><th>Protection</th><th>If it happens</th></tr></thead>
+      <tbody>
+      <tr><td>The reconciler misjudges and releases held funds twice</td><td>Scanning and matching both use both tables; integration tests cover "hold in the old table, release in the new one" and the reverse; the held amount in memory is checked before release; 7 days of shadow run, then 7 days of report-only after the switch</td><td>Turn off <code>lock_reconcile.enabled</code></td></tr>
+      <tr><td>The swap misses money movements</td><td>The filter removes only clearly identified hold records and copies everything else; every account is reconciled before the swap, and any mismatch blocks it</td><td>Before the swap: drop the new table and start again. After the swap: copy the new rows to <code>*_old</code>, reconcile, then switch back</td></tr>
+      <tr><td>Hold records from the last 7 days are needed</td><td>The swap happens only after the switch has been on for 7 days; the old table is kept for at least 14 more days</td><td>Query <code>*_old</code> directly</td></tr>
+      <tr><td>Rolling back to an old version after the switch is on</td><td>Make sure every node can read both tables before turning on writes</td><td>Turn off the reconciler, then the switch, and only then roll back the version; do not release manually with an old <code>perpctl</code> in the meantime</td></tr>
+      <tr><td>Accounts lack permissions on the new table after the swap</td><td>Copy and check grants before the swap</td><td>Add the grants; if DB writes fail, switch back as described in 06</td></tr>
+      <tr><td>Tables are locked too long and pending DB writes pile up</td><td>The swap takes 5 seconds at most; no swap while DB writes are backlogged</td><td>Rolled back automatically, the old table stays as it was</td></tr>
+      <tr><td>The copy slows down the primary</td><td>Small ranges, rate limit, pause on replica lag, run only in low-traffic hours</td><td>Stop it; copied progress is kept</td></tr>
+      <tr><td>Not enough disk space</td><td>Check free space before starting; handle one pair of tables at a time</td><td>Stop and drop the unfinished new table</td></tr>
+      <tr><td>Partition maintenance stops</td><td>The DEFAULT partition catches the rows, so writes are not affected; an alert is raised from logs</td><td>Missing partitions are created and data is moved after recovery</td></tr>
+      <tr><td>The old table is needed after it was dropped</td><td>Export to S3 and verify the files before dropping</td><td>Restore from the Parquet files into a temporary database and query it there</td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section class="sec" id="rejected">
+    <div class="main">
+      <h2><span class="no">12</span>Rejected options</h2>
+    </div>
+    <div class="wide"><table class="t">
+      <thead><tr><th>Option</th><th>Why not</th></tr></thead>
+      <tbody>
+      <tr><td>DELETE about 1.9 billion rows one by one, then repack</td><td>Heavy WAL, a long run and days of constant load, while new hold records keep piling up</td></tr>
+      <tr><td>Partition the existing ledger tables by time</td><td>Money movements must be kept long term. Mixed with hold records in the same partition, no partition could be dropped as a whole, and the unique keys would need rework</td></tr>
+      <tr><td>Only add disk or a larger instance</td><td>Does not stop the growth. Indexes keep growing, and writes and backups keep getting slower</td></tr>
+      <tr><td>Stop recording holds entirely</td><td>The orphan-lock reconciler would have nothing to work from. Stuck user funds could not be released automatically, and problems could not be investigated</td></tr>
+      <tr><td>Move to a separate archive database with online queries</td><td>No user feature reads old hold records, so running another database is not worth the cost</td></tr>
+      </tbody></table></div>
+  </section>
+
+  <section class="sec" id="decide">
+    <div class="main">
+      <h2><span class="no">13</span>To be confirmed by Yehor and Hongtao</h2>
+      <h3>Yehor and Hongtao</h3>
+      <ol class="seq">
+        <li><strong>Remove old hold records from the live database after they are exported to S3 and verified.</strong> This needs written approval, including any compliance requirements. No money movement is deleted, and the S3 copies have no automatic deletion for now.</li>
+        <li><strong>Keep hold records online for 30 days.</strong> The reconciler and the manual tool look back about 6 days at most, so 30 days also leaves room for investigations.</li>
+        <li><strong>Keep balance snapshots for 100 days.</strong> Please confirm that no business, finance or market maker report uses older data. The callers we found in the code use only 24 hours and 30 days.</li>
+      </ol>
+      <h3>DevOps</h3>
+      <ol class="seq">
+        <li>Allocated RDS storage, free space and monthly storage cost.</li>
+        <li>Whether pg_repack can be used on prod, and when the <code>perps_orders</code> repack can run.</li>
+      </ol>
+    </div>
+    <div class="margin">
+      <div class="mn"><b class="lb">Effect on progress</b>These items do not block development, but the related steps will not go live until they are confirmed.</div>
+    </div>
+  </section>
+
+  <div class="foot">Related document: <a href="order-history-retention-plan.en.html">7-day order retention plan</a>. Code references: <code>portfolio_manager_perp/perpetuals/raft/db_writer_upserts.go</code>, <code>portfolio_manager/raft/db_writer_upserts.go</code>, <code>lockreconcile</code> in both services, <code>portfolio_manager_perp/perpetuals/repository/{repository.go,a_book_funding.go}</code>, <code>analytics/grpc_server.go</code>, <code>analytics/snapshot/repo/postgres.go</code>.</div>
+</main>
+</div>
+<script>
+(function(){
+  var links=[].slice.call(document.querySelectorAll('#toc a'));
+  var map={};links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a});
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){links.forEach(function(a){a.classList.remove('on')});var a=map[e.target.id];if(a)a.classList.add('on');}});
+  },{rootMargin:'-20% 0px -70% 0px'});
+  [].forEach.call(document.querySelectorAll('header.hero[id],section.sec[id]'),function(s){io.observe(s)});
+})();
+</script>
+</body>
+</html>
