@@ -130,7 +130,7 @@ ul.gate{list-style:none;margin:10px 0 14px;padding:0}ul.gate li{padding:5px 0;co
   <div class="crumb">NeoDAX · Database · Large tables</div>
   <div class="sp"></div>
   <a class="pill" href="big-table-storage-plan.html">中文</a>
-  <span class="pill">Awaiting confirmation from Yehor, Hongtao and DevOps</span>
+  <span class="pill">Agreed by Yehor, awaiting Hongtao and DevOps</span>
 </div></div>
 <div class="banner"><div class="in">
   <span><b>2026-12-23</b></span>
@@ -159,7 +159,7 @@ ul.gate{list-style:none;margin:10px 0 14px;padding:0}ul.gate li{padding:5px 0;co
     <div class="eyebrow">NEODAX · DATABASE · LARGE TABLES</div>
     <h1>Move order holds out of the ledger and cut the database from 1.4 TB to about 300 GB</h1>
     <p>The prod database is 1,398 GB. About 1 TB of that is four ledger tables, and about 90% of their rows only record funds being held when an order is placed and released when it is canceled. No money moves. This plan follows common banking practice. Hold records go into their own table, partitioned by day and kept for 30 days, and expire by dropping partitions. The ledger keeps only real money movements, forever. For existing data, we copy the 10% we need to keep and then swap table names, with no row-by-row deletes and no trading halt. The work takes 5 PRs in two phases: first the low-risk items (reclaiming space, dropping redundant indexes, cleaning up balance snapshots), then, once the gate conditions are met, separating holds and swapping the ledger tables.</p>
-    <div class="chips"><span class="chip">2026-12-23</span><span class="chip">Awaiting confirmation</span><span class="chip">PR 1 code complete, others not started</span></div>
+    <div class="chips"><span class="chip">2026-12-23</span><span class="chip">Agreed by Yehor</span><span class="chip">PR 1 code complete, others not started</span></div>
     <div class="kpis">
       <div class="kpi"><div class="k">Database today</div><div class="v">1,398<small>GB</small></div></div>
       <div class="kpi"><div class="k">After the plan (estimate)</div><div class="v">~300<small>GB</small></div></div>
@@ -286,9 +286,16 @@ trade / fee / funding ──&gt; transactions + ledger         <span class="g">m
         <li><strong>Reconcile.</strong> Check against the rules in 10 and stop on any mismatch.</li>
         <li><strong>Copy permissions.</strong> Copy the owner and grants from the old table to the new one and check each of them.</li>
         <li><strong>Swap.</strong> In one transaction: lock the old table, copy the last few rows, rename the old table to <code>*_old</code>, give the new table the live name, and transfer sequence ownership. The whole swap may take 5 seconds at most. If it takes longer, it is rolled back and the old table stays as it was.</li>
-        <li><strong>Observe for at least 14 days.</strong> The old table is kept unchanged. If needed, switch back as described below.</li>
-        <li><strong>Archive, then drop the old table.</strong> Take an RDS snapshot and use the built-in snapshot export to S3 to save the old table as Parquet. DROP only when all three conditions are met and Yehor approves: the export has been verified, data can be restored from it and queried, and reconciliation showed no differences during the observation period.</li>
+        <li><strong>Observe for at least 14 days.</strong> The old table is kept unchanged. If needed, switch back as described below. The old table can only be dropped once the hold table has 30 days of data, so in practice it stays longer. This keeps 30 days of hold records available online throughout the cutover.</li>
+        <li><strong>Archive, then drop the old table.</strong> Take an RDS snapshot and use the built-in snapshot export to S3 to save the old table as Parquet. DROP only when all the conditions below are met and Yehor approves.</li>
       </ol>
+      <h3>Conditions for dropping the old table</h3>
+      <ul class="check">
+        <li>The hold table has at least 30 days of data, and at least 14 days have passed since the swap.</li>
+        <li>The S3 export has been verified, and data can be restored from it and queried.</li>
+        <li>Reconciliation showed no differences during the observation period.</li>
+        <li>The locked balance check passed with no unexplained difference. See 10.</li>
+      </ul>
       <h3>How to switch back</h3>
       <p>After the swap, new trades, fees and funding are written only to the new table, so <strong>simply swapping the names back would lose those records</strong>. The tool in PR 4 handles this: it copies the rows added since the swap to the old table, reconciles them, then copies the last few rows and swaps the names back in one short transaction. The full "swap, write, switch back" sequence must be rehearsed once on staging.</p>
       <h3>When to stop</h3>
@@ -317,7 +324,7 @@ trade / fee / funding ──&gt; transactions + ledger         <span class="g">m
       <p class="lede"><code>analytics.hourly_balances</code> stores one balance row per user, per asset, per hour. Nothing has been deleted since May. We keep 100 days and delete older rows every day.</p>
       <ul class="pts">
         <li><strong>Why 100 days:</strong> the protocol documents a maximum window of 90 days for the average balance API. This adds a 10-day margin.</li>
-        <li><strong>Add the missing check:</strong> the code does not enforce the 90-day limit today. The PR adds it and returns an invalid-argument error above the limit. Without it, averages would be silently wrong once old data is gone.</li>
+        <li><strong>Add the missing check:</strong> the code does not enforce the 90-day limit today. The PR adds it and returns an invalid-argument error above the limit. Without it, averages would be silently wrong once old data is gone. The unary and batch APIs share the same window check, so both are covered.</li>
         <li><strong>How rows are deleted:</strong> the analytics service deletes hour by hour from the oldest, in small batches with pauses. The switch is off by default.</li>
         <li><strong>Existing data:</strong> about half of the rows will go. They are exported to S3 first, then deleted, and DevOps runs pg_repack once afterwards. From then on each day removes one day of data and the space is reused.</li>
         <li><strong>Older equity history is not affected:</strong> user charts read <code>portfolio_equity_snapshots</code>, which we keep.</li>
@@ -336,10 +343,10 @@ trade / fee / funding ──&gt; transactions + ledger         <span class="g">m
       <thead><tr><th>PR</th><th>Content</th><th>Risk</th><th>Default behavior</th><th>Status</th></tr></thead>
       <tbody>
       <tr><td>[1/5] Drop redundant indexes</td><td>7 indexes are prefixes of other indexes, about 40 GB in total. The migration first checks that the covering indexes exist and are valid, then runs <code>DROP INDEX CONCURRENTLY</code></td><td>Low</td><td>Takes effect on release</td><td>Code complete, local tests pass, not pushed</td></tr>
-      <tr><td>[2/5] Perp hold table</td><td>Partitioned table, partition maintenance, write routing, orphan-lock reconciler reading both tables, shadow mode and report-only mode</td><td>Medium: touches fund release logic</td><td>Switch off, no change in behavior</td><td>Not started</td></tr>
-      <tr><td>[3/5] Spot hold table</td><td>Same as PR 2, reusing the partition maintenance code</td><td>Medium</td><td>Switch off, no change in behavior</td><td>Not started</td></tr>
+      <tr><td>[2/5] Perp hold table</td><td>Partitioned table, partition maintenance, write routing, orphan-lock reconciler reading both tables, shadow mode and report-only mode, plus tests for cross-table reconciliation and replay</td><td>Medium: touches fund release logic</td><td>Switch off, no change in behavior</td><td>Not started</td></tr>
+      <tr><td>[3/5] Spot hold table</td><td>Same as PR 2, reusing the partition maintenance code, with the same cross-table reconciliation and replay tests</td><td>Medium</td><td>Switch off, no change in behavior</td><td>Not started</td></tr>
       <tr><td>[4/5] Ledger swap tool</td><td>Four commands: copy, reconcile, swap and switch back. Switching back first copies the new rows. Dry run by default</td><td>High: changes the ledger tables, run by a person</td><td>Does not run with the service</td><td>Not started</td></tr>
-      <tr><td>[5/5] Balance snapshot retention</td><td>Daily cleanup and the 90-day window check</td><td>Low</td><td>Cleanup switch off; window check takes effect on release</td><td>Not started</td></tr>
+      <tr><td>[5/5] Balance snapshot retention</td><td>Daily cleanup and the 90-day window check, for both the unary and batch APIs</td><td>Low</td><td>Cleanup switch off; window check takes effect on release</td><td>Not started</td></tr>
       </tbody></table></div>
     <div class="main">
       <h3>Indexes dropped in PR 1</h3>
@@ -370,7 +377,7 @@ trade / fee / funding ──&gt; transactions + ledger         <span class="g">m
       <tr><td>1</td><td>Run pg_repack on <code>perps_orders</code> with <code>--no-kill-backend</code>; freeze releases that touch this table while it runs</td><td>DevOps</td><td>pg_repack is available and there is enough disk space</td></tr>
       <tr><td>2</td><td>Change the <code>aws</code> branch of apps-value. Perp: add <code>archive_source_removed_before</code>. Order cleanup: set <code>suspend: false</code>, add <code>--apply</code>, remove <code>--allow-backlog</code></td><td>Leo merges, DevOps releases</td><td>Step 1; the timestamp is checked against the actual deletion boundary</td></tr>
       <tr><td>3</td><td>Merge and release PR 1</td><td>Leo merges, DevOps releases</td><td>Review passed</td></tr>
-      <tr><td>4</td><td>Merge and release PR 5. Export old snapshots to S3, then turn on the cleanup; repack when it is done</td><td>Leo merges, DevOps releases</td><td>Yehor and Hongtao confirm that nothing needs data older than 100 days</td></tr>
+      <tr><td>4</td><td>Merge and release PR 5. Export old snapshots to S3, then turn on the cleanup; repack when it is done</td><td>Leo merges, DevOps releases</td><td>Hongtao confirms that no report uses data older than 100 days</td></tr>
       <tr><td>Gate</td><td>All four must hold: the <code>perps_orders</code> repack is done; the daily cleanup has run normally for 7 days in a row; no query got slower after PR 1; there is enough free disk for both old and new tables</td><td>DevOps + Leo</td><td>PRs 2 to 4 can be written and reviewed earlier</td></tr>
       <tr><td colspan="4"><strong>Phase 2</strong></td></tr>
       <tr><td>5</td><td>Merge and release PR 2 and PR 3 with the switch off; run the perp reconciler in shadow mode for at least 7 days</td><td>Leo merges, DevOps releases</td><td>Gate and review passed</td></tr>
@@ -378,7 +385,7 @@ trade / fee / funding ──&gt; transactions + ledger         <span class="g">m
       <tr><td>7</td><td>Observe for 7 days: writes and partition rotation work. Check the report and release orphan locks manually every day. Resume automatic release after it passes</td><td>DevOps</td><td>Step 6</td></tr>
       <tr><td>8</td><td>Swap the spot ledger tables and observe for at least 14 days</td><td>DevOps</td><td>Step 7, PR 4, swap and switch-back rehearsed on staging</td></tr>
       <tr><td>9</td><td>Swap the perp ledger tables and observe for at least 14 days</td><td>DevOps</td><td>Step 8 passed</td></tr>
-      <tr><td>10</td><td>Export the snapshot to S3, then drop the <code>*_old</code> tables once the three conditions in 06 are met</td><td>DevOps</td><td>Approved by Yehor</td></tr>
+      <tr><td>10</td><td>Export the snapshot to S3 and run the locked balance check once; drop the <code>*_old</code> tables when all conditions in 06 are met</td><td>DevOps</td><td>Approved by Yehor</td></tr>
       <tr><td>11</td><td>After usage has been stable for two weeks, evaluate shrinking the RDS disk with a blue/green deployment</td><td>DevOps</td><td>Step 10; check allocated storage and monthly cost first</td></tr>
       </tbody></table></div>
   </section>
@@ -407,9 +414,21 @@ trade / fee / funding ──&gt; transactions + ledger         <span class="g">m
         <li>The owner and grants of the old and new tables are identical.</li>
         <li>Transaction history API: sampled accounts return the same result before and after the swap.</li>
       </ul>
+      <h3>Replay (tests in PR 2 and PR 3)</h3>
+      <ul class="check">
+        <li>Write progress and data are committed in the same transaction. After a writer restart or leader change, records already written are not written again to the other table, and none are missed.</li>
+        <li>Replaying the same log range across the switch gives the same combined result in the two tables.</li>
+      </ul>
+      <h3>Locked balance check (step 10, before dropping the old tables)</h3>
+      <ul class="check">
+        <li>For every account and asset: current locked balance = the amount active orders should reserve + other locks in progress, such as pending withdrawals.</li>
+        <li>Every account that does not match is investigated. The old tables are not dropped until this is done.</li>
+      </ul>
     </div>
     <div class="margin">
-      <div class="mn"><b class="lb">Changes during reconciliation</b>The ledger is still being written during the copy, so every check is limited to a fixed maximum id. The last rows copied inside the swap transaction are checked separately.</div></div>
+      <div class="mn"><b class="lb">Changes during reconciliation</b>The ledger is still being written during the copy, so every check is limited to a fixed maximum id. The last rows copied inside the swap transaction are checked separately.</div>
+      <div class="mn"><b class="lb">Why check locked balances</b>Hold records are the main evidence for investigating stuck balances, and this is easiest while they are still online. The check is read-only and does not need archived orders.</div>
+      <div class="mn"><b class="lb">Follow-up work</b>A regular automated accounting health check (weekly or monthly) goes to the backlog as a separate item. It is not part of this plan and does not block it.</div></div>
   </section>
 
   <section class="sec" id="risk">
@@ -421,7 +440,8 @@ trade / fee / funding ──&gt; transactions + ledger         <span class="g">m
       <tbody>
       <tr><td>The reconciler misjudges and releases held funds twice</td><td>Scanning and matching both use both tables; integration tests cover "hold in the old table, release in the new one" and the reverse; the held amount in memory is checked before release; 7 days of shadow run, then 7 days of report-only after the switch</td><td>Turn off <code>lock_reconcile.enabled</code></td></tr>
       <tr><td>The swap misses money movements</td><td>The filter removes only clearly identified hold records and copies everything else; every account is reconciled before the swap, and any mismatch blocks it</td><td>Before the swap: drop the new table and start again. After the swap: copy the new rows to <code>*_old</code>, reconcile, then switch back</td></tr>
-      <tr><td>Hold records from the last 7 days are needed</td><td>The swap happens only after the switch has been on for 7 days; the old table is kept for at least 14 more days</td><td>Query <code>*_old</code> directly</td></tr>
+      <tr><td>Hold records from the last 30 days are needed during the cutover</td><td>The swap happens only after the switch has been on for 7 days; the old table is dropped only once the hold table has 30 days of data</td><td>Query <code>*_old</code> directly for older records</td></tr>
+      <tr><td>Stuck balances are hard to trace after the old tables are dropped</td><td>Run the locked balance check before dropping; any unexplained difference blocks the drop</td><td>Restore the hold records of the affected accounts from the S3 export</td></tr>
       <tr><td>Rolling back to an old version after the switch is on</td><td>Make sure every node can read both tables before turning on writes</td><td>Turn off the reconciler, then the switch, and only then roll back the version; do not release manually with an old <code>perpctl</code> in the meantime</td></tr>
       <tr><td>Accounts lack permissions on the new table after the swap</td><td>Copy and check grants before the swap</td><td>Add the grants; if DB writes fail, switch back as described in 06</td></tr>
       <tr><td>Tables are locked too long and pending DB writes pile up</td><td>The swap takes 5 seconds at most; no swap while DB writes are backlogged</td><td>Rolled back automatically, the old table stays as it was</td></tr>
@@ -452,9 +472,9 @@ trade / fee / funding ──&gt; transactions + ledger         <span class="g">m
       <h2><span class="no">13</span>To be confirmed by Yehor and Hongtao</h2>
       <h3>Yehor and Hongtao</h3>
       <ol class="seq">
-        <li><strong>Remove old hold records from the live database after they are exported to S3 and verified.</strong> This needs written approval, including any compliance requirements. No money movement is deleted, and the S3 copies have no automatic deletion for now.</li>
-        <li><strong>Keep hold records online for 30 days.</strong> The reconciler and the manual tool look back about 6 days at most, so 30 days also leaves room for investigations.</li>
-        <li><strong>Keep balance snapshots for 100 days.</strong> Please confirm that no business, finance or market maker report uses older data. The callers we found in the code use only 24 hours and 30 days.</li>
+        <li><strong>Remove old hold records from the live database after they are exported to S3 and verified.</strong> <strong>Yehor agrees from a technical point of view; Hongtao to approve the compliance side.</strong> No money movement is deleted, and the S3 copies have no automatic deletion for now.</li>
+        <li><strong>Keep hold records online for 30 days.</strong> The reconciler and the manual tool look back about 6 days at most, so 30 days also leaves room for investigations. <strong>Agreed by Yehor</strong>, who asked to keep this access during the cutover.</li>
+        <li><strong>Keep balance snapshots for 100 days.</strong> The callers we found in the code use only 24 hours and 30 days. <strong>Agreed by Yehor</strong>; Hongtao, please confirm that no business, finance or market maker report uses older data.</li>
       </ol>
       <h3>DevOps</h3>
       <ol class="seq">

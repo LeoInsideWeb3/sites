@@ -130,7 +130,7 @@ ul.gate{list-style:none;margin:10px 0 14px;padding:0}ul.gate li{padding:5px 0;co
   <div class="crumb">NeoDAX · 数据库 · 大表治理</div>
   <div class="sp"></div>
   <a class="pill" href="big-table-storage-plan.en.html">English</a>
-  <span class="pill">待 Yehor、Hongtao 和 DevOps 确认</span>
+  <span class="pill">Yehor 已同意，待 Hongtao 和 DevOps 确认</span>
 </div></div>
 <div class="banner"><div class="in">
   <span><b>2026-12-23</b></span>
@@ -159,7 +159,7 @@ ul.gate{list-style:none;margin:10px 0 14px;padding:0}ul.gate li{padding:5px 0;co
     <div class="eyebrow">NEODAX · 数据库 · 大表治理</div>
     <h1>把订单冻结从总账里分出来，数据库从 1.4 TB 降到约 300 GB</h1>
     <p>prod 数据库 1,398 GB 里，约 1 TB 是 4 张流水表，而这些流水约九成只是下单冻结、撤单解冻，不是资金变动。方案按银行的通行做法来：冻结记录单独存一张按天分区的表，保留 30 天，到期直接删分区；总账只留真正的资金流水，永久保留；存量用"只拷贝要留的一成，再切换表名"处理，不逐行删除，不停交易。需要 5 个 PR，分两期：先做整理空间、删重复索引、清理余额快照这些低风险项；满足放行条件后，再拆冻结记录和换表。</p>
-    <div class="chips"><span class="chip">2026-12-23</span><span class="chip">待确认</span><span class="chip">PR 1 代码完成，其余未开始</span></div>
+    <div class="chips"><span class="chip">2026-12-23</span><span class="chip">Yehor 已同意</span><span class="chip">PR 1 代码完成，其余未开始</span></div>
     <div class="kpis">
       <div class="kpi"><div class="k">数据库现在</div><div class="v">1,398<small>GB</small></div></div>
       <div class="kpi"><div class="k">处理后（估算）</div><div class="v">300<small>GB 左右</small></div></div>
@@ -286,9 +286,16 @@ ul.gate{list-style:none;margin:10px 0 14px;padding:0}ul.gate li{padding:5px 0;co
         <li><strong>对账。</strong>按 10 里的规则核对，任何一项不相等就停止。</li>
         <li><strong>复制权限。</strong>把旧表的属主和读写授权复制到新表，逐项核对。</li>
         <li><strong>切换。</strong>一个事务内：锁住旧表，补拷最后一小段，把旧表改名为 <code>*_old</code>，新表改成正式名，序列归属一起转移。整个切换最多 5 秒，超时自动撤销，旧表保持原样。</li>
-        <li><strong>观察至少 14 天。</strong>旧表原样保留，需要时按下面的步骤换回。</li>
-        <li><strong>归档后删除旧表。</strong>先做一次 RDS 快照，用 RDS 自带的"快照导出到 S3"把旧表导成 Parquet，三个条件都满足，并经 Yehor 批准后才 DROP：导出文件已核对、能从导出文件恢复并查询、观察期内账务核对零差异。</li>
+        <li><strong>观察至少 14 天。</strong>旧表原样保留，需要时按下面的步骤换回。冻结表要攒满 30 天数据才能删旧表，所以实际会留得更久，保证切换期间线上始终能查到 30 天的冻结记录。</li>
+        <li><strong>归档后删除旧表。</strong>先做一次 RDS 快照，用 RDS 自带的"快照导出到 S3"把旧表导成 Parquet，下面的条件全部满足，并经 Yehor 批准后才 DROP。</li>
       </ol>
+      <h3>删除旧表的条件</h3>
+      <ul class="check">
+        <li>冻结表已有至少 30 天数据，并且换表后已满 14 天。</li>
+        <li>S3 导出文件已核对，并且能恢复出来查询。</li>
+        <li>观察期内账务核对零差异。</li>
+        <li>冻结余额检查通过，没有无法解释的差额，见 10。</li>
+      </ul>
       <h3>怎么换回旧表</h3>
       <p>切换后，新的成交、手续费和资金费只写进新表，<strong>直接换回会丢掉这段流水</strong>。换回也由 PR 4 的工具完成：先把切换后新增的行补拷到旧表，核对一致，再在一个短事务里补拷最后一段并换回表名。staging 要完整演练一次"切换、写入、换回"。</p>
       <h3>什么情况必须中止</h3>
@@ -317,7 +324,7 @@ ul.gate{list-style:none;margin:10px 0 14px;padding:0}ul.gate li{padding:5px 0;co
       <p class="lede"><code>analytics.hourly_balances</code> 是每个用户、每个币种、每小时一行的余额快照，从 5 月起没有删过。保留 100 天，更早的每天自动删除。</p>
       <ul class="pts">
         <li><strong>为什么是 100 天：</strong>平均余额接口的窗口在协议里写明最长 90 天，多留 10 天余量。</li>
-        <li><strong>同时补一个校验：</strong>现在代码没有真的限制 90 天。PR 里加上，超过就返回参数错误，否则数据删了以后会悄悄算出错的平均值。</li>
+        <li><strong>同时补一个校验：</strong>现在代码没有真的限制 90 天。PR 里加上，超过就返回参数错误，否则数据删了以后会悄悄算出错的平均值。单个查询和批量查询接口共用同一个窗口校验，两边都生效。</li>
         <li><strong>怎么删：</strong>analytics 服务按小时从最老的开始小批量删，批间休眠。开关默认关闭。</li>
         <li><strong>存量：</strong>约一半的行要删。先导出到 S3 再删，删完由 DevOps 跑一次 pg_repack。之后每天删一天的量，空间自动复用。</li>
         <li><strong>更早的权益历史不受影响：</strong>用户图表读的是 <code>portfolio_equity_snapshots</code>，这张表保留。</li>
@@ -336,10 +343,10 @@ ul.gate{list-style:none;margin:10px 0 14px;padding:0}ul.gate li{padding:5px 0;co
       <thead><tr><th>PR</th><th>内容</th><th>风险</th><th>默认行为</th><th>状态</th></tr></thead>
       <tbody>
       <tr><td>[1/5] 删重复索引</td><td>7 个索引是其他索引的前缀，合计约 40 GB。迁移先检查覆盖索引存在且有效，再 <code>DROP INDEX CONCURRENTLY</code></td><td>低</td><td>发布即生效</td><td>代码完成，本地测试通过，未推送</td></tr>
-      <tr><td>[2/5] 永续冻结表</td><td>分区表、分区维护任务、写入分流、孤儿锁对账读两张表、影子模式和只报告模式</td><td>中：涉及资金释放逻辑</td><td>开关关闭，行为不变</td><td>未开始</td></tr>
-      <tr><td>[3/5] 现货冻结表</td><td>同 PR 2，复用分区维护代码</td><td>中</td><td>开关关闭，行为不变</td><td>未开始</td></tr>
+      <tr><td>[2/5] 永续冻结表</td><td>分区表、分区维护任务、写入分流、孤儿锁对账读两张表、影子模式和只报告模式，以及跨表对账和重放测试</td><td>中：涉及资金释放逻辑</td><td>开关关闭，行为不变</td><td>未开始</td></tr>
+      <tr><td>[3/5] 现货冻结表</td><td>同 PR 2，复用分区维护代码，包含同样的跨表对账和重放测试</td><td>中</td><td>开关关闭，行为不变</td><td>未开始</td></tr>
       <tr><td>[4/5] 流水换表工具</td><td>分段拷贝、对账、切换、换回四个命令，换回时先补拷新增流水，默认只演练</td><td>高：改动总账表，由人执行</td><td>不随服务运行</td><td>未开始</td></tr>
-      <tr><td>[5/5] 余额快照保留期</td><td>每日清理和 90 天窗口校验</td><td>低</td><td>清理开关关闭；窗口校验直接生效</td><td>未开始</td></tr>
+      <tr><td>[5/5] 余额快照保留期</td><td>每日清理和 90 天窗口校验，单个和批量接口都覆盖</td><td>低</td><td>清理开关关闭；窗口校验直接生效</td><td>未开始</td></tr>
       </tbody></table></div>
     <div class="main">
       <h3>PR 1 删除的索引</h3>
@@ -370,7 +377,7 @@ ul.gate{list-style:none;margin:10px 0 14px;padding:0}ul.gate li{padding:5px 0;co
       <tr><td>1</td><td><code>perps_orders</code> 跑 pg_repack，带 <code>--no-kill-backend</code>，期间冻结涉及这张表的发布</td><td>DevOps</td><td>确认 pg_repack 可用、磁盘足够</td></tr>
       <tr><td>2</td><td>改 apps-value 的 <code>aws</code> 分支：永续补 <code>archive_source_removed_before</code>；订单清理改 <code>suspend: false</code>、加 <code>--apply</code>、去掉 <code>--allow-backlog</code></td><td>Leo 合并，DevOps 发布</td><td>步骤 1；时间点按实际删除边界核对</td></tr>
       <tr><td>3</td><td>合并并发布 PR 1</td><td>Leo 合并，DevOps 发布</td><td>评审通过</td></tr>
-      <tr><td>4</td><td>合并并发布 PR 5，先导出旧快照到 S3，再打开清理；清完后 repack</td><td>Leo 合并，DevOps 发布</td><td>Yehor 和 Hongtao 确认没有超过 100 天的需求</td></tr>
+      <tr><td>4</td><td>合并并发布 PR 5，先导出旧快照到 S3，再打开清理；清完后 repack</td><td>Leo 合并，DevOps 发布</td><td>Hongtao 确认没有报表用到 100 天以前的数据</td></tr>
       <tr><td>放行</td><td>以下四条全部满足：<code>perps_orders</code> 整理完成；每日清理连续 7 天正常；PR 1 上线后没有变慢的查询；磁盘剩余足够放下新旧两套表</td><td>DevOps + Leo</td><td>PR 2 至 4 可以提前写和评审</td></tr>
       <tr><td colspan="4"><strong>第二期</strong></td></tr>
       <tr><td>5</td><td>合并并发布 PR 2、PR 3，拆表开关关闭；永续对账影子运行至少 7 天</td><td>Leo 合并，DevOps 发布</td><td>放行条件、评审通过</td></tr>
@@ -378,7 +385,7 @@ ul.gate{list-style:none;margin:10px 0 14px;padding:0}ul.gate li{padding:5px 0;co
       <tr><td>7</td><td>观察 7 天：冻结表正常写入和换分区；每天核对报告，手动释放孤儿锁。通过后恢复自动释放</td><td>DevOps</td><td>步骤 6</td></tr>
       <tr><td>8</td><td>现货流水换表，观察至少 14 天</td><td>DevOps</td><td>步骤 7、PR 4、staging 演练过切换和换回</td></tr>
       <tr><td>9</td><td>永续流水换表，观察至少 14 天</td><td>DevOps</td><td>步骤 8 通过</td></tr>
-      <tr><td>10</td><td>快照导出到 S3，满足 06 的三个条件后删除 <code>*_old</code> 表</td><td>DevOps</td><td>Yehor 批准</td></tr>
+      <tr><td>10</td><td>快照导出到 S3，做一次冻结余额检查；满足 06 的全部条件后删除 <code>*_old</code> 表</td><td>DevOps</td><td>Yehor 批准</td></tr>
       <tr><td>11</td><td>用量稳定两周后，评估是否用蓝绿部署缩小 RDS 磁盘</td><td>DevOps</td><td>步骤 10；先查当前分配容量和每月费用</td></tr>
       </tbody></table></div>
   </section>
@@ -407,9 +414,21 @@ ul.gate{list-style:none;margin:10px 0 14px;padding:0}ul.gate li{padding:5px 0;co
         <li>新旧两表的属主和授权完全一致。</li>
         <li>用户流水接口：抽样账户，切换前后返回相同。</li>
       </ul>
+      <h3>重放（PR 2、PR 3 的测试）</h3>
+      <ul class="check">
+        <li>写库进度和数据在同一个事务里提交。写入器重启或切换 leader 后，已写入的记录不会在新旧两表各写一次，也不会漏写。</li>
+        <li>打开开关前后重放同一段日志，两张表合起来的结果不变。</li>
+      </ul>
+      <h3>冻结余额检查（步骤 10，删除旧表前）</h3>
+      <ul class="check">
+        <li>每个账户、每个币种：当前冻结额 = 未完成订单应冻结的金额 + 其他在途冻结（例如处理中的提现）。</li>
+        <li>对不上的账户逐个查清。查清之前，不删旧表。</li>
+      </ul>
     </div>
     <div class="margin">
-      <div class="mn"><b class="lb">核对时的变动</b>拷贝期间总账还在写入，所以核对都限定在一个固定的最大 id 以内；切换事务里补拷的最后一段单独核对。</div></div>
+      <div class="mn"><b class="lb">核对时的变动</b>拷贝期间总账还在写入，所以核对都限定在一个固定的最大 id 以内；切换事务里补拷的最后一段单独核对。</div>
+      <div class="mn"><b class="lb">为什么查冻结余额</b>冻结记录是查"卡住的余额"的主要证据，趁它还在线上时查清最方便。这项检查只读，不需要已归档的订单。</div>
+      <div class="mn"><b class="lb">后续工作</b>定期自动做账务体检（每周或每月）单独列入 backlog，不属于本方案，也不阻塞本方案。</div></div>
   </section>
 
   <section class="sec" id="risk">
@@ -421,7 +440,8 @@ ul.gate{list-style:none;margin:10px 0 14px;padding:0}ul.gate li{padding:5px 0;co
       <tbody>
       <tr><td>对账误判，重复释放冻结资金</td><td>扫描和配对都同时查两张表；集成测试覆盖"冻结在旧表、解冻在新表"和反向情况；释放前还有内存冻结额检查；影子运行 7 天，打开开关后再只报告 7 天</td><td>关闭 <code>lock_reconcile.enabled</code></td></tr>
       <tr><td>换表漏掉资金流水</td><td>过滤只认明确的冻结记录，其余全拷；切换前逐账户核对，不相等就不能切换</td><td>切换前：删掉新表重来。切换后：先把切换后的新流水补拷到 <code>*_old</code> 并核对，再换回</td></tr>
-      <tr><td>冻结记录的 7 天内需要回看</td><td>换表在开关打开满 7 天后才做；旧表再保留至少 14 天</td><td>直接查 <code>*_old</code></td></tr>
+      <tr><td>切换期间需要查 30 天内的冻结记录</td><td>换表在开关打开满 7 天后才做；冻结表攒满 30 天数据后才删旧表</td><td>较早的记录直接查 <code>*_old</code></td></tr>
+      <tr><td>删旧表后，卡住的余额难以追查</td><td>删除前做一次冻结余额检查，有无法解释的差额就不删</td><td>从 S3 导出文件恢复相关账户的冻结记录</td></tr>
       <tr><td>打开开关后回滚到旧版本</td><td>先让所有节点都能读两张表，再打开写入</td><td>先关对账任务，再关拆表开关，最后才回滚版本；期间不要用旧版 <code>perpctl</code> 手动释放</td></tr>
       <tr><td>切换后账号没有新表权限</td><td>切换前复制并核对授权</td><td>补授权；写库报错就按 06 换回</td></tr>
       <tr><td>锁表太久，待写库队列堆积</td><td>切换最多 5 秒；写库有积压时不切换</td><td>自动撤销，旧表保持原样</td></tr>
@@ -452,9 +472,9 @@ ul.gate{list-style:none;margin:10px 0 14px;padding:0}ul.gate li{padding:5px 0;co
       <h2><span class="no">13</span>需要 Yehor 和 Hongtao 确认</h2>
       <h3>Yehor 和 Hongtao</h3>
       <ol class="seq">
-        <li><strong>旧的冻结记录导出到 S3 并核对后，从线上库删除。</strong>需要书面同意，合规有要求的话一并确认。资金流水一行不删，S3 副本先不设自动删除。</li>
-        <li><strong>线上冻结记录保留 30 天。</strong>对账任务和手动工具最多回看约 6 天，30 天也给排查留了余地。</li>
-        <li><strong>余额快照保留 100 天。</strong>需要确认没有业务、财务或做市商报表用到更早的数据。代码里查到的调用方只用 24 小时和 30 天。</li>
+        <li><strong>旧的冻结记录导出到 S3 并核对后，从线上库删除。</strong><strong>Yehor 已同意技术方案，合规部分待 Hongtao 批准。</strong>资金流水一行不删，S3 副本先不设自动删除。</li>
+        <li><strong>线上冻结记录保留 30 天。</strong>对账任务和手动工具最多回看约 6 天，30 天也给排查留了余地。<strong>Yehor 已同意</strong>，并要求切换期间保持可查。</li>
+        <li><strong>余额快照保留 100 天。</strong>代码里查到的调用方只用 24 小时和 30 天。<strong>Yehor 已同意</strong>；请 Hongtao 确认没有业务、财务或做市商报表用到更早的数据。</li>
       </ol>
       <h3>DevOps</h3>
       <ol class="seq">
