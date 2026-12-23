@@ -129,7 +129,7 @@ ul.gate{list-style:none;margin:10px 0 14px;padding:0}ul.gate li{padding:5px 0;co
   <div class="logo">Yellow<i style="font-style:normal">.</i></div>
   <div class="crumb">NeoDAX · 数据库 · 大表治理</div>
   <div class="sp"></div>
-  <span class="pill">v2 · 待 Yehor 和 DevOps 确认</span>
+  <span class="pill">v2 · 待 Yehor、Hongtao 和 DevOps 确认</span>
 </div></div>
 <div class="banner"><div class="in">
   <span><b>v2 · 2026-12-23</b>　可行性和风险复查后修订，改了 <b id="nchg">0</b> 章</span>
@@ -152,7 +152,7 @@ ul.gate{list-style:none;margin:10px 0 14px;padding:0}ul.gate li{padding:5px 0;co
   <a href="#verify"><span><span class="no">10</span>验收标准</span></a>
   <a href="#risk"><span><span class="no">11</span>风险与回滚</span></a>
   <a href="#rejected"><span><span class="no">12</span>放弃的方案</span></a>
-  <a href="#decide"><span><span class="no">13</span>需要外部确认</span></a>
+  <a href="#decide"><span><span class="no">13</span>需要 Yehor 和 Hongtao 确认</span></a>
 </nav>
 <main>
 
@@ -374,7 +374,7 @@ ul.gate{list-style:none;margin:10px 0 14px;padding:0}ul.gate li{padding:5px 0;co
       <tr><td>1</td><td><code>perps_orders</code> 跑 pg_repack，带 <code>--no-kill-backend</code>，期间冻结涉及这张表的发布</td><td>DevOps</td><td>确认 pg_repack 可用、磁盘足够</td></tr>
       <tr><td>2</td><td>改 apps-value 的 <code>aws</code> 分支：永续补 <code>archive_source_removed_before</code>；订单清理改 <code>suspend: false</code>、加 <code>--apply</code>、去掉 <code>--allow-backlog</code></td><td>用户合并，DevOps 发布</td><td>步骤 1；时间点按实际删除边界核对</td></tr>
       <tr><td>3</td><td>合并并发布 PR 1</td><td>用户合并，DevOps 发布</td><td>评审通过</td></tr>
-      <tr><td>4</td><td>合并并发布 PR 5，先导出旧快照到 S3，再打开清理；清完后 repack</td><td>用户合并，DevOps 发布</td><td>Yehor 确认没有超过 100 天的需求</td></tr>
+      <tr><td>4</td><td>合并并发布 PR 5，先导出旧快照到 S3，再打开清理；清完后 repack</td><td>用户合并，DevOps 发布</td><td>Yehor 和 Hongtao 确认没有超过 100 天的需求</td></tr>
       <tr><td>放行</td><td>以下四条全部满足：<code>perps_orders</code> 整理完成；每日清理连续 7 天正常；PR 1 上线后没有变慢的查询；磁盘剩余足够放下新旧两套表</td><td>DevOps + 用户</td><td>PR 2 至 4 可以提前写和评审</td></tr>
       <tr><td colspan="4"><strong>第二期</strong></td></tr>
       <tr><td>5</td><td>合并并发布 PR 2、PR 3，拆表开关关闭；永续对账影子运行至少 7 天</td><td>用户合并，DevOps 发布</td><td>放行条件、评审通过</td></tr>
@@ -454,8 +454,8 @@ ul.gate{list-style:none;margin:10px 0 14px;padding:0}ul.gate li{padding:5px 0;co
 
   <section class="sec upd fresh" id="decide" data-rev="2">
     <div class="main">
-      <h2><span class="no">13</span>需要外部确认<span class="pillrev">v2 更新</span></h2>
-      <h3>Yehor</h3>
+      <h2><span class="no">13</span>需要 Yehor 和 Hongtao 确认<span class="pillrev">v2 更新</span></h2>
+      <h3>Yehor 和 Hongtao</h3>
       <ol class="seq">
         <li><strong>旧的冻结记录导出到 S3 并核对后，从线上库删除。</strong>需要书面同意，合规有要求的话一并确认。资金流水一行不删，S3 副本先不设自动删除。</li>
         <li><strong>线上冻结记录保留 30 天。</strong>对账任务和手动工具最多回看约 6 天，30 天也给排查留了余地。</li>
