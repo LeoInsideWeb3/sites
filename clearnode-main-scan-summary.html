@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>clearnode main 代码扫描：公开摘要</title>
+<style>
+/* audit — editorial review system. Tokens and components from audit-doc-template.html, page widened to 1640px. */
+:root{
+  --bg:#FBFAF7; --card:#FFFFFF; --ink:#16181D; --ink2:#4A4D55; --ink3:#8A8C92;
+  --rule:#16181D; --hair:#E4E2DB; --hair2:#EFEDE7; --chip:#F0EEE8;
+  --accent:#1F2A44;
+  --bad:#C0392B; --bad-bg:#F8E3E0;
+  --warn:#B46A1C; --ok:#2E7D4F; --info:#6A3FB5; --mute:#8A8C92;
+  --add-bg:#E9EEF8;
+  --serif:"Noto Serif SC","Songti SC","Source Han Serif SC","Source Han Serif CN",Georgia,"Times New Roman",serif;
+  --sans:Inter,"PingFang SC","Noto Sans SC","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono","SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 var(--sans)}
+a{color:inherit}
+.topbar{position:sticky;top:0;z-index:5;min-height:56px;display:flex;align-items:center;gap:20px;padding:0 32px;border-bottom:1px solid var(--hair);background:var(--bg)}
+.logo{font:600 24px var(--serif);letter-spacing:-.5px}
+.logo i{font-style:normal}
+.crumb{padding-left:20px;border-left:1px solid var(--hair);color:var(--ink2);font-size:14px;white-space:nowrap}
+.nav{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--ink2);padding:8px 0}
+.nav a{text-decoration:none}
+.nav a:hover{color:var(--ink);text-decoration:underline}
+.page{max-width:1640px;margin:0 auto;padding:0 32px 80px}
+.title{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:28px 0 10px;border-bottom:2px solid var(--rule)}
+.title h1{margin:0;font:500 34px/1.25 var(--serif);letter-spacing:.5px}
+.title .aux{color:var(--ink2);font-size:14px;white-space:nowrap}
+.lead{padding:26px 0 22px;border-bottom:1px solid var(--hair)}
+.lead p{margin:0;font-size:17px;color:var(--ink2)}
+details.fold{border-bottom:1px solid var(--hair)}
+details.fold>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:18px 0;font-size:15px}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"⌄";color:var(--ink2);font-size:18px}
+details.fold[open]>summary::after{content:"⌃"}
+details.fold .body{padding:0 0 20px;color:var(--ink2)}
+details.fold .body p{margin:0 0 8px}
+.doc{padding:34px 0 8px}
+.doc h2,.sec h2{margin:0 0 6px;font:500 28px/1.3 var(--serif)}
+.doc .meta{margin:0 0 16px;color:var(--ink3);font-size:14px}
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.chip{background:var(--chip);border:1px solid var(--hair);border-radius:3px;padding:2px 11px;font:13px var(--mono);color:var(--ink2)}
+.verdict{margin:0 0 14px;font-size:17px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:40px;margin-top:28px}
+.kpi{border-top:2px solid var(--rule);padding-top:14px}
+.kpi .k{font-size:14px;color:var(--ink2);display:flex;align-items:center;gap:8px}
+.kpi .v{font:500 36px/1.4 var(--serif);margin-top:6px}
+.kpi .v small{font:14px var(--serif);color:var(--ink2);margin-left:4px}
+.scope{margin:14px 0 24px;font-size:14px;color:var(--ink2)}
+.sec{padding:30px 0 6px;border-top:1px solid var(--hair)}
+.sec>p{margin:0 0 12px;color:var(--ink2)}
+.sec ul.pts{margin:6px 0 16px;padding-left:22px}
+.sec ul.pts li{margin:4px 0}
+.tw{overflow-x:auto;margin:8px 0 18px}
+table.t{border-collapse:collapse;width:100%;font-size:14px;background:var(--card)}
+table.t th{text-align:left;font-weight:600;border-bottom:2px solid var(--rule);padding:9px 12px;white-space:nowrap;background:var(--bg)}
+table.t td{border-bottom:1px solid var(--hair);padding:10px 12px;vertical-align:top;line-height:1.6}
+.sec table.t td:first-child{min-width:74px}
+table.first td:nth-child(2){white-space:nowrap}
+table.first td:nth-child(3){min-width:320px}
+table.first td:nth-child(4){min-width:220px}
+table.first td:nth-child(5){min-width:260px}
+.sv{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+a.ref{font:13px var(--mono);color:var(--accent);text-decoration:none;border-bottom:1px solid var(--accent);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--mute);flex-shrink:0}
+.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}.dot.ok{background:var(--ok)}.dot.info{background:var(--info)}
+.split{display:grid;grid-template-columns:400px minmax(0,1fr);border-top:2px solid var(--rule);margin-top:12px;min-height:640px}
+.idx{border-right:1px solid var(--hair);padding:16px 14px;background:var(--bg);position:sticky;top:57px;align-self:start;height:calc(100vh - 57px);display:flex;flex-direction:column}
+.idx .hd{display:flex;justify-content:space-between;color:var(--ink3);font-size:13px;padding:0 6px 10px;border-bottom:1px solid var(--hair)}
+.search{margin:14px 0 10px;border:1px solid var(--rule);border-radius:3px;background:var(--card);display:flex;align-items:center;gap:8px;padding:8px 10px}
+.search input{border:0;outline:0;background:transparent;font:14px var(--sans);width:100%;color:var(--ink)}
+.search:focus-within{box-shadow:0 0 0 2px var(--add-bg)}
+.flt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.flt button{border:1px solid var(--hair);background:var(--card);border-radius:3px;padding:3px 10px;font:13px var(--sans);color:var(--ink2);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.flt button[aria-pressed="true"]{border-color:var(--accent);color:var(--ink);font-weight:600}
+.flt select{border:1px solid var(--hair);background:var(--card);border-radius:3px;padding:4px 8px;font:13px var(--sans);color:var(--ink);width:100%}
+#list{overflow-y:auto;flex:1;min-height:0}
+.item{display:block;width:100%;text-align:left;border:0;border-left:3px solid transparent;background:transparent;padding:10px 12px;cursor:pointer;font:inherit;color:inherit}
+.item b{display:block;font-weight:600;font-size:14px;line-height:1.5}
+.item span{display:flex;align-items:center;gap:8px;color:var(--ink2);font-size:13px;margin-top:3px}
+.item.on{background:var(--card);border-left-color:var(--accent);box-shadow:0 0 0 1px var(--hair)}
+.item:hover:not(.on){background:var(--hair2)}
+.item:focus-visible,.flt button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.none{padding:20px 12px;color:var(--ink3);font-size:14px}
+.pane{padding:24px 30px 40px;min-width:0}
+.pane .ph{padding-bottom:16px;border-bottom:1px solid var(--hair)}
+.pane h3{margin:0 0 8px;font:500 26px/1.35 var(--serif)}
+.pane .sub{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;color:var(--ink2);font-size:14px}
+.pane .sub .id{font:14px var(--mono);color:var(--accent)}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:16px 0;font-size:14px}
+.kv dt{color:var(--ink3)}
+.kv dd{margin:0;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);background:var(--card)}
+.two>div{padding:16px 20px;min-width:0}
+.two>div+div{border-left:1px solid var(--hair)}
+.two.last{border-top:0}
+.two .lbl{font-size:13px;color:var(--ink3);margin-bottom:6px}
+.md{font-size:14.5px}
+.md p{margin:0 0 10px}
+.md ul,.md ol{margin:4px 0 12px;padding-left:22px}
+.md li{margin:3px 0}
+.md h4,.md h5,.md h6{margin:20px 0 6px;font:600 15px var(--sans)}
+code{font:.92em var(--mono);background:var(--hair2);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+pre{margin:8px 0 14px;padding:12px 14px;background:var(--card);border:1px solid var(--hair);border-left:3px solid var(--accent);white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.75 var(--mono)}
+details.ck{margin:18px 0 0;border:1px solid var(--hair);background:var(--card)}
+details.ck>summary{cursor:pointer;padding:12px 18px;font-weight:600}
+details.ck>div{padding:0 20px 14px;border-top:1px solid var(--hair);font-size:14.5px}
+.note{margin:14px 0 0;padding:10px 14px;border-left:3px solid var(--ok);background:var(--card);font-size:14px}
+.foot{margin-top:28px;border-top:1px solid var(--hair);padding-top:12px;color:var(--ink3);font-size:13px}
+@media(max-width:900px){
+  .topbar{position:static;padding:10px 16px;flex-wrap:wrap}.page{padding:0 16px 60px}.title{display:block}.title .aux{white-space:normal}
+  .kpis{grid-template-columns:1fr 1fr;gap:20px}.split{grid-template-columns:1fr}.idx{position:static;height:auto;border-right:0}#list{max-height:340px}
+  .two{grid-template-columns:1fr}.two>div+div{border-left:0;border-top:1px solid var(--hair)}.pane{padding:20px 4px}.kv{grid-template-columns:1fr}.kv dt{margin-top:6px}
+}
+@media print{.topbar,.search,.flt{display:none}.idx{position:static;height:auto}#list{overflow:visible}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="logo">Yellow<i>.</i></div><div class="crumb">clearnode · 代码扫描</div></div>
+<div class="page">
+  <div class="title"><h1>clearnode main 代码扫描：公开摘要</h1><div class="aux">2026-12-24</div></div>
+  <div class="lead"><p>对 clearnode 的 main 分支做了一次全面扫描，共记录 156 条问题。这里只有数量和测试情况，每条问题的细节等修复上线后再公开。</p></div>
+  <section class="doc" id="top">
+    <h2>结果</h2>
+    <div class="kpis"><div class="kpi"><div class="k"><i class="dot bad"></i>高</div><div class="v">2<small>条</small></div></div><div class="kpi"><div class="k"><i class="dot warn"></i>中高</div><div class="v">10<small>条</small></div></div><div class="kpi"><div class="k"><i class="dot info"></i>中</div><div class="v">61<small>条</small></div></div><div class="kpi"><div class="k"><i class="dot "></i>低和小问题</div><div class="v">83<small>条</small></div></div></div>
+    <p class="scope">级别按实际后果和触发难度定。高和中高的问题，除一条外，都由另一位检查者重新验证过。</p>
+  </section>
+  <section class="sec" id="scope"><h2>扫了哪些</h2>
+    <p>合约、节点、SDK、网页、Yellow Router、商城与示例、部署与 CI，最后跨层核对了一遍资金流。全部在本地进行，没有接触任何线上系统。</p></section>
+  <section class="sec" id="tests"><h2>现有测试</h2>
+    <p>跑了大部分现有测试，没有全部通过，失败的大多是测试过时。</p>
+    <div class="tw"><table class="t"><thead><tr><th>测试</th><th>通过</th><th>失败</th></tr></thead><tbody><tr><td>节点（Go，已跑的部分）</td><td>4,112</td><td>3</td></tr><tr><td>合约</td><td>537</td><td>0</td></tr><tr><td>SDK（已跑的部分）</td><td>2,434</td><td>4</td></tr><tr><td>控制台</td><td>985</td><td>0</td></tr><tr><td>Yellow Router</td><td>648</td><td>0</td></tr><tr><td>商城前端和后端</td><td>403</td><td>0</td></tr><tr><td>marketplace</td><td>739</td><td>1</td></tr><tr><td>场景 1 和场景 2</td><td>79</td><td>0</td></tr><tr><td>部署脚本（JS）和文档工具</td><td>159</td><td>0</td></tr><tr><td>部署工具（Python）</td><td>共 952 个</td><td>63 条</td></tr></tbody></table></div>
+    <p>节点的一部分测试、SDK 连本地链的测试，以及端到端和浏览器测试还没有跑，之后补上。</p></section>
+</div>
+</body>
+</html>
