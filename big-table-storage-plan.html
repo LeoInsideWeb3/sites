@@ -159,7 +159,7 @@ ul.gate{list-style:none;margin:10px 0 14px;padding:0}ul.gate li{padding:5px 0;co
     <div class="eyebrow">NEODAX · 数据库 · 大表治理</div>
     <h1>把订单冻结从总账里分出来，数据库从 1.4 TB 降到约 300 GB</h1>
     <p>prod 数据库 1,398 GB 里，约 1 TB 是 4 张流水表，而这些流水约九成只是下单冻结、撤单解冻，不是资金变动。方案按银行的通行做法来：冻结记录单独存一张按天分区的表，保留 30 天，到期直接删分区；总账只留真正的资金流水，永久保留；存量用"只拷贝要留的一成，再切换表名"处理，不逐行删除，不停交易。需要 5 个 PR，分两期：先做整理空间、删重复索引、清理余额快照这些低风险项；满足放行条件后，再拆冻结记录和换表。</p>
-    <div class="chips"><span class="chip">2026-12-23</span><span class="chip">Yehor 已同意</span><span class="chip">PR 1 代码完成，其余未开始</span></div>
+    <div class="chips"><span class="chip">2026-12-24</span><span class="chip">Yehor 已同意</span><span class="chip">5 个 PR 都已提交，等评审</span></div>
     <div class="kpis">
       <div class="kpi"><div class="k">数据库现在</div><div class="v">1,398<small>GB</small></div></div>
       <div class="kpi"><div class="k">处理后（估算）</div><div class="v">300<small>GB 左右</small></div></div>
@@ -342,11 +342,11 @@ ul.gate{list-style:none;margin:10px 0 14px;padding:0}ul.gate li{padding:5px 0;co
     <div class="wide"><table class="t">
       <thead><tr><th>PR</th><th>内容</th><th>风险</th><th>默认行为</th><th>状态</th></tr></thead>
       <tbody>
-      <tr><td>[1/5] 删重复索引</td><td>7 个索引是其他索引的前缀，合计约 40 GB。迁移先检查覆盖索引存在且有效，再 <code>DROP INDEX CONCURRENTLY</code></td><td>低</td><td>发布即生效</td><td>代码完成，本地测试通过，未推送</td></tr>
-      <tr><td>[2/5] 永续冻结表</td><td>分区表、分区维护任务、写入分流、孤儿锁对账读两张表、影子模式和只报告模式，以及跨表对账和重放测试</td><td>中：涉及资金释放逻辑</td><td>开关关闭，行为不变</td><td>未开始</td></tr>
-      <tr><td>[3/5] 现货冻结表</td><td>同 PR 2，复用分区维护代码，包含同样的跨表对账和重放测试</td><td>中</td><td>开关关闭，行为不变</td><td>未开始</td></tr>
-      <tr><td>[4/5] 流水换表工具</td><td>分段拷贝、对账、切换、换回四个命令，换回时先补拷新增流水，默认只演练</td><td>高：改动总账表，由人执行</td><td>不随服务运行</td><td>未开始</td></tr>
-      <tr><td>[5/5] 余额快照保留期</td><td>每日清理和 90 天窗口校验，单个和批量接口都覆盖</td><td>低</td><td>清理开关关闭；窗口校验直接生效</td><td>未开始</td></tr>
+      <tr><td>[1/5] 删重复索引</td><td>7 个索引是其他索引的前缀，合计约 40 GB。迁移先检查覆盖索引存在且有效，再 <code>DROP INDEX CONCURRENTLY</code></td><td>低</td><td>发布即生效</td><td><a href="https://github.com/layer-3/neodax/pull/2035">#2035</a> 待评审</td></tr>
+      <tr><td>[2/5] 永续冻结表</td><td>分区表、分区维护任务、写入分流、孤儿锁对账读两张表、影子模式和只报告模式，以及跨表对账和重放测试</td><td>中：涉及资金释放逻辑</td><td>开关关闭，行为不变</td><td><a href="https://github.com/layer-3/neodax/pull/2037">#2037</a> 待评审</td></tr>
+      <tr><td>[3/5] 现货冻结表</td><td>同 PR 2，复用分区维护代码，包含同样的跨表对账和重放测试</td><td>中</td><td>开关关闭，行为不变</td><td><a href="https://github.com/layer-3/neodax/pull/2038">#2038</a> 待评审，叠在 #2037 上</td></tr>
+      <tr><td>[4/5] 流水换表工具</td><td>分段拷贝、对账、切换、换回四个命令，换回时先补拷新增流水，默认只演练</td><td>高：改动总账表，由人执行</td><td>不随服务运行</td><td><a href="https://github.com/layer-3/neodax/pull/2039">#2039</a> 待评审，叠在 #2038 上</td></tr>
+      <tr><td>[5/5] 余额快照保留期</td><td>每日清理和 90 天窗口校验，单个和批量接口都覆盖</td><td>低</td><td>清理开关关闭；窗口校验直接生效</td><td><a href="https://github.com/layer-3/neodax/pull/2036">#2036</a> 待评审</td></tr>
       </tbody></table></div>
     <div class="main">
       <h3>PR 1 删除的索引</h3>
@@ -369,13 +369,13 @@ ul.gate{list-style:none;margin:10px 0 14px;padding:0}ul.gate li{padding:5px 0;co
       <h2><span class="no">09</span>执行步骤与分工</h2>
       <p class="lede">prod 上的每一步写操作都由人执行。每一步都先在 UAT 做完并验收，再上 prod。分两期，中间有放行条件。</p>
     </div>
-    <div class="margin"><div class="mn"><b class="lb">两处配置说明</b>去掉 <code>--allow-backlog</code> 是因为积压已经清完，不该再允许大批量删除。<code>archive_source_removed_before</code> 是固定时间点，只保护这次已删的历史；之后每天删掉的部分，靠对账只扫前一天、手动工具最多回看约 6 天来保证安全。</div><div class="mn"><b class="lb">缩小磁盘</b>蓝绿部署缩小磁盘，目标容量至少是实际用量的 1.2 倍，切换时会短暂断连，要单独安排窗口。依据：<a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/blue-green-deployments-creating.html">AWS 文档</a>。</div></div>
+    <div class="margin"><div class="mn"><b class="lb">两处配置说明</b>去掉 <code>--allow-backlog</code> 是因为积压已经清完，不该再允许大批量删除。<code>archive_source_removed_before</code> 是固定时间点，只保护这次已删的历史；之后每天删掉的部分，靠两点保证安全：对账只扫前一天；包含 neodax #2006 的版本发布后，手动工具会拒绝 6 天以前的起始时间。prod 的 v3.9.4 还没有这条限制，在那之前不要手动扫更早的日期。</div><div class="mn"><b class="lb">缩小磁盘</b>蓝绿部署缩小磁盘，目标容量至少是实际用量的 1.2 倍，切换时会短暂断连，要单独安排窗口。依据：<a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/blue-green-deployments-creating.html">AWS 文档</a>。</div></div>
     <div class="wide"><table class="t">
       <thead><tr><th>步骤</th><th>内容</th><th>谁做</th><th>前置条件</th></tr></thead>
       <tbody>
       <tr><td colspan="4"><strong>第一期</strong></td></tr>
-      <tr><td>1</td><td><code>perps_orders</code> 跑 pg_repack，带 <code>--no-kill-backend</code>，期间冻结涉及这张表的发布</td><td>DevOps</td><td>确认 pg_repack 可用、磁盘足够</td></tr>
-      <tr><td>2</td><td>改 apps-value 的 <code>aws</code> 分支：永续补 <code>archive_source_removed_before</code>；订单清理改 <code>suspend: false</code>、加 <code>--apply</code>、去掉 <code>--allow-backlog</code></td><td>Leo 合并，DevOps 发布</td><td>步骤 1；时间点按实际删除边界核对</td></tr>
+      <tr><td>1</td><td><code>perps_orders</code> 跑 pg_repack，带 <code>--no-kill-backend</code>，期间冻结涉及这张表的发布</td><td>DevOps</td><td><strong>已完成</strong>（12-23）：178 GB 降到 7.8 GB</td></tr>
+      <tr><td>2</td><td>改 apps-value 的 <code>aws</code> 分支：永续补 <code>archive_source_removed_before</code>；订单清理改 <code>suspend: false</code>、加 <code>--apply</code>、去掉 <code>--allow-backlog</code></td><td>Leo 合并，DevOps 发布</td><td>清理任务<strong>已打开</strong>，首次定时运行在 12-24 06:00 UTC；<code>archive_source_removed_before</code> 见 <a href="https://github.com/layer-3/neodax-apps-value/pull/329">apps-value #329</a>，待合并</td></tr>
       <tr><td>3</td><td>合并并发布 PR 1</td><td>Leo 合并，DevOps 发布</td><td>评审通过</td></tr>
       <tr><td>4</td><td>合并并发布 PR 5，先导出旧快照到 S3，再打开清理；清完后 repack</td><td>Leo 合并，DevOps 发布</td><td>Hongtao 确认没有报表用到 100 天以前的数据</td></tr>
       <tr><td>放行</td><td>以下四条全部满足：<code>perps_orders</code> 整理完成；每日清理连续 7 天正常；PR 1 上线后没有变慢的查询；磁盘剩余足够放下新旧两套表</td><td>DevOps + Leo</td><td>PR 2 至 4 可以提前写和评审</td></tr>
