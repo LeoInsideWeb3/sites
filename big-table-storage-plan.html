@@ -159,7 +159,7 @@ ul.gate{list-style:none;margin:10px 0 14px;padding:0}ul.gate li{padding:5px 0;co
     <div class="eyebrow">NEODAX · 数据库 · 大表治理</div>
     <h1>把订单冻结从总账里分出来，数据库从 1.4 TB 降到约 300 GB</h1>
     <p>prod 数据库 1,398 GB 里，约 1 TB 是 4 张流水表，而这些流水约九成只是下单冻结、撤单解冻，不是资金变动。方案按银行的通行做法来：冻结记录单独存一张按天分区的表，保留 30 天，到期直接删分区；总账只留真正的资金流水，永久保留；存量用"只拷贝要留的一成，再切换表名"处理，不逐行删除，不停交易。需要 5 个 PR，分两期：先做整理空间、删重复索引、清理余额快照这些低风险项；满足放行条件后，再拆冻结记录和换表。</p>
-    <div class="chips"><span class="chip">2026-12-24</span><span class="chip">Yehor 已同意</span><span class="chip">5 个 PR 都已提交，等评审</span></div>
+    <div class="chips"><span class="chip">2026-12-24</span><span class="chip">Yehor 已同意</span><span class="chip">5 个 PR 都已按评审意见修改，等复审</span></div>
     <div class="kpis">
       <div class="kpi"><div class="k">数据库现在</div><div class="v">1,398<small>GB</small></div></div>
       <div class="kpi"><div class="k">处理后（估算）</div><div class="v">300<small>GB 左右</small></div></div>
@@ -263,15 +263,15 @@ ul.gate{list-style:none;margin:10px 0 14px;padding:0}ul.gate li{padding:5px 0;co
         <li><strong>打开拆表开关，头 7 天只报告。</strong>影子运行时新表还是空的，证明不了拆表后也对。所以打开后先不自动释放，由人核对后手动释放。</li>
         <li><strong>恢复自动释放。</strong>7 天的报告逐条核对无误后才恢复。</li>
       </ol>
-      <p>影子模式和只报告模式都在 PR 2 里实现。手动释放用的 <code>perpctl lock-reconciler</code> 也要改成读两张表。现货在 UAT 验证，生产保持关闭；以后要打开，另行决定。</p>
-      <table class="t"><thead><tr><th>环境</th><th>现货对账</th><th>永续对账</th></tr></thead><tbody><tr><td>UAT</td><td>开</td><td>开</td></tr><tr><td>staging</td><td>关</td><td>开</td></tr><tr><td>生产</td><td>关</td><td>开，每天 02:00 UTC 扫前一天</td></tr></tbody></table>
+      <p>影子模式和只报告模式都在 PR 2 里实现。手动释放用的 <code>perpctl lock-reconciler</code> 也要改成读两张表。现货对账在 UAT 照常运行；在 staging 和生产，它和拆表开关一起打开，但只报告、不释放。拆表后冻结记录只保留 30 天，没有报告的话，过期后就查不到该放哪一笔。</p>
+      <table class="t"><thead><tr><th>环境</th><th>现货对账</th><th>永续对账</th></tr></thead><tbody><tr><td>UAT</td><td>开</td><td>开</td></tr><tr><td>staging</td><td>现在关；拆表时打开，只报告</td><td>开</td></tr><tr><td>生产</td><td>现在关；拆表时打开，只报告</td><td>开，每天 02:00 UTC 扫前一天</td></tr></tbody></table>
     </div>
     <div class="margin">
       <div class="mn"><b class="lb">只报告期间的代价</b>头 7 天，个别用户的孤儿锁会晚一点释放，但不会误放资金。</div>
       <div class="mn"><b class="lb">开关状态来源</b>来自 apps-value 的 <code>uat</code>、<code>staging</code>、<code>aws</code> 分支，2026-12-23 查看。</div>
       <div class="mn todo"><b class="lb">手动释放有期限</b><code>perpctl lock-reconciler</code> 不接受 6 天前零点（UTC）更早的起始时间，所以只报告期间要每天处理，不能攒到最后。</div>
       <div class="mn"><b class="lb">长期挂单</b>一张挂了 60 天的单，它的冻结记录会随分区删掉。这没有影响：当前冻结额在内存状态、余额表和订单表里，对账也不会回看这么久。</div>
-      <div class="mn todo"><b class="lb">打开后不能直接回滚版本</b>旧版本的对账看不到新表里的解冻记录，可能把已经释放的锁当成孤儿再放一次。必须回滚时，先关掉 <code>lock_reconcile.enabled</code>。</div>
+      <div class="mn todo"><b class="lb">打开后不能直接回滚版本</b>旧版本的对账看不到新表里的解冻记录，可能把已经释放的锁当成孤儿再放一次。必须回滚时，先关掉 <code>lock_reconcile.enabled</code>。回到旧版本后，只有当对账扫描的那一天完全在开关打开之后，才能重新打开对账。</div>
       <div class="mn"><b class="lb">为什么总账不分区</b>清理后总账约 100 GB，按目前速度增长不快。分区会让唯一键和主键都必须带上时间列，改动大、收益小。等超过几百 GB 再按月分区。</div></div>
   </section>
 
@@ -283,7 +283,7 @@ ul.gate{list-style:none;margin:10px 0 14px;padding:0}ul.gate li{padding:5px 0;co
         <li><strong>建新表。</strong>结构、默认值、约束和旧表一致，先不建索引，拷贝更快。</li>
         <li><strong>按 id 分段拷贝。</strong>从旧表读一段、过滤掉冻结记录、写入新表，每段一个短事务并记录进度。副本延迟过高时自动暂停，中断后可以接着跑。</li>
         <li><strong>建索引并 ANALYZE。</strong>只建还在用的索引。</li>
-        <li><strong>对账。</strong>按 10 里的规则核对，任何一项不相等就停止。</li>
+        <li><strong>对账。</strong>按 10 里的规则核对，任何一项不相等就停止。切换前不久再用 <code>reconcile --full</code> 全部重新比一遍，因为平时的对账不再看已经比过的行。</li>
         <li><strong>复制权限。</strong>把旧表的属主和读写授权复制到新表，逐项核对。</li>
         <li><strong>切换。</strong>一个事务内：锁住旧表，补拷最后一小段，把旧表改名为 <code>*_old</code>，新表改成正式名，序列归属一起转移。整个切换最多 5 秒，超时自动撤销，旧表保持原样。</li>
         <li><strong>观察至少 14 天。</strong>旧表原样保留，需要时按下面的步骤换回。冻结表要攒满 30 天数据才能删旧表，所以实际会留得更久，保证切换期间线上始终能查到 30 天的冻结记录。</li>
@@ -337,16 +337,16 @@ ul.gate{list-style:none;margin:10px 0 14px;padding:0}ul.gate li{padding:5px 0;co
   <section class="sec" id="prs">
     <div class="main">
       <h2><span class="no">08</span>PR 清单</h2>
-      <p class="lede">一共 5 个 PR。PR 1 和 PR 5 互相独立，可以随时合并；PR 2、3、4 按顺序叠加。</p>
+      <p class="lede">一共 5 个 PR。PR 1 和 PR 5 互相独立，先合并并切出第一个版本；PR 2、3、4 按顺序叠加，在第一个版本切出后再合并，先在 UAT 验证。逐步操作见 <a href="big-table-storage-runbook.html">执行 Runbook</a>。</p>
     </div>
     <div class="wide"><table class="t">
       <thead><tr><th>PR</th><th>内容</th><th>风险</th><th>默认行为</th><th>状态</th></tr></thead>
       <tbody>
-      <tr><td>[1/5] 删重复索引</td><td>7 个索引是其他索引的前缀，合计约 40 GB。迁移先检查覆盖索引存在且有效，再 <code>DROP INDEX CONCURRENTLY</code></td><td>低</td><td>发布即生效</td><td><a href="https://github.com/layer-3/neodax/pull/2035">#2035</a> 待评审</td></tr>
-      <tr><td>[2/5] 永续冻结表</td><td>分区表、分区维护任务、写入分流、孤儿锁对账读两张表、影子模式和只报告模式，以及跨表对账和重放测试</td><td>中：涉及资金释放逻辑</td><td>开关关闭，行为不变</td><td><a href="https://github.com/layer-3/neodax/pull/2037">#2037</a> 待评审</td></tr>
-      <tr><td>[3/5] 现货冻结表</td><td>同 PR 2，复用分区维护代码，包含同样的跨表对账和重放测试</td><td>中</td><td>开关关闭，行为不变</td><td><a href="https://github.com/layer-3/neodax/pull/2038">#2038</a> 待评审，叠在 #2037 上</td></tr>
-      <tr><td>[4/5] 流水换表工具</td><td>分段拷贝、对账、切换、换回四个命令，换回时先补拷新增流水，默认只演练</td><td>高：改动总账表，由人执行</td><td>不随服务运行</td><td><a href="https://github.com/layer-3/neodax/pull/2039">#2039</a> 待评审，叠在 #2038 上</td></tr>
-      <tr><td>[5/5] 余额快照保留期</td><td>每日清理和 90 天窗口校验，单个和批量接口都覆盖</td><td>低</td><td>清理开关关闭；窗口校验直接生效</td><td><a href="https://github.com/layer-3/neodax/pull/2036">#2036</a> 待评审</td></tr>
+      <tr><td>[1/5] 删重复索引</td><td>7 个索引是其他索引的前缀，合计约 40 GB。迁移先检查覆盖索引存在且有效，再 <code>DROP INDEX CONCURRENTLY</code></td><td>低</td><td>发布即生效；必须先于 PR 2 和 PR 3 发布</td><td><a href="https://github.com/layer-3/neodax/pull/2035">#2035</a> 已按评审修改，待复审</td></tr>
+      <tr><td>[2/5] 永续冻结表</td><td>分区表、分区维护任务、写入分流、孤儿锁对账读两张表、影子模式和只报告模式，以及跨表对账和重放测试</td><td>中：涉及资金释放逻辑</td><td>开关关闭，行为不变</td><td><a href="https://github.com/layer-3/neodax/pull/2037">#2037</a> 已按评审修改，待复审</td></tr>
+      <tr><td>[3/5] 现货冻结表</td><td>同 PR 2，复用分区维护代码，加只报告模式，包含同样的跨表对账和重放测试</td><td>中</td><td>开关关闭，行为不变</td><td><a href="https://github.com/layer-3/neodax/pull/2038">#2038</a> 已按评审修改，待复审，叠在 #2037 上</td></tr>
+      <tr><td>[4/5] 流水换表工具</td><td>分段拷贝、对账、切换、换回四个命令，换回时先补拷新增流水，默认只演练</td><td>高：改动总账表，由人执行</td><td>不随服务运行</td><td><a href="https://github.com/layer-3/neodax/pull/2039">#2039</a> 已按评审修改，待复审，叠在 #2038 上</td></tr>
+      <tr><td>[5/5] 余额快照保留期</td><td>每日清理和 90 天窗口校验，单个和批量接口都覆盖</td><td>低</td><td>清理开关关闭；窗口校验直接生效</td><td><a href="https://github.com/layer-3/neodax/pull/2036">#2036</a> 已按评审修改，待复审</td></tr>
       </tbody></table></div>
     <div class="main">
       <h3>PR 1 删除的索引</h3>
@@ -378,9 +378,9 @@ ul.gate{list-style:none;margin:10px 0 14px;padding:0}ul.gate li{padding:5px 0;co
       <tr><td>2</td><td>改 apps-value 的 <code>aws</code> 分支：永续补 <code>archive_source_removed_before</code>；订单清理改 <code>suspend: false</code>、加 <code>--apply</code>、去掉 <code>--allow-backlog</code></td><td>Leo 合并，DevOps 发布</td><td>清理任务<strong>已打开</strong>，首次定时运行在 12-24 06:00 UTC；<code>archive_source_removed_before</code> 见 <a href="https://github.com/layer-3/neodax-apps-value/pull/329">apps-value #329</a>，待合并</td></tr>
       <tr><td>3</td><td>合并并发布 PR 1</td><td>Leo 合并，DevOps 发布</td><td>评审通过</td></tr>
       <tr><td>4</td><td>合并并发布 PR 5，先导出旧快照到 S3，再打开清理；清完后 repack</td><td>Leo 合并，DevOps 发布</td><td>Hongtao 确认没有报表用到 100 天以前的数据</td></tr>
-      <tr><td>放行</td><td>以下四条全部满足：<code>perps_orders</code> 整理完成；每日清理连续 7 天正常；PR 1 上线后没有变慢的查询；磁盘剩余足够放下新旧两套表</td><td>DevOps + Leo</td><td>PR 2 至 4 可以提前写和评审</td></tr>
+      <tr><td>放行</td><td>以下四条全部满足：<code>perps_orders</code> 整理完成；每日清理连续 7 天正常；PR 1 上线后没有变慢的查询；磁盘剩余足够放下新旧两套表</td><td>DevOps + Leo</td><td>只限制 prod 发布；PR 2 至 4 可以先合并，在 UAT 和 staging 验证</td></tr>
       <tr><td colspan="4"><strong>第二期</strong></td></tr>
-      <tr><td>5</td><td>合并并发布 PR 2、PR 3，拆表开关关闭；永续对账影子运行至少 7 天</td><td>Leo 合并，DevOps 发布</td><td>放行条件、评审通过</td></tr>
+      <tr><td>5</td><td>把包含 PR 2、3、4 的第二个版本发布到 prod，拆表开关关闭；永续对账影子运行至少 7 天</td><td>Leo 合并，DevOps 发布</td><td>放行条件；UAT 和 staging 已验收</td></tr>
       <tr><td>6</td><td>确认所有节点都是新版本，永续对账切到只报告，再打开 <code>order_holds.separate</code>，先现货后永续</td><td>DevOps</td><td>影子运行零差异；UAT 和 staging 已打开并验收</td></tr>
       <tr><td>7</td><td>观察 7 天：冻结表正常写入和换分区；每天核对报告，手动释放孤儿锁。通过后恢复自动释放</td><td>DevOps</td><td>步骤 6</td></tr>
       <tr><td>8</td><td>现货流水换表，观察至少 14 天</td><td>DevOps</td><td>步骤 7、PR 4、staging 演练过切换和换回</td></tr>

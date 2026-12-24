@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NeoDAX · 大表存储执行 Runbook</title><style>
+:root{
+  --paper:#FAF9F5; --card:#FFFFFF;
+  --ink:#1B1E24; --ink-2:#575D68; --ink-3:#9AA1AC;
+  --line:#E7E4DC; --line-2:#D2CFC5;
+  --amber:#97690A; --amber-deep:#7A5406; --amber-bg:#F6EFDC; --amber-line:#E3D3A6;
+  --green:#136F4C; --green-bg:#E7F1EA; --red:#B8433F; --red-bg:#F5E4E3;
+  --term:#16181F; --term-ink:#D7DCE5; --term-dim:#7C8494;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB",-apple-system,"Segoe UI",sans-serif;
+  font-size:15.5px; line-height:1.85;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+.shell{max-width:1640px; margin:0 auto; padding:0 24px 90px;
+  display:grid; grid-template-columns:220px minmax(0,1fr); gap:52px; align-items:start}
+.rail{position:sticky; top:0; padding-top:40px; max-height:100vh; overflow-y:auto}
+.rail .kicker{font-family:"JetBrains Mono",monospace; font-size:10.5px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--amber); margin-bottom:6px}
+.rail .doc{font-family:"Space Grotesk","Noto Sans SC",sans-serif; font-weight:600; font-size:16px; line-height:1.35; margin-bottom:4px}
+.rail .sub{font-size:12.5px; color:var(--ink-3); margin:0 0 22px; line-height:1.6}
+.rail nav a{display:block; padding:6px 0 6px 14px; color:var(--ink-2); text-decoration:none;
+  font-size:13.5px; line-height:1.5; border-left:2px solid var(--line)}
+.rail nav a .no{font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--ink-3); margin-right:8px}
+.rail nav a:hover{color:var(--ink); text-decoration:none}
+.rail nav a.on{color:var(--amber-deep); border-left-color:var(--amber); font-weight:500}
+.rail .lang{display:inline-block; margin:22px 0 0 16px; font-size:12px; padding:3px 10px;
+  border:1px solid var(--line-2); border-radius:6px; color:var(--ink-2); text-decoration:none}
+.rail .lang:hover{border-color:var(--amber); color:var(--amber-deep); text-decoration:none}
+.rail .foot{margin-top:18px; padding-left:16px; font-size:11.5px; color:var(--ink-3); line-height:1.8}
+.main{padding-top:34px; min-width:0}
+section{margin:40px 0 0}
+h1{font-family:"Space Grotesk","Noto Sans SC",sans-serif; font-weight:600;
+  font-size:clamp(26px,3.6vw,34px); line-height:1.2; letter-spacing:.005em; margin:0 0 12px}
+.eyebrow{font-family:"JetBrains Mono",monospace; font-size:11px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--amber); margin:0 0 8px}
+.lede{font-size:16px; color:var(--ink-2); max-width:none; margin:0 0 8px}
+.lede strong{color:var(--ink); font-weight:600}
+h2{font-size:18px; font-weight:600; margin:40px 0 12px; letter-spacing:.01em}
+h3{font-size:15px; font-weight:600; margin:28px 0 10px}
+p{max-width:none; margin:0 0 12px}
+code,.mono{font-family:"JetBrains Mono","SF Mono",monospace; font-size:.86em}
+p code,td code,li code,.note code,.card code{background:var(--amber-bg); color:var(--amber-deep);
+  padding:1px 5px; border-radius:4px; overflow-wrap:anywhere}
+a{color:var(--amber-deep); text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--amber); outline-offset:2px; border-radius:4px}
+.small{font-size:12.5px; color:var(--ink-3)}
+.lede code{white-space:nowrap; overflow-wrap:normal}
+
+/* cards */
+.cards{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:20px 0; max-width:none}
+.card{background:var(--card); border:1px solid var(--line); border-left:3px solid var(--ink-3);
+  border-radius:10px; padding:14px 18px; box-shadow:0 1px 2px rgba(27,30,36,.04);
+  font-size:13.5px; line-height:1.8; color:var(--ink-2)}
+.card b{display:block; color:var(--ink); font-family:"Space Grotesk","Noto Sans SC",sans-serif;
+  font-weight:600; font-size:15px; margin-bottom:6px}
+.card.src{border-left-color:var(--ink)} .card.hot{border-left-color:var(--amber)}
+.card.evt{border-left-color:var(--green)} .card.risk{border-left-color:var(--red)}
+
+/* tables */
+.tw{overflow-x:auto; margin:18px 0; background:var(--card); border:1px solid var(--line);
+  border-radius:10px; padding:12px 16px 4px}
+table{border-collapse:collapse; width:100%; font-size:13px; line-height:1.6}
+table.wide{min-width:1040px}
+th{text-align:left; font-weight:600; font-size:11.5px; color:var(--ink-3);
+  padding:0 14px 9px 0; border-bottom:1px solid var(--line-2); white-space:nowrap}
+td{padding:9px 14px 9px 0; border-bottom:1px solid var(--line); vertical-align:top; white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:none}
+td.mono{font-family:"JetBrains Mono",monospace; font-size:12px; color:var(--ink)}
+tbody tr:hover td{background:#FCFBF7}
+table.wide th:first-child,table.wide td:first-child{position:sticky; left:0; z-index:1; background:var(--card);
+  box-shadow:1px 0 0 var(--line)}
+table.wide tbody tr:hover td:first-child{background:#FCFBF7}
+
+/* callouts */
+.note{background:var(--card); border:1px solid var(--line); border-left:3px solid var(--amber);
+  border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0; max-width:none;
+  font-size:13.5px; line-height:1.8; color:var(--ink-2)}
+.note.stop{border-left-color:var(--red); background:linear-gradient(90deg,var(--red-bg),var(--card) 60%)}
+.note.ok{border-left-color:var(--green)}
+.note h4{margin:0 0 6px; font-size:14px; font-weight:600; color:var(--ink)}
+.note p{margin:0; font-size:13.5px; color:var(--ink-2); max-width:none}
+.note p+p{margin-top:8px}
+.note b{color:var(--ink); font-weight:600}
+.note pre{margin:10px 0 8px; white-space:pre-wrap; overflow-wrap:anywhere}
+
+/* terminal */
+pre{background:var(--term); color:var(--term-ink); border-radius:10px;
+  padding:16px 20px; overflow-x:auto; margin:16px 0; max-width:100%;
+  font-family:"JetBrains Mono",monospace; font-size:12.5px; line-height:1.75}
+pre .c{color:var(--term-dim)} pre .k{color:#8FBF7A} pre .t{color:#E0B568}
+pre.tall{max-height:520px; overflow:auto}
+details.sql{margin:16px 0; border:1px solid var(--line); border-radius:10px; background:var(--card)}
+details.sql summary{cursor:pointer; padding:11px 18px; font-size:13.5px; font-weight:500; color:var(--ink);
+  list-style:none; display:flex; align-items:center; gap:10px}
+details.sql summary::-webkit-details-marker{display:none}
+details.sql summary::before{content:"+"; font-family:"JetBrains Mono",monospace; color:var(--amber); width:12px}
+details.sql[open] summary::before{content:"\2212"}
+details.sql summary .small{margin-left:auto}
+details.sql pre{margin:0; border-radius:0 0 10px 10px}
+
+/* steps */
+ol.seq{list-style:none; margin:20px 0; padding:0; counter-reset:step; max-width:none}
+ol.seq li{counter-increment:step; position:relative; padding:15px 0 13px 44px; border-top:1px solid var(--line)}
+ol.seq li:last-child{border-bottom:1px solid var(--line)}
+ol.seq li::before{content:counter(step,decimal-leading-zero);
+  position:absolute; left:0; top:17px; font-family:"JetBrains Mono",monospace;
+  font-size:11.5px; color:var(--amber)}
+ol.seq b{display:block; font-weight:600; margin-bottom:4px}
+ol.seq span{display:block; font-size:13.5px; color:var(--ink-2)}
+
+/* gate list */
+ul.gate{list-style:none; margin:18px 0; padding:0; max-width:none}
+ul.gate li{position:relative; padding:10px 0 10px 74px; border-top:1px solid var(--line);
+  font-size:13.5px; color:var(--ink-2)}
+ul.gate li:last-child{border-bottom:1px solid var(--line)}
+ul.gate li .tag{position:absolute; left:0; top:13px}
+ul.check{list-style:none; margin:18px 0; padding:0; max-width:none}
+ul.check li{position:relative; padding:10px 0 10px 30px; border-top:1px solid var(--line);
+  font-size:13.5px; color:var(--ink-2)}
+ul.check li:last-child{border-bottom:1px solid var(--line)}
+ul.check li::before{content:""; position:absolute; left:2px; top:16px; width:12px; height:12px;
+  border:1.5px solid var(--line-2); border-radius:3px; background:var(--card)}
+
+/* PR chips */
+.prs{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px}
+a.pr{display:inline-flex; align-items:center; gap:8px; font-size:12.5px; line-height:1.4;
+  padding:4px 10px; border:1px solid var(--amber-line); border-radius:6px; background:var(--amber-bg);
+  color:var(--amber-deep); text-decoration:none}
+a.pr:hover{border-color:var(--amber); text-decoration:none}
+a.pr .n{font-family:"JetBrains Mono",monospace; font-weight:500}
+a.pr .st{font-family:"JetBrains Mono",monospace; font-size:10.5px; color:var(--ink-3)}
+span.pr-todo{display:inline-block; font-size:12.5px; padding:4px 10px; border:1px dashed var(--line-2);
+  border-radius:6px; color:var(--ink-3)}
+ol.seq span.prs{display:flex}
+.prtable td{white-space:normal; vertical-align:middle}
+td.dim{color:var(--ink-2)}
+
+/* tags */
+.tag{display:inline-block; font-family:"JetBrains Mono",monospace; font-size:10.5px; font-weight:500;
+  padding:1px 8px; border-radius:5px; vertical-align:1px; white-space:nowrap}
+.tag.a{background:var(--amber-bg); color:var(--amber-deep)}
+.tag.keep{background:var(--green-bg); color:var(--green)}
+.tag.stop{background:var(--red-bg); color:var(--red)}
+
+.pager{display:flex; justify-content:space-between; gap:16px; margin-top:56px; padding-top:18px;
+  border-top:1px solid var(--line); font-size:13.5px}
+.pager a{color:var(--ink-2)} .pager a:hover{color:var(--amber-deep)}
+.pager .no{font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--ink-3); margin:0 6px}
+
+@media(max-width:900px){
+  .shell{grid-template-columns:1fr; gap:8px; padding:0 18px 60px}
+  .rail{position:static; padding-top:26px; max-height:none}
+  .rail nav{display:flex; overflow-x:auto; gap:2px; padding-bottom:4px}
+  .rail nav a{white-space:nowrap; border-left:0; border-bottom:2px solid transparent; padding:6px 10px}
+  .rail nav a.on{border-bottom-color:var(--amber)}
+  .rail .foot{display:none}
+  .cards{grid-template-columns:1fr}
+}
+@media print{
+  .rail,.pager{display:none} .shell{display:block} article.panel{display:block!important}
+}
+/* prose tables: wrap text instead of scrolling sideways */
+table.wrap{min-width:0; table-layout:auto}
+td:nth-child(2),th:nth-child(2){min-width:7.5em}
+table.wrap td{white-space:normal; overflow-wrap:anywhere; padding-right:18px}
+table.wrap td.mono{overflow-wrap:anywhere; min-width:150px}
+table.wrap td:first-child{white-space:nowrap; overflow-wrap:normal}
+table.wrap code{white-space:normal; overflow-wrap:anywhere}
+/* PR call-outs: one click from the step to the PR */
+.prbox{border:1px solid var(--line); border-left:4px solid var(--amber); background:var(--card); border-radius:10px; padding:14px 18px 16px; margin:20px 0; max-width:none}
+.prbox h4{margin:0 0 2px; font-size:13.5px; font-weight:600; color:var(--ink)}
+.prbox p{margin:4px 0 0; font-size:13px; color:var(--ink-2,#4b5160)}
+.prbox pre{margin:10px 0 0}
+a.prc{display:flex; align-items:center; gap:12px; padding:10px 14px; margin-top:8px; border:1px solid var(--line-2); border-radius:8px; background:#fff; color:var(--ink); font-size:13.5px; line-height:1.45; text-decoration:none}
+a.prc:hover{border-color:var(--amber); background:var(--amber-bg); text-decoration:none}
+a.prc .n{font-family:"JetBrains Mono",monospace; font-weight:600; color:var(--amber-deep); white-space:nowrap}
+a.prc .t{flex:1}
+a.prc .go{font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--ink-3); white-space:nowrap}
+a.prc .tag{white-space:nowrap}
+.rail .prlist{margin:18px 0 0; padding:12px 0 0; border-top:1px solid var(--line)}
+.rail .prlist b{display:block; font-family:"JetBrains Mono",monospace; font-size:10.5px; letter-spacing:.08em; color:var(--amber-deep); margin-bottom:6px}
+.rail .prlist a{display:flex; gap:8px; align-items:baseline; padding:4px 0; font-size:12px; color:var(--ink); text-decoration:none}
+.rail .prlist a:hover{color:var(--amber-deep)}
+.rail .prlist a .n{font-family:"JetBrains Mono",monospace; font-weight:600; color:var(--amber-deep); white-space:nowrap}
+.rail .prlist a .w{color:var(--ink-3); font-size:11px; margin-left:auto; white-space:nowrap}
+@media(max-width:900px){.rail .prlist{display:none}}
+
+.mergebox{border:3px solid var(--red); background:var(--red-bg); border-radius:12px; padding:22px 28px 20px; margin:22px 0 26px}
+.mergebox h3{margin:0 0 6px; font-size:24px; color:var(--red); letter-spacing:.2px}
+.mergebox .sub2{font-size:15px; color:var(--ink); margin:0 0 14px; max-width:none}
+.mergebox ol{margin:0; padding:0; list-style:none; counter-reset:mg}
+.mergebox ol li{counter-increment:mg; position:relative; padding:14px 16px 14px 64px; margin:10px 0; background:var(--card); border:1px solid var(--line); border-left:6px solid var(--red); border-radius:8px; font-size:16.5px; line-height:1.6}
+.mergebox ol li::before{content:counter(mg); position:absolute; left:16px; top:12px; width:34px; height:34px; border-radius:50%; background:var(--red); color:#fff; font-weight:700; font-size:18px; display:flex; align-items:center; justify-content:center}
+.mergebox ol li b.pr{font-size:19px}
+.mergebox ol li a{font-weight:700; text-decoration:underline}
+.mergebox .never{margin:14px 0 0; font-size:15.5px; font-weight:600; color:var(--red); max-width:none}
+
+.st{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--ink-3);border-radius:10px;padding:18px 24px 14px;margin:22px 0}
+.st>h2{margin:0 0 4px;font-size:18px}.st .who{font-size:13px;color:var(--ink-2);margin:0 0 10px}
+.st .num{font-family:"JetBrains Mono",monospace;color:var(--amber);margin-right:10px}
+.st.mg{border:3px solid var(--red);border-left-width:8px}.st.mg .num{color:var(--red)}
+.st h3{margin:16px 0 4px}.st ul.check{margin:4px 0}.st ul.check li{font-size:14px}
+.st ul.check li::before{top:17px}.st ul.check code,.mrg code{background:var(--amber-bg);color:var(--amber-deep);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.mrg{background:var(--red-bg);border-radius:8px;padding:14px 18px;margin:12px 0}
+.mrg .flag{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:13px;border-radius:5px;padding:2px 10px;margin-right:10px}
+.mrg a,.mrg .todo{font-size:19px;font-weight:700;color:var(--red)}.mrg a{text-decoration:underline}
+.mrg p{margin:8px 0 0;font-size:14px}
+tr.m td{background:var(--red-bg)!important}tr.m td:nth-child(2){font-weight:600}
+table.wrap td{white-space:normal}
+table.wide.wrap th:first-child,table.wide.wrap td:first-child{width:44px;min-width:44px}table.wide.wrap td:nth-child(3){white-space:nowrap;overflow-wrap:normal}
+</style></head><body><div class="shell">
+<aside class="rail"><div class="kicker">NeoDAX · DevOps</div><div class="doc">大表存储执行 Runbook</div><p class="sub">v2 · 2026-12-24</p><nav id="tabs"><a href="#start"><span class="no">01</span>总览</a><a href="#rules"><span class="no">02</span>通用规则</a><a href="#now"><span class="no">03</span>阶段 1：现在就合并</a><a href="#r1"><span class="no">04</span>阶段 2：第一个版本</a><a href="#uat"><span class="no">05</span>阶段 3：UAT 拆表</a><a href="#stg"><span class="no">06</span>阶段 4：staging 拆表</a><a href="#hold"><span class="no">07</span>阶段 5：prod 拆表</a><a href="#swap"><span class="no">08</span>阶段 6：prod 换表</a><a href="#drop"><span class="no">09</span>阶段 7：归档和收尾</a><a href="#back"><span class="no">10</span>回退</a><a href="#log"><span class="no">11</span>执行记录</a></nav><div class="prlist"><b>APPS-VALUE PR</b><a href="https://github.com/layer-3/neodax-apps-value/pull/329" target="_blank" rel="noopener"><span class="n">#329</span>prod<span class="w">第1步</span></a><a href="https://github.com/layer-3/neodax-apps-value/pull/331" target="_blank" rel="noopener"><span class="n">#331</span>staging<span class="w">第2步</span></a><a href="https://github.com/layer-3/neodax-apps-value/pull/330" target="_blank" rel="noopener"><span class="n">#330</span>uat<span class="w">第3步</span></a><a href="https://github.com/layer-3/neodax-apps-value/pull/335" target="_blank" rel="noopener"><span class="n">#335</span>prod<span class="w">第7步</span></a><a href="https://github.com/layer-3/neodax-apps-value/pull/336" target="_blank" rel="noopener"><span class="n">#336</span>uat<span class="w">第10步</span></a><a href="https://github.com/layer-3/neodax-apps-value/pull/337" target="_blank" rel="noopener"><span class="n">#337</span>uat<span class="w">第11步</span></a><a href="https://github.com/layer-3/neodax-apps-value/pull/340" target="_blank" rel="noopener"><span class="n">#340</span>uat<span class="w">第12步</span></a><a href="https://github.com/layer-3/neodax-apps-value/pull/338" target="_blank" rel="noopener"><span class="n">#338</span>staging<span class="w">第15步</span></a><a href="https://github.com/layer-3/neodax-apps-value/pull/339" target="_blank" rel="noopener"><span class="n">#339</span>staging<span class="w">第16步</span></a><a href="https://github.com/layer-3/neodax-apps-value/pull/341" target="_blank" rel="noopener"><span class="n">#341</span>staging<span class="w">第17步</span></a><a href="https://github.com/layer-3/neodax-apps-value/pull/332" target="_blank" rel="noopener"><span class="n">#332</span>prod<span class="w">第20步</span></a><a href="https://github.com/layer-3/neodax-apps-value/pull/333" target="_blank" rel="noopener"><span class="n">#333</span>prod<span class="w">第21步</span></a><a href="https://github.com/layer-3/neodax-apps-value/pull/334" target="_blank" rel="noopener"><span class="n">#334</span>prod<span class="w">第22步</span></a><a href="https://github.com/layer-3/neodax-apps-value/pull/342" target="_blank" rel="noopener"><span class="n">#342</span>prod<span class="w">第23步</span></a></div><a class="lang" href="big-table-storage-runbook.en.html">English</a></aside>
+<div class="main"><article class="panel" id="p-start"><header><p class="eyebrow">01 / 11</p><h1>大表存储执行 Runbook</h1><p class="lede">7 个阶段，28 步，按 UAT → staging → prod 推进。目标是把订单冻结记录移出流水表，收回数据库空间，全程不停止交易。</p></header>
+<div class="mergebox"><h3>有 16 步要合并 apps-value PR</h3>
+<p class="sub2">这些步骤在全文用红框标出。<b>合并只是改配置文件，发布之后才生效。</b>一次只合并一个，检查通过再合下一个。</p>
+<p class="never">草稿状态的 PR 表示条件还没满足，不要提前合并。</p></div>
+<h2>全部步骤</h2><div class="tw"><table class="wide wrap"><thead><tr><th>#</th><th>步骤</th><th>环境</th><th>合并 apps-value PR</th><th>负责</th></tr></thead><tbody><tr class="m"><td class="mono">01</td><td><a href="#now" data-s="s1">合并永续对账的保护时间点</a></td><td>prod</td><td><a href="https://github.com/layer-3/neodax-apps-value/pull/329" target="_blank" rel="noopener">apps-value #329</a></td><td>DevOps</td></tr><tr class="m"><td class="mono">02</td><td><a href="#now" data-s="s2">合并 staging 配置</a></td><td>staging</td><td><a href="https://github.com/layer-3/neodax-apps-value/pull/331" target="_blank" rel="noopener">apps-value #331</a></td><td>DevOps</td></tr><tr class="m"><td class="mono">03</td><td><a href="#now" data-s="s3">合并 UAT 配置</a></td><td>uat</td><td><a href="https://github.com/layer-3/neodax-apps-value/pull/330" target="_blank" rel="noopener">apps-value #330</a></td><td>DevOps</td></tr><tr class=""><td class="mono">04</td><td><a href="#r1" data-s="s4">合并 neodax #2035 和 #2036，在 UAT 验证</a></td><td>uat</td><td>–</td><td>Leo 合并，DevOps 验证</td></tr><tr class=""><td class="mono">05</td><td><a href="#r1" data-s="s5">切出第一个发布版本，发布到 staging</a></td><td>staging</td><td>–</td><td>DevOps</td></tr><tr class="m"><td class="mono">06</td><td><a href="#r1" data-s="s6">第一个版本发布到 prod</a></td><td>prod</td><td><span class="todo">镜像版本 PR：</span> <span class="tag a">TODO</span> PR 待创建，由 Leo 提供链接</td><td>DevOps</td></tr><tr class="m"><td class="mono">07</td><td><a href="#r1" data-s="s7">打开余额快照清理</a></td><td>prod</td><td><a href="https://github.com/layer-3/neodax-apps-value/pull/335" target="_blank" rel="noopener">apps-value #335</a></td><td>DevOps</td></tr><tr class=""><td class="mono">08</td><td><a href="#uat" data-s="s8">依次合并 neodax #2037、#2038、#2039</a></td><td>uat</td><td>–</td><td>Leo 合并，DevOps 验证</td></tr><tr class=""><td class="mono">09</td><td><a href="#uat" data-s="s9">永续影子对账，至少 7 天</a></td><td>uat</td><td>–</td><td>DevOps</td></tr><tr class="m"><td class="mono">10</td><td><a href="#uat" data-s="s10">打开现货拆表开关</a></td><td>uat</td><td><a href="https://github.com/layer-3/neodax-apps-value/pull/336" target="_blank" rel="noopener">apps-value #336</a></td><td>DevOps</td></tr><tr class="m"><td class="mono">11</td><td><a href="#uat" data-s="s11">永续切到只报告，并打开拆表开关</a></td><td>uat</td><td><a href="https://github.com/layer-3/neodax-apps-value/pull/337" target="_blank" rel="noopener">apps-value #337</a></td><td>DevOps</td></tr><tr class="m"><td class="mono">12</td><td><a href="#uat" data-s="s12">每天核对报告，7 天后恢复自动释放</a></td><td>uat</td><td><a href="https://github.com/layer-3/neodax-apps-value/pull/340" target="_blank" rel="noopener">apps-value #340</a></td><td>DevOps</td></tr><tr class=""><td class="mono">13</td><td><a href="#uat" data-s="s13">在 UAT 试跑换表，记录速度</a></td><td>uat</td><td>–</td><td>DevOps</td></tr><tr class=""><td class="mono">14</td><td><a href="#stg" data-s="s14">切出第二个版本发布到 staging，影子运行至少 7 天</a></td><td>staging</td><td>–</td><td>DevOps</td></tr><tr class="m"><td class="mono">15</td><td><a href="#stg" data-s="s15">打开现货拆表开关</a></td><td>staging</td><td><a href="https://github.com/layer-3/neodax-apps-value/pull/338" target="_blank" rel="noopener">apps-value #338</a></td><td>DevOps</td></tr><tr class="m"><td class="mono">16</td><td><a href="#stg" data-s="s16">永续切到只报告，并打开拆表开关</a></td><td>staging</td><td><a href="https://github.com/layer-3/neodax-apps-value/pull/339" target="_blank" rel="noopener">apps-value #339</a></td><td>DevOps</td></tr><tr class="m"><td class="mono">17</td><td><a href="#stg" data-s="s17">每天核对报告，7 天后恢复自动释放</a></td><td>staging</td><td><a href="https://github.com/layer-3/neodax-apps-value/pull/341" target="_blank" rel="noopener">apps-value #341</a></td><td>DevOps</td></tr><tr class=""><td class="mono">18</td><td><a href="#stg" data-s="s18">完整演练：换表、写入、换回</a></td><td>staging</td><td>–</td><td>DevOps</td></tr><tr class="m"><td class="mono">19</td><td><a href="#hold" data-s="s19">放行检查，然后发布第二个版本</a></td><td>prod</td><td><span class="todo">镜像版本 PR：</span> <span class="tag a">TODO</span> PR 待创建，由 Leo 提供链接</td><td>DevOps</td></tr><tr class="m"><td class="mono">20</td><td><a href="#hold" data-s="s20">打开永续影子对账，至少 7 天</a></td><td>prod</td><td><a href="https://github.com/layer-3/neodax-apps-value/pull/332" target="_blank" rel="noopener">apps-value #332</a></td><td>DevOps</td></tr><tr class="m"><td class="mono">21</td><td><a href="#hold" data-s="s21">打开现货拆表开关</a></td><td>prod</td><td><a href="https://github.com/layer-3/neodax-apps-value/pull/333" target="_blank" rel="noopener">apps-value #333</a></td><td>DevOps</td></tr><tr class="m"><td class="mono">22</td><td><a href="#hold" data-s="s22">永续切到只报告，并打开拆表开关</a></td><td>prod</td><td><a href="https://github.com/layer-3/neodax-apps-value/pull/334" target="_blank" rel="noopener">apps-value #334</a></td><td>DevOps</td></tr><tr class="m"><td class="mono">23</td><td><a href="#hold" data-s="s23">每天核对报告，7 天后恢复自动释放</a></td><td>prod</td><td><a href="https://github.com/layer-3/neodax-apps-value/pull/342" target="_blank" rel="noopener">apps-value #342</a></td><td>DevOps</td></tr><tr class=""><td class="mono">24</td><td><a href="#swap" data-s="s24">现货流水换表，观察至少 14 天</a></td><td>prod</td><td>–</td><td>DevOps</td></tr><tr class=""><td class="mono">25</td><td><a href="#swap" data-s="s25">永续流水换表，观察至少 14 天</a></td><td>prod</td><td>–</td><td>DevOps</td></tr><tr class=""><td class="mono">26</td><td><a href="#drop" data-s="s26">导出旧表到 S3，核对冻结余额</a></td><td>prod</td><td>–</td><td>DevOps 导出，Leo 核对余额</td></tr><tr class=""><td class="mono">27</td><td><a href="#drop" data-s="s27">删除旧表</a></td><td>prod</td><td>–</td><td>DevOps</td></tr><tr class=""><td class="mono">28</td><td><a href="#drop" data-s="s28">评估缩小 RDS 磁盘</a></td><td>prod</td><td>–</td><td>DevOps</td></tr></tbody></table></div>
+<div class="note"><p><b>时间：</b>光是观察期就至少 70 天：UAT 14 天、staging 14 天、prod 42 天。不要为了赶时间缩短。</p></div>
+<p>方案和设计理由见 <a href="big-table-storage-plan.html">大表存储方案</a>。</p>
+<nav class="pager"><span></span><a href="#rules">通用规则 &rarr;</a></nav></article>
+<article class="panel" id="p-rules"><header><p class="eyebrow">02 / 11</p><h1>通用规则</h1><p class="lede">开始前先读完这一章。</p></header>
+<h2>安全规则</h2><ul class="check"><li>严格按编号执行。上一步没有全部通过，不做下一步。唯一的例外是第 7 步，它不挡后面的步骤。</li><li><b>不要手动扫描 6 天以前的日期。</b>在 prod 和 staging 换上第一个版本之前，<code>perpctl lock-reconciler</code> 自己不会拦，会误放还在用的冻结资金。</li><li>打开拆表开关之后，不要直接回滚版本，也不要用旧版本的 <code>perpctl</code> 释放锁。</li><li>某个环境换表之后，不要用 <code>archivectl</code> 处理永续流水的期初余额或核算：少了冻结记录，重放出的 ALLOCATED 余额会和旧检查点不同。</li><li>prod 不下测试单。检查用的 SQL 都在只读副本上跑，一次跑一条。</li><li>尖括号里的内容要替换成实际值。不要把密码或连接串贴进记录。</li></ul><div class="mergebox"><h3>每次合并 apps-value PR 都这样做</h3><ol><li>确认这一步的“开始前确认”全部满足。</li><li>PR 如果是草稿，先点 Ready for review，拿到批准。</li><li>合并。目标分支必须是 <code>uat</code>、<code>staging</code> 或 <code>aws</code>（prod），记下合并提交 <code>&lt;V&gt;</code>。</li><li>对比 <code>&lt;V&gt;</code> 和当前已发布的提交。发布会带上这个分支上所有还没发布的改动；有不认识的改动就停下。</li><li>用固定的 <code>&lt;V&gt;</code> 发布。prod 只有 <code>v-0-0</code> 或 <code>ec</code> 能执行。</li><li>做这一步的检查，写进执行记录。</li></ol></div><h2>发布命令</h2><pre># UAT
+gh workflow run cicd.yml -R layer-3/neodax --ref master -f mode=sync-only -f values_sha=&lt;V&gt;
+
+# staging (dry run first)
+gh workflow run deploy-staging.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-staging.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;
+
+# prod (dry run first; v-0-0 or ec)
+gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;</pre>
+<nav class="pager"><a href="#start">&larr; 总览</a><a href="#now">阶段 1：现在就合并 &rarr;</a></nav></article>
+<article class="panel" id="p-now"><header><p class="eyebrow">03 / 11</p><h1>阶段 1：现在就合并</h1><p class="lede">三个配置 PR 互不依赖，现在就可以合并。</p></header>
+<div class="st mg" id="s1"><h2><span class="num">01</span>合并永续对账的保护时间点 <span class="tag stop">prod</span></h2>
+<p class="who">负责：DevOps</p>
+<div class="mrg"><span class="flag">合并 apps-value PR</span><a href="https://github.com/layer-3/neodax-apps-value/pull/329" target="_blank" rel="noopener">apps-value #329</a> → <code>aws</code><p>拒绝手动扫描已删除订单的日期。不依赖任何代码发布。</p></div>
+<h3>合并后发布并检查</h3><pre>gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;</pre>
+<h3>全部满足才能继续</h3><ul class="check"><li>发布成功；下一次 02:00 UTC 的永续对账正常完成</li></ul>
+<div class="note"><p><b>不通过时：</b>重新发布合并前的 <code>aws</code> 提交。</p></div></div><div class="st mg" id="s2"><h2><span class="num">02</span>合并 staging 配置 <span class="tag a">staging</span></h2>
+<p class="who">负责：DevOps</p>
+<div class="mrg"><span class="flag">合并 apps-value PR</span><a href="https://github.com/layer-3/neodax-apps-value/pull/331" target="_blank" rel="noopener">apps-value #331</a> → <code>staging</code><p>保护时间点发布后就生效；其余配置要等新版本，现在的版本会忽略它们。</p></div>
+<h3>合并后发布并检查</h3><pre>gh workflow run deploy-staging.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-staging.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;</pre>
+<h3>全部满足才能继续</h3><ul class="check"><li>发布成功；下一次 02:00 UTC 的永续对账正常完成</li></ul>
+<div class="note"><p><b>不通过时：</b>重新发布合并前的 <code>staging</code> 提交。</p></div></div><div class="st mg" id="s3"><h2><span class="num">03</span>合并 UAT 配置 <span class="tag a">uat</span></h2>
+<p class="who">负责：DevOps</p>
+<h3>开始前确认</h3><ul class="check"><li>Leo 确认 UAT 里 100 天以前的余额快照可以永久删除，不导出。不能删就先把 <code>enabled</code> 改成 <code>false</code></li></ul>
+<div class="mrg"><span class="flag">合并 apps-value PR</span><a href="https://github.com/layer-3/neodax-apps-value/pull/330" target="_blank" rel="noopener">apps-value #330</a> → <code>uat</code><p>会随下一次 master 自动发布一起生效，不用单独发布。</p></div>
+<h3>全部满足才能继续</h3><ul class="check"><li>PR 已合并到 <code>uat</code> 分支</li></ul></div>
+<nav class="pager"><a href="#rules">&larr; 通用规则</a><a href="#r1">阶段 2：第一个版本 &rarr;</a></nav></article>
+<article class="panel" id="p-r1"><header><p class="eyebrow">04 / 11</p><h1>阶段 2：第一个版本</h1><p class="lede">删重复索引和余额快照清理。这个版本<b>不能</b>包含拆表代码。</p></header>
+<div class="st" id="s4"><h2><span class="num">04</span>合并 neodax #2035 和 #2036，在 UAT 验证 <span class="tag a">uat</span></h2>
+<p class="who">负责：Leo 合并，DevOps 验证</p>
+<h3>开始前确认</h3><ul class="check"><li>第 3 步完成</li><li><a href="https://github.com/layer-3/neodax/pull/2035" target="_blank" rel="noopener">neodax #2035</a> 和 <a href="https://github.com/layer-3/neodax/pull/2036" target="_blank" rel="noopener">neodax #2036</a> 评审通过，CI 通过</li><li><b><a href="https://github.com/layer-3/neodax/pull/2035" target="_blank" rel="noopener">neodax #2035</a> 必须先于 <a href="https://github.com/layer-3/neodax/pull/2037" target="_blank" rel="noopener">neodax #2037</a> 和 <a href="https://github.com/layer-3/neodax/pull/2038" target="_blank" rel="noopener">neodax #2038</a> 合并发布</b>，否则它的迁移会失败</li></ul>
+<h3>操作</h3><pre>-- read replica: all 7 must be NULL
+SELECT to_regclass('portfolio_manager.idx_spot_ledger_entries_transaction_id'),
+       to_regclass('portfolio_manager_perp.idx_perps_ledger_account'),
+       to_regclass('portfolio_manager_perp.idx_perps_ledger_app_session'),
+       to_regclass('portfolio_manager_perp.idx_perps_transactions_app_session'),
+       to_regclass('portfolio_manager_perp.idx_perps_transactions_type'),
+       to_regclass('portfolio_manager_perp.idx_perps_trade_position_links_trade_uuid'),
+       to_regclass('portfolio_manager_perp.idx_perps_trade_position_links_position_trade_archive');
+-- must return no rows
+SELECT indexrelid::regclass FROM pg_index WHERE NOT indisvalid;
+-- Loki, after 04:00 UTC the next day
+{service_name="neodax-analytics"} |= "hourly balance retention"</pre>
+<h3>全部满足才能继续</h3><ul class="check"><li>7 个旧索引都没有了，也没有无效索引</li><li>快照清理日志显示 <code>finished=true</code>；记下 <code>deleted</code> 和 <code>duration</code>，第 7 步估算 prod 时间要用</li><li>再看第二天的运行：同样开始删除，没有超时。如果第一条查询很慢或失败，先对 <code>analytics.hourly_balances</code> 做一次 <code>VACUUM</code>，并在 prod 清理期间也这样做</li></ul>
+<div class="note"><p><b>不通过时：</b>索引迁移报 <code>covering index ... is missing or invalid</code>：停下，联系 Leo，不要手动删索引。</p></div></div><div class="st" id="s5"><h2><span class="num">05</span>切出第一个发布版本，发布到 staging <span class="tag a">staging</span></h2>
+<p class="who">负责：DevOps</p>
+<h3>开始前确认</h3><ul class="check"><li>第 2 步和第 4 步通过</li><li><b>此时 <a href="https://github.com/layer-3/neodax/pull/2037" target="_blank" rel="noopener">neodax #2037</a> 还没有合并。</b>第一个版本不能带拆表代码</li></ul>
+<h3>操作</h3><pre># push branch release/&lt;R1&gt; from the master commit verified in step 4; CI builds the image
+gh workflow run update-values.yml -R layer-3/neodax --ref master -f environment=staging -f image_tag=&lt;R1 image tag&gt;
+gh workflow run deploy-staging.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-staging.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;</pre>
+<h3>全部满足才能继续</h3><ul class="check"><li>所有服务都是新镜像、Ready、没有重启</li><li>第 4 步的索引查询在 staging 也通过</li></ul>
+<div class="note"><p><b>不通过时：</b>重新发布之前的 <code>staging</code> 提交。</p></div></div><div class="st mg" id="s6"><h2><span class="num">06</span>第一个版本发布到 prod <span class="tag stop">prod</span></h2>
+<p class="who">负责：DevOps</p>
+<h3>开始前确认</h3><ul class="check"><li>第 1 步和第 5 步通过</li><li>保存慢查询基线，发布后要对比</li></ul>
+<h3>合并前先做</h3><pre>-- baseline: run before the release, and again 1 and 3 days after
+SELECT queryid, calls, round(mean_exec_time::numeric, 2) AS mean_ms, left(query, 120) AS query
+FROM pg_stat_statements
+WHERE query ~ 'ledger_entries|perps_transactions|trade_position_links' ORDER BY total_exec_time DESC LIMIT 30;</pre>
+<div class="mrg"><span class="flag">合并 apps-value PR</span><span class="todo">镜像版本 PR：</span> <span class="tag a">TODO</span> PR 待创建，由 Leo 提供链接 → <code>aws</code><p>把 prod 镜像改成 &lt;R1&gt;。</p></div>
+<h3>合并后发布并检查</h3><pre>gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;</pre>
+<h3>全部满足才能继续</h3><ul class="check"><li>第 4 步的索引查询在 prod 也通过</li><li>发布 1 天和 3 天后，没有查询明显变慢</li></ul>
+<div class="note"><p><b>不通过时：</b>有查询变慢：把 <code>queryid</code> 发给 Leo，用迁移文件 Down 部分的 <code>CREATE INDEX CONCURRENTLY</code> 建回对应索引。</p></div></div><div class="st mg" id="s7"><h2><span class="num">07</span>打开余额快照清理 <span class="tag stop">prod</span></h2>
+<p class="who">负责：DevOps</p>
+<h3>开始前确认</h3><ul class="check"><li>第 6 步完成</li><li>Hongtao 确认没有报表使用 100 天以前的余额</li><li>先跑下面的导出，状态是 <code>COMPLETE</code>，并抽查行数一致，<b>再合并</b></li></ul>
+<h3>合并前先做</h3><pre># export
+aws rds create-db-snapshot --db-instance-identifier &lt;RDS_ID&gt; --db-snapshot-identifier hourly-balances-&lt;date&gt;
+aws rds wait db-snapshot-available --db-snapshot-identifier hourly-balances-&lt;date&gt;
+aws rds start-export-task --export-task-identifier hourly-balances-&lt;date&gt; --source-arn &lt;SNAPSHOT_ARN&gt; \
+  --s3-bucket-name &lt;BUCKET&gt; --iam-role-arn &lt;EXPORT_ROLE_ARN&gt; --kms-key-id &lt;KMS_KEY&gt; \
+  --export-only &lt;DB&gt;.analytics.hourly_balances
+aws rds describe-export-tasks --export-task-identifier hourly-balances-&lt;date&gt;</pre>
+<div class="mrg"><span class="flag">合并 apps-value PR</span><a href="https://github.com/layer-3/neodax-apps-value/pull/335" target="_blank" rel="noopener">apps-value #335</a> → <code>aws</code><p><b>数据会永久删除。</b>和后面的步骤互不依赖，等 Hongtao 确认期间可以先做第 8 步。</p></div>
+<h3>合并后发布并检查</h3><pre>gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;
+# the setting is read at startup
+kubectl -n production rollout restart deployment/neodax-analytics
+# after the backlog is gone: pg_repack analytics.hourly_balances, same method as perps_orders</pre>
+<h3>全部满足才能继续</h3><ul class="check"><li>日志出现 <code>hourly balance retention started</code>；每天 04:00 UTC 后有 <code>run ended</code></li><li><code>analytics_hourly_balances_retention_failures_total</code> 是 0</li><li><code>analytics_hourly_balances_retention_unfinished_total</code> 在清理积压期间会增长，这是正常的；积压清完后还在增长，说明清理跟不上，联系 Leo</li></ul>
+<div class="note"><p><b>不通过时：</b>把 <code>hourly_balance_retention.enabled</code> 改回 <code>false</code>，发布并重启 analytics。已删的行只能从 S3 恢复。</p></div></div>
+<nav class="pager"><a href="#now">&larr; 阶段 1：现在就合并</a><a href="#uat">阶段 3：UAT 拆表 &rarr;</a></nav></article>
+<article class="panel" id="p-uat"><header><p class="eyebrow">05 / 11</p><h1>阶段 3：UAT 拆表</h1><p class="lede">代码先上 UAT，影子运行，再逐个打开开关。影子运行只证明新扫描读旧流水没有变化；冻结和释放跨两张表能否配对，由之后的只报告阶段检查。</p></header>
+<div class="st" id="s8"><h2><span class="num">08</span>依次合并 neodax #2037、#2038、#2039 <span class="tag a">uat</span></h2>
+<p class="who">负责：Leo 合并，DevOps 验证</p>
+<h3>开始前确认</h3><ul class="check"><li>第 5 步已切出第一个发布版本</li><li>每合并一个，先把下一个 PR 的目标分支改成 <code>master</code>，等完整 CI 通过再合：<a href="https://github.com/layer-3/neodax/pull/2037" target="_blank" rel="noopener">neodax #2037</a> → <a href="https://github.com/layer-3/neodax/pull/2038" target="_blank" rel="noopener">neodax #2038</a> → <a href="https://github.com/layer-3/neodax/pull/2039" target="_blank" rel="noopener">neodax #2039</a></li></ul>
+<h3>操作</h3><pre>-- owner must be the database user of the service
+SELECT schemaname, tablename, tableowner FROM pg_tables WHERE tablename LIKE '%order_hold_events%' ORDER BY 1, 2;
+-- today plus the next 7 days must exist
+SELECT relid FROM pg_partition_tree('portfolio_manager_perp.perps_order_hold_events');
+SELECT relid FROM pg_partition_tree('portfolio_manager.spot_order_hold_events');</pre>
+<h3>全部满足才能继续</h3><ul class="check"><li>两张表的 owner 是对应服务的数据库用户</li><li>分区已建到 7 天后；<code>timepartition_maintenance_failures_total</code> 不增长</li></ul>
+<div class="note"><p><b>不通过时：</b>owner 不对：改 owner 后等下一个小时的维护任务。开关还关着，不影响写入。</p></div></div><div class="st" id="s9"><h2><span class="num">09</span>永续影子对账，至少 7 天 <span class="tag a">uat</span></h2>
+<p class="who">负责：DevOps</p>
+<h3>开始前确认</h3><ul class="check"><li>第 8 步完成；影子模式已由第 3 步的配置打开</li></ul>
+<h3>操作</h3><pre># Prometheus (the reconciler runs once a day at 02:00 UTC)
+sum by (result) (increase(lock_reconcile_shadow_runs_total[24h]))
+# Loki
+{service_name="neodax-portfolio-manager-perp"} |= "lock reconcile shadow"</pre>
+<h3>全部满足才能继续</h3><ul class="check"><li>连续至少 7 天，每天都有一条 <code>result=match</code>，<code>mismatch</code> 和 <code>error</code> 都是 0</li><li>记录每天日志里的 <code>locks</code> 数量。如果 7 天都是 0，说明没有真正比较过孤儿锁，告诉 Leo 再决定</li></ul>
+<div class="note"><p><b>不通过时：</b>不要打开拆表开关。把 <code>lock reconcile shadow</code> 的日志发给 Leo。影子模式不改变实际释放，不用回退。</p></div></div><div class="st mg" id="s10"><h2><span class="num">10</span>打开现货拆表开关 <span class="tag a">uat</span></h2>
+<p class="who">负责：DevOps</p>
+<h3>开始前确认</h3><ul class="check"><li>第 9 步通过</li><li>现货 PM 的所有节点都是新版本</li></ul>
+<div class="mrg"><span class="flag">合并 apps-value PR</span><a href="https://github.com/layer-3/neodax-apps-value/pull/336" target="_blank" rel="noopener">apps-value #336</a> → <code>uat</code><p>现货 <code>order_holds.separate: true</code>。</p></div>
+<h3>合并后发布并检查</h3><pre>gh workflow run cicd.yml -R layer-3/neodax --ref master -f mode=sync-only -f values_sha=&lt;V&gt;
+
+-- read replica. T = when the switch went live, plus 5 minutes (UTC)
+SELECT transaction_id, transaction_time FROM portfolio_manager.spot_transactions
+WHERE transaction_type = 'order' AND transaction_time &gt;= '&lt;T&gt;' LIMIT 5;
+SELECT count(*) FROM portfolio_manager.spot_order_hold_events WHERE event_time &gt;= '&lt;T&gt;';
+SELECT EXISTS (SELECT 1 FROM portfolio_manager.spot_order_hold_events_default);</pre>
+<h3>全部满足才能继续</h3><ul class="check"><li>第 1 条查询没有结果；第 2 条大于 0（期间要有现货下单）；第 3 条是 <code>f</code></li><li><code>timepartition_default_partition_used</code> 为 0，<code>timepartition_maintenance_failures_total</code> 不增长</li></ul>
+<div class="note"><p><b>不通过时：</b>按“回退”一章处理：先关对账，再关开关。不要直接回滚版本。</p></div></div><div class="st mg" id="s11"><h2><span class="num">11</span>永续切到只报告，并打开拆表开关 <span class="tag a">uat</span></h2>
+<p class="who">负责：DevOps</p>
+<h3>开始前确认</h3><ul class="check"><li>第 10 步通过</li><li>永续 PM 的所有节点都是新版本</li></ul>
+<div class="mrg"><span class="flag">合并 apps-value PR</span><a href="https://github.com/layer-3/neodax-apps-value/pull/337" target="_blank" rel="noopener">apps-value #337</a> → <code>uat</code><p>永续 <code>report_only: true</code> 和 <code>order_holds.separate: true</code>。</p></div>
+<h3>合并后发布并检查</h3><pre>gh workflow run cicd.yml -R layer-3/neodax --ref master -f mode=sync-only -f values_sha=&lt;V&gt;
+
+-- read replica. T = when the switch went live, plus 5 minutes (UTC)
+SELECT transaction_id, transaction_type, transaction_time FROM portfolio_manager_perp.perps_transactions
+WHERE transaction_type IN ('ORDER_OPEN_PLACED','ORDER_CANCELED') AND transaction_time &gt;= '&lt;T&gt;' LIMIT 5;
+SELECT count(*) FROM portfolio_manager_perp.perps_order_hold_events WHERE event_time &gt;= '&lt;T&gt;';
+SELECT EXISTS (SELECT 1 FROM portfolio_manager_perp.perps_order_hold_events_default);</pre>
+<h3>全部满足才能继续</h3><ul class="check"><li>第 1 条查询没有结果；第 2 条大于 0；第 3 条是 <code>f</code></li><li><code>timepartition_default_partition_used</code> 为 0，<code>timepartition_maintenance_failures_total</code> 不增长</li></ul>
+<div class="note"><p><b>不通过时：</b>按“回退”一章处理：先关对账，再关开关。不要直接回滚版本。</p></div></div><div class="st mg" id="s12"><h2><span class="num">12</span>每天核对报告，7 天后恢复自动释放 <span class="tag a">uat</span></h2>
+<p class="who">负责：DevOps</p>
+<h3>合并前先做</h3><pre># Loki: orphan locks reported by the 02:00 UTC run
+{service_name="neodax-portfolio-manager-perp"} |= "orphaned lock not released"
+
+# Release them the same day. D = the day that was scanned. Preview first.
+kubectl -n uat exec -it &lt;PM_PERP_POD&gt; -- /app/perpctl lock-reconciler --from &lt;D&gt;T00:00:00Z --to &lt;D+1&gt;T00:00:00Z --dry-run
+kubectl -n uat exec -it &lt;PM_PERP_POD&gt; -- /app/perpctl lock-reconciler --from &lt;D&gt;T00:00:00Z --to &lt;D+1&gt;T00:00:00Z</pre>
+<div class="mrg"><span class="flag">合并 apps-value PR</span><a href="https://github.com/layer-3/neodax-apps-value/pull/340" target="_blank" rel="noopener">apps-value #340</a> → <code>uat</code><p>永续 <code>report_only: false</code>。<b>先观察满 7 天再合并。</b></p></div>
+<h3>合并后发布并检查</h3><pre>gh workflow run cicd.yml -R layer-3/neodax --ref master -f mode=sync-only -f values_sha=&lt;V&gt;</pre>
+<h3>全部满足才能继续</h3><ul class="check"><li>连续 7 天：报告里的每个锁都核对过，确实没有订单，也没有释放记录；当天已人工释放</li><li>合并并发布后，下一次 02:00 UTC 运行的日志里不再出现 <code>report-only mode is on</code></li></ul>
+<div class="note"><p><b>不通过时：</b>报告里有不该出现的锁：不要释放，也不要恢复自动释放，联系 Leo。</p></div></div><div class="st" id="s13"><h2><span class="num">13</span>在 UAT 试跑换表，记录速度 <span class="tag a">uat</span></h2>
+<p class="who">负责：DevOps</p>
+<h3>开始前确认</h3><ul class="check"><li>现货和永续的开关都已打开至少 7 天，工具会检查</li></ul>
+<h3>操作</h3><pre># in a one-off pod that uses the second release image; DATABASE_URL = primary (table owner), READ_DATABASE_URL = replica
+/app/ledgerswap copy      --ledger spot --disk-gb &lt;allocated GiB&gt;            # dry run: amount of work
+/app/ledgerswap copy      --ledger spot --disk-gb &lt;allocated GiB&gt; --apply    # hours; can be stopped and run again
+/app/ledgerswap reconcile --ledger spot --apply
+
+# shortly before the swap: compare everything again, then catch up
+/app/ledgerswap copy      --ledger spot --disk-gb &lt;allocated GiB&gt; --apply
+/app/ledgerswap reconcile --ledger spot --full --apply
+/app/ledgerswap copy      --ledger spot --disk-gb &lt;allocated GiB&gt; --apply
+/app/ledgerswap reconcile --ledger spot --apply
+/app/ledgerswap swap      --ledger spot                                      # checks only
+/app/ledgerswap swap      --ledger spot --writer-lag-checked --apply
+# then the same with --ledger perp</pre>
+<h3>全部满足才能继续</h3><ul class="check"><li><code>reconcile</code> 报告没有差异；演练模式的 <code>swap</code> 全部检查通过</li><li>切换前 <code>portfolio_raft_fsm_db_writer_lag</code> 接近 0；切换后短暂上升，然后回落</li><li>抽查几个账户的交易历史接口，切换前后结果一致</li><li>记下每秒复制行数、<code>reconcile --full</code> 用时和切换用时，用来估算 prod</li></ul>
+<div class="note"><p><b>不通过时：</b>提示 <code>swap was rolled back</code>：什么都没变，可以重试。提示 <code>the tables do not match</code>：不要切换，联系 Leo。提示 <code>the columns or checks of the live tables changed</code>：有迁移改了流水表，联系 Leo。切换后写库报错或积压一直涨：执行回退一章的 <code>switch-back</code>。</p></div></div>
+<nav class="pager"><a href="#r1">&larr; 阶段 2：第一个版本</a><a href="#stg">阶段 4：staging 拆表 &rarr;</a></nav></article>
+<article class="panel" id="p-stg"><header><p class="eyebrow">06 / 11</p><h1>阶段 4：staging 拆表</h1><p class="lede">和 UAT 相同，再加一次换回演练。</p></header>
+<div class="st" id="s14"><h2><span class="num">14</span>切出第二个版本发布到 staging，影子运行至少 7 天 <span class="tag a">staging</span></h2>
+<p class="who">负责：DevOps</p>
+<h3>开始前确认</h3><ul class="check"><li>第 12 步通过</li></ul>
+<h3>操作</h3><pre># push branch release/&lt;R2&gt; from the master commit verified on UAT; CI builds the image
+gh workflow run update-values.yml -R layer-3/neodax --ref master -f environment=staging -f image_tag=&lt;R2 image tag&gt;
+gh workflow run deploy-staging.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-staging.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;
+
+-- owner must be the database user of the service
+SELECT schemaname, tablename, tableowner FROM pg_tables WHERE tablename LIKE '%order_hold_events%' ORDER BY 1, 2;
+
+# Prometheus (the reconciler runs once a day at 02:00 UTC)
+sum by (result) (increase(lock_reconcile_shadow_runs_total[24h]))
+# Loki
+{service_name="neodax-portfolio-manager-perp"} |= "lock reconcile shadow"</pre>
+<h3>全部满足才能继续</h3><ul class="check"><li>两张表的 owner 是对应服务的数据库用户</li><li>连续至少 7 天，每天都有一条 <code>result=match</code>，<code>mismatch</code> 和 <code>error</code> 都是 0</li><li>记录每天日志里的 <code>locks</code> 数量。如果 7 天都是 0，说明没有真正比较过孤儿锁，告诉 Leo 再决定</li></ul>
+<div class="note"><p><b>不通过时：</b>不要打开拆表开关。把 <code>lock reconcile shadow</code> 的日志发给 Leo。影子模式不改变实际释放，不用回退。</p></div></div><div class="st mg" id="s15"><h2><span class="num">15</span>打开现货拆表开关 <span class="tag a">staging</span></h2>
+<p class="who">负责：DevOps</p>
+<h3>开始前确认</h3><ul class="check"><li>第 14 步通过</li><li><b>现货 PM 的所有节点都是第二个版本。</b>旧版本不认识 <code>report_only</code>，会直接释放锁</li><li>Leo 确认 staging 的旧快照可以永久删除</li></ul>
+<div class="mrg"><span class="flag">合并 apps-value PR</span><a href="https://github.com/layer-3/neodax-apps-value/pull/338" target="_blank" rel="noopener">apps-value #338</a> → <code>staging</code><p>现货 <code>order_holds.separate: true</code>，现货对账以只报告模式打开，并打开余额快照清理。</p></div>
+<h3>合并后发布并检查</h3><pre>gh workflow run deploy-staging.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-staging.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;
+kubectl -n staging rollout restart deployment/neodax-analytics   # reads the cleanup setting at startup
+
+-- read replica. T = when the switch went live, plus 5 minutes (UTC)
+SELECT transaction_id, transaction_time FROM portfolio_manager.spot_transactions
+WHERE transaction_type = 'order' AND transaction_time &gt;= '&lt;T&gt;' LIMIT 5;
+SELECT count(*) FROM portfolio_manager.spot_order_hold_events WHERE event_time &gt;= '&lt;T&gt;';
+SELECT EXISTS (SELECT 1 FROM portfolio_manager.spot_order_hold_events_default);
+
+# spot orphan locks, reported by the 02:00 UTC run and never released automatically
+{service_name="neodax-portfolio-manager"} |= "spot lock reconcile report"</pre>
+<h3>全部满足才能继续</h3><ul class="check"><li>第 1 条查询没有结果；第 2 条大于 0（期间要有现货下单）；第 3 条是 <code>f</code></li><li><code>timepartition_default_partition_used</code> 为 0，<code>timepartition_maintenance_failures_total</code> 不增长</li><li>下一次 02:00 UTC 的现货对账正常完成；<code>spot lock reconcile report</code> 日志里的每个锁都发给 Leo。这些锁不会自动释放，记录只保留 30 天</li></ul>
+<div class="note"><p><b>不通过时：</b>按“回退”一章处理：先关对账，再关开关。不要直接回滚版本。</p></div></div><div class="st mg" id="s16"><h2><span class="num">16</span>永续切到只报告，并打开拆表开关 <span class="tag a">staging</span></h2>
+<p class="who">负责：DevOps</p>
+<h3>开始前确认</h3><ul class="check"><li>第 15 步通过</li></ul>
+<div class="mrg"><span class="flag">合并 apps-value PR</span><a href="https://github.com/layer-3/neodax-apps-value/pull/339" target="_blank" rel="noopener">apps-value #339</a> → <code>staging</code><p>永续 <code>report_only: true</code> 和 <code>order_holds.separate: true</code>。</p></div>
+<h3>合并后发布并检查</h3><pre>gh workflow run deploy-staging.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-staging.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;
+
+-- read replica. T = when the switch went live, plus 5 minutes (UTC)
+SELECT transaction_id, transaction_type, transaction_time FROM portfolio_manager_perp.perps_transactions
+WHERE transaction_type IN ('ORDER_OPEN_PLACED','ORDER_CANCELED') AND transaction_time &gt;= '&lt;T&gt;' LIMIT 5;
+SELECT count(*) FROM portfolio_manager_perp.perps_order_hold_events WHERE event_time &gt;= '&lt;T&gt;';
+SELECT EXISTS (SELECT 1 FROM portfolio_manager_perp.perps_order_hold_events_default);</pre>
+<h3>全部满足才能继续</h3><ul class="check"><li>第 1 条查询没有结果；第 2 条大于 0；第 3 条是 <code>f</code></li><li><code>timepartition_default_partition_used</code> 为 0，<code>timepartition_maintenance_failures_total</code> 不增长</li></ul>
+<div class="note"><p><b>不通过时：</b>按“回退”一章处理：先关对账，再关开关。不要直接回滚版本。</p></div></div><div class="st mg" id="s17"><h2><span class="num">17</span>每天核对报告，7 天后恢复自动释放 <span class="tag a">staging</span></h2>
+<p class="who">负责：DevOps</p>
+<h3>合并前先做</h3><pre># Loki: orphan locks reported by the 02:00 UTC run
+{service_name="neodax-portfolio-manager-perp"} |= "orphaned lock not released"
+
+# Release them the same day. D = the day that was scanned. Preview first.
+kubectl -n staging exec -it &lt;PM_PERP_POD&gt; -- /app/perpctl lock-reconciler --from &lt;D&gt;T00:00:00Z --to &lt;D+1&gt;T00:00:00Z --dry-run
+kubectl -n staging exec -it &lt;PM_PERP_POD&gt; -- /app/perpctl lock-reconciler --from &lt;D&gt;T00:00:00Z --to &lt;D+1&gt;T00:00:00Z
+
+# spot orphan locks, reported by the 02:00 UTC run and never released automatically
+{service_name="neodax-portfolio-manager"} |= "spot lock reconcile report"</pre>
+<div class="mrg"><span class="flag">合并 apps-value PR</span><a href="https://github.com/layer-3/neodax-apps-value/pull/341" target="_blank" rel="noopener">apps-value #341</a> → <code>staging</code><p>永续 <code>report_only: false</code>。<b>先观察满 7 天再合并。</b></p></div>
+<h3>合并后发布并检查</h3><pre>gh workflow run deploy-staging.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-staging.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;</pre>
+<h3>全部满足才能继续</h3><ul class="check"><li>连续 7 天：报告里的每个锁都核对过，确实没有订单，也没有释放记录；当天已人工释放</li><li>合并并发布后，下一次 02:00 UTC 运行的日志里不再出现 <code>report-only mode is on</code></li></ul>
+<div class="note"><p><b>不通过时：</b>报告里有不该出现的锁：不要释放，联系 Leo。</p></div></div><div class="st" id="s18"><h2><span class="num">18</span>完整演练：换表、写入、换回 <span class="tag a">staging</span></h2>
+<p class="who">负责：DevOps</p>
+<h3>开始前确认</h3><ul class="check"><li>现货和永续的开关都已打开至少 7 天</li></ul>
+<h3>操作</h3><pre># in a one-off pod that uses the second release image; DATABASE_URL = primary (table owner), READ_DATABASE_URL = replica
+/app/ledgerswap copy      --ledger spot --disk-gb &lt;allocated GiB&gt;            # dry run: amount of work
+/app/ledgerswap copy      --ledger spot --disk-gb &lt;allocated GiB&gt; --apply    # hours; can be stopped and run again
+/app/ledgerswap reconcile --ledger spot --apply
+
+# shortly before the swap: compare everything again, then catch up
+/app/ledgerswap copy      --ledger spot --disk-gb &lt;allocated GiB&gt; --apply
+/app/ledgerswap reconcile --ledger spot --full --apply
+/app/ledgerswap copy      --ledger spot --disk-gb &lt;allocated GiB&gt; --apply
+/app/ledgerswap reconcile --ledger spot --apply
+/app/ledgerswap swap      --ledger spot                                      # checks only
+/app/ledgerswap swap      --ledger spot --writer-lag-checked --apply
+# place some orders on staging so new ledger rows exist, then go back
+/app/ledgerswap switch-back --ledger spot --disk-gb &lt;allocated GiB&gt; --writer-lag-checked --apply
+# then the same with --ledger perp</pre>
+<h3>全部满足才能继续</h3><ul class="check"><li><code>reconcile</code> 报告没有差异；演练模式的 <code>swap</code> 全部检查通过</li><li>切换前 <code>portfolio_raft_fsm_db_writer_lag</code> 接近 0；切换后短暂上升，然后回落</li><li>抽查几个账户的交易历史接口，切换前后结果一致</li><li>换回后，换表期间产生的新流水都还在</li></ul>
+<div class="note"><p><b>不通过时：</b>演练没有完整通过，prod 不能换表。</p></div></div>
+<nav class="pager"><a href="#uat">&larr; 阶段 3：UAT 拆表</a><a href="#hold">阶段 5：prod 拆表 &rarr;</a></nav></article>
+<article class="panel" id="p-hold"><header><p class="eyebrow">07 / 11</p><h1>阶段 5：prod 拆表</h1><p class="lede">四个配置合并点，每个之间都有观察期或检查。</p></header>
+<div class="st mg" id="s19"><h2><span class="num">19</span>放行检查，然后发布第二个版本 <span class="tag stop">prod</span></h2>
+<p class="who">负责：DevOps</p>
+<h3>开始前确认</h3><ul class="check"><li><b>放行 1：</b><code>perps_orders</code> 整理完成（12-23 已完成，178 GB 降到 7.8 GB）</li><li><b>放行 2：</b>每日订单清理连续 7 天正常。Kubernetes 只保留最近 3 次成功的 Pod，请每天记录</li><li><b>放行 3：</b>第 6 步之后没有查询变慢</li><li><b>放行 4：</b>RDS 剩余空间放得下新旧两套表，至少约 100 GB 再加 WAL，并保持 20% 空闲</li><li>第 17 步和第 18 步通过</li></ul>
+<h3>合并前先做</h3><pre># gate 2, every day after 06:00 UTC
+kubectl -n production get pods | grep order-retention
+kubectl -n production logs &lt;retention pod&gt; | grep "table finished"      # caught_up=true, stopped=false
+# gate 4
+aws rds describe-db-instances --db-instance-identifier &lt;RDS_ID&gt; --query 'DBInstances[0].AllocatedStorage'</pre>
+<div class="mrg"><span class="flag">合并 apps-value PR</span><span class="todo">镜像版本 PR：</span> <span class="tag a">TODO</span> PR 待创建，由 Leo 提供链接 → <code>aws</code><p>把 prod 镜像改成 &lt;R2&gt;。拆表开关仍然关闭。</p></div>
+<h3>合并后发布并检查</h3><pre>gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;
+
+-- owner must be the database user of the service
+SELECT schemaname, tablename, tableowner FROM pg_tables WHERE tablename LIKE '%order_hold_events%' ORDER BY 1, 2;</pre>
+<h3>全部满足才能继续</h3><ul class="check"><li>所有 PM 节点都是 &lt;R2&gt;，两张新表的 owner 正确</li><li>分区已建到 7 天后，见第 8 步的查询</li></ul>
+<div class="note"><p><b>不通过时：</b>开关还没打开，可以直接重新发布之前的 <code>aws</code> 提交。</p></div></div><div class="st mg" id="s20"><h2><span class="num">20</span>打开永续影子对账，至少 7 天 <span class="tag stop">prod</span></h2>
+<p class="who">负责：DevOps</p>
+<h3>开始前确认</h3><ul class="check"><li>第 19 步完成</li></ul>
+<div class="mrg"><span class="flag">合并 apps-value PR</span><a href="https://github.com/layer-3/neodax-apps-value/pull/332" target="_blank" rel="noopener">apps-value #332</a> → <code>aws</code><p>只记录差异，不改变释放。</p></div>
+<h3>合并后发布并检查</h3><pre>gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;
+
+# Prometheus (the reconciler runs once a day at 02:00 UTC)
+sum by (result) (increase(lock_reconcile_shadow_runs_total[24h]))
+# Loki
+{service_name="neodax-portfolio-manager-perp"} |= "lock reconcile shadow"</pre>
+<h3>全部满足才能继续</h3><ul class="check"><li>连续至少 7 天，每天都有一条 <code>result=match</code>，<code>mismatch</code> 和 <code>error</code> 都是 0</li><li>记录每天日志里的 <code>locks</code> 数量。如果 7 天都是 0，说明没有真正比较过孤儿锁，告诉 Leo 再决定</li></ul>
+<div class="note"><p><b>不通过时：</b>不要打开拆表开关。把 <code>lock reconcile shadow</code> 的日志发给 Leo。影子模式不改变实际释放，不用回退。</p></div></div><div class="st mg" id="s21"><h2><span class="num">21</span>打开现货拆表开关 <span class="tag stop">prod</span></h2>
+<p class="who">负责：DevOps</p>
+<h3>开始前确认</h3><ul class="check"><li>第 20 步通过</li><li><b>现货 PM 的所有节点都是第二个版本。</b>旧版本不认识 <code>report_only</code>，会直接释放锁</li></ul>
+<div class="mrg"><span class="flag">合并 apps-value PR</span><a href="https://github.com/layer-3/neodax-apps-value/pull/333" target="_blank" rel="noopener">apps-value #333</a> → <code>aws</code><p>同时以只报告模式打开现货对账。从这一步起，不能直接回滚版本。</p></div>
+<h3>合并后发布并检查</h3><pre>gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;
+
+-- read replica. T = when the switch went live, plus 5 minutes (UTC)
+SELECT transaction_id, transaction_time FROM portfolio_manager.spot_transactions
+WHERE transaction_type = 'order' AND transaction_time &gt;= '&lt;T&gt;' LIMIT 5;
+SELECT count(*) FROM portfolio_manager.spot_order_hold_events WHERE event_time &gt;= '&lt;T&gt;';
+SELECT EXISTS (SELECT 1 FROM portfolio_manager.spot_order_hold_events_default);
+
+# spot orphan locks, reported by the 02:00 UTC run and never released automatically
+{service_name="neodax-portfolio-manager"} |= "spot lock reconcile report"</pre>
+<h3>全部满足才能继续</h3><ul class="check"><li>第 1 条查询没有结果；第 2 条大于 0（期间要有现货下单）；第 3 条是 <code>f</code></li><li><code>timepartition_default_partition_used</code> 为 0，<code>timepartition_maintenance_failures_total</code> 不增长</li><li>下一次 02:00 UTC 的现货对账正常完成；<code>spot lock reconcile report</code> 日志里的每个锁都发给 Leo。这些锁不会自动释放，记录只保留 30 天</li></ul>
+<div class="note"><p><b>不通过时：</b>按“回退”一章处理：先关对账，再关开关。不要直接回滚版本。</p></div></div><div class="st mg" id="s22"><h2><span class="num">22</span>永续切到只报告，并打开拆表开关 <span class="tag stop">prod</span></h2>
+<p class="who">负责：DevOps</p>
+<h3>开始前确认</h3><ul class="check"><li>第 21 步通过</li><li>已排好接下来 7 天每天核对报告的人</li></ul>
+<div class="mrg"><span class="flag">合并 apps-value PR</span><a href="https://github.com/layer-3/neodax-apps-value/pull/334" target="_blank" rel="noopener">apps-value #334</a> → <code>aws</code><p>合并后，永续的孤儿锁<b>不再自动释放</b>，每天要有人处理，直到第 23 步。</p></div>
+<h3>合并后发布并检查</h3><pre>gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;
+
+-- read replica. T = when the switch went live, plus 5 minutes (UTC)
+SELECT transaction_id, transaction_type, transaction_time FROM portfolio_manager_perp.perps_transactions
+WHERE transaction_type IN ('ORDER_OPEN_PLACED','ORDER_CANCELED') AND transaction_time &gt;= '&lt;T&gt;' LIMIT 5;
+SELECT count(*) FROM portfolio_manager_perp.perps_order_hold_events WHERE event_time &gt;= '&lt;T&gt;';
+SELECT EXISTS (SELECT 1 FROM portfolio_manager_perp.perps_order_hold_events_default);</pre>
+<h3>全部满足才能继续</h3><ul class="check"><li>第 1 条查询没有结果；第 2 条大于 0；第 3 条是 <code>f</code></li><li><code>timepartition_default_partition_used</code> 为 0，<code>timepartition_maintenance_failures_total</code> 不增长</li></ul>
+<div class="note"><p><b>不通过时：</b>按“回退”一章处理：先关对账，再关开关。不要直接回滚版本。</p></div></div><div class="st mg" id="s23"><h2><span class="num">23</span>每天核对报告，7 天后恢复自动释放 <span class="tag stop">prod</span></h2>
+<p class="who">负责：DevOps</p>
+<h3>合并前先做</h3><pre># Loki: orphan locks reported by the 02:00 UTC run
+{service_name="neodax-portfolio-manager-perp"} |= "orphaned lock not released"
+
+# Release them the same day. D = the day that was scanned. Preview first.
+kubectl -n production exec -it &lt;PM_PERP_POD&gt; -- /app/perpctl lock-reconciler --from &lt;D&gt;T00:00:00Z --to &lt;D+1&gt;T00:00:00Z --dry-run
+kubectl -n production exec -it &lt;PM_PERP_POD&gt; -- /app/perpctl lock-reconciler --from &lt;D&gt;T00:00:00Z --to &lt;D+1&gt;T00:00:00Z
+
+# spot orphan locks, reported by the 02:00 UTC run and never released automatically
+{service_name="neodax-portfolio-manager"} |= "spot lock reconcile report"</pre>
+<div class="mrg"><span class="flag">合并 apps-value PR</span><a href="https://github.com/layer-3/neodax-apps-value/pull/342" target="_blank" rel="noopener">apps-value #342</a> → <code>aws</code><p>永续 <code>report_only: false</code>。<b>先观察满 7 天再合并，不要忘记这一步。</b></p></div>
+<h3>合并后发布并检查</h3><pre>gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;</pre>
+<h3>全部满足才能继续</h3><ul class="check"><li>连续 7 天：报告里的每个锁都核对过，确实没有订单，也没有释放记录；当天已人工释放</li><li>合并并发布后，下一次 02:00 UTC 运行的日志里不再出现 <code>report-only mode is on</code></li></ul>
+<div class="note"><p><b>不通过时：</b>报告里有不该出现的锁：不要释放，联系 Leo。</p></div></div>
+<nav class="pager"><a href="#stg">&larr; 阶段 4：staging 拆表</a><a href="#swap">阶段 6：prod 换表 &rarr;</a></nav></article>
+<article class="panel" id="p-swap"><header><p class="eyebrow">08 / 11</p><h1>阶段 6：prod 换表</h1><p class="lede">先现货后永续。没有 apps-value PR，由 DevOps 运行工具。</p></header>
+<div class="st" id="s24"><h2><span class="num">24</span>现货流水换表，观察至少 14 天 <span class="tag stop">prod</span></h2>
+<p class="who">负责：DevOps</p>
+<h3>开始前确认</h3><ul class="check"><li>第 18 步演练和第 23 步通过</li><li>低流量时段，Leo 或 Yehor 在线</li><li><b>从开始复制到旧表删除（第 27 步），不发布改动流水表的迁移</b>，也不运行归档任务</li><li>执行用户是流水表的 owner，并有 <code>pg_monitor</code></li></ul>
+<h3>操作</h3><pre># in a one-off pod that uses the second release image; DATABASE_URL = primary (table owner), READ_DATABASE_URL = replica
+/app/ledgerswap copy      --ledger spot --disk-gb &lt;allocated GiB&gt;            # dry run: amount of work
+/app/ledgerswap copy      --ledger spot --disk-gb &lt;allocated GiB&gt; --apply    # hours; can be stopped and run again
+/app/ledgerswap reconcile --ledger spot --apply
+
+# shortly before the swap: compare everything again, then catch up
+/app/ledgerswap copy      --ledger spot --disk-gb &lt;allocated GiB&gt; --apply
+/app/ledgerswap reconcile --ledger spot --full --apply
+/app/ledgerswap copy      --ledger spot --disk-gb &lt;allocated GiB&gt; --apply
+/app/ledgerswap reconcile --ledger spot --apply
+/app/ledgerswap swap      --ledger spot                                      # checks only
+/app/ledgerswap swap      --ledger spot --writer-lag-checked --apply</pre>
+<h3>全部满足才能继续</h3><ul class="check"><li><code>reconcile</code> 报告没有差异；演练模式的 <code>swap</code> 全部检查通过</li><li>切换前 <code>portfolio_raft_fsm_db_writer_lag</code> 接近 0；切换后短暂上升，然后回落</li><li>抽查几个账户的交易历史接口，切换前后结果一致</li><li>观察至少 14 天，写库没有报错</li></ul>
+<div class="note"><p><b>不通过时：</b>提示 <code>swap was rolled back</code>：什么都没变，可以重试。提示 <code>the tables do not match</code>：不要切换，联系 Leo。提示 <code>the columns or checks of the live tables changed</code>：有迁移改了流水表，联系 Leo。切换后写库报错或积压一直涨：执行回退一章的 <code>switch-back</code>。</p></div></div><div class="st" id="s25"><h2><span class="num">25</span>永续流水换表，观察至少 14 天 <span class="tag stop">prod</span></h2>
+<p class="who">负责：DevOps</p>
+<h3>开始前确认</h3><ul class="check"><li>第 24 步观察期通过</li><li>第 24 步的其他条件同样满足，磁盘空间重新确认</li></ul>
+<h3>操作</h3><pre># in a one-off pod that uses the second release image; DATABASE_URL = primary (table owner), READ_DATABASE_URL = replica
+/app/ledgerswap copy      --ledger perp --disk-gb &lt;allocated GiB&gt;            # dry run: amount of work
+/app/ledgerswap copy      --ledger perp --disk-gb &lt;allocated GiB&gt; --apply    # hours; can be stopped and run again
+/app/ledgerswap reconcile --ledger perp --apply
+
+# shortly before the swap: compare everything again, then catch up
+/app/ledgerswap copy      --ledger perp --disk-gb &lt;allocated GiB&gt; --apply
+/app/ledgerswap reconcile --ledger perp --full --apply
+/app/ledgerswap copy      --ledger perp --disk-gb &lt;allocated GiB&gt; --apply
+/app/ledgerswap reconcile --ledger perp --apply
+/app/ledgerswap swap      --ledger perp                                      # checks only
+/app/ledgerswap swap      --ledger perp --writer-lag-checked --apply</pre>
+<h3>全部满足才能继续</h3><ul class="check"><li><code>reconcile</code> 报告没有差异；演练模式的 <code>swap</code> 全部检查通过</li><li>切换前 <code>portfolio_raft_fsm_db_writer_lag</code> 接近 0；切换后短暂上升，然后回落</li><li>抽查几个账户的交易历史接口，切换前后结果一致</li><li>A-Book House 账户按市场汇总的盈亏和资金费，切换前后一致</li><li>观察至少 14 天，写库没有报错</li></ul>
+<div class="note"><p><b>不通过时：</b>提示 <code>swap was rolled back</code>：什么都没变，可以重试。提示 <code>the tables do not match</code>：不要切换，联系 Leo。提示 <code>the columns or checks of the live tables changed</code>：有迁移改了流水表，联系 Leo。切换后写库报错或积压一直涨：执行回退一章的 <code>switch-back</code>。</p></div></div>
+<nav class="pager"><a href="#hold">&larr; 阶段 5：prod 拆表</a><a href="#drop">阶段 7：归档和收尾 &rarr;</a></nav></article>
+<article class="panel" id="p-drop"><header><p class="eyebrow">09 / 11</p><h1>阶段 7：归档和收尾</h1><p class="lede">删除旧表不可恢复，是整个流程最后的写操作。</p></header>
+<div class="st" id="s26"><h2><span class="num">26</span>导出旧表到 S3，核对冻结余额 <span class="tag stop">prod</span></h2>
+<p class="who">负责：DevOps 导出，Leo 核对余额</p>
+<h3>开始前确认</h3><ul class="check"><li>第 25 步观察期通过</li></ul>
+<h3>操作</h3><pre>aws rds create-db-snapshot --db-instance-identifier &lt;RDS_ID&gt; --db-snapshot-identifier ledger-old-&lt;date&gt;
+aws rds wait db-snapshot-available --db-snapshot-identifier ledger-old-&lt;date&gt;
+aws rds start-export-task --export-task-identifier ledger-old-&lt;date&gt; --source-arn &lt;SNAPSHOT_ARN&gt; \
+  --s3-bucket-name &lt;BUCKET&gt; --iam-role-arn &lt;EXPORT_ROLE_ARN&gt; --kms-key-id &lt;KMS_KEY&gt; \
+  --export-only &lt;DB&gt;.portfolio_manager.spot_transactions_old &lt;DB&gt;.portfolio_manager.spot_ledger_entries_old \
+                &lt;DB&gt;.portfolio_manager_perp.perps_transactions_old &lt;DB&gt;.portfolio_manager_perp.perps_ledger_entries_old
+aws rds describe-export-tasks --export-task-identifier ledger-old-&lt;date&gt;</pre>
+<h3>全部满足才能继续</h3><ul class="check"><li>导出状态是 <code>COMPLETE</code>；行数和旧表一致；实际恢复并查询过一次</li><li>每个账户的冻结余额 = 活跃订单占用 + 其他进行中的冻结，没有解释不了的差异。<span class="tag a">TODO</span> 核对脚本由 Leo 在这一步之前提供</li></ul>
+<div class="note"><p><b>不通过时：</b>有差异就不要删旧表。</p></div></div><div class="st" id="s27"><h2><span class="num">27</span>删除旧表 <span class="tag stop">prod</span></h2>
+<p class="who">负责：DevOps</p>
+<div class="note stop"><p><b>不可恢复的操作。</b></p></div>
+<h3>开始前确认</h3><ul class="check"><li>第 26 步通过</li><li>两张新的冻结表都有至少 30 天数据，且两次换表都已过去至少 14 天</li><li><b>Yehor 书面批准</b></li></ul>
+<h3>操作</h3><pre>-- cannot be undone. Primary. No CASCADE: if something still depends on a table, the command must fail.
+SET lock_timeout = '2s';
+DROP TABLE portfolio_manager.spot_ledger_entries_old, portfolio_manager.spot_transactions_old;
+DROP TABLE portfolio_manager_perp.perps_ledger_entries_old, portfolio_manager_perp.perps_transactions_old;</pre>
+<h3>全部满足才能继续</h3><ul class="check"><li>四张 <code>*_old</code> 表都没有了，服务没有报错</li></ul>
+<div class="note"><p><b>不通过时：</b>提示有依赖：不要加 CASCADE，联系 Leo。</p></div></div><div class="st" id="s28"><h2><span class="num">28</span>评估缩小 RDS 磁盘 <span class="tag stop">prod</span></h2>
+<p class="who">负责：DevOps</p>
+<h3>开始前确认</h3><ul class="check"><li>用量已经稳定两周</li></ul>
+<h3>全部满足才能继续</h3><ul class="check"><li>按实际用量的至少 1.2 倍评估蓝绿部署，并算出每月能省多少，再决定做不做</li></ul></div>
+<nav class="pager"><a href="#swap">&larr; 阶段 6：prod 换表</a><a href="#back">回退 &rarr;</a></nav></article>
+<article class="panel" id="p-back"><header><p class="eyebrow">10 / 11</p><h1>回退</h1><p class="lede">先看是哪种情况，再动手。</p></header>
+<div class="tw"><table class="wrap"><thead><tr><th>情况</th><th>处理</th></tr></thead><tbody><tr><td style="white-space:normal">影子模式有差异</td><td>不用回退。不要打开开关，联系 Leo。</td></tr><tr><td style="white-space:normal">开关还没打开，要回滚版本</td><td>重新发布之前的提交。空的新表留着，不影响旧版本。</td></tr><tr><td style="white-space:normal">开关已打开，要停用拆表</td><td>按下面的三步顺序做。</td></tr><tr><td style="white-space:normal">换表后要换回</td><td>运行下面的 <code>switch-back</code>。旧表删除后就不能再换回。</td></tr><tr><td style="white-space:normal">快照清理要停止</td><td><code>enabled: false</code>，发布，重启 analytics。已删的行只能从 S3 恢复。</td></tr></tbody></table></div><div class="mergebox"><h3>开关打开后的回退顺序，不能颠倒</h3><p class="sub2">第 1、2 步各是一个 apps-value PR 加一次发布。</p><ol><li><b>先关对账：</b>对应产品的 <code>lock_reconcile.enabled: false</code>，发布并确认生效。</li><li><b>再关开关：</b><code>order_holds.separate: false</code>，发布并确认生效。</li><li><b>最后才回滚版本</b>，而且只在必要时。旧版本看不到新表里的释放记录，对账要一直关着，也不能手动释放。只有当对账扫描的那一天完全在开关打开之后，才能重新打开对账，由 Leo 确认；只存在新表里的孤儿锁要人工查。</li></ol></div><h2>换表后换回</h2><pre># portfolio_raft_fsm_db_writer_lag must be near 0
+/app/ledgerswap switch-back --ledger &lt;spot|perp&gt; --disk-gb &lt;allocated GiB&gt;                               # checks only
+/app/ledgerswap switch-back --ledger &lt;spot|perp&gt; --disk-gb &lt;allocated GiB&gt; --writer-lag-checked --apply</pre>
+<nav class="pager"><a href="#drop">&larr; 阶段 7：归档和收尾</a><a href="#log">执行记录 &rarr;</a></nav></article>
+<article class="panel" id="p-log"><header><p class="eyebrow">11 / 11</p><h1>执行记录</h1><p class="lede">每完成一步填一行。</p></header>
+<div class="tw"><table class="wide wrap"><thead><tr><th>#</th><th>步骤</th><th>环境</th><th>时间（UTC）</th><th>执行人</th><th>&lt;V&gt;</th><th>结果</th></tr></thead><tbody><tr class="m"><td class="mono">01</td><td>合并永续对账的保护时间点</td><td>prod</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">02</td><td>合并 staging 配置</td><td>staging</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">03</td><td>合并 UAT 配置</td><td>uat</td><td></td><td></td><td></td><td></td></tr><tr class=""><td class="mono">04</td><td>合并 neodax #2035 和 #2036，在 UAT 验证</td><td>uat</td><td></td><td></td><td></td><td></td></tr><tr class=""><td class="mono">05</td><td>切出第一个发布版本，发布到 staging</td><td>staging</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">06</td><td>第一个版本发布到 prod</td><td>prod</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">07</td><td>打开余额快照清理</td><td>prod</td><td></td><td></td><td></td><td></td></tr><tr class=""><td class="mono">08</td><td>依次合并 neodax #2037、#2038、#2039</td><td>uat</td><td></td><td></td><td></td><td></td></tr><tr class=""><td class="mono">09</td><td>永续影子对账，至少 7 天</td><td>uat</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">10</td><td>打开现货拆表开关</td><td>uat</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">11</td><td>永续切到只报告，并打开拆表开关</td><td>uat</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">12</td><td>每天核对报告，7 天后恢复自动释放</td><td>uat</td><td></td><td></td><td></td><td></td></tr><tr class=""><td class="mono">13</td><td>在 UAT 试跑换表，记录速度</td><td>uat</td><td></td><td></td><td></td><td></td></tr><tr class=""><td class="mono">14</td><td>切出第二个版本发布到 staging，影子运行至少 7 天</td><td>staging</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">15</td><td>打开现货拆表开关</td><td>staging</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">16</td><td>永续切到只报告，并打开拆表开关</td><td>staging</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">17</td><td>每天核对报告，7 天后恢复自动释放</td><td>staging</td><td></td><td></td><td></td><td></td></tr><tr class=""><td class="mono">18</td><td>完整演练：换表、写入、换回</td><td>staging</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">19</td><td>放行检查，然后发布第二个版本</td><td>prod</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">20</td><td>打开永续影子对账，至少 7 天</td><td>prod</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">21</td><td>打开现货拆表开关</td><td>prod</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">22</td><td>永续切到只报告，并打开拆表开关</td><td>prod</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">23</td><td>每天核对报告，7 天后恢复自动释放</td><td>prod</td><td></td><td></td><td></td><td></td></tr><tr class=""><td class="mono">24</td><td>现货流水换表，观察至少 14 天</td><td>prod</td><td></td><td></td><td></td><td></td></tr><tr class=""><td class="mono">25</td><td>永续流水换表，观察至少 14 天</td><td>prod</td><td></td><td></td><td></td><td></td></tr><tr class=""><td class="mono">26</td><td>导出旧表到 S3，核对冻结余额</td><td>prod</td><td></td><td></td><td></td><td></td></tr><tr class=""><td class="mono">27</td><td>删除旧表</td><td>prod</td><td></td><td></td><td></td><td></td></tr><tr class=""><td class="mono">28</td><td>评估缩小 RDS 磁盘</td><td>prod</td><td></td><td></td><td></td><td></td></tr></tbody></table></div>
+<nav class="pager"><a href="#back">&larr; 回退</a><span></span></nav></article>
+</div></div><script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('#tabs a'));
+  var panels=[].slice.call(document.querySelectorAll('article.panel'));
+  var ids=tabs.map(function(a){return a.getAttribute('href').slice(1);});
+  function show(id,scroll){
+    if(ids.indexOf(id)<0) id=ids[0];
+    panels.forEach(function(p){p.hidden=p.id!=='p-'+id;});
+    tabs.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+id);});
+    if(scroll) window.scrollTo({top:0,behavior:'instant'});
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('a[href^="#"]');
+    if(!a) return;
+    var id=a.getAttribute('href').slice(1);
+    if(ids.indexOf(id)<0) return;
+    e.preventDefault();
+    history.replaceState(null,'','#'+id);
+    show(id,true);
+    var s=a.getAttribute('data-s'); if(s) document.getElementById(s).scrollIntoView({behavior:'instant'});
+  });
+  window.addEventListener('hashchange',function(){show(location.hash.slice(1),true);});
+  show(location.hash.slice(1),false);
+})();
+</script></body></html>

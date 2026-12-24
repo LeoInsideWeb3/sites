@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NeoDAX · Large Table Storage: Execution Runbook</title><style>
+:root{
+  --paper:#FAF9F5; --card:#FFFFFF;
+  --ink:#1B1E24; --ink-2:#575D68; --ink-3:#9AA1AC;
+  --line:#E7E4DC; --line-2:#D2CFC5;
+  --amber:#97690A; --amber-deep:#7A5406; --amber-bg:#F6EFDC; --amber-line:#E3D3A6;
+  --green:#136F4C; --green-bg:#E7F1EA; --red:#B8433F; --red-bg:#F5E4E3;
+  --term:#16181F; --term-ink:#D7DCE5; --term-dim:#7C8494;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB",-apple-system,"Segoe UI",sans-serif;
+  font-size:15.5px; line-height:1.85;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+.shell{max-width:1640px; margin:0 auto; padding:0 24px 90px;
+  display:grid; grid-template-columns:220px minmax(0,1fr); gap:52px; align-items:start}
+.rail{position:sticky; top:0; padding-top:40px; max-height:100vh; overflow-y:auto}
+.rail .kicker{font-family:"JetBrains Mono",monospace; font-size:10.5px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--amber); margin-bottom:6px}
+.rail .doc{font-family:"Space Grotesk","Noto Sans SC",sans-serif; font-weight:600; font-size:16px; line-height:1.35; margin-bottom:4px}
+.rail .sub{font-size:12.5px; color:var(--ink-3); margin:0 0 22px; line-height:1.6}
+.rail nav a{display:block; padding:6px 0 6px 14px; color:var(--ink-2); text-decoration:none;
+  font-size:13.5px; line-height:1.5; border-left:2px solid var(--line)}
+.rail nav a .no{font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--ink-3); margin-right:8px}
+.rail nav a:hover{color:var(--ink); text-decoration:none}
+.rail nav a.on{color:var(--amber-deep); border-left-color:var(--amber); font-weight:500}
+.rail .lang{display:inline-block; margin:22px 0 0 16px; font-size:12px; padding:3px 10px;
+  border:1px solid var(--line-2); border-radius:6px; color:var(--ink-2); text-decoration:none}
+.rail .lang:hover{border-color:var(--amber); color:var(--amber-deep); text-decoration:none}
+.rail .foot{margin-top:18px; padding-left:16px; font-size:11.5px; color:var(--ink-3); line-height:1.8}
+.main{padding-top:34px; min-width:0}
+section{margin:40px 0 0}
+h1{font-family:"Space Grotesk","Noto Sans SC",sans-serif; font-weight:600;
+  font-size:clamp(26px,3.6vw,34px); line-height:1.2; letter-spacing:.005em; margin:0 0 12px}
+.eyebrow{font-family:"JetBrains Mono",monospace; font-size:11px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--amber); margin:0 0 8px}
+.lede{font-size:16px; color:var(--ink-2); max-width:none; margin:0 0 8px}
+.lede strong{color:var(--ink); font-weight:600}
+h2{font-size:18px; font-weight:600; margin:40px 0 12px; letter-spacing:.01em}
+h3{font-size:15px; font-weight:600; margin:28px 0 10px}
+p{max-width:none; margin:0 0 12px}
+code,.mono{font-family:"JetBrains Mono","SF Mono",monospace; font-size:.86em}
+p code,td code,li code,.note code,.card code{background:var(--amber-bg); color:var(--amber-deep);
+  padding:1px 5px; border-radius:4px; overflow-wrap:anywhere}
+a{color:var(--amber-deep); text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--amber); outline-offset:2px; border-radius:4px}
+.small{font-size:12.5px; color:var(--ink-3)}
+.lede code{white-space:nowrap; overflow-wrap:normal}
+
+/* cards */
+.cards{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:20px 0; max-width:none}
+.card{background:var(--card); border:1px solid var(--line); border-left:3px solid var(--ink-3);
+  border-radius:10px; padding:14px 18px; box-shadow:0 1px 2px rgba(27,30,36,.04);
+  font-size:13.5px; line-height:1.8; color:var(--ink-2)}
+.card b{display:block; color:var(--ink); font-family:"Space Grotesk","Noto Sans SC",sans-serif;
+  font-weight:600; font-size:15px; margin-bottom:6px}
+.card.src{border-left-color:var(--ink)} .card.hot{border-left-color:var(--amber)}
+.card.evt{border-left-color:var(--green)} .card.risk{border-left-color:var(--red)}
+
+/* tables */
+.tw{overflow-x:auto; margin:18px 0; background:var(--card); border:1px solid var(--line);
+  border-radius:10px; padding:12px 16px 4px}
+table{border-collapse:collapse; width:100%; font-size:13px; line-height:1.6}
+table.wide{min-width:1040px}
+th{text-align:left; font-weight:600; font-size:11.5px; color:var(--ink-3);
+  padding:0 14px 9px 0; border-bottom:1px solid var(--line-2); white-space:nowrap}
+td{padding:9px 14px 9px 0; border-bottom:1px solid var(--line); vertical-align:top; white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:none}
+td.mono{font-family:"JetBrains Mono",monospace; font-size:12px; color:var(--ink)}
+tbody tr:hover td{background:#FCFBF7}
+table.wide th:first-child,table.wide td:first-child{position:sticky; left:0; z-index:1; background:var(--card);
+  box-shadow:1px 0 0 var(--line)}
+table.wide tbody tr:hover td:first-child{background:#FCFBF7}
+
+/* callouts */
+.note{background:var(--card); border:1px solid var(--line); border-left:3px solid var(--amber);
+  border-radius:0 10px 10px 0; padding:14px 20px; margin:18px 0; max-width:none;
+  font-size:13.5px; line-height:1.8; color:var(--ink-2)}
+.note.stop{border-left-color:var(--red); background:linear-gradient(90deg,var(--red-bg),var(--card) 60%)}
+.note.ok{border-left-color:var(--green)}
+.note h4{margin:0 0 6px; font-size:14px; font-weight:600; color:var(--ink)}
+.note p{margin:0; font-size:13.5px; color:var(--ink-2); max-width:none}
+.note p+p{margin-top:8px}
+.note b{color:var(--ink); font-weight:600}
+.note pre{margin:10px 0 8px; white-space:pre-wrap; overflow-wrap:anywhere}
+
+/* terminal */
+pre{background:var(--term); color:var(--term-ink); border-radius:10px;
+  padding:16px 20px; overflow-x:auto; margin:16px 0; max-width:100%;
+  font-family:"JetBrains Mono",monospace; font-size:12.5px; line-height:1.75}
+pre .c{color:var(--term-dim)} pre .k{color:#8FBF7A} pre .t{color:#E0B568}
+pre.tall{max-height:520px; overflow:auto}
+details.sql{margin:16px 0; border:1px solid var(--line); border-radius:10px; background:var(--card)}
+details.sql summary{cursor:pointer; padding:11px 18px; font-size:13.5px; font-weight:500; color:var(--ink);
+  list-style:none; display:flex; align-items:center; gap:10px}
+details.sql summary::-webkit-details-marker{display:none}
+details.sql summary::before{content:"+"; font-family:"JetBrains Mono",monospace; color:var(--amber); width:12px}
+details.sql[open] summary::before{content:"\2212"}
+details.sql summary .small{margin-left:auto}
+details.sql pre{margin:0; border-radius:0 0 10px 10px}
+
+/* steps */
+ol.seq{list-style:none; margin:20px 0; padding:0; counter-reset:step; max-width:none}
+ol.seq li{counter-increment:step; position:relative; padding:15px 0 13px 44px; border-top:1px solid var(--line)}
+ol.seq li:last-child{border-bottom:1px solid var(--line)}
+ol.seq li::before{content:counter(step,decimal-leading-zero);
+  position:absolute; left:0; top:17px; font-family:"JetBrains Mono",monospace;
+  font-size:11.5px; color:var(--amber)}
+ol.seq b{display:block; font-weight:600; margin-bottom:4px}
+ol.seq span{display:block; font-size:13.5px; color:var(--ink-2)}
+
+/* gate list */
+ul.gate{list-style:none; margin:18px 0; padding:0; max-width:none}
+ul.gate li{position:relative; padding:10px 0 10px 74px; border-top:1px solid var(--line);
+  font-size:13.5px; color:var(--ink-2)}
+ul.gate li:last-child{border-bottom:1px solid var(--line)}
+ul.gate li .tag{position:absolute; left:0; top:13px}
+ul.check{list-style:none; margin:18px 0; padding:0; max-width:none}
+ul.check li{position:relative; padding:10px 0 10px 30px; border-top:1px solid var(--line);
+  font-size:13.5px; color:var(--ink-2)}
+ul.check li:last-child{border-bottom:1px solid var(--line)}
+ul.check li::before{content:""; position:absolute; left:2px; top:16px; width:12px; height:12px;
+  border:1.5px solid var(--line-2); border-radius:3px; background:var(--card)}
+
+/* PR chips */
+.prs{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px}
+a.pr{display:inline-flex; align-items:center; gap:8px; font-size:12.5px; line-height:1.4;
+  padding:4px 10px; border:1px solid var(--amber-line); border-radius:6px; background:var(--amber-bg);
+  color:var(--amber-deep); text-decoration:none}
+a.pr:hover{border-color:var(--amber); text-decoration:none}
+a.pr .n{font-family:"JetBrains Mono",monospace; font-weight:500}
+a.pr .st{font-family:"JetBrains Mono",monospace; font-size:10.5px; color:var(--ink-3)}
+span.pr-todo{display:inline-block; font-size:12.5px; padding:4px 10px; border:1px dashed var(--line-2);
+  border-radius:6px; color:var(--ink-3)}
+ol.seq span.prs{display:flex}
+.prtable td{white-space:normal; vertical-align:middle}
+td.dim{color:var(--ink-2)}
+
+/* tags */
+.tag{display:inline-block; font-family:"JetBrains Mono",monospace; font-size:10.5px; font-weight:500;
+  padding:1px 8px; border-radius:5px; vertical-align:1px; white-space:nowrap}
+.tag.a{background:var(--amber-bg); color:var(--amber-deep)}
+.tag.keep{background:var(--green-bg); color:var(--green)}
+.tag.stop{background:var(--red-bg); color:var(--red)}
+
+.pager{display:flex; justify-content:space-between; gap:16px; margin-top:56px; padding-top:18px;
+  border-top:1px solid var(--line); font-size:13.5px}
+.pager a{color:var(--ink-2)} .pager a:hover{color:var(--amber-deep)}
+.pager .no{font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--ink-3); margin:0 6px}
+
+@media(max-width:900px){
+  .shell{grid-template-columns:1fr; gap:8px; padding:0 18px 60px}
+  .rail{position:static; padding-top:26px; max-height:none}
+  .rail nav{display:flex; overflow-x:auto; gap:2px; padding-bottom:4px}
+  .rail nav a{white-space:nowrap; border-left:0; border-bottom:2px solid transparent; padding:6px 10px}
+  .rail nav a.on{border-bottom-color:var(--amber)}
+  .rail .foot{display:none}
+  .cards{grid-template-columns:1fr}
+}
+@media print{
+  .rail,.pager{display:none} .shell{display:block} article.panel{display:block!important}
+}
+/* prose tables: wrap text instead of scrolling sideways */
+table.wrap{min-width:0; table-layout:auto}
+td:nth-child(2),th:nth-child(2){min-width:7.5em}
+table.wrap td{white-space:normal; overflow-wrap:anywhere; padding-right:18px}
+table.wrap td.mono{overflow-wrap:anywhere; min-width:150px}
+table.wrap td:first-child{white-space:nowrap; overflow-wrap:normal}
+table.wrap code{white-space:normal; overflow-wrap:anywhere}
+/* PR call-outs: one click from the step to the PR */
+.prbox{border:1px solid var(--line); border-left:4px solid var(--amber); background:var(--card); border-radius:10px; padding:14px 18px 16px; margin:20px 0; max-width:none}
+.prbox h4{margin:0 0 2px; font-size:13.5px; font-weight:600; color:var(--ink)}
+.prbox p{margin:4px 0 0; font-size:13px; color:var(--ink-2,#4b5160)}
+.prbox pre{margin:10px 0 0}
+a.prc{display:flex; align-items:center; gap:12px; padding:10px 14px; margin-top:8px; border:1px solid var(--line-2); border-radius:8px; background:#fff; color:var(--ink); font-size:13.5px; line-height:1.45; text-decoration:none}
+a.prc:hover{border-color:var(--amber); background:var(--amber-bg); text-decoration:none}
+a.prc .n{font-family:"JetBrains Mono",monospace; font-weight:600; color:var(--amber-deep); white-space:nowrap}
+a.prc .t{flex:1}
+a.prc .go{font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--ink-3); white-space:nowrap}
+a.prc .tag{white-space:nowrap}
+.rail .prlist{margin:18px 0 0; padding:12px 0 0; border-top:1px solid var(--line)}
+.rail .prlist b{display:block; font-family:"JetBrains Mono",monospace; font-size:10.5px; letter-spacing:.08em; color:var(--amber-deep); margin-bottom:6px}
+.rail .prlist a{display:flex; gap:8px; align-items:baseline; padding:4px 0; font-size:12px; color:var(--ink); text-decoration:none}
+.rail .prlist a:hover{color:var(--amber-deep)}
+.rail .prlist a .n{font-family:"JetBrains Mono",monospace; font-weight:600; color:var(--amber-deep); white-space:nowrap}
+.rail .prlist a .w{color:var(--ink-3); font-size:11px; margin-left:auto; white-space:nowrap}
+@media(max-width:900px){.rail .prlist{display:none}}
+
+.mergebox{border:3px solid var(--red); background:var(--red-bg); border-radius:12px; padding:22px 28px 20px; margin:22px 0 26px}
+.mergebox h3{margin:0 0 6px; font-size:24px; color:var(--red); letter-spacing:.2px}
+.mergebox .sub2{font-size:15px; color:var(--ink); margin:0 0 14px; max-width:none}
+.mergebox ol{margin:0; padding:0; list-style:none; counter-reset:mg}
+.mergebox ol li{counter-increment:mg; position:relative; padding:14px 16px 14px 64px; margin:10px 0; background:var(--card); border:1px solid var(--line); border-left:6px solid var(--red); border-radius:8px; font-size:16.5px; line-height:1.6}
+.mergebox ol li::before{content:counter(mg); position:absolute; left:16px; top:12px; width:34px; height:34px; border-radius:50%; background:var(--red); color:#fff; font-weight:700; font-size:18px; display:flex; align-items:center; justify-content:center}
+.mergebox ol li b.pr{font-size:19px}
+.mergebox ol li a{font-weight:700; text-decoration:underline}
+.mergebox .never{margin:14px 0 0; font-size:15.5px; font-weight:600; color:var(--red); max-width:none}
+
+.st{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--ink-3);border-radius:10px;padding:18px 24px 14px;margin:22px 0}
+.st>h2{margin:0 0 4px;font-size:18px}.st .who{font-size:13px;color:var(--ink-2);margin:0 0 10px}
+.st .num{font-family:"JetBrains Mono",monospace;color:var(--amber);margin-right:10px}
+.st.mg{border:3px solid var(--red);border-left-width:8px}.st.mg .num{color:var(--red)}
+.st h3{margin:16px 0 4px}.st ul.check{margin:4px 0}.st ul.check li{font-size:14px}
+.st ul.check li::before{top:17px}.st ul.check code,.mrg code{background:var(--amber-bg);color:var(--amber-deep);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.mrg{background:var(--red-bg);border-radius:8px;padding:14px 18px;margin:12px 0}
+.mrg .flag{display:inline-block;background:var(--red);color:#fff;font-weight:700;font-size:13px;border-radius:5px;padding:2px 10px;margin-right:10px}
+.mrg a,.mrg .todo{font-size:19px;font-weight:700;color:var(--red)}.mrg a{text-decoration:underline}
+.mrg p{margin:8px 0 0;font-size:14px}
+tr.m td{background:var(--red-bg)!important}tr.m td:nth-child(2){font-weight:600}
+table.wrap td{white-space:normal}
+table.wide.wrap th:first-child,table.wide.wrap td:first-child{width:44px;min-width:44px}table.wide.wrap td:nth-child(3){white-space:nowrap;overflow-wrap:normal}
+</style></head><body><div class="shell">
+<aside class="rail"><div class="kicker">NeoDAX · DevOps</div><div class="doc">Large Table Storage: Execution Runbook</div><p class="sub">v2 · 2026-12-24</p><nav id="tabs"><a href="#start"><span class="no">01</span>Overview</a><a href="#rules"><span class="no">02</span>Common rules</a><a href="#now"><span class="no">03</span>Stage 1: merge now</a><a href="#r1"><span class="no">04</span>Stage 2: first release</a><a href="#uat"><span class="no">05</span>Stage 3: UAT hold tables</a><a href="#stg"><span class="no">06</span>Stage 4: staging hold tables</a><a href="#hold"><span class="no">07</span>Stage 5: prod hold tables</a><a href="#swap"><span class="no">08</span>Stage 6: prod ledger swap</a><a href="#drop"><span class="no">09</span>Stage 7: archive and finish</a><a href="#back"><span class="no">10</span>Rollback</a><a href="#log"><span class="no">11</span>Execution log</a></nav><div class="prlist"><b>APPS-VALUE PR</b><a href="https://github.com/layer-3/neodax-apps-value/pull/329" target="_blank" rel="noopener"><span class="n">#329</span>prod<span class="w">step 1</span></a><a href="https://github.com/layer-3/neodax-apps-value/pull/331" target="_blank" rel="noopener"><span class="n">#331</span>staging<span class="w">step 2</span></a><a href="https://github.com/layer-3/neodax-apps-value/pull/330" target="_blank" rel="noopener"><span class="n">#330</span>uat<span class="w">step 3</span></a><a href="https://github.com/layer-3/neodax-apps-value/pull/335" target="_blank" rel="noopener"><span class="n">#335</span>prod<span class="w">step 7</span></a><a href="https://github.com/layer-3/neodax-apps-value/pull/336" target="_blank" rel="noopener"><span class="n">#336</span>uat<span class="w">step 10</span></a><a href="https://github.com/layer-3/neodax-apps-value/pull/337" target="_blank" rel="noopener"><span class="n">#337</span>uat<span class="w">step 11</span></a><a href="https://github.com/layer-3/neodax-apps-value/pull/340" target="_blank" rel="noopener"><span class="n">#340</span>uat<span class="w">step 12</span></a><a href="https://github.com/layer-3/neodax-apps-value/pull/338" target="_blank" rel="noopener"><span class="n">#338</span>staging<span class="w">step 15</span></a><a href="https://github.com/layer-3/neodax-apps-value/pull/339" target="_blank" rel="noopener"><span class="n">#339</span>staging<span class="w">step 16</span></a><a href="https://github.com/layer-3/neodax-apps-value/pull/341" target="_blank" rel="noopener"><span class="n">#341</span>staging<span class="w">step 17</span></a><a href="https://github.com/layer-3/neodax-apps-value/pull/332" target="_blank" rel="noopener"><span class="n">#332</span>prod<span class="w">step 20</span></a><a href="https://github.com/layer-3/neodax-apps-value/pull/333" target="_blank" rel="noopener"><span class="n">#333</span>prod<span class="w">step 21</span></a><a href="https://github.com/layer-3/neodax-apps-value/pull/334" target="_blank" rel="noopener"><span class="n">#334</span>prod<span class="w">step 22</span></a><a href="https://github.com/layer-3/neodax-apps-value/pull/342" target="_blank" rel="noopener"><span class="n">#342</span>prod<span class="w">step 23</span></a></div><a class="lang" href="big-table-storage-runbook.html">中文</a></aside>
+<div class="main"><article class="panel" id="p-start"><header><p class="eyebrow">01 / 11</p><h1>Large Table Storage: Execution Runbook</h1><p class="lede">7 stages and 28 steps, going UAT → staging → prod. The goal is to move order holds out of the ledger tables and free database space without stopping trading.</p></header>
+<div class="mergebox"><h3>16 steps merge an apps-value PR</h3>
+<p class="sub2">They have a red frame everywhere in this document. <b>Merging only changes the file; the rollout makes it live.</b> Merge one at a time and pass its checks before the next.</p>
+<p class="never">A draft PR means its conditions are not met yet. Do not merge it early.</p></div>
+<h2>All steps</h2><div class="tw"><table class="wide wrap"><thead><tr><th>#</th><th>Step</th><th>Env</th><th>MERGE apps-value PR</th><th>Owner</th></tr></thead><tbody><tr class="m"><td class="mono">01</td><td><a href="#now" data-s="s1">Merge the perp lock scan floor</a></td><td>prod</td><td><a href="https://github.com/layer-3/neodax-apps-value/pull/329" target="_blank" rel="noopener">apps-value #329</a></td><td>DevOps</td></tr><tr class="m"><td class="mono">02</td><td><a href="#now" data-s="s2">Merge the staging settings</a></td><td>staging</td><td><a href="https://github.com/layer-3/neodax-apps-value/pull/331" target="_blank" rel="noopener">apps-value #331</a></td><td>DevOps</td></tr><tr class="m"><td class="mono">03</td><td><a href="#now" data-s="s3">Merge the UAT settings</a></td><td>uat</td><td><a href="https://github.com/layer-3/neodax-apps-value/pull/330" target="_blank" rel="noopener">apps-value #330</a></td><td>DevOps</td></tr><tr class=""><td class="mono">04</td><td><a href="#r1" data-s="s4">Merge neodax #2035 and #2036, verify on UAT</a></td><td>uat</td><td>–</td><td>Leo merges, DevOps verifies</td></tr><tr class=""><td class="mono">05</td><td><a href="#r1" data-s="s5">Cut the first release and deploy it to staging</a></td><td>staging</td><td>–</td><td>DevOps</td></tr><tr class="m"><td class="mono">06</td><td><a href="#r1" data-s="s6">Deploy the first release to prod</a></td><td>prod</td><td><span class="todo">Image tag PR: </span> <span class="tag a">TODO</span> PR not opened yet; Leo will add the link</td><td>DevOps</td></tr><tr class="m"><td class="mono">07</td><td><a href="#r1" data-s="s7">Turn on balance snapshot cleanup</a></td><td>prod</td><td><a href="https://github.com/layer-3/neodax-apps-value/pull/335" target="_blank" rel="noopener">apps-value #335</a></td><td>DevOps</td></tr><tr class=""><td class="mono">08</td><td><a href="#uat" data-s="s8">Merge neodax #2037, #2038, #2039 in this order</a></td><td>uat</td><td>–</td><td>Leo merges, DevOps verifies</td></tr><tr class=""><td class="mono">09</td><td><a href="#uat" data-s="s9">Perp shadow run, at least 7 days</a></td><td>uat</td><td>–</td><td>DevOps</td></tr><tr class="m"><td class="mono">10</td><td><a href="#uat" data-s="s10">Turn on the spot switch</a></td><td>uat</td><td><a href="https://github.com/layer-3/neodax-apps-value/pull/336" target="_blank" rel="noopener">apps-value #336</a></td><td>DevOps</td></tr><tr class="m"><td class="mono">11</td><td><a href="#uat" data-s="s11">Perp: report-only plus the switch</a></td><td>uat</td><td><a href="https://github.com/layer-3/neodax-apps-value/pull/337" target="_blank" rel="noopener">apps-value #337</a></td><td>DevOps</td></tr><tr class="m"><td class="mono">12</td><td><a href="#uat" data-s="s12">Check the report daily, resume automatic release after 7 days</a></td><td>uat</td><td><a href="https://github.com/layer-3/neodax-apps-value/pull/340" target="_blank" rel="noopener">apps-value #340</a></td><td>DevOps</td></tr><tr class=""><td class="mono">13</td><td><a href="#uat" data-s="s13">Run the ledger swap on UAT and measure it</a></td><td>uat</td><td>–</td><td>DevOps</td></tr><tr class=""><td class="mono">14</td><td><a href="#stg" data-s="s14">Cut the second release, deploy to staging, shadow run for at least 7 days</a></td><td>staging</td><td>–</td><td>DevOps</td></tr><tr class="m"><td class="mono">15</td><td><a href="#stg" data-s="s15">Turn on the spot switch</a></td><td>staging</td><td><a href="https://github.com/layer-3/neodax-apps-value/pull/338" target="_blank" rel="noopener">apps-value #338</a></td><td>DevOps</td></tr><tr class="m"><td class="mono">16</td><td><a href="#stg" data-s="s16">Perp: report-only plus the switch</a></td><td>staging</td><td><a href="https://github.com/layer-3/neodax-apps-value/pull/339" target="_blank" rel="noopener">apps-value #339</a></td><td>DevOps</td></tr><tr class="m"><td class="mono">17</td><td><a href="#stg" data-s="s17">Check the report daily, resume automatic release after 7 days</a></td><td>staging</td><td><a href="https://github.com/layer-3/neodax-apps-value/pull/341" target="_blank" rel="noopener">apps-value #341</a></td><td>DevOps</td></tr><tr class=""><td class="mono">18</td><td><a href="#stg" data-s="s18">Full rehearsal: swap, write, switch back</a></td><td>staging</td><td>–</td><td>DevOps</td></tr><tr class="m"><td class="mono">19</td><td><a href="#hold" data-s="s19">Pass the gate, then deploy the second release</a></td><td>prod</td><td><span class="todo">Image tag PR: </span> <span class="tag a">TODO</span> PR not opened yet; Leo will add the link</td><td>DevOps</td></tr><tr class="m"><td class="mono">20</td><td><a href="#hold" data-s="s20">Turn on the perp shadow run, at least 7 days</a></td><td>prod</td><td><a href="https://github.com/layer-3/neodax-apps-value/pull/332" target="_blank" rel="noopener">apps-value #332</a></td><td>DevOps</td></tr><tr class="m"><td class="mono">21</td><td><a href="#hold" data-s="s21">Turn on the spot switch</a></td><td>prod</td><td><a href="https://github.com/layer-3/neodax-apps-value/pull/333" target="_blank" rel="noopener">apps-value #333</a></td><td>DevOps</td></tr><tr class="m"><td class="mono">22</td><td><a href="#hold" data-s="s22">Perp: report-only plus the switch</a></td><td>prod</td><td><a href="https://github.com/layer-3/neodax-apps-value/pull/334" target="_blank" rel="noopener">apps-value #334</a></td><td>DevOps</td></tr><tr class="m"><td class="mono">23</td><td><a href="#hold" data-s="s23">Check the report daily, resume automatic release after 7 days</a></td><td>prod</td><td><a href="https://github.com/layer-3/neodax-apps-value/pull/342" target="_blank" rel="noopener">apps-value #342</a></td><td>DevOps</td></tr><tr class=""><td class="mono">24</td><td><a href="#swap" data-s="s24">Swap the spot ledger, observe for at least 14 days</a></td><td>prod</td><td>–</td><td>DevOps</td></tr><tr class=""><td class="mono">25</td><td><a href="#swap" data-s="s25">Swap the perp ledger, observe for at least 14 days</a></td><td>prod</td><td>–</td><td>DevOps</td></tr><tr class=""><td class="mono">26</td><td><a href="#drop" data-s="s26">Export the old tables to S3 and check locked balances</a></td><td>prod</td><td>–</td><td>DevOps exports, Leo checks balances</td></tr><tr class=""><td class="mono">27</td><td><a href="#drop" data-s="s27">Drop the old tables</a></td><td>prod</td><td>–</td><td>DevOps</td></tr><tr class=""><td class="mono">28</td><td><a href="#drop" data-s="s28">Evaluate a smaller RDS disk</a></td><td>prod</td><td>–</td><td>DevOps</td></tr></tbody></table></div>
+<div class="note"><p><b>Time:</b> the observation periods alone take at least 70 days: 14 on UAT, 14 on staging and 42 on prod. Do not shorten them.</p></div>
+<p>The design and reasons are in the <a href="big-table-storage-plan.en.html">large table storage plan</a>.</p>
+<nav class="pager"><span></span><a href="#rules">Common rules &rarr;</a></nav></article>
+<article class="panel" id="p-rules"><header><p class="eyebrow">02 / 11</p><h1>Common rules</h1><p class="lede">Read this chapter before you start.</p></header>
+<h2>Safety rules</h2><ul class="check"><li>Follow the numbers. Do not start a step until the previous one has fully passed. The one exception is step 7, which does not block later steps.</li><li><b>Never scan dates more than 6 days back by hand.</b> Until prod and staging run the first release, <code>perpctl lock-reconciler</code> does not stop you, and it would release funds that are still in use.</li><li>Once a hold table switch is on, do not roll back the version directly, and do not release locks with an older <code>perpctl</code>.</li><li>After the ledger swap in an environment, do not use <code>archivectl</code> for perp openings or accounting: without the holds, a replay gives other ALLOCATED balances than the saved checkpoints.</li><li>Place no test orders on prod. Run the check SQL on the read replica, one query at a time.</li><li>Replace everything in angle brackets. Do not paste passwords or connection strings into the log.</li></ul><div class="mergebox"><h3>Do this for every apps-value merge</h3><ol><li>Check that every item under "Before you start" holds.</li><li>If the PR is a draft, click Ready for review and get it approved.</li><li>Merge it. The base must be <code>uat</code>, <code>staging</code> or <code>aws</code> (prod). Write down the merge commit <code>&lt;V&gt;</code>.</li><li>Compare <code>&lt;V&gt;</code> with the commit that is live now. The rollout ships everything unreleased on that branch. Stop if you see a change you do not know.</li><li>Roll out pinned to <code>&lt;V&gt;</code>. On prod only <code>v-0-0</code> or <code>ec</code> can run it.</li><li>Run the checks of the step and fill in the execution log.</li></ol></div><h2>Rollout commands</h2><pre># UAT
+gh workflow run cicd.yml -R layer-3/neodax --ref master -f mode=sync-only -f values_sha=&lt;V&gt;
+
+# staging (dry run first)
+gh workflow run deploy-staging.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-staging.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;
+
+# prod (dry run first; v-0-0 or ec)
+gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;</pre>
+<nav class="pager"><a href="#start">&larr; Overview</a><a href="#now">Stage 1: merge now &rarr;</a></nav></article>
+<article class="panel" id="p-now"><header><p class="eyebrow">03 / 11</p><h1>Stage 1: merge now</h1><p class="lede">Three independent settings PRs. They can all merge now.</p></header>
+<div class="st mg" id="s1"><h2><span class="num">01</span>Merge the perp lock scan floor <span class="tag stop">prod</span></h2>
+<p class="who">Owner: DevOps</p>
+<div class="mrg"><span class="flag">MERGE apps-value PR</span><a href="https://github.com/layer-3/neodax-apps-value/pull/329" target="_blank" rel="noopener">apps-value #329</a> → <code>aws</code><p>Refuses scans of dates whose orders are deleted. Needs no code release.</p></div>
+<h3>After merging: roll out and check</h3><pre>gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;</pre>
+<h3>Continue only when</h3><ul class="check"><li>The rollout succeeds, and the next 02:00 UTC perp reconciler run completes</li></ul>
+<div class="note"><p><b>If it fails: </b>Roll out the <code>aws</code> commit from before the merge.</p></div></div><div class="st mg" id="s2"><h2><span class="num">02</span>Merge the staging settings <span class="tag a">staging</span></h2>
+<p class="who">Owner: DevOps</p>
+<div class="mrg"><span class="flag">MERGE apps-value PR</span><a href="https://github.com/layer-3/neodax-apps-value/pull/331" target="_blank" rel="noopener">apps-value #331</a> → <code>staging</code><p>The scan floor works after the rollout. The other settings wait for the new version; the current one ignores them.</p></div>
+<h3>After merging: roll out and check</h3><pre>gh workflow run deploy-staging.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-staging.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;</pre>
+<h3>Continue only when</h3><ul class="check"><li>The rollout succeeds, and the next 02:00 UTC perp reconciler run completes</li></ul>
+<div class="note"><p><b>If it fails: </b>Roll out the <code>staging</code> commit from before the merge.</p></div></div><div class="st mg" id="s3"><h2><span class="num">03</span>Merge the UAT settings <span class="tag a">uat</span></h2>
+<p class="who">Owner: DevOps</p>
+<h3>Before you start</h3><ul class="check"><li>Leo confirms that UAT balance snapshots older than 100 days can be deleted for good, with no export. If not, set <code>enabled</code> to <code>false</code> first</li></ul>
+<div class="mrg"><span class="flag">MERGE apps-value PR</span><a href="https://github.com/layer-3/neodax-apps-value/pull/330" target="_blank" rel="noopener">apps-value #330</a> → <code>uat</code><p>It ships with the next automatic rollout of master; no separate rollout is needed.</p></div>
+<h3>Continue only when</h3><ul class="check"><li>The PR is merged into <code>uat</code></li></ul></div>
+<nav class="pager"><a href="#rules">&larr; Common rules</a><a href="#r1">Stage 2: first release &rarr;</a></nav></article>
+<article class="panel" id="p-r1"><header><p class="eyebrow">04 / 11</p><h1>Stage 2: first release</h1><p class="lede">Redundant indexes and snapshot cleanup. This release must <b>not</b> contain the hold table code.</p></header>
+<div class="st" id="s4"><h2><span class="num">04</span>Merge neodax #2035 and #2036, verify on UAT <span class="tag a">uat</span></h2>
+<p class="who">Owner: Leo merges, DevOps verifies</p>
+<h3>Before you start</h3><ul class="check"><li>Step 3 is done</li><li><a href="https://github.com/layer-3/neodax/pull/2035" target="_blank" rel="noopener">neodax #2035</a> and <a href="https://github.com/layer-3/neodax/pull/2036" target="_blank" rel="noopener">neodax #2036</a> are approved and CI passes</li><li><b><a href="https://github.com/layer-3/neodax/pull/2035" target="_blank" rel="noopener">neodax #2035</a> must be merged and deployed before <a href="https://github.com/layer-3/neodax/pull/2037" target="_blank" rel="noopener">neodax #2037</a> and <a href="https://github.com/layer-3/neodax/pull/2038" target="_blank" rel="noopener">neodax #2038</a></b>, or its migration fails</li></ul>
+<h3>Do</h3><pre>-- read replica: all 7 must be NULL
+SELECT to_regclass('portfolio_manager.idx_spot_ledger_entries_transaction_id'),
+       to_regclass('portfolio_manager_perp.idx_perps_ledger_account'),
+       to_regclass('portfolio_manager_perp.idx_perps_ledger_app_session'),
+       to_regclass('portfolio_manager_perp.idx_perps_transactions_app_session'),
+       to_regclass('portfolio_manager_perp.idx_perps_transactions_type'),
+       to_regclass('portfolio_manager_perp.idx_perps_trade_position_links_trade_uuid'),
+       to_regclass('portfolio_manager_perp.idx_perps_trade_position_links_position_trade_archive');
+-- must return no rows
+SELECT indexrelid::regclass FROM pg_index WHERE NOT indisvalid;
+-- Loki, after 04:00 UTC the next day
+{service_name="neodax-analytics"} |= "hourly balance retention"</pre>
+<h3>Continue only when</h3><ul class="check"><li>The 7 old indexes are gone and no index is invalid</li><li>The cleanup log shows <code>finished=true</code>. Write down <code>deleted</code> and <code>duration</code>: step 7 uses them to estimate prod</li><li>Check the run of the second day too: it also starts deleting, with no timeout. If its first query is slow or fails, run <code>VACUUM</code> on <code>analytics.hourly_balances</code>, and do the same on prod while the backlog is cleared</li></ul>
+<div class="note"><p><b>If it fails: </b>If the migration reports <code>covering index ... is missing or invalid</code>: stop and contact Leo. Do not drop indexes by hand.</p></div></div><div class="st" id="s5"><h2><span class="num">05</span>Cut the first release and deploy it to staging <span class="tag a">staging</span></h2>
+<p class="who">Owner: DevOps</p>
+<h3>Before you start</h3><ul class="check"><li>Steps 2 and 4 passed</li><li><b><a href="https://github.com/layer-3/neodax/pull/2037" target="_blank" rel="noopener">neodax #2037</a> is not merged yet.</b> The first release must not contain the hold table code</li></ul>
+<h3>Do</h3><pre># push branch release/&lt;R1&gt; from the master commit verified in step 4; CI builds the image
+gh workflow run update-values.yml -R layer-3/neodax --ref master -f environment=staging -f image_tag=&lt;R1 image tag&gt;
+gh workflow run deploy-staging.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-staging.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;</pre>
+<h3>Continue only when</h3><ul class="check"><li>Every service runs the new image, is Ready and has no restarts</li><li>The index queries from step 4 also pass on staging</li></ul>
+<div class="note"><p><b>If it fails: </b>Roll out the previous <code>staging</code> commit.</p></div></div><div class="st mg" id="s6"><h2><span class="num">06</span>Deploy the first release to prod <span class="tag stop">prod</span></h2>
+<p class="who">Owner: DevOps</p>
+<h3>Before you start</h3><ul class="check"><li>Steps 1 and 5 passed</li><li>Save a slow query baseline to compare with later</li></ul>
+<h3>Do this before merging</h3><pre>-- baseline: run before the release, and again 1 and 3 days after
+SELECT queryid, calls, round(mean_exec_time::numeric, 2) AS mean_ms, left(query, 120) AS query
+FROM pg_stat_statements
+WHERE query ~ 'ledger_entries|perps_transactions|trade_position_links' ORDER BY total_exec_time DESC LIMIT 30;</pre>
+<div class="mrg"><span class="flag">MERGE apps-value PR</span><span class="todo">Image tag PR: </span> <span class="tag a">TODO</span> PR not opened yet; Leo will add the link → <code>aws</code><p>Sets the prod images to &lt;R1&gt;.</p></div>
+<h3>After merging: roll out and check</h3><pre>gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;</pre>
+<h3>Continue only when</h3><ul class="check"><li>The index queries from step 4 also pass on prod</li><li>No query is clearly slower 1 and 3 days after the release</li></ul>
+<div class="note"><p><b>If it fails: </b>If a query got slower: send its <code>queryid</code> to Leo and recreate that index with the <code>CREATE INDEX CONCURRENTLY</code> from the Down part of the migration.</p></div></div><div class="st mg" id="s7"><h2><span class="num">07</span>Turn on balance snapshot cleanup <span class="tag stop">prod</span></h2>
+<p class="who">Owner: DevOps</p>
+<h3>Before you start</h3><ul class="check"><li>Step 6 is done</li><li>Hongtao confirms that no report uses balances older than 100 days</li><li>Run the export below first. It must be <code>COMPLETE</code> and sampled row counts must match <b>before you merge</b></li></ul>
+<h3>Do this before merging</h3><pre># export
+aws rds create-db-snapshot --db-instance-identifier &lt;RDS_ID&gt; --db-snapshot-identifier hourly-balances-&lt;date&gt;
+aws rds wait db-snapshot-available --db-snapshot-identifier hourly-balances-&lt;date&gt;
+aws rds start-export-task --export-task-identifier hourly-balances-&lt;date&gt; --source-arn &lt;SNAPSHOT_ARN&gt; \
+  --s3-bucket-name &lt;BUCKET&gt; --iam-role-arn &lt;EXPORT_ROLE_ARN&gt; --kms-key-id &lt;KMS_KEY&gt; \
+  --export-only &lt;DB&gt;.analytics.hourly_balances
+aws rds describe-export-tasks --export-task-identifier hourly-balances-&lt;date&gt;</pre>
+<div class="mrg"><span class="flag">MERGE apps-value PR</span><a href="https://github.com/layer-3/neodax-apps-value/pull/335" target="_blank" rel="noopener">apps-value #335</a> → <code>aws</code><p><b>Rows are deleted for good.</b> Later steps do not depend on it, so step 8 can start while you wait for Hongtao.</p></div>
+<h3>After merging: roll out and check</h3><pre>gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;
+# the setting is read at startup
+kubectl -n production rollout restart deployment/neodax-analytics
+# after the backlog is gone: pg_repack analytics.hourly_balances, same method as perps_orders</pre>
+<h3>Continue only when</h3><ul class="check"><li>The log shows <code>hourly balance retention started</code>, and <code>run ended</code> after 04:00 UTC every day</li><li><code>analytics_hourly_balances_retention_failures_total</code> is 0</li><li><code>analytics_hourly_balances_retention_unfinished_total</code> grows while the backlog is cleared, which is normal. If it still grows afterwards, the cleanup does not keep up: contact Leo</li></ul>
+<div class="note"><p><b>If it fails: </b>Set <code>hourly_balance_retention.enabled</code> back to <code>false</code>, roll out and restart analytics. Deleted rows can only come back from S3.</p></div></div>
+<nav class="pager"><a href="#now">&larr; Stage 1: merge now</a><a href="#uat">Stage 3: UAT hold tables &rarr;</a></nav></article>
+<article class="panel" id="p-uat"><header><p class="eyebrow">05 / 11</p><h1>Stage 3: UAT hold tables</h1><p class="lede">The code goes to UAT first: shadow run, then one switch at a time. The shadow run only shows that the new scan still reads the old ledger correctly. Whether holds and releases match across the two tables is checked in the report-only phase after it.</p></header>
+<div class="st" id="s8"><h2><span class="num">08</span>Merge neodax #2037, #2038, #2039 in this order <span class="tag a">uat</span></h2>
+<p class="who">Owner: Leo merges, DevOps verifies</p>
+<h3>Before you start</h3><ul class="check"><li>The first release branch from step 5 exists</li><li>After each merge, change the base of the next PR to <code>master</code> and wait for the full CI: <a href="https://github.com/layer-3/neodax/pull/2037" target="_blank" rel="noopener">neodax #2037</a> → <a href="https://github.com/layer-3/neodax/pull/2038" target="_blank" rel="noopener">neodax #2038</a> → <a href="https://github.com/layer-3/neodax/pull/2039" target="_blank" rel="noopener">neodax #2039</a></li></ul>
+<h3>Do</h3><pre>-- owner must be the database user of the service
+SELECT schemaname, tablename, tableowner FROM pg_tables WHERE tablename LIKE '%order_hold_events%' ORDER BY 1, 2;
+-- today plus the next 7 days must exist
+SELECT relid FROM pg_partition_tree('portfolio_manager_perp.perps_order_hold_events');
+SELECT relid FROM pg_partition_tree('portfolio_manager.spot_order_hold_events');</pre>
+<h3>Continue only when</h3><ul class="check"><li>Both tables are owned by the database user of their service</li><li>Partitions exist 7 days ahead, and <code>timepartition_maintenance_failures_total</code> does not grow</li></ul>
+<div class="note"><p><b>If it fails: </b>Wrong owner: fix it and wait for the next hourly maintenance run. The switch is off, so writes are not affected.</p></div></div><div class="st" id="s9"><h2><span class="num">09</span>Perp shadow run, at least 7 days <span class="tag a">uat</span></h2>
+<p class="who">Owner: DevOps</p>
+<h3>Before you start</h3><ul class="check"><li>Step 8 is done; the settings from step 3 already turned shadow mode on</li></ul>
+<h3>Do</h3><pre># Prometheus (the reconciler runs once a day at 02:00 UTC)
+sum by (result) (increase(lock_reconcile_shadow_runs_total[24h]))
+# Loki
+{service_name="neodax-portfolio-manager-perp"} |= "lock reconcile shadow"</pre>
+<h3>Continue only when</h3><ul class="check"><li>For at least 7 days in a row, each day has one <code>result=match</code>, and <code>mismatch</code> and <code>error</code> are 0</li><li>Write down the daily <code>locks</code> count. If it is 0 on all 7 days, no orphan lock was compared: tell Leo before going on</li></ul>
+<div class="note"><p><b>If it fails: </b>Do not turn on the switch. Send the <code>lock reconcile shadow</code> log lines to Leo. Shadow mode does not change releases, so nothing needs rolling back.</p></div></div><div class="st mg" id="s10"><h2><span class="num">10</span>Turn on the spot switch <span class="tag a">uat</span></h2>
+<p class="who">Owner: DevOps</p>
+<h3>Before you start</h3><ul class="check"><li>Step 9 passed</li><li>Every spot PM node runs the new version</li></ul>
+<div class="mrg"><span class="flag">MERGE apps-value PR</span><a href="https://github.com/layer-3/neodax-apps-value/pull/336" target="_blank" rel="noopener">apps-value #336</a> → <code>uat</code><p>Spot <code>order_holds.separate: true</code>.</p></div>
+<h3>After merging: roll out and check</h3><pre>gh workflow run cicd.yml -R layer-3/neodax --ref master -f mode=sync-only -f values_sha=&lt;V&gt;
+
+-- read replica. T = when the switch went live, plus 5 minutes (UTC)
+SELECT transaction_id, transaction_time FROM portfolio_manager.spot_transactions
+WHERE transaction_type = 'order' AND transaction_time &gt;= '&lt;T&gt;' LIMIT 5;
+SELECT count(*) FROM portfolio_manager.spot_order_hold_events WHERE event_time &gt;= '&lt;T&gt;';
+SELECT EXISTS (SELECT 1 FROM portfolio_manager.spot_order_hold_events_default);</pre>
+<h3>Continue only when</h3><ul class="check"><li>Query 1 returns no rows; query 2 is above 0 (there must have been spot orders); query 3 is <code>f</code></li><li><code>timepartition_default_partition_used</code> is 0 and <code>timepartition_maintenance_failures_total</code> does not grow</li></ul>
+<div class="note"><p><b>If it fails: </b>Follow the Rollback chapter: reconciler off first, then the switch. Do not roll back the version directly.</p></div></div><div class="st mg" id="s11"><h2><span class="num">11</span>Perp: report-only plus the switch <span class="tag a">uat</span></h2>
+<p class="who">Owner: DevOps</p>
+<h3>Before you start</h3><ul class="check"><li>Step 10 passed</li><li>Every perp PM node runs the new version</li></ul>
+<div class="mrg"><span class="flag">MERGE apps-value PR</span><a href="https://github.com/layer-3/neodax-apps-value/pull/337" target="_blank" rel="noopener">apps-value #337</a> → <code>uat</code><p>Perp <code>report_only: true</code> and <code>order_holds.separate: true</code>.</p></div>
+<h3>After merging: roll out and check</h3><pre>gh workflow run cicd.yml -R layer-3/neodax --ref master -f mode=sync-only -f values_sha=&lt;V&gt;
+
+-- read replica. T = when the switch went live, plus 5 minutes (UTC)
+SELECT transaction_id, transaction_type, transaction_time FROM portfolio_manager_perp.perps_transactions
+WHERE transaction_type IN ('ORDER_OPEN_PLACED','ORDER_CANCELED') AND transaction_time &gt;= '&lt;T&gt;' LIMIT 5;
+SELECT count(*) FROM portfolio_manager_perp.perps_order_hold_events WHERE event_time &gt;= '&lt;T&gt;';
+SELECT EXISTS (SELECT 1 FROM portfolio_manager_perp.perps_order_hold_events_default);</pre>
+<h3>Continue only when</h3><ul class="check"><li>Query 1 returns no rows; query 2 is above 0; query 3 is <code>f</code></li><li><code>timepartition_default_partition_used</code> is 0 and <code>timepartition_maintenance_failures_total</code> does not grow</li></ul>
+<div class="note"><p><b>If it fails: </b>Follow the Rollback chapter: reconciler off first, then the switch. Do not roll back the version directly.</p></div></div><div class="st mg" id="s12"><h2><span class="num">12</span>Check the report daily, resume automatic release after 7 days <span class="tag a">uat</span></h2>
+<p class="who">Owner: DevOps</p>
+<h3>Do this before merging</h3><pre># Loki: orphan locks reported by the 02:00 UTC run
+{service_name="neodax-portfolio-manager-perp"} |= "orphaned lock not released"
+
+# Release them the same day. D = the day that was scanned. Preview first.
+kubectl -n uat exec -it &lt;PM_PERP_POD&gt; -- /app/perpctl lock-reconciler --from &lt;D&gt;T00:00:00Z --to &lt;D+1&gt;T00:00:00Z --dry-run
+kubectl -n uat exec -it &lt;PM_PERP_POD&gt; -- /app/perpctl lock-reconciler --from &lt;D&gt;T00:00:00Z --to &lt;D+1&gt;T00:00:00Z</pre>
+<div class="mrg"><span class="flag">MERGE apps-value PR</span><a href="https://github.com/layer-3/neodax-apps-value/pull/340" target="_blank" rel="noopener">apps-value #340</a> → <code>uat</code><p>Perp <code>report_only: false</code>. <b>Merge only after the 7 days.</b></p></div>
+<h3>After merging: roll out and check</h3><pre>gh workflow run cicd.yml -R layer-3/neodax --ref master -f mode=sync-only -f values_sha=&lt;V&gt;</pre>
+<h3>Continue only when</h3><ul class="check"><li>For 7 days in a row: every reported lock was checked and really has no order and no release record, and was released by hand the same day</li><li>After the merge and rollout, the next 02:00 UTC run no longer logs <code>report-only mode is on</code></li></ul>
+<div class="note"><p><b>If it fails: </b>If a lock should not be in the report: do not release it, do not resume automatic release, and contact Leo.</p></div></div><div class="st" id="s13"><h2><span class="num">13</span>Run the ledger swap on UAT and measure it <span class="tag a">uat</span></h2>
+<p class="who">Owner: DevOps</p>
+<h3>Before you start</h3><ul class="check"><li>Both switches have been on for at least 7 days; the tool checks this</li></ul>
+<h3>Do</h3><pre># in a one-off pod that uses the second release image; DATABASE_URL = primary (table owner), READ_DATABASE_URL = replica
+/app/ledgerswap copy      --ledger spot --disk-gb &lt;allocated GiB&gt;            # dry run: amount of work
+/app/ledgerswap copy      --ledger spot --disk-gb &lt;allocated GiB&gt; --apply    # hours; can be stopped and run again
+/app/ledgerswap reconcile --ledger spot --apply
+
+# shortly before the swap: compare everything again, then catch up
+/app/ledgerswap copy      --ledger spot --disk-gb &lt;allocated GiB&gt; --apply
+/app/ledgerswap reconcile --ledger spot --full --apply
+/app/ledgerswap copy      --ledger spot --disk-gb &lt;allocated GiB&gt; --apply
+/app/ledgerswap reconcile --ledger spot --apply
+/app/ledgerswap swap      --ledger spot                                      # checks only
+/app/ledgerswap swap      --ledger spot --writer-lag-checked --apply
+# then the same with --ledger perp</pre>
+<h3>Continue only when</h3><ul class="check"><li><code>reconcile</code> reports no difference, and the dry-run <code>swap</code> passes every check</li><li><code>portfolio_raft_fsm_db_writer_lag</code> is near 0 before the swap; after it, it rises briefly and falls back</li><li>For a few sample accounts, the transaction history API returns the same result before and after</li><li>Write down rows per second, the time of <code>reconcile --full</code> and the swap time to estimate prod</li></ul>
+<div class="note"><p><b>If it fails: </b><code>swap was rolled back</code>: nothing changed, run it again. <code>the tables do not match</code>: do not swap, contact Leo. <code>the columns or checks of the live tables changed</code>: a migration changed the ledger tables, contact Leo. DB write errors or a growing backlog after the swap: run <code>switch-back</code> from the Rollback chapter.</p></div></div>
+<nav class="pager"><a href="#r1">&larr; Stage 2: first release</a><a href="#stg">Stage 4: staging hold tables &rarr;</a></nav></article>
+<article class="panel" id="p-stg"><header><p class="eyebrow">06 / 11</p><h1>Stage 4: staging hold tables</h1><p class="lede">Same as UAT, plus a switch-back rehearsal.</p></header>
+<div class="st" id="s14"><h2><span class="num">14</span>Cut the second release, deploy to staging, shadow run for at least 7 days <span class="tag a">staging</span></h2>
+<p class="who">Owner: DevOps</p>
+<h3>Before you start</h3><ul class="check"><li>Step 12 passed</li></ul>
+<h3>Do</h3><pre># push branch release/&lt;R2&gt; from the master commit verified on UAT; CI builds the image
+gh workflow run update-values.yml -R layer-3/neodax --ref master -f environment=staging -f image_tag=&lt;R2 image tag&gt;
+gh workflow run deploy-staging.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-staging.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;
+
+-- owner must be the database user of the service
+SELECT schemaname, tablename, tableowner FROM pg_tables WHERE tablename LIKE '%order_hold_events%' ORDER BY 1, 2;
+
+# Prometheus (the reconciler runs once a day at 02:00 UTC)
+sum by (result) (increase(lock_reconcile_shadow_runs_total[24h]))
+# Loki
+{service_name="neodax-portfolio-manager-perp"} |= "lock reconcile shadow"</pre>
+<h3>Continue only when</h3><ul class="check"><li>Both tables are owned by the database user of their service</li><li>For at least 7 days in a row, each day has one <code>result=match</code>, and <code>mismatch</code> and <code>error</code> are 0</li><li>Write down the daily <code>locks</code> count. If it is 0 on all 7 days, no orphan lock was compared: tell Leo before going on</li></ul>
+<div class="note"><p><b>If it fails: </b>Do not turn on the switch. Send the <code>lock reconcile shadow</code> log lines to Leo. Shadow mode does not change releases, so nothing needs rolling back.</p></div></div><div class="st mg" id="s15"><h2><span class="num">15</span>Turn on the spot switch <span class="tag a">staging</span></h2>
+<p class="who">Owner: DevOps</p>
+<h3>Before you start</h3><ul class="check"><li>Step 14 passed</li><li><b>Every spot PM node runs the second release.</b> Older versions do not know <code>report_only</code> and would release the locks</li><li>Leo confirms that old staging snapshots can be deleted for good</li></ul>
+<div class="mrg"><span class="flag">MERGE apps-value PR</span><a href="https://github.com/layer-3/neodax-apps-value/pull/338" target="_blank" rel="noopener">apps-value #338</a> → <code>staging</code><p>Spot <code>order_holds.separate: true</code>, the spot reconciler on in report-only mode, and balance snapshot cleanup on.</p></div>
+<h3>After merging: roll out and check</h3><pre>gh workflow run deploy-staging.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-staging.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;
+kubectl -n staging rollout restart deployment/neodax-analytics   # reads the cleanup setting at startup
+
+-- read replica. T = when the switch went live, plus 5 minutes (UTC)
+SELECT transaction_id, transaction_time FROM portfolio_manager.spot_transactions
+WHERE transaction_type = 'order' AND transaction_time &gt;= '&lt;T&gt;' LIMIT 5;
+SELECT count(*) FROM portfolio_manager.spot_order_hold_events WHERE event_time &gt;= '&lt;T&gt;';
+SELECT EXISTS (SELECT 1 FROM portfolio_manager.spot_order_hold_events_default);
+
+# spot orphan locks, reported by the 02:00 UTC run and never released automatically
+{service_name="neodax-portfolio-manager"} |= "spot lock reconcile report"</pre>
+<h3>Continue only when</h3><ul class="check"><li>Query 1 returns no rows; query 2 is above 0 (there must have been spot orders); query 3 is <code>f</code></li><li><code>timepartition_default_partition_used</code> is 0 and <code>timepartition_maintenance_failures_total</code> does not grow</li><li>The next 02:00 UTC spot reconciler run completes. Send every lock logged as <code>spot lock reconcile report</code> to Leo: these locks are not released automatically, and their records are kept for only 30 days</li></ul>
+<div class="note"><p><b>If it fails: </b>Follow the Rollback chapter: reconciler off first, then the switch. Do not roll back the version directly.</p></div></div><div class="st mg" id="s16"><h2><span class="num">16</span>Perp: report-only plus the switch <span class="tag a">staging</span></h2>
+<p class="who">Owner: DevOps</p>
+<h3>Before you start</h3><ul class="check"><li>Step 15 passed</li></ul>
+<div class="mrg"><span class="flag">MERGE apps-value PR</span><a href="https://github.com/layer-3/neodax-apps-value/pull/339" target="_blank" rel="noopener">apps-value #339</a> → <code>staging</code><p>Perp <code>report_only: true</code> and <code>order_holds.separate: true</code>.</p></div>
+<h3>After merging: roll out and check</h3><pre>gh workflow run deploy-staging.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-staging.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;
+
+-- read replica. T = when the switch went live, plus 5 minutes (UTC)
+SELECT transaction_id, transaction_type, transaction_time FROM portfolio_manager_perp.perps_transactions
+WHERE transaction_type IN ('ORDER_OPEN_PLACED','ORDER_CANCELED') AND transaction_time &gt;= '&lt;T&gt;' LIMIT 5;
+SELECT count(*) FROM portfolio_manager_perp.perps_order_hold_events WHERE event_time &gt;= '&lt;T&gt;';
+SELECT EXISTS (SELECT 1 FROM portfolio_manager_perp.perps_order_hold_events_default);</pre>
+<h3>Continue only when</h3><ul class="check"><li>Query 1 returns no rows; query 2 is above 0; query 3 is <code>f</code></li><li><code>timepartition_default_partition_used</code> is 0 and <code>timepartition_maintenance_failures_total</code> does not grow</li></ul>
+<div class="note"><p><b>If it fails: </b>Follow the Rollback chapter: reconciler off first, then the switch. Do not roll back the version directly.</p></div></div><div class="st mg" id="s17"><h2><span class="num">17</span>Check the report daily, resume automatic release after 7 days <span class="tag a">staging</span></h2>
+<p class="who">Owner: DevOps</p>
+<h3>Do this before merging</h3><pre># Loki: orphan locks reported by the 02:00 UTC run
+{service_name="neodax-portfolio-manager-perp"} |= "orphaned lock not released"
+
+# Release them the same day. D = the day that was scanned. Preview first.
+kubectl -n staging exec -it &lt;PM_PERP_POD&gt; -- /app/perpctl lock-reconciler --from &lt;D&gt;T00:00:00Z --to &lt;D+1&gt;T00:00:00Z --dry-run
+kubectl -n staging exec -it &lt;PM_PERP_POD&gt; -- /app/perpctl lock-reconciler --from &lt;D&gt;T00:00:00Z --to &lt;D+1&gt;T00:00:00Z
+
+# spot orphan locks, reported by the 02:00 UTC run and never released automatically
+{service_name="neodax-portfolio-manager"} |= "spot lock reconcile report"</pre>
+<div class="mrg"><span class="flag">MERGE apps-value PR</span><a href="https://github.com/layer-3/neodax-apps-value/pull/341" target="_blank" rel="noopener">apps-value #341</a> → <code>staging</code><p>Perp <code>report_only: false</code>. <b>Merge only after the 7 days.</b></p></div>
+<h3>After merging: roll out and check</h3><pre>gh workflow run deploy-staging.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-staging.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;</pre>
+<h3>Continue only when</h3><ul class="check"><li>For 7 days in a row: every reported lock was checked and really has no order and no release record, and was released by hand the same day</li><li>After the merge and rollout, the next 02:00 UTC run no longer logs <code>report-only mode is on</code></li></ul>
+<div class="note"><p><b>If it fails: </b>If a lock should not be in the report: do not release it and contact Leo.</p></div></div><div class="st" id="s18"><h2><span class="num">18</span>Full rehearsal: swap, write, switch back <span class="tag a">staging</span></h2>
+<p class="who">Owner: DevOps</p>
+<h3>Before you start</h3><ul class="check"><li>Both switches have been on for at least 7 days</li></ul>
+<h3>Do</h3><pre># in a one-off pod that uses the second release image; DATABASE_URL = primary (table owner), READ_DATABASE_URL = replica
+/app/ledgerswap copy      --ledger spot --disk-gb &lt;allocated GiB&gt;            # dry run: amount of work
+/app/ledgerswap copy      --ledger spot --disk-gb &lt;allocated GiB&gt; --apply    # hours; can be stopped and run again
+/app/ledgerswap reconcile --ledger spot --apply
+
+# shortly before the swap: compare everything again, then catch up
+/app/ledgerswap copy      --ledger spot --disk-gb &lt;allocated GiB&gt; --apply
+/app/ledgerswap reconcile --ledger spot --full --apply
+/app/ledgerswap copy      --ledger spot --disk-gb &lt;allocated GiB&gt; --apply
+/app/ledgerswap reconcile --ledger spot --apply
+/app/ledgerswap swap      --ledger spot                                      # checks only
+/app/ledgerswap swap      --ledger spot --writer-lag-checked --apply
+# place some orders on staging so new ledger rows exist, then go back
+/app/ledgerswap switch-back --ledger spot --disk-gb &lt;allocated GiB&gt; --writer-lag-checked --apply
+# then the same with --ledger perp</pre>
+<h3>Continue only when</h3><ul class="check"><li><code>reconcile</code> reports no difference, and the dry-run <code>swap</code> passes every check</li><li><code>portfolio_raft_fsm_db_writer_lag</code> is near 0 before the swap; after it, it rises briefly and falls back</li><li>For a few sample accounts, the transaction history API returns the same result before and after</li><li>After switching back, the rows written since the swap are all there</li></ul>
+<div class="note"><p><b>If it fails: </b>Without a full pass here, do not swap on prod.</p></div></div>
+<nav class="pager"><a href="#uat">&larr; Stage 3: UAT hold tables</a><a href="#hold">Stage 5: prod hold tables &rarr;</a></nav></article>
+<article class="panel" id="p-hold"><header><p class="eyebrow">07 / 11</p><h1>Stage 5: prod hold tables</h1><p class="lede">Each settings merge is followed by a check or an observation period.</p></header>
+<div class="st mg" id="s19"><h2><span class="num">19</span>Pass the gate, then deploy the second release <span class="tag stop">prod</span></h2>
+<p class="who">Owner: DevOps</p>
+<h3>Before you start</h3><ul class="check"><li><b>Gate 1:</b> the <code>perps_orders</code> repack is done (done on Dec 23, 178 GB down to 7.8 GB)</li><li><b>Gate 2:</b> the daily order cleanup ran normally 7 days in a row. Kubernetes keeps only the last 3 successful pods, so record it every day</li><li><b>Gate 3:</b> no query got slower after step 6</li><li><b>Gate 4:</b> RDS has room for both old and new tables: about 100 GB plus WAL, with 20% still free</li><li>Steps 17 and 18 passed</li></ul>
+<h3>Do this before merging</h3><pre># gate 2, every day after 06:00 UTC
+kubectl -n production get pods | grep order-retention
+kubectl -n production logs &lt;retention pod&gt; | grep "table finished"      # caught_up=true, stopped=false
+# gate 4
+aws rds describe-db-instances --db-instance-identifier &lt;RDS_ID&gt; --query 'DBInstances[0].AllocatedStorage'</pre>
+<div class="mrg"><span class="flag">MERGE apps-value PR</span><span class="todo">Image tag PR: </span> <span class="tag a">TODO</span> PR not opened yet; Leo will add the link → <code>aws</code><p>Sets the prod images to &lt;R2&gt;. The switches stay off.</p></div>
+<h3>After merging: roll out and check</h3><pre>gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;
+
+-- owner must be the database user of the service
+SELECT schemaname, tablename, tableowner FROM pg_tables WHERE tablename LIKE '%order_hold_events%' ORDER BY 1, 2;</pre>
+<h3>Continue only when</h3><ul class="check"><li>Every PM node runs &lt;R2&gt;, and both new tables have the right owner</li><li>Partitions exist 7 days ahead; use the queries from step 8</li></ul>
+<div class="note"><p><b>If it fails: </b>The switches are still off, so you can roll out the previous <code>aws</code> commit directly.</p></div></div><div class="st mg" id="s20"><h2><span class="num">20</span>Turn on the perp shadow run, at least 7 days <span class="tag stop">prod</span></h2>
+<p class="who">Owner: DevOps</p>
+<h3>Before you start</h3><ul class="check"><li>Step 19 is done</li></ul>
+<div class="mrg"><span class="flag">MERGE apps-value PR</span><a href="https://github.com/layer-3/neodax-apps-value/pull/332" target="_blank" rel="noopener">apps-value #332</a> → <code>aws</code><p>Only logs differences; releases do not change.</p></div>
+<h3>After merging: roll out and check</h3><pre>gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;
+
+# Prometheus (the reconciler runs once a day at 02:00 UTC)
+sum by (result) (increase(lock_reconcile_shadow_runs_total[24h]))
+# Loki
+{service_name="neodax-portfolio-manager-perp"} |= "lock reconcile shadow"</pre>
+<h3>Continue only when</h3><ul class="check"><li>For at least 7 days in a row, each day has one <code>result=match</code>, and <code>mismatch</code> and <code>error</code> are 0</li><li>Write down the daily <code>locks</code> count. If it is 0 on all 7 days, no orphan lock was compared: tell Leo before going on</li></ul>
+<div class="note"><p><b>If it fails: </b>Do not turn on the switch. Send the <code>lock reconcile shadow</code> log lines to Leo. Shadow mode does not change releases, so nothing needs rolling back.</p></div></div><div class="st mg" id="s21"><h2><span class="num">21</span>Turn on the spot switch <span class="tag stop">prod</span></h2>
+<p class="who">Owner: DevOps</p>
+<h3>Before you start</h3><ul class="check"><li>Step 20 passed</li><li><b>Every spot PM node runs the second release.</b> Older versions do not know <code>report_only</code> and would release the locks</li></ul>
+<div class="mrg"><span class="flag">MERGE apps-value PR</span><a href="https://github.com/layer-3/neodax-apps-value/pull/333" target="_blank" rel="noopener">apps-value #333</a> → <code>aws</code><p>Also turns the spot reconciler on in report-only mode. From this step on, the version must not be rolled back directly.</p></div>
+<h3>After merging: roll out and check</h3><pre>gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;
+
+-- read replica. T = when the switch went live, plus 5 minutes (UTC)
+SELECT transaction_id, transaction_time FROM portfolio_manager.spot_transactions
+WHERE transaction_type = 'order' AND transaction_time &gt;= '&lt;T&gt;' LIMIT 5;
+SELECT count(*) FROM portfolio_manager.spot_order_hold_events WHERE event_time &gt;= '&lt;T&gt;';
+SELECT EXISTS (SELECT 1 FROM portfolio_manager.spot_order_hold_events_default);
+
+# spot orphan locks, reported by the 02:00 UTC run and never released automatically
+{service_name="neodax-portfolio-manager"} |= "spot lock reconcile report"</pre>
+<h3>Continue only when</h3><ul class="check"><li>Query 1 returns no rows; query 2 is above 0 (there must have been spot orders); query 3 is <code>f</code></li><li><code>timepartition_default_partition_used</code> is 0 and <code>timepartition_maintenance_failures_total</code> does not grow</li><li>The next 02:00 UTC spot reconciler run completes. Send every lock logged as <code>spot lock reconcile report</code> to Leo: these locks are not released automatically, and their records are kept for only 30 days</li></ul>
+<div class="note"><p><b>If it fails: </b>Follow the Rollback chapter: reconciler off first, then the switch. Do not roll back the version directly.</p></div></div><div class="st mg" id="s22"><h2><span class="num">22</span>Perp: report-only plus the switch <span class="tag stop">prod</span></h2>
+<p class="who">Owner: DevOps</p>
+<h3>Before you start</h3><ul class="check"><li>Step 21 passed</li><li>Someone is assigned to check the report on each of the next 7 days</li></ul>
+<div class="mrg"><span class="flag">MERGE apps-value PR</span><a href="https://github.com/layer-3/neodax-apps-value/pull/334" target="_blank" rel="noopener">apps-value #334</a> → <code>aws</code><p>After the merge, perp orphan locks are <b>not released automatically</b>. Someone must handle them every day until step 23.</p></div>
+<h3>After merging: roll out and check</h3><pre>gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;
+
+-- read replica. T = when the switch went live, plus 5 minutes (UTC)
+SELECT transaction_id, transaction_type, transaction_time FROM portfolio_manager_perp.perps_transactions
+WHERE transaction_type IN ('ORDER_OPEN_PLACED','ORDER_CANCELED') AND transaction_time &gt;= '&lt;T&gt;' LIMIT 5;
+SELECT count(*) FROM portfolio_manager_perp.perps_order_hold_events WHERE event_time &gt;= '&lt;T&gt;';
+SELECT EXISTS (SELECT 1 FROM portfolio_manager_perp.perps_order_hold_events_default);</pre>
+<h3>Continue only when</h3><ul class="check"><li>Query 1 returns no rows; query 2 is above 0; query 3 is <code>f</code></li><li><code>timepartition_default_partition_used</code> is 0 and <code>timepartition_maintenance_failures_total</code> does not grow</li></ul>
+<div class="note"><p><b>If it fails: </b>Follow the Rollback chapter: reconciler off first, then the switch. Do not roll back the version directly.</p></div></div><div class="st mg" id="s23"><h2><span class="num">23</span>Check the report daily, resume automatic release after 7 days <span class="tag stop">prod</span></h2>
+<p class="who">Owner: DevOps</p>
+<h3>Do this before merging</h3><pre># Loki: orphan locks reported by the 02:00 UTC run
+{service_name="neodax-portfolio-manager-perp"} |= "orphaned lock not released"
+
+# Release them the same day. D = the day that was scanned. Preview first.
+kubectl -n production exec -it &lt;PM_PERP_POD&gt; -- /app/perpctl lock-reconciler --from &lt;D&gt;T00:00:00Z --to &lt;D+1&gt;T00:00:00Z --dry-run
+kubectl -n production exec -it &lt;PM_PERP_POD&gt; -- /app/perpctl lock-reconciler --from &lt;D&gt;T00:00:00Z --to &lt;D+1&gt;T00:00:00Z
+
+# spot orphan locks, reported by the 02:00 UTC run and never released automatically
+{service_name="neodax-portfolio-manager"} |= "spot lock reconcile report"</pre>
+<div class="mrg"><span class="flag">MERGE apps-value PR</span><a href="https://github.com/layer-3/neodax-apps-value/pull/342" target="_blank" rel="noopener">apps-value #342</a> → <code>aws</code><p>Perp <code>report_only: false</code>. <b>Merge only after the 7 days, and do not forget this step.</b></p></div>
+<h3>After merging: roll out and check</h3><pre>gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt; -f dry_run=true
+gh workflow run deploy-prod.yml -R layer-3/neodax --ref master -f values_sha=&lt;V&gt;</pre>
+<h3>Continue only when</h3><ul class="check"><li>For 7 days in a row: every reported lock was checked and really has no order and no release record, and was released by hand the same day</li><li>After the merge and rollout, the next 02:00 UTC run no longer logs <code>report-only mode is on</code></li></ul>
+<div class="note"><p><b>If it fails: </b>If a lock should not be in the report: do not release it and contact Leo.</p></div></div>
+<nav class="pager"><a href="#stg">&larr; Stage 4: staging hold tables</a><a href="#swap">Stage 6: prod ledger swap &rarr;</a></nav></article>
+<article class="panel" id="p-swap"><header><p class="eyebrow">08 / 11</p><h1>Stage 6: prod ledger swap</h1><p class="lede">Spot first, then perp. No apps-value PR; DevOps runs the tool.</p></header>
+<div class="st" id="s24"><h2><span class="num">24</span>Swap the spot ledger, observe for at least 14 days <span class="tag stop">prod</span></h2>
+<p class="who">Owner: DevOps</p>
+<h3>Before you start</h3><ul class="check"><li>The rehearsal in step 18 and step 23 passed</li><li>Low-traffic window, with Leo or Yehor online</li><li><b>From the start of the copy until the old tables are dropped (step 27), no release has a migration that changes the ledger tables</b>, and no archive job runs</li><li>The database user owns the ledger tables and has <code>pg_monitor</code></li></ul>
+<h3>Do</h3><pre># in a one-off pod that uses the second release image; DATABASE_URL = primary (table owner), READ_DATABASE_URL = replica
+/app/ledgerswap copy      --ledger spot --disk-gb &lt;allocated GiB&gt;            # dry run: amount of work
+/app/ledgerswap copy      --ledger spot --disk-gb &lt;allocated GiB&gt; --apply    # hours; can be stopped and run again
+/app/ledgerswap reconcile --ledger spot --apply
+
+# shortly before the swap: compare everything again, then catch up
+/app/ledgerswap copy      --ledger spot --disk-gb &lt;allocated GiB&gt; --apply
+/app/ledgerswap reconcile --ledger spot --full --apply
+/app/ledgerswap copy      --ledger spot --disk-gb &lt;allocated GiB&gt; --apply
+/app/ledgerswap reconcile --ledger spot --apply
+/app/ledgerswap swap      --ledger spot                                      # checks only
+/app/ledgerswap swap      --ledger spot --writer-lag-checked --apply</pre>
+<h3>Continue only when</h3><ul class="check"><li><code>reconcile</code> reports no difference, and the dry-run <code>swap</code> passes every check</li><li><code>portfolio_raft_fsm_db_writer_lag</code> is near 0 before the swap; after it, it rises briefly and falls back</li><li>For a few sample accounts, the transaction history API returns the same result before and after</li><li>At least 14 days with no DB write errors</li></ul>
+<div class="note"><p><b>If it fails: </b><code>swap was rolled back</code>: nothing changed, run it again. <code>the tables do not match</code>: do not swap, contact Leo. <code>the columns or checks of the live tables changed</code>: a migration changed the ledger tables, contact Leo. DB write errors or a growing backlog after the swap: run <code>switch-back</code> from the Rollback chapter.</p></div></div><div class="st" id="s25"><h2><span class="num">25</span>Swap the perp ledger, observe for at least 14 days <span class="tag stop">prod</span></h2>
+<p class="who">Owner: DevOps</p>
+<h3>Before you start</h3><ul class="check"><li>The observation in step 24 passed</li><li>The other conditions of step 24 hold again, and disk space is rechecked</li></ul>
+<h3>Do</h3><pre># in a one-off pod that uses the second release image; DATABASE_URL = primary (table owner), READ_DATABASE_URL = replica
+/app/ledgerswap copy      --ledger perp --disk-gb &lt;allocated GiB&gt;            # dry run: amount of work
+/app/ledgerswap copy      --ledger perp --disk-gb &lt;allocated GiB&gt; --apply    # hours; can be stopped and run again
+/app/ledgerswap reconcile --ledger perp --apply
+
+# shortly before the swap: compare everything again, then catch up
+/app/ledgerswap copy      --ledger perp --disk-gb &lt;allocated GiB&gt; --apply
+/app/ledgerswap reconcile --ledger perp --full --apply
+/app/ledgerswap copy      --ledger perp --disk-gb &lt;allocated GiB&gt; --apply
+/app/ledgerswap reconcile --ledger perp --apply
+/app/ledgerswap swap      --ledger perp                                      # checks only
+/app/ledgerswap swap      --ledger perp --writer-lag-checked --apply</pre>
+<h3>Continue only when</h3><ul class="check"><li><code>reconcile</code> reports no difference, and the dry-run <code>swap</code> passes every check</li><li><code>portfolio_raft_fsm_db_writer_lag</code> is near 0 before the swap; after it, it rises briefly and falls back</li><li>For a few sample accounts, the transaction history API returns the same result before and after</li><li>Total PnL and funding per market of the A-Book House account are the same before and after</li><li>At least 14 days with no DB write errors</li></ul>
+<div class="note"><p><b>If it fails: </b><code>swap was rolled back</code>: nothing changed, run it again. <code>the tables do not match</code>: do not swap, contact Leo. <code>the columns or checks of the live tables changed</code>: a migration changed the ledger tables, contact Leo. DB write errors or a growing backlog after the swap: run <code>switch-back</code> from the Rollback chapter.</p></div></div>
+<nav class="pager"><a href="#hold">&larr; Stage 5: prod hold tables</a><a href="#drop">Stage 7: archive and finish &rarr;</a></nav></article>
+<article class="panel" id="p-drop"><header><p class="eyebrow">09 / 11</p><h1>Stage 7: archive and finish</h1><p class="lede">Dropping the old tables cannot be undone. It is the last write of the whole procedure.</p></header>
+<div class="st" id="s26"><h2><span class="num">26</span>Export the old tables to S3 and check locked balances <span class="tag stop">prod</span></h2>
+<p class="who">Owner: DevOps exports, Leo checks balances</p>
+<h3>Before you start</h3><ul class="check"><li>The observation in step 25 passed</li></ul>
+<h3>Do</h3><pre>aws rds create-db-snapshot --db-instance-identifier &lt;RDS_ID&gt; --db-snapshot-identifier ledger-old-&lt;date&gt;
+aws rds wait db-snapshot-available --db-snapshot-identifier ledger-old-&lt;date&gt;
+aws rds start-export-task --export-task-identifier ledger-old-&lt;date&gt; --source-arn &lt;SNAPSHOT_ARN&gt; \
+  --s3-bucket-name &lt;BUCKET&gt; --iam-role-arn &lt;EXPORT_ROLE_ARN&gt; --kms-key-id &lt;KMS_KEY&gt; \
+  --export-only &lt;DB&gt;.portfolio_manager.spot_transactions_old &lt;DB&gt;.portfolio_manager.spot_ledger_entries_old \
+                &lt;DB&gt;.portfolio_manager_perp.perps_transactions_old &lt;DB&gt;.portfolio_manager_perp.perps_ledger_entries_old
+aws rds describe-export-tasks --export-task-identifier ledger-old-&lt;date&gt;</pre>
+<h3>Continue only when</h3><ul class="check"><li>The export is <code>COMPLETE</code>, row counts match the old tables, and a restore was queried once</li><li>For every account, locked balance = amount reserved by active orders + other locks in progress, with no unexplained difference. <span class="tag a">TODO</span> Leo provides the script before this step</li></ul>
+<div class="note"><p><b>If it fails: </b>With any difference, do not drop the old tables.</p></div></div><div class="st" id="s27"><h2><span class="num">27</span>Drop the old tables <span class="tag stop">prod</span></h2>
+<p class="who">Owner: DevOps</p>
+<div class="note stop"><p><b>This cannot be undone.</b></p></div>
+<h3>Before you start</h3><ul class="check"><li>Step 26 passed</li><li>Both hold tables have at least 30 days of data, and both swaps are at least 14 days old</li><li><b>Yehor approves in writing</b></li></ul>
+<h3>Do</h3><pre>-- cannot be undone. Primary. No CASCADE: if something still depends on a table, the command must fail.
+SET lock_timeout = '2s';
+DROP TABLE portfolio_manager.spot_ledger_entries_old, portfolio_manager.spot_transactions_old;
+DROP TABLE portfolio_manager_perp.perps_ledger_entries_old, portfolio_manager_perp.perps_transactions_old;</pre>
+<h3>Continue only when</h3><ul class="check"><li>All four <code>*_old</code> tables are gone and services show no errors</li></ul>
+<div class="note"><p><b>If it fails: </b>If it reports a dependency: do not add CASCADE, contact Leo.</p></div></div><div class="st" id="s28"><h2><span class="num">28</span>Evaluate a smaller RDS disk <span class="tag stop">prod</span></h2>
+<p class="who">Owner: DevOps</p>
+<h3>Before you start</h3><ul class="check"><li>Usage has been stable for two weeks</li></ul>
+<h3>Continue only when</h3><ul class="check"><li>Evaluate a blue/green deployment at 1.2 times the used space or more, work out the monthly saving, then decide</li></ul></div>
+<nav class="pager"><a href="#swap">&larr; Stage 6: prod ledger swap</a><a href="#back">Rollback &rarr;</a></nav></article>
+<article class="panel" id="p-back"><header><p class="eyebrow">10 / 11</p><h1>Rollback</h1><p class="lede">Find your situation first, then act.</p></header>
+<div class="tw"><table class="wrap"><thead><tr><th>Situation</th><th>Action</th></tr></thead><tbody><tr><td style="white-space:normal">Shadow mode shows differences</td><td>Nothing to roll back. Leave the switch off and contact Leo.</td></tr><tr><td style="white-space:normal">The switches are off and the version must go back</td><td>Roll out the previous commit. The empty new tables stay and do not affect the old version.</td></tr><tr><td style="white-space:normal">The switch is on and must be turned off</td><td>Follow the three steps below, in order.</td></tr><tr><td style="white-space:normal">Go back after a swap</td><td>Run <code>switch-back</code> below. It is no longer possible once the old tables are dropped.</td></tr><tr><td style="white-space:normal">Stop the snapshot cleanup</td><td><code>enabled: false</code>, roll out, restart analytics. Deleted rows can only come back from S3.</td></tr></tbody></table></div><div class="mergebox"><h3>Order after a switch was on. Do not change it</h3><p class="sub2">Steps 1 and 2 are each an apps-value PR plus a rollout.</p><ol><li><b>Reconciler off first:</b> set <code>lock_reconcile.enabled: false</code> for that product, roll out and confirm.</li><li><b>Then the switch:</b> set <code>order_holds.separate: false</code>, roll out and confirm.</li><li><b>Only then roll back the version</b>, and only if needed. The old version cannot see releases in the new table, so keep the reconciler off and release nothing by hand. Turn the reconciler on again only when the whole day it scans is after the switch was turned on, and Leo confirms it. Look by hand for orphan locks that exist only in the new table.</li></ol></div><h2>Switch back after a swap</h2><pre># portfolio_raft_fsm_db_writer_lag must be near 0
+/app/ledgerswap switch-back --ledger &lt;spot|perp&gt; --disk-gb &lt;allocated GiB&gt;                               # checks only
+/app/ledgerswap switch-back --ledger &lt;spot|perp&gt; --disk-gb &lt;allocated GiB&gt; --writer-lag-checked --apply</pre>
+<nav class="pager"><a href="#drop">&larr; Stage 7: archive and finish</a><a href="#log">Execution log &rarr;</a></nav></article>
+<article class="panel" id="p-log"><header><p class="eyebrow">11 / 11</p><h1>Execution log</h1><p class="lede">Fill in one row per finished step.</p></header>
+<div class="tw"><table class="wide wrap"><thead><tr><th>#</th><th>Step</th><th>Env</th><th>Time (UTC)</th><th>By</th><th>&lt;V&gt;</th><th>Result</th></tr></thead><tbody><tr class="m"><td class="mono">01</td><td>Merge the perp lock scan floor</td><td>prod</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">02</td><td>Merge the staging settings</td><td>staging</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">03</td><td>Merge the UAT settings</td><td>uat</td><td></td><td></td><td></td><td></td></tr><tr class=""><td class="mono">04</td><td>Merge neodax #2035 and #2036, verify on UAT</td><td>uat</td><td></td><td></td><td></td><td></td></tr><tr class=""><td class="mono">05</td><td>Cut the first release and deploy it to staging</td><td>staging</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">06</td><td>Deploy the first release to prod</td><td>prod</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">07</td><td>Turn on balance snapshot cleanup</td><td>prod</td><td></td><td></td><td></td><td></td></tr><tr class=""><td class="mono">08</td><td>Merge neodax #2037, #2038, #2039 in this order</td><td>uat</td><td></td><td></td><td></td><td></td></tr><tr class=""><td class="mono">09</td><td>Perp shadow run, at least 7 days</td><td>uat</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">10</td><td>Turn on the spot switch</td><td>uat</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">11</td><td>Perp: report-only plus the switch</td><td>uat</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">12</td><td>Check the report daily, resume automatic release after 7 days</td><td>uat</td><td></td><td></td><td></td><td></td></tr><tr class=""><td class="mono">13</td><td>Run the ledger swap on UAT and measure it</td><td>uat</td><td></td><td></td><td></td><td></td></tr><tr class=""><td class="mono">14</td><td>Cut the second release, deploy to staging, shadow run for at least 7 days</td><td>staging</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">15</td><td>Turn on the spot switch</td><td>staging</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">16</td><td>Perp: report-only plus the switch</td><td>staging</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">17</td><td>Check the report daily, resume automatic release after 7 days</td><td>staging</td><td></td><td></td><td></td><td></td></tr><tr class=""><td class="mono">18</td><td>Full rehearsal: swap, write, switch back</td><td>staging</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">19</td><td>Pass the gate, then deploy the second release</td><td>prod</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">20</td><td>Turn on the perp shadow run, at least 7 days</td><td>prod</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">21</td><td>Turn on the spot switch</td><td>prod</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">22</td><td>Perp: report-only plus the switch</td><td>prod</td><td></td><td></td><td></td><td></td></tr><tr class="m"><td class="mono">23</td><td>Check the report daily, resume automatic release after 7 days</td><td>prod</td><td></td><td></td><td></td><td></td></tr><tr class=""><td class="mono">24</td><td>Swap the spot ledger, observe for at least 14 days</td><td>prod</td><td></td><td></td><td></td><td></td></tr><tr class=""><td class="mono">25</td><td>Swap the perp ledger, observe for at least 14 days</td><td>prod</td><td></td><td></td><td></td><td></td></tr><tr class=""><td class="mono">26</td><td>Export the old tables to S3 and check locked balances</td><td>prod</td><td></td><td></td><td></td><td></td></tr><tr class=""><td class="mono">27</td><td>Drop the old tables</td><td>prod</td><td></td><td></td><td></td><td></td></tr><tr class=""><td class="mono">28</td><td>Evaluate a smaller RDS disk</td><td>prod</td><td></td><td></td><td></td><td></td></tr></tbody></table></div>
+<nav class="pager"><a href="#back">&larr; Rollback</a><span></span></nav></article>
+</div></div><script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('#tabs a'));
+  var panels=[].slice.call(document.querySelectorAll('article.panel'));
+  var ids=tabs.map(function(a){return a.getAttribute('href').slice(1);});
+  function show(id,scroll){
+    if(ids.indexOf(id)<0) id=ids[0];
+    panels.forEach(function(p){p.hidden=p.id!=='p-'+id;});
+    tabs.forEach(function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+id);});
+    if(scroll) window.scrollTo({top:0,behavior:'instant'});
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('a[href^="#"]');
+    if(!a) return;
+    var id=a.getAttribute('href').slice(1);
+    if(ids.indexOf(id)<0) return;
+    e.preventDefault();
+    history.replaceState(null,'','#'+id);
+    show(id,true);
+    var s=a.getAttribute('data-s'); if(s) document.getElementById(s).scrollIntoView({behavior:'instant'});
+  });
+  window.addEventListener('hashchange',function(){show(location.hash.slice(1),true);});
+  show(location.hash.slice(1),false);
+})();
+</script></body></html>
