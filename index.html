@@ -24,6 +24,11 @@ p.lede{color:var(--ink-2);margin:0 0 28px}
   <h1>Published documents</h1>
   <p class="lede">Design proposals and reports published from the NeoDAX engineering team. Most documents are available in English and Chinese, with a language switch inside the page.</p>
   <div class="card">
+    <b>clearnode Mainnet Launch Manual (v0.2)</b>
+    <span>v0.2, 2026-12-28. Step-by-step manual for putting the clearnode contracts and node on Ethereum mainnet: what is still missing, launch stages and limits, roles and permissions, keys and secrets, leak prevention, contract deployment, node start, release, monitoring, backup and restore, incident handling, the hard fork of 26 January 2027, the schedule and the go/no-go checklist. Chinese only.</span>
+    <div class="tags"><a href="clearnode-mainnet-launch-manual.html">中文</a></div>
+  </div>
+  <div class="card">
     <b>ClearNode Node User Page: YELLOW Balance and Top-up on the Node (Design v0.2)</b>
     <span>v0.2, 2026-12-18, design only; Leo's decisions on Q1–Q10 recorded, no open questions left. YELLOW only pays ClearNode for keeping state, so balance queries, top-up and refunds move out of the apps into a user-facing page served by the node: My YELLOW (credit, reserved for open channels, refundable, refunds in flight, readable by address without login), a one-shot /topup entry apps can deep-link to (approve, deposit, topUp in sequence; no contract change), and an event stream, with a node identity strip checked against the on-chain apiUrl and an allow-list for return URLs. Login for refunds and charge details uses the TypeScript SDK. Apps stop carrying YELLOW when opening a channel, must check the credit first, and show "Insufficient Yellow balance" with a link to the node that holds the channel; refunds live only on the node page. Not in v1: load balancing, app binding, multi-node lookup, WalletConnect, multicall. 7 small PRs (M0–M6).</span>
     <div class="tags"><a href="node-user-page-design.en.html">English</a><a href="node-user-page-design.html">中文</a></div>
