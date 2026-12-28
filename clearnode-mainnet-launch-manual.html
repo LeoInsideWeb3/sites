@@ -217,11 +217,11 @@ ul.gate li{padding-left:92px}
     <a href="#decisions"><span class="no">17</span>要定的事</a>
     <a href="#rules"><span class="no">18</span>附表：规则现状</a>
   </nav>
-  <div class="foot">2026-12-28 · v0.2<br>现状核对到 main dd27d341<br>已由没参与写的人对照代码挑过错</div>
+  <div class="foot">2026-12-28 · v0.3<br>现状核对到 main dd27d341<br>已由没参与写的人对照代码核对两遍</div>
 </aside>
 <div class="main">
 <article class="panel" id="p-start">
-<header><p class="eyebrow">2026-12-28 · v0.2 · 不含任何密钥、姓名和内部地址</p><h1>clearnode 主网上线手册</h1><p class="lede">写给上线小组：负责人、部署人、复核人、运维和值班。照着它把合约和 Node 放到以太坊主网，每一步都写明<b>谁做、用什么命令、应该看到什么、什么情况必须停</b>。</p></header>
+<header><p class="eyebrow">2026-12-28 · v0.3 · 不含任何密钥、姓名和内部地址</p><h1>clearnode 主网上线手册</h1><p class="lede">写给上线小组：负责人、部署人、复核人、运维和值班。照着它把合约和 Node 放到以太坊主网，每一步都写明<b>谁做、用什么命令、应该看到什么、什么情况必须停</b>。</p></header>
 <div class="kpis"><div class="kpi"><strong>0 / 60</strong><span>入资前的规则里，做完并有验收记录的</span></div><div class="kpi"><strong>11 / 60</strong><span>代码写完，还差演练和验收的</span></div><div class="kpi"><strong>1 月 26 日</strong><span>以太坊主网硬分叉，北京时间 22:40</span></div><div class="kpi"><strong>1,000 + 1,000</strong><span>试点上限，USDC 和 USDT 各一千</span></div></div>
 <div class="note stop"><h4>今天不能上主网</h4><p>入资前必须满足 60 条规则。做完并留下验收记录的是 0 条，代码写完的 11 条，做了一部分的 23 条，基本没动的 26 条。缺什么、怎么补，在第 2 章。</p><p>最急的一条来自外面：以太坊主网 2027 年 1 月 26 日硬分叉，gas 规则大改。按现在的代码，分叉以后只要对手用通道的初始状态发起挑战，Node 的每次应答都会因为 gas 不够而失败，对手就能按旧状态把钱取走。分叉前上线也躲不过去。详情在第 14 章。</p></div>
 <h2>四条铁律</h2>
@@ -235,7 +235,7 @@ ul.gate li{padding-left:92px}
 <div class="tw"><table><thead><tr><th>角色</th><th>必看</th></tr></thead><tbody>
 <tr><td>负责人</td><td>1、2、3、16、17、18</td></tr>
 <tr><td>合约部署人和复核人</td><td>4、5、6、7、8、14</td></tr>
-<tr><td>Safe 保管人</td><td>4、5、6</td></tr>
+<tr><td>Safe 保管人</td><td>4、5、6、7、13、15</td></tr>
 <tr><td>基础设施和运维</td><td>5、6、9、10、11、12</td></tr>
 <tr><td>值班</td><td>3、11、13</td></tr></tbody></table></div>
 <p>规则编号（例如 MR-14）对应仓库里的《主网上线准备》设计：<code>docs/FEAT-mainnet-readiness/DESIGN.zh.html</code>。两份文件说法不同时，以那份设计为准，并回来改这里。</p>
@@ -320,7 +320,7 @@ ul.gate li{padding-left:92px}
 <p>停止只拦住新的充值、开通和注册。提现、关闭、应答、结算照常，任何人都停不了提现。</p>
 <p><b>恢复只能由管理员 Safe 做</b>，监督人不能恢复。触发过停止条件的，要先改完、别人复查、重新签字才能恢复。唯一的例外是单纯的 ETH 不够：补上以后，值班可以恢复 Node。</p>
 <h2>试点结束怎么收尾</h2>
-<ol class="seq"><li><b>停止接单</b><span>两处都停，通知 5 个钱包的持有人，说明最后日期。</span></li><li><b>做完手上的</b><span>未结的交易走完或退款，争议裁决完，托管的钱付清。</span></li><li><b>关闭通道</b><span>双方签字关闭。联系不上的，走挑战关闭，等满挑战期。</span></li><li><b>退还和提现</b><span>没用完的手续费额度全部退还，用户提现，节点对账零差异。</span></li><li><b>留着索赔的保障</b><span>质押不动，值班和应答继续，直到最后一条通道关闭后再过 30 天。</span></li></ol>
+<ol class="seq"><li><b>停止接单</b><span>两处都停，通知 5 个钱包的持有人，说明最后日期。</span></li><li><b>做完手上的</b><span>未结的交易走完或退款，争议裁决完，托管的钱付清。</span></li><li><b>关闭通道</b><span>双方签字关闭。联系不上的，走挑战关闭，等满挑战期。</span></li><li><b>退还和提现</b><span>没用完的手续费额度全部退还，用户提现，节点对账零差异。</span></li><li><b>留着索赔的保障</b><span>质押不动，值班和应答继续，直到最后一条通道关闭后再过 40 天 6 小时，而且没有未结的索赔。</span></li></ol>
 <p>收尾在测试网上要先演练一次，记录里写清每一笔欠款付给了谁。</p>
 <nav class="pager"><a href="#gaps">&larr;<span class="no">02</span>还差什么</a><a href="#roles"><span class="no">04</span>角色和权限 &rarr;</a></nav>
 </article>
@@ -361,12 +361,12 @@ ul.gate li{padding-left:92px}
 <header><h1>密钥和机密</h1><p class="lede">主网要用到的钥匙和机密都在下面两张表里。表里没有的，上线前不许出现。这里只写名称和规矩，真正的地址、持有人和存放位置写在受限的登记表里。</p></header>
 <h2>能动钱、能停合约的钥匙</h2>
 <div class="tw"><table class="wide"><thead><tr><th>钥匙</th><th>放在哪里</th><th>谁能用</th><th>泄露后最多损失</th><th>怎么换</th><th>工具</th></tr></thead><tbody>
-<tr><td>管理员 Safe 的 5 把</td><td>每人自己的硬件钱包</td><td>本人</td><td>三把同时被偷：马上拿走全部质押，7 天后拿走全部资金</td><td>Safe 换人交易，3 人签</td><td><span class="tag keep">有</span></td></tr>
+<tr><td>管理员 Safe 的 5 把</td><td>每人自己的硬件钱包</td><td>本人</td><td>三把同时被偷：马上拿走全部质押；最快 7 天拿走全部资金，监督人一直取消的话约 14 天</td><td>Safe 换人交易，3 人签</td><td><span class="tag keep">有</span></td></tr>
 <tr><td>监督人 Safe 的 3 把</td><td>每人自己的硬件钱包</td><td>本人</td><td>两把同时被偷：能反复停止接收、取消修复，拿不到钱</td><td>同上</td><td><span class="tag keep">有</span></td></tr>
 <tr><td>节点所有者</td><td>离线硬件钱包，建议用 Safe</td><td>所有者保管人和后备</td><td>节点可用余额，签名钥匙全被换掉</td><td>合约里换不了，只能让节点退出，再用新地址重开</td><td><span class="tag a">没有退路</span></td></tr>
 <tr><td>节点签名钥匙，一把在用、一把备用</td><td>用 OpenBao 加密存放，只在签名服务的内存里解开</td><td>签名服务</td><td>各币种付款额度，加通道里节点一侧的钱，加该地址的 ETH</td><td>所有者吊销旧的、登记新的，再逐条通道切断</td><td><span class="tag stop">造不出来</span></td></tr>
 <tr><td>应答钥匙</td><td>同上，单独一份权限</td><td>签名服务</td><td>它自己的 ETH</td><td>换一把新的，补 ETH</td><td><span class="tag stop">没有</span></td></tr>
-<tr><td>部署钥匙</td><td>新的硬件钱包地址，只用一次</td><td>部署人</td><td>部署前：代码被换。部署后：剩下的 ETH</td><td>部署完把 ETH 转走，不再使用</td><td><span class="tag keep">有</span></td></tr>
+<tr><td>部署钥匙</td><td>新的硬件钱包地址，只用一次</td><td>部署人</td><td>部署前：代码被换。部署后：剩下的 ETH</td><td>部署当天就把剩下的 ETH 转走，不再使用</td><td><span class="tag keep">有</span></td></tr>
 <tr><td>补给钱包（ETH 和流动性）</td><td>硬件钱包或多签</td><td>财务，两人经手</td><td>钱包余额</td><td>换地址，更新登记表</td><td><span class="tag a">没有流程</span></td></tr>
 <tr><td>值班救援地址，每人一个</td><td>自己的硬件钱包，只放 ETH，没有任何权限</td><td>值班的人</td><td>里面的 ETH</td><td>换一个地址</td><td><span class="tag keep">有</span></td></tr></tbody></table></div>
 <h2>系统里的机密</h2>
@@ -419,7 +419,7 @@ bao token revoke -self</pre>
 <tr><td>备份</td><td>含全部交易数据和签名，不含签名私钥</td><td>加密，单独的访问名单，读取留痕</td></tr>
 <tr><td>公开的文档和网页</td><td>发布前没有固定的检查步骤</td><td>发布前由另一个人看一遍。已经公开过的弱点，当作别人都看过：涉及资金、钥匙、截止时间和证据的，上线前必须修完</td></tr></tbody></table></div>
 <h2>绝对不许</h2>
-<ul class="gate"><li><span class="tag stop">STOP</span>把私钥、助记词、keystore、密码、解封份额发到任何聊天、邮件、文档、工单或 AI 对话，加密压缩包也不行。</li><li><span class="tag stop">STOP</span>用命令行参数传私钥，例如 <code>--private-key</code>。它会留在命令历史和进程列表里。</li><li><span class="tag stop">STOP</span>用环境变量或 <code>.env</code> 放主网私钥。</li><li><span class="tag stop">STOP</span>在录屏、投屏、远程协助时打开钱包备份、机密管理后台或终端里的机密。</li><li><span class="tag stop">STOP</span>把主网机密放进 GitHub Actions。主网发布用短期身份，不存长期钥匙。</li><li><span class="tag stop">STOP</span>复制一份生产数据库到自己电脑上查问题。</li><li><span class="tag stop">STOP</span>把没修的漏洞写进公开的网页、公开的 PR 或任何外部能看到的地方。</li></ul>
+<ul class="gate"><li><span class="tag stop">STOP</span>把私钥、助记词、keystore、密码、解封份额发到任何聊天、邮件、文档、工单或 AI 对话，加密压缩包也不行。</li><li><span class="tag stop">STOP</span>用命令行参数传私钥，例如 <code>--private-key</code>。它会留在命令历史和进程列表里。</li><li><span class="tag stop">STOP</span>用环境变量或 <code>.env</code> 放主网私钥。</li><li><span class="tag stop">STOP</span>在录屏、投屏、远程协助时打开钱包备份、机密管理后台或终端里的机密。</li><li><span class="tag stop">STOP</span>把主网机密放进 GitHub Actions。主网发布用短期身份，不存长期钥匙。</li><li><span class="tag stop">STOP</span>复制一份生产数据库到自己电脑上查问题。</li><li><span class="tag stop">STOP</span>没有负责人同意，就把没修的漏洞写进公开的网页、公开的 PR 或任何外部能看到的地方。</li></ul>
 <h2>造第一把真钥匙之前要全绿</h2>
 <div class="tw"><table class="wide"><thead><tr><th>检查</th><th>怎么查</th><th>合格</th><th>现在</th></tr></thead><tbody>
 <tr><td>测试环境泄露过的钥匙都已作废</td><td>负责人书面确认：实例已停，或钥匙全换</td><td>有确认</td><td><span class="tag stop">未做</span></td></tr>
@@ -440,9 +440,9 @@ bao token revoke -self</pre>
 <div class="note stop"><h4>先换，再查</h4><p>机密一旦出现在不该出现的地方，就当作已经被人拿走。删消息、删日志、撤回提交都不算处理完，只有作废旧的、换上新的才算。</p></div>
 <div class="note warn"><h4>有些动作撤不回来</h4><p>吊销签名钥匙是永久的，这把钥匙以后再也登记不了。断开数据库账号或内部证书，会让自动应答停下来。做之前先看一眼有没有没应答的挑战，并安排好人工应答。</p></div>
 <div class="tw"><table class="wide"><thead><tr><th>漏的是什么</th><th>5 分钟内</th><th>1 小时内</th><th>之后</th></tr></thead><tbody>
-<tr><td>节点签名钥匙</td><td>两处停止接单。所有者把各币种付款额度和手续费销售额度设成 0，吊销这把钥匙（15 分钟内发出）。Node 关掉自动退款</td><td>确定泄露不在签名服务的主机上，才切到已经登记好的备用钥匙；不确定就在新主机上造新的。用 <code>op_cutoff_channels</code> 逐条通道切断，直到没有剩余</td><td>72 小时内用 <code>op_reattest</code> 给只由旧钥匙签过的东西重新签名。对账，复盘。该地址的 ETH 目前没有工具能转走，按损失算</td></tr>
+<tr><td>节点签名钥匙</td><td>两处停止接单。所有者把各币种付款额度和手续费销售额度设成 0。Node 关掉自动退款。15 分钟内不能证明是误报，就吊销这把钥匙，不等查清</td><td>确定泄露不在签名服务的主机上，才切到已经登记好的备用钥匙；不确定就在新主机上造新的。用 <code>op_cutoff_channels</code> 切断通道，直到 <code>not_started</code> 是 0。切断要用户也签字：用户不在线、不肯签，或状态停在 <code>halted</code>、<code>intent_sent</code> 的，用 <code>op_close_channel</code> 带 <code>allow_challenge</code> 逐条挑战关闭，不要等</td><td>72 小时内用 <code>op_reattest</code> 给只由旧钥匙签过的东西重新签名。对账，复盘。该地址的 ETH 目前没有工具能转走，按损失算</td></tr>
 <tr><td>应答钥匙</td><td>换用任何有 ETH 的地址人工应答，盯住全部挑战</td><td>生成新的应答钥匙，补 ETH</td><td>查来源。同一台主机上的签名钥匙也要怀疑</td></tr>
-<tr><td>节点所有者，单把钥匙</td><td>用这把钥匙直接调用合约的 <code>transfer(安全地址, 代币, 全部可用余额, …)</code>，在合约里一步转走。<b>不要先提现</b>，提现只会打到被偷的地址。管理员 Safe 冻结节点</td><td>停止接单，通知用户</td><td>不解冻。索赔处理完以后，由管理员 Safe 用 <code>slash</code> 把质押转到批准的新地址，节点用新地址重开</td></tr>
+<tr><td>节点所有者：单把钥匙，或所有者 Safe 达到 2 把</td><td>用这把钥匙直接调用合约的 <code>transfer(安全地址, 代币, 全部可用余额, …)</code>，在合约里一步转走。<b>不要先提现</b>，提现只会打到被偷的地址。管理员 Safe 冻结节点</td><td>停止接单，通知用户</td><td>不解冻。索赔处理完以后，由管理员 Safe 用 <code>slash</code> 把质押转到批准的新地址，节点用新地址重开</td></tr>
 <tr><td>节点所有者或任何一个 Safe 的一位成员</td><td>其他成员核对有没有陌生的待签交易</td><td>Safe 换掉这个人</td><td>检查其他人的设备</td></tr>
 <tr><td>监督人 Safe 达到 2 把</td><td>管理员排队换掉监督人，要 7 天</td><td>有人反复停止接收就公告说明；这期间不要排升级</td><td>查两个人的设备</td></tr>
 <tr><td>管理员 Safe 达到 3 把</td><td>监督人停止接收，取消排队中的升级；Node 停止接单</td><td><b>当天通知所有用户和节点所有者提现</b>，不等调查结果。取消只能争取时间：对方可以先换掉监督人，约 14 天后完成升级</td><td>按最坏情况处理，联系外部安全团队</td></tr>
@@ -507,8 +507,8 @@ forge script script/Deploy.s.sol --sig "verify(address,uint256)" &lt;代理地�
 <tr><td>O1 清零所有者充值限额</td><td><code>lowerOwnerDepositLimit(所有者, 0)</code>，登记表里每个所有者一次</td><td>管理员 Safe</td><td>立刻</td><td><code>ownerDepositLimit</code> 是 0</td></tr>
 <tr><td>O2 排队</td><td>在更晚的区块：每种代币一次 <code>raiseCap</code>，每个钱包一次 <code>setPilotAdmission</code>（5 个项目钱包加节点所有者）。一共 9 笔 Safe 交易，逐笔签，不打包，留 3 小时</td><td>管理员 Safe</td><td>各 48 小时，可以同时等</td><td><code>scheduled(操作哈希)</code>，事件和登记表一致</td></tr>
 <tr><td>O3 监督人复核</td><td>监督人独立解码每个排队的操作。多出任何一个：先 <code>stopIntake()</code>，呼管理员来取消，什么都不执行</td><td>监督人</td><td>48 小时内</td><td>没有清单以外的操作</td></tr>
-<tr><td>O4 执行</td><td>每个操作执行一次。到期后谁都能执行，14 天内有效</td><td>部署人执行，要备好 ETH</td><td>不等</td><td><code>cap</code>、<code>pilotAdmitted</code> 和登记表一致</td></tr>
-<tr><td>O5 启动 Node</td><td>第 9 章 S1 到 S20，全程暂停接单</td><td>基础设施负责人</td><td>一到两天</td><td>第 9 章的结果全部对上</td></tr>
+<tr><td>O4 执行</td><td>每个操作执行一次。到期后谁都能执行，14 天内有效</td><td>另一个没有任何权限的地址执行，要备好 ETH。不用部署地址</td><td>不等</td><td><code>cap</code>、<code>pilotAdmitted</code> 和登记表一致</td></tr>
+<tr><td>O5 启动 Node</td><td>第 9 章 S1 到 S20，全程暂停接单。不用等 O4，可以在等 48 小时的时候做</td><td>基础设施负责人</td><td>一到两天</td><td>第 9 章的结果全部对上</td></tr>
 <tr><td>O6 入资放行会</td><td>第 16 章清单全部打勾，线上安全检查全过</td><td>发布负责人主持</td><td>半天</td><td>签字的放行记录</td></tr></tbody></table></div>
 <pre><span class="c"># 在仓库的根目录里执行（不是 contracts/）。O2 的内容由工具生成，并在分叉上演练</span>
 <span class="c"># 它只打印调用内容，不签名，不发送，也不给出 Safe 交易哈希</span>
@@ -527,10 +527,11 @@ python3 deploy/testnet/payloads.py --fork-url http://127.0.0.1:&lt;代理端口&
 <tr><td>N4 质押要求和批准</td><td>需要时 <code>setStakeRequirement(...)</code>，期限至少 7 天加 300 秒；<code>approveNode(节点)</code>；<code>setGuaranteeCap(节点, 500000000)</code></td><td>管理员 Safe</td><td>状态是“有效”，三个数和登记表一致</td></tr>
 <tr><td>N5 额度和余额</td><td>每种代币 <code>setFundAllowance(代币, 额度)</code>；转入流动性；签名、备用、应答三把钥匙各转入 ETH；手续费销售额度保持 0</td><td>节点所有者、财务</td><td>等最终确定，额度和余额和登记表一致</td></tr>
 <tr><td>N6 选用签名钥匙</td><td><code>op_use_signing_key</code></td><td>安全负责人</td><td><code>op_list_signing_keys</code> 显示在用</td></tr>
-<tr><td>N7 Node 恢复接单</td><td><code>op_resume_intake {}</code></td><td>值班运营</td><td><code>recovery.intake_paused</code> 是 <code>false</code></td></tr>
-<tr><td>N8 冒烟</td><td>一个项目钱包：充值、开通道、付一次款、关闭、提现</td><td>项目钱包</td><td>每一笔都最终确定，对账零差异</td></tr>
-<tr><td>N9 停下复查</td><td><b>两处都停</b>，逐项重做线上安全检查，全过以后先恢复合约、再恢复 Node</td><td>监督人、管理员、值班</td><td>签字的放行，从这里开始计 14 天</td></tr></tbody></table></div>
-<div class="note"><h4>线上安全检查（验收用例 AT-57.d）</h4><p>入资之前做一次，冒烟之后做一次，以后每次改节点参数都要做。内容：两个 RPC 在同一个最终确定的区块上，读到的节点全部数值、钱包名单和登记表一致；线上的运行参数和登记表一致；对账通过；接单保护能自动暂停，提前恢复会被拒绝；签名日志、数据库、OpenBao 的备份都能读出来；每条紧急告警都呼到了人，两组 Safe 成员都收到了治理事件。</p></div>
+<tr><td>N7 打开公网入口</td><td>从外网试：<code>/ws</code> 能连；<code>/metrics</code> 和运营入口连不上；每个来源的地址识别正确</td><td>基础设施负责人，复核人看着</td><td>三项都对</td></tr>
+<tr><td>N8 Node 恢复接单</td><td><code>op_resume_intake {}</code></td><td>值班运营</td><td><code>recovery.intake_paused</code> 是 <code>false</code></td></tr>
+<tr><td>N9 冒烟</td><td>一个项目钱包：充值、开通道、付一次款、关闭、提现</td><td>项目钱包</td><td>每一笔都最终确定，对账零差异</td></tr>
+<tr><td>N10 停下复查</td><td><b>两处都停</b>，逐项重做线上安全检查，全过以后先恢复合约、再恢复 Node</td><td>监督人、管理员、值班</td><td>签字的放行，从这里开始计 14 天</td></tr></tbody></table></div>
+<div class="note"><h4>线上安全检查（验收用例 AT-57.d）</h4><p>入资之前做一次，冒烟之后做一次，以后每次改节点参数都要做。节点登记之前那一次，改为确认节点还不存在，所有者充值限额和登记表一致。内容：两个 RPC 在同一个最终确定的区块上，读到的节点全部数值、钱包名单和登记表一致；线上的运行参数和登记表一致；对账通过；接单保护能自动暂停，提前恢复会被拒绝；签名日志、数据库、OpenBao 的备份都能读出来；每条紧急告警都呼到了人，两组 Safe 成员都收到了治理事件。</p></div>
 <div class="note warn"><h4>上限是合约里的总额</h4><p>1,000 是合约里这种代币的全部持有量，节点的流动性、5 个钱包、别人误转进来的都算在内。节点一上来就放满 1,000，用户就一分钱都存不进来。可以按节点 500、每个钱包 100 来分。</p></div>
 <h2>出事时合约这边能做什么</h2>
 <div class="tw"><table><thead><tr><th>动作</th><th>谁</th><th>多快</th><th>拦不住什么</th><th>能不能撤回</th></tr></thead><tbody>
@@ -582,7 +583,7 @@ python3 deploy/testnet/payloads.py --fork-url http://127.0.0.1:&lt;代理端口&
 <nav class="pager"><a href="#contracts">&larr;<span class="no">07</span>合约上线</a><a href="#node"><span class="no">09</span>Node 上线 &rarr;</a></nav>
 </article>
 <article class="panel" id="p-node">
-<header><h1>Node 上线</h1><p class="lede">合约先部署，Node 后启动，因为签名服务的配置和钥匙证明都要用到代理地址。<b>这一章全程暂停接单、不碰真钱</b>，做完才开入资放行会；放行以后，照第 7 章 N0 到 N9 登记节点、跑第一笔。</p></header>
+<header><h1>Node 上线</h1><p class="lede">合约先部署，Node 后启动，因为签名服务的配置和钥匙证明都要用到代理地址。<b>这一章全程暂停接单、不碰真钱</b>，做完才开入资放行会；放行以后，照第 7 章 N0 到 N10 登记节点、跑第一笔。</p></header>
 <h2>生产上要跑哪些东西</h2>
 <div class="tw"><table class="wide"><thead><tr><th>组件</th><th>做什么</th><th>几个</th><th>停了会怎样</th></tr></thead><tbody>
 <tr><td>api</td><td>对用户的连接、公开查询、网页、内网运营入口</td><td>2，不同可用区</td><td>用户发不出请求。挑战照样有人应答</td></tr>
@@ -593,10 +594,11 @@ python3 deploy/testnet/payloads.py --fork-url http://127.0.0.1:&lt;代理端口&
 <tr><td>接单保护 <code>clearnode reconcile guard</code></td><td>对账不一致就暂停接单</td><td>每个 api 旁边一个</td><td>没有自动刹车</td></tr>
 <tr><td>告警中继</td><td>把告警送到人，没人理就升级</td><td>1，另有外部心跳</td><td>收不到告警</td></tr>
 <tr><td>治理监视</td><td>盯两个 Safe 和合约的管理操作</td><td>1，在项目之外</td><td>权限被盗没人发现</td></tr>
+<tr><td>退出提醒 <code>deploy/exit-watch</code></td><td>有节点申请退出时，提醒管理员及时冻结</td><td>1，在项目之外</td><td>该赔的质押被取走</td></tr>
 <tr><td>OpenBao</td><td>保管签名钥匙的加密钥匙</td><td>3，三个可用区</td><td>运行中的签名服务还能用，重启后起不来</td></tr></tbody></table></div>
-<p>从“监控”往下的六个都是必需的，现在的发布流程里一个都没有（第 2 章）。</p>
+<p>从“监控”往下的七个都是必需的，现在的发布流程里一个都没有（第 2 章）。</p>
 <h2>启动步骤</h2>
-<p>S1 到 S3、S5、S6、S8 和造钥匙可以在部署合约之前做好。其余要等代理地址。</p>
+<p>S1 到 S3、S5、S6、S8 可以在部署合约之前做好。S11 里只有“造”可以提前，“激活”必须在 S7 之后。其余要等代理地址。</p>
 <p>“工具”一列：<span class="tag keep">有</span> 仓库里有能用的命令，<span class="tag a">部分</span> 要改或要手工补，<span class="tag stop">没有</span> 现在做不了。</p>
 <div class="tw"><table class="wide"><thead><tr><th>步骤</th><th>做什么</th><th>命令或文件</th><th>应该看到</th><th>不对就停</th><th>工具</th></tr></thead><tbody>
 <tr><td>S1 云环境</td><td>单独的主网项目、私有网络、私有集群、跨区数据库和 Redis</td><td><code>deploy/terraform</code>，两人看过同一份计划</td><td>没有任何公网地址；计划和结果一致</td><td>和计划有任何差异</td><td><span class="tag a">只有测试环境的</span></td></tr>
@@ -605,7 +607,7 @@ python3 deploy/testnet/payloads.py --fork-url http://127.0.0.1:&lt;代理端口&
 <tr><td>S4 建表</td><td>用专门的迁移账号跑一次</td><td><code>python3 deploy/release/db_jobs.py release --binary &lt;程序&gt;</code></td><td>结构版本等于程序内置的版本，现在是 65</td><td>任何报错</td><td><span class="tag keep">有</span></td></tr>
 <tr><td>S5 worker 的额外权限</td><td>三个查询数据库状态的函数，用来识别“数据库被还原过”</td><td>手工授权</td><td>worker 日志里没有相关警告</td><td>云数据库不允许</td><td><span class="tag a">手工</span></td></tr>
 <tr><td>S6 放入机密</td><td>数据库密码、RPC 地址、证书进机密管理服务</td><td>第 5 章的清单，两人在场</td><td>每个程序只读得到自己的</td><td>读得到别人的</td><td><span class="tag stop">没有</span></td></tr>
-<tr><td>S7 激活空账本</td><td>新数据库要登记一次期初为空的账，<b>必须在 worker 第一次启动之前</b>。漏了它，Node 不处理任何链上事件</td><td>两人核对期初文件，用迁移账号执行 <code>clearnode -config &lt;配置&gt; reconcile activate &lt;期初文件&gt;</code>；格式参考 <code>deploy/devnet/fresh-opening.mjs</code></td><td>没有报错</td><td>报错，或者 worker 已经启动过</td><td><span class="tag a">期初文件要手写</span></td></tr>
+<tr><td>S7 激活空账本</td><td>新数据库要登记一次期初为空的账，<b>必须在激活钥匙和 worker 第一次启动之前</b>。漏了它，Node 不处理任何链上事件</td><td>两人核对期初文件，用迁移账号执行 <code>clearnode -config &lt;配置&gt; reconcile activate &lt;期初文件&gt;</code>；格式参考 <code>deploy/devnet/fresh-opening.mjs</code></td><td>没有报错</td><td>报错，或者 worker 已经启动过</td><td><span class="tag a">期初文件要手写</span></td></tr>
 <tr><td>S8 检查两个 RPC</td><td>历史状态、限流；另外对两家各试一次区块追踪和日志查询</td><td><code>deploy/testnet/history_probe.py</code> 只查前一半。后一半手工调 <code>debug_traceBlockByHash</code>（<code>callTracer</code>、<code>withLog=true</code>）和 <code>eth_getLogs</code></td><td>两家都能追溯到部署区块，追踪里带日志</td><td>任一家做不到</td><td><span class="tag a">测试网的，只有一半</span></td></tr>
 <tr><td>S9 信任清单</td><td>链、创世哈希、代理地址、代理代码哈希、一个部署之后的区块</td><td><code>chain.trusted_manifest</code>，两人从不同来源各写一份</td><td>两份一样</td><td>哈希不同</td><td><span class="tag a">主网要手写</span></td></tr>
 <tr><td>S10 生成发布文件</td><td>镜像写死摘要，配置写死哈希</td><td><code>python3 deploy/release/release.py render &lt;发布&gt; &lt;配置&gt; &lt;输出&gt;</code></td><td>检查全过</td><td>任何一条被拒</td><td><span class="tag a">不认主网</span></td></tr>
@@ -615,10 +617,10 @@ python3 deploy/testnet/payloads.py --fork-url http://127.0.0.1:&lt;代理端口&
 <tr><td>S14 启动 worker</td><td>先 a 后 b</td><td>角色 <code>worker</code></td><td>两个都就绪，正好一个 <code>leading</code>；没有严重告警；第一轮归档检查通过</td><td>60 秒没有主；启动检查列出缺的配置</td><td><span class="tag keep">有</span></td></tr>
 <tr><td>S15 启动 api，马上暂停</td><td>两个副本，公网入口先不开</td><td>角色 <code>api</code>，立刻执行 <code>op_pause_intake {}</code></td><td><code>recovery.intake_paused</code> 是 <code>true</code>；整份配置和发布清单里的 <code>config_sha256</code> 一致</td><td>哈希不同</td><td><span class="tag keep">有</span></td></tr>
 <tr><td>S16 设运行参数</td><td>欠费上限、中介费、审核期、关掉自动退款</td><td>控制台里对应的操作</td><td><code>clearnode export-manifest -db -diff &lt;文件&gt;</code> 没有差异</td><td>有差异</td><td><span class="tag keep">有</span></td></tr>
-<tr><td>S17 启动监控、对账、接单保护</td><td>监控先建自己的库：<code>clearnode monitor migrate --writer &lt;账号&gt;</code></td><td><code>clearnode monitor</code>、<code>clearnode reconcile minute</code>、<code>clearnode reconcile guard</code></td><td>每分钟一条 <code>pass</code>；保护程序只有“暂停接单”这一个权限</td><td><code>mismatch</code> 或 <code>incomplete</code></td><td><span class="tag a">没进发布流程</span></td></tr>
+<tr><td>S17 启动监控、对账、接单保护、退出提醒</td><td>监控先建自己的库：<code>clearnode monitor migrate --writer &lt;账号&gt;</code></td><td><code>clearnode monitor</code>、<code>clearnode reconcile minute</code>、<code>clearnode reconcile guard</code></td><td>每分钟一条 <code>pass</code>；保护程序只有“暂停接单”这一个权限</td><td><code>mismatch</code> 或 <code>incomplete</code></td><td><span class="tag a">没进发布流程</span></td></tr>
 <tr><td>S18 呼通告警</td><td>真的发一条测试告警</td><td><code>deploy/monitoring/notify-test.sh --manifest &lt;清单&gt; --synthetic --out &lt;文件&gt;</code></td><td>真人在 2 分钟内收到并确认</td><td>没人确认</td><td><span class="tag a">收件人是假的</span></td></tr>
 <tr><td>S19 开状态站和用户页</td><td>状态站先开。用户页只读</td><td><code>clearnode version --web</code> 核对哈希</td><td>哈希一致，链是 1，没有测试页面</td><td>哈希不同</td><td><span class="tag a">镜像里没有网页</span></td></tr>
-<tr><td>S20 演练</td><td>恢复、泄露、人工应答各一次；线上安全检查做一遍</td><td>第 7、12、13 章</td><td>都有日期、有人名、有结果</td><td>缺任何一份记录</td><td><span class="tag a">工具不全</span></td></tr></tbody></table></div>
+<tr><td>S20 核对和线上检查</td><td>恢复、泄露、人工应答三项演练，核对在 Sepolia 做过的记录；主网上只做线上安全检查，备份只在隔离环境里只读恢复</td><td>第 7、12、13 章</td><td>都有日期、有人名、有结果</td><td>缺任何一份记录</td><td><span class="tag a">工具不全</span></td></tr></tbody></table></div>
 <div class="note warn"><h4>直连命令在主网不能用</h4><p>选签名钥匙、恢复后放行付款，现在只能用 <code>-legacy-direct</code>。它绕过身份检查，留下全是 0 的签名。主网要先有用硬件钱包签名的命令行（第 2 章），这份手册里的 <code>op_use_signing_key</code>、<code>release_payments</code> 都指那个新命令行。</p></div>
 <p>S11 到 S13 是一条链，前面做不了，后面全部做不了。这也是第 2 章把“签名服务起不来”放在最前面的原因。</p>
 <h2>主网配置里必须看一眼的</h2>
@@ -635,9 +637,10 @@ python3 deploy/testnet/payloads.py --fork-url http://127.0.0.1:&lt;代理端口&
 <h3>没有默认值，不填就启动不了</h3>
 <p>这些在链 ID 是 1 时必填，而且要有签过字的数。应答用的费用三项，签名服务和 worker 要填得一模一样，没有程序替你比对。</p>
 <div class="tw"><table><thead><tr><th>给谁</th><th>配置</th></tr></thead><tbody>
-<tr><td>worker 和签名服务</td><td><code>gas.rescue_base_fee</code>、<code>gas.rescue_fee_cap</code>、<code>chain.gas.max_tip_gwei</code></td></tr>
-<tr><td>worker</td><td><code>gas.reserve</code>、<code>watch.rescue_page_margin</code>、<code>watch.rescue_fee_margin</code>、<code>watch.unanswered_interval</code>、<code>watch.simultaneous_rescues</code>、<code>chain.strict_nonces</code></td></tr>
-<tr><td>看链的程序</td><td><code>chain.head_max_age</code>、<code>chain.head_future_skew</code>、<code>chain.archive_probe.*</code>、<code>chain.trusted_manifest</code>、<code>chain.start_block</code></td></tr></tbody></table></div>
+<tr><td>worker 和签名服务</td><td><code>gas.rescue_fee_cap</code>、<code>chain.gas.max_tip_gwei</code>、<code>watch.rescue_fee_margin</code></td></tr>
+<tr><td>worker</td><td><code>gas.reserve</code>、<code>gas.rescue_base_fee</code>、<code>watch.rescue_page_margin</code>、<code>watch.unanswered_interval</code>、<code>watch.simultaneous_rescues</code>、<code>chain.strict_nonces</code>、<code>chain.start_block</code>、<code>chain.head_max_age</code>、<code>chain.head_future_skew</code>、<code>chain.archive_probe.*</code></td></tr>
+<tr><td>api 和 worker</td><td><code>chain.trusted_manifest</code></td></tr></tbody></table></div>
+<p>api 也要填同样的 <code>chain.head_max_age</code> 和 <code>chain.head_future_skew</code>。漏了不会报错，但它就不检查链头新不新了。</p>
 <h2>往后怎么更新和退回</h2>
 <ol class="seq"><li><b>小版本，数据库结构不变</b><span>逐个替换：签名服务 a、b，备用 worker，主 worker，api a、b。前一个就绪了再换下一个。可以原路退回。</span></li><li><b>带数据库变更</b><span>先停止接单，备份并验证，停掉 api、worker、签名服务，跑迁移，再依次启动，对账无差异后恢复。这种更新不能退回，只能往前修。</span></li><li><b>停机时间有上限</b><span>worker 停着的时候没人应答挑战。停之前先查有没有挑战会在这段时间到期。上限取“应答余量”和“挑战期减去应答余量”里较小的一个。</span></li><li><b>永远不用旧备份盖数据库</b><span>备份之后签过的东西会丢。节点会忘掉自己的承诺，然后输掉挑战或重复付款。</span></li></ol>
 <nav class="pager"><a href="#params">&larr;<span class="no">08</span>合约参数</a><a href="#release"><span class="no">10</span>发布和供应链 &rarr;</a></nav>
@@ -665,7 +668,7 @@ python3 deploy/testnet/payloads.py --fork-url http://127.0.0.1:&lt;代理端口&
 <tr><td>挑战 15 分钟没应答</td><td><code>watch_unanswered</code></td><td>紧急</td><td>第 13 章“挑战没人应答”</td></tr>
 <tr><td>离截止只剩余量</td><td><code>watch_respond_margin</code>、<code>watch_last_resort</code></td><td>紧急</td><td>停止接单，马上人工应答</td></tr>
 <tr><td>两个 RPC 都断，扫链停住</td><td><code>chain_sources_lost</code>、<code>chain_scan_stalled</code></td><td>紧急</td><td>第 13 章“RPC 断了”</td></tr>
-<tr><td>应答的 ETH 不够</td><td><code>chain_response_key_low</code>、<code>chain_reserve_reached</code>、<code>watch_gas_low</code></td><td>紧急</td><td>停止新增敞口，15 分钟内补</td></tr>
+<tr><td>应答的 ETH 不够</td><td><code>chain_response_key_low</code>、<code>chain_reserve_reached</code>、<code>watch_gas_low</code></td><td>紧急</td><td>按当前 gas 价算保护线（第 14 章），停止新增敞口，15 分钟内补</td></tr>
 <tr><td>应答签不出来</td><td><code>chain_response_sign_failed</code>、<code>chain_tx_sign_refused</code></td><td>紧急</td><td>看两个签名服务的就绪状态，准备人工应答</td></tr>
 <tr><td>签名服务停了</td><td><code>signer_keys_unavailable</code>、<code>signer_startup_failed</code></td><td>停一个是警告，两个都停是紧急。现在都只是警告，要改</td><td>停止接单，恢复至少一个</td></tr>
 <tr><td>账对不上</td><td><code>clearnode_reconcile_mismatch</code>、<code>ledger_invariant_violated</code></td><td>紧急</td><td>两处停止，保留现场</td></tr>
@@ -686,7 +689,7 @@ python3 deploy/testnet/payloads.py --fork-url http://127.0.0.1:&lt;代理端口&
 <div class="tw"><table><thead><tr><th>看什么</th><th>正常</th></tr></thead><tbody>
 <tr><td>对账</td><td>每分钟一条 <code>pass</code>，24 小时没有断档</td></tr>
 <tr><td>未结的挑战</td><td>0，或者都已应答</td></tr>
-<tr><td>两把热钥匙的 ETH</td><td>高于预警线</td></tr>
+<tr><td>三把热钥匙的 ETH</td><td>按当前 gas 价算一次保护线，都高于它</td></tr>
 <tr><td>付款额度、流动性</td><td>够用一个补充周期</td></tr>
 <tr><td>签名日志导出</td><td>最近一次不超过 5 分钟</td></tr>
 <tr><td>Safe 和合约的操作记录</td><td>每一条都在批准清单里</td></tr>
@@ -705,7 +708,7 @@ python3 deploy/testnet/payloads.py --fork-url http://127.0.0.1:&lt;代理端口&
 <ul class="gate"><li><span class="tag stop">STOP</span>不许用旧备份直接盖掉还能读的数据库。先导出签名日志，再谈恢复。</li><li><span class="tag stop">STOP</span>旧的签名服务没有完全停掉之前，不许启动新的。两套同时签名，会签出互相矛盾的东西。</li><li><span class="tag stop">STOP</span>恢复之后，付款默认冻结。所有恢复阶段都做完、逐笔核对过，才用 <code>release_payments</code> 放行。</li></ul>
 <h2>恢复的顺序</h2>
 <p>完整命令在 <code>deploy/runbooks/templates.zh.html</code> 和《主网上线准备》实施文档的“还原后放行付款”。顺序不能换。</p>
-<ol class="seq"><li><b>停</b><span>两处停止接单。停 api、worker 和其他一切写入，等手上的请求处理完。</span></li><li><b>隔离旧签名服务</b><span>停进程，销毁它登录 OpenBao 的凭证，记下最后一个停掉的时间。从这一刻起没人应答挑战，盯住所有截止时间，准备人工应答。</span></li><li><b>最后一次导出两份签名日志</b><span><code>signing_log</code> 和 <code>chain_tx_signatures</code>。必须晚于隔离时间，否则后面的检查会拒绝。</span></li><li><b>恢复到新的数据库</b><span>不在原库上动手。</span></li><li><b>先查证据齐不齐</b><span><code>python3 deploy/recovery-evidence-check.py check …</code>。它只检查证据文件，不看恢复出来的库。</span></li><li><b>再和恢复出来的库比</b><span><code>clearnode recovery plan …</code>，只读。出现 <code>MISSING_COMMITMENT</code> 就全部停下，说明丢了一条已经签过的承诺。</span></li><li><b>解除恢复状态</b><span>按顺序执行 <code>clearnode recovery apply</code> 的各个阶段，直到 <code>clear_recovering</code>。跳过这一步直接启动，可能重复付款。</span></li><li><b>换一把全新的应答钥匙</b><span>每次恢复之后都要换，转入 ETH，等最终确定。</span></li><li><b>重启</b><span><code>deploy/recovery-restart.sh</code>，依次启动签名服务、worker、api，接单仍然暂停。先查漏掉的挑战，先应答。</span></li><li><b>对账，恢复接单</b><span>零差异以后执行 <code>recovery apply --stage verify</code>，再执行 <code>--stage resume_intake</code>。付款这时仍然冻结。想先不接单，就让合约保持停止。</span></li><li><b>最后放行付款</b><span>等 worker 写下新的恢复记录，并处理过一个更晚的最终区块，再逐笔核对，用 <code>release_payments</code> 放行。提前放行的会全部作废，要重来。</span></li></ol>
+<ol class="seq"><li><b>停</b><span>两处停止接单。停 api、worker 和其他一切写入，等手上的请求处理完。worker 一停就没人应答挑战了：先盯住所有截止时间，准备人工应答。</span></li><li><b>隔离旧签名服务</b><span>停进程，销毁它登录 OpenBao 的凭证，记下最后一个停掉的时间。</span></li><li><b>最后一次导出两份签名日志</b><span><code>signing_log</code> 和 <code>chain_tx_signatures</code>。必须晚于隔离时间，否则后面的检查会拒绝。</span></li><li><b>恢复到新的数据库</b><span>不在原库上动手。</span></li><li><b>先查证据齐不齐</b><span><code>python3 deploy/recovery-evidence-check.py check …</code>。它只检查证据文件，不看恢复出来的库。</span></li><li><b>再和恢复出来的库比</b><span><code>clearnode recovery plan …</code>，只读。出现 <code>MISSING_COMMITMENT</code> 就全部停下，说明丢了一条已经签过的承诺。</span></li><li><b>解除恢复状态</b><span>按顺序执行 <code>clearnode recovery apply</code> 的各个阶段，直到 <code>clear_recovering</code>。跳过这一步直接启动，可能重复付款。</span></li><li><b>换一把全新的应答钥匙</b><span>每次恢复之后都要换，转入 ETH，等最终确定。</span></li><li><b>重启</b><span><code>deploy/recovery-restart.sh</code>，依次启动签名服务、worker、api，接单仍然暂停。先查漏掉的挑战，先应答。</span></li><li><b>对账，恢复接单</b><span>零差异以后执行 <code>recovery apply --stage verify</code>，再执行 <code>--stage resume_intake</code>。付款这时仍然冻结。想先不接单，执行完马上再 <code>op_pause_intake {}</code>，合约也保持停止。</span></li><li><b>最后放行付款</b><span>等 worker 写下新的恢复记录，并处理过一个更晚的最终区块，再逐笔核对，用 <code>release_payments</code> 放行。提前放行的会全部作废，要重来。</span></li></ol>
 <div class="note warn"><h4>现在还做不到</h4><p>两份签名日志没有导出工具；丢了的承诺没有工具能导回来，恢复会停在半路；应答钥匙也还造不出来。这三样做完、并限时演练过一次，才能放真钱。</p></div>
 <nav class="pager"><a href="#watch">&larr;<span class="no">11</span>监控和值班</a><a href="#incident"><span class="no">13</span>应急手册 &rarr;</a></nav>
 </article>
@@ -715,11 +718,11 @@ python3 deploy/testnet/payloads.py --fork-url http://127.0.0.1:&lt;代理端口&
 <ol class="seq"><li><b>接手</b><span>说一句“我接手”，定下事故指挥人，开一个单独的频道和一份时间记录。</span></li><li><b>停新增</b><span>拿不准就停。Node 执行 <code>op_pause_intake {}</code>，五分钟内做到。监督人执行 <code>stopIntake()</code>，二十分钟内做到。停错了代价很小，但别的动作不一定，先看表里“能不能撤回”。</span></li><li><b>别关掉救命的东西</b><span>worker 和签名服务继续跑，它们在应答挑战。只有签名钥匙被偷时例外。</span></li><li><b>留证据</b><span>不改账本，不删日志，不重装机器。先导出日志、对账报告和签名日志。</span></li><li><b>查挑战</b><span>有没有没应答的，最早几点到期。</span></li></ol>
 <h2>按情况做</h2>
 <div class="tw"><table class="wide"><thead><tr><th>情况</th><th>马上做</th><th>接着做</th><th>谁拍板</th><th>能不能撤回</th><th>千万别</th></tr></thead><tbody>
-<tr><td>节点签名钥匙可能被偷：陌生交易、陌生签名、额度对不上</td><td>两处停止。所有者把付款额度和手续费销售额度设成 0；Node 关掉自动退款</td><td>确认以后 <code>revokeSigningKey(钥匙)</code>，从发现起 15 分钟内发出。停掉可疑的签名服务，作废它的 OpenBao 凭证。第 6 章的表继续往下做</td><td>安全负责人、所有者</td><td>停止和额度能，吊销<b>不能</b></td><td>以为吊销就结束了。旧签名还有效，内存里的钥匙也还在</td></tr>
+<tr><td>节点签名钥匙可能被偷：陌生交易、陌生签名、额度对不上</td><td>两处停止。所有者把付款额度和手续费销售额度设成 0；Node 关掉自动退款。<b>15 分钟内不能证明是误报，就 <code>revokeSigningKey(钥匙)</code>，不等查清</b></td><td>停掉可疑的签名服务，作废它的 OpenBao 凭证。切断通道；用户不在线或不肯签的，逐条挑战关闭。完整步骤在第 6 章的表</td><td>安全负责人、所有者</td><td>停止和额度能，吊销<b>不能</b></td><td>以为吊销就结束了。旧签名还有效，内存里的钥匙也还在</td></tr>
 <tr><td>挑战没人应答</td><td>看截止时间。查节点为什么没答：ETH、gas 上限、RPC、签名服务</td><td>节点来不及就人工应答，步骤在下面</td><td>值班，不用等批准</td><td>不用撤</td><td>等到最后一小时。留两小时以上</td></tr>
 <tr><td>两个 RPC 都断，或给出不同的链</td><td>停止新增敞口</td><td>切第三家；对比最终确定的区块；恢复后先让扫描追上，再查挑战</td><td>值班</td><td>能</td><td>只信恢复得快的那一家</td></tr>
 <tr><td>合约可能有漏洞</td><td>监督人停止接收；管理员暂停节点。小范围确认，不公开细节</td><td>确认了再把上限降到 0。联系外部安全团队（例如 SEAL 911）。按第 7 章的三条硬规矩准备修复，至少等 7 天。决定何时请用户提现</td><td>事故指挥人、管理员</td><td>停止和暂停能，降上限要等 48 小时</td><td>在公开频道讨论细节，或把修复代码推到别人能看到的分支</td></tr>
-<tr><td>管理员权限可能被盗：排队里有不认识的操作</td><td>监督人停止接收，取消排队中的升级；Node 停止接单；<b>当天通知所有用户和节点所有者提现</b></td><td>核对 5 位保管人的设备。没出事的几位够 3 人，就换掉出事的</td><td>监督人</td><td>能</td><td>以为取消了就安全。对方能马上恢复接收，也能先换掉监督人，约 14 天后升级</td></tr>
+<tr><td>管理员权限可能被盗：排队里有不认识的操作</td><td>监督人停止接收，取消排队中的升级；Node 停止接单；<b>当天通知所有用户和节点所有者提现</b></td><td>核对 5 位保管人的设备。没出事的几位够 3 人，就换掉出事的</td><td>监督人</td><td>停止能。公告撤不回来；误取消的升级要重新排队，再等 7 天</td><td>以为取消了就安全。对方能马上恢复接收，也能先换掉监督人，约 14 天后升级</td></tr>
 <tr><td>监督人不可用或被盗</td><td>管理员排队换掉它，要 7 天</td><td>期间有人反复停止接收，就公告说明</td><td>管理员</td><td>执行前能取消</td><td>在它被换掉之前排升级</td></tr>
 <tr><td>数据库坏了或被改</td><td>停止接单，停写入</td><td>第 12 章的恢复顺序，一步不能跳</td><td>基础设施负责人、安全负责人</td><td>能</td><td>直接用昨天的备份盖上去</td></tr>
 <tr><td>OpenBao 封存或连不上</td><td>不要重启签名服务，内存里的钥匙还能用</td><td>凑 3 份解封份额打开；查为什么封存</td><td>安全负责人</td><td>能</td><td>为了恢复，改用明文钥匙</td></tr>
@@ -760,9 +763,10 @@ python3 deploy/testnet/payloads.py --fork-url http://127.0.0.1:&lt;代理端口&
 <tr><td>RPC 套餐</td><td>按现在的区块大小估的</td><td>单块的数据大约三倍</td><td>重新谈配额、单次返回上限和超时</td></tr></tbody></table></div>
 <p>gas 数字是按新建存储的个数推算的，不是实测。用户自己的 SDK 会先估算再加两成，所以用户能应答，节点反而不能，这是最危险的组合。</p>
 <h2>每把热钥匙要备多少 ETH</h2>
-<p>第 3 章说的“保护线”就是表里的储备。分叉后的数按同样比例推算，实测以后再签字。</p>
+<p><b>保护线随 gas 价变，不是固定数。</b> 保护线 = 储备 × 当前 gas 价 ÷ 14 gwei，但不低于储备。当前 gas 价取两家 RPC 报价里高的那个，再加上小费。例：分叉后 gas 价 40 gwei 时，保护线约 0.83 ETH。任何一把热钥匙低于保护线，就停止新增敞口。</p>
+<p>下面是 gas 价不高于 14 gwei 时的数。分叉后的按同样比例推算，实测以后再签字。</p>
 <div class="tw"><table><thead><tr><th>项目</th><th>现在设计里的数</th><th>分叉后估算</th><th>低于它就</th></tr></thead><tbody>
-<tr><td>储备 <code>gas.reserve</code>，保护线</td><td>0.10 ETH</td><td>约 0.29 ETH</td><td>停止新增敞口</td></tr>
+<tr><td>储备 <code>gas.reserve</code>，gas 价不高于 14 gwei 时等于保护线</td><td>0.10 ETH</td><td>约 0.29 ETH</td><td>停止新增敞口</td></tr>
 <tr><td>预警线</td><td>0.13 ETH</td><td>约 0.38 ETH</td><td>财务 15 分钟内补</td></tr>
 <tr><td>平时余额</td><td>0.16 ETH</td><td>约 0.46 ETH</td><td>安排补款</td></tr>
 <tr><td>合约修复备用金</td><td>没有写</td><td>10 gwei 时约 0.9 ETH</td><td>不能动用</td></tr></tbody></table></div>
@@ -774,7 +778,7 @@ python3 deploy/testnet/payloads.py --fork-url http://127.0.0.1:&lt;代理端口&
 <nav class="pager"><a href="#incident">&larr;<span class="no">13</span>应急手册</a><a href="#schedule"><span class="no">15</span>日程和操作表 &rarr;</a></nav>
 </article>
 <article class="panel" id="p-schedule">
-<header><h1>日程和当天操作表</h1><p class="lede">T 是主网部署那一天，<b>排在周一</b>，这样每一步都落在工作日。日程从“第 2 章全部做完、版本冻结”开始倒推，前面的开发时间另算。</p></header>
+<header><h1>日程和当天操作表</h1><p class="lede">T 是主网部署那一天，<b>排在周一</b>。这样从造钥匙到第一笔钱，每个关键步骤都落在工作日。日程从“第 2 章全部做完、版本冻结”开始倒推，前面的开发时间另算。</p></header>
 <h2>部署前后几周</h2>
 <div class="tw"><table class="wide"><thead><tr><th>时间</th><th>做什么</th><th>谁</th><th>完成的标志</th></tr></thead><tbody>
 <tr><td>T-28</td><td>冻结版本，非作者复查</td><td>发布负责人、复核人</td><td>签名的发布记录</td></tr>
@@ -783,23 +787,23 @@ python3 deploy/testnet/payloads.py --fork-url http://127.0.0.1:&lt;代理端口&
 <tr><td>T-24 到 T-17</td><td>故障演练：停一个区、停一个 RPC、停签名服务、恢复数据库、偷钥匙、人工应答、呼叫值班、试点收尾、性能实测</td><td>值班、安全、基础设施</td><td>每项有时间记录，都在要求内</td></tr>
 <tr><td>T-21 到 T-10</td><td>搭主网环境：第 9 章 S1 到 S3、S5、S6、S8</td><td>基础设施负责人</td><td>两人看过，没有公网地址</td></tr>
 <tr><td>T-16 到 T-9</td><td>连续 7 天零差异。出现差异就重新计时</td><td>值班</td><td>7 天的对账记录</td></tr>
-<tr><td>T-8</td><td>造主网的钥匙，见证</td><td>安全负责人、保管人</td><td>登记表，每把钥匙都有证明</td></tr>
-<tr><td>T-7</td><td>两个 Safe 在主网各执行一笔无影响交易</td><td>保管人</td><td>两笔都成功</td></tr>
-<tr><td>T-5</td><td>参数签字；ETH、质押、流动性到位</td><td>财务、负责人</td><td>登记表没有“待定”</td></tr>
-<tr><td>T-3</td><td>用最终版本再做一次分叉演练。治理监视和告警接好，值班呼通</td><td>部署人、复核人、值班</td><td>和 Sepolia 一致；真人两分钟内收到</td></tr>
-<tr><td>T-2</td><td>部署放行会：只部署，不收钱</td><td>发布负责人</td><td>签字</td></tr>
-<tr><td>T-1</td><td>冻结所有变更；通知审计方和值班；看 gas 走势</td><td>发布负责人</td><td>名单和联系方式确认</td></tr>
+<tr><td>T-11，周四</td><td>造主网的钥匙，见证。这时只造，不激活</td><td>安全负责人、保管人</td><td>登记表，每把钥匙都有记录</td></tr>
+<tr><td>T-7，周一</td><td>两个 Safe 在主网各执行一笔无影响交易</td><td>保管人</td><td>两笔都成功</td></tr>
+<tr><td>T-5，周三</td><td>参数签字；ETH、质押、流动性到位</td><td>财务、负责人</td><td>登记表没有“待定”</td></tr>
+<tr><td>T-4，周四</td><td>用最终版本再做一次分叉演练。治理监视和告警接好，值班呼通</td><td>部署人、复核人、值班</td><td>和 Sepolia 一致；真人两分钟内收到</td></tr>
+<tr><td>T-3，周五</td><td>部署放行会：只部署，不收钱。之后冻结所有变更，通知审计方和值班，看 gas 走势</td><td>发布负责人</td><td>签字，名单和联系方式确认</td></tr>
 <tr><td><b>T，周一</b></td><td><b>主网部署，见下表</b></td><td></td><td></td></tr>
 <tr><td>T+1，周二</td><td>复核人用不带区块号的 <code>verify</code> 再核对一次，逐条看部署以来的事件</td><td>第二位复核人</td><td>签名的复核记录</td></tr>
-<tr><td>T+3，周四</td><td>执行排队的 9 个操作并核对；第 9 章剩下的步骤，到 S20 为止</td><td>部署人、基础设施</td><td>第 7 章 O1 到 O5 全过，Node 暂停接单</td></tr>
+<tr><td>T+1 到 T+3</td><td>第 9 章剩下的步骤：S4、S7、S9 到 S20</td><td>基础设施负责人、安全负责人</td><td>Node 起来了，全程暂停接单</td></tr>
+<tr><td>T+3，周四</td><td>执行排队的 9 个操作并核对</td><td>执行地址的持有人、复核人</td><td>第 7 章 O1 到 O5 全过</td></tr>
 <tr><td>T+4，周五</td><td>入资放行会，第 16 章逐条过</td><td>全体</td><td>签字</td></tr>
-<tr><td>T+7，下周一</td><td>第 7 章 N0 到 N9：恢复接收、登记节点、第一笔往返、停下复查、再恢复</td><td>管理员、所有者、值班</td><td>对账零差异，开始计 14 天</td></tr>
+<tr><td>T+7，下周一</td><td>第 7 章 N0 到 N10：恢复接收、登记节点、打开公网入口、第一笔往返、停下复查、再恢复</td><td>管理员、所有者、值班</td><td>对账零差异，开始计 14 天</td></tr>
 <tr><td>T+21</td><td>试点最早可以结束</td><td>负责人</td><td>决定继续、收尾，还是进下一阶段</td></tr></tbody></table></div>
 <h2>部署当天</h2>
 <p>全员都醒着，后面几天都是工作日。避开节假日和以太坊升级的前后一周。时间是示例。</p>
 <div class="tw"><table class="wide"><thead><tr><th>时刻</th><th>做什么</th><th>谁做</th><th>谁看着</th><th>应该看到</th><th>停的条件</th></tr></thead><tbody>
 <tr><td>09:00</td><td>点名：部署人、两位复核人、两组保管人、值班、事故指挥人；治理监视在线</td><td>发布负责人</td><td></td><td>全到，备用联系方式可用</td><td>缺一个关键角色，或治理监视不在线</td></tr>
-<tr><td>09:15</td><td>核对提交号、字节码哈希、参数文件签名</td><td>复核人</td><td>部署人</td><td>和 T-3 演练完全一样</td><td>任何不同</td></tr>
+<tr><td>09:15</td><td>核对提交号、字节码哈希、参数文件签名</td><td>复核人</td><td>部署人</td><td>和 T-4 演练完全一样</td><td>任何不同</td></tr>
 <tr><td>09:30</td><td>看链：两个 RPC 的链 ID 和最新区块、gas 价格、有没有事故公告</td><td>值班</td><td>复核人</td><td>一致，gas 低于参数文件里的上限</td><td>不一致，或 gas 太高</td></tr>
 <tr><td>09:45</td><td>查预测地址的代币余额，查部署地址的 nonce</td><td>部署人</td><td>复核人</td><td>都是 0</td><td>不是 0</td></tr>
 <tr><td>10:00</td><td>模拟部署</td><td>部署人</td><td>复核人</td><td>全部检查通过</td><td>任何失败</td></tr>
@@ -811,7 +815,7 @@ python3 deploy/testnet/payloads.py --fork-url http://127.0.0.1:&lt;代理端口&
 <tr><td>14:00</td><td>管理员 Safe：清零所有者限额</td><td>管理员</td><td>监督人</td><td>读到 0</td><td>失败</td></tr>
 <tr><td>14:30 到 17:30</td><td>管理员 Safe：排队 9 个操作，逐笔签，不打包</td><td>管理员</td><td>监督人独立解码</td><td>每个操作都在清单里</td><td>多出或少了任何一个</td></tr>
 <tr><td>17:30</td><td>登记地址和时间，发内部通报</td><td>发布负责人</td><td></td><td>记录完整</td><td>—</td></tr>
-<tr><td>18:00</td><td>部署地址留够 O4 用的 ETH，其余转走</td><td>部署人</td><td>复核人</td><td>余额和计划一致</td><td>—</td></tr></tbody></table></div>
+<tr><td>18:00</td><td>部署地址剩下的 ETH 全部转走，以后不再用它</td><td>部署人</td><td>复核人</td><td>余额接近 0</td><td>—</td></tr></tbody></table></div>
 <div class="note"><h4>当天只做这些</h4><p>当天不启动 Node，不登记节点，不收任何钱。有没做完的就顺延，不赶时间。排队的操作到期后 14 天内都能执行，不用抢。</p></div>
 <nav class="pager"><a href="#fork">&larr;<span class="no">14</span>1 月 26 日硬分叉</a><a href="#checklist"><span class="no">16</span>打勾清单 &rarr;</a></nav>
 </article>
@@ -830,7 +834,7 @@ python3 deploy/testnet/payloads.py --fork-url http://127.0.0.1:&lt;代理端口&
 <h2>客户端和交易规则</h2>
 <ul class="check"><li>SDK：浏览器清掉数据以后能用钱包恢复；恢复必须换钥；交易限额必填；带委托代码的钱包能用；同时看两个数据源。</li><li>交易和账本：重复付款的问题已复现或排除；修账要两人批准；敞口不超过质押的一半；每条通道的未结交易有上限。</li><li>试点收尾在测试网上完整演练过，每一笔欠款都有去处。</li></ul>
 <h2>监控和人</h2>
-<ul class="check"><li>第 11 章的每个紧急告警都真的响过一次，真人两分钟内收到。</li><li>对账、监控、接单保护、治理监视、外部心跳都在跑，最近 7 天零差异。</li><li>值班表排满到试点结束，主班和备班都呼通过。争议审核员的排班包括周末。</li><li>每个人都读过自己那几章，应急手册走过一遍桌面演练。</li><li>状态站在线，私下报告漏洞的渠道有人值守。合约地址只从状态站和官方文档公布。</li></ul>
+<ul class="check"><li>第 11 章的每个紧急告警都真的响过一次，真人两分钟内收到。</li><li>对账、监控、接单保护、治理监视、退出提醒、外部心跳都在跑。最终版本在 Sepolia 上连续 7 天零差异；主网上从启动到现在每分钟都是 <code>pass</code>，没有断档。</li><li>值班表排满到试点结束，主班和备班都呼通过。争议审核员的排班包括周末。</li><li>每个人都读过自己那几章，应急手册走过一遍桌面演练。</li><li>状态站在线，私下报告漏洞的渠道有人值守。合约地址只从状态站和官方文档公布。</li></ul>
 <h2>钱</h2>
 <ul class="check"><li>部署、签名钥匙、备用钥匙、应答钥匙、紧急修复用的 ETH 都到位，金额按最新的 gas 重算过。</li><li>两个 Safe 和所有者各有两个能发交易的地址，值班的每个人有救援地址，里面都有 ETH。</li><li>质押、付款流动性、赔付储备都已到账。</li><li>试点的结束日期、损失预算、谁能决定继续，都签好了。</li></ul>
 <h2>签字</h2>
@@ -868,7 +872,7 @@ python3 deploy/testnet/payloads.py --fork-url http://127.0.0.1:&lt;代理端口&
 <nav class="pager"><a href="#checklist">&larr;<span class="no">16</span>打勾清单</a><a href="#rules"><span class="no">18</span>附表：规则现状 &rarr;</a></nav>
 </article>
 <article class="panel" id="p-rules">
-<header><h1>附表：64 条规则的现状</h1><p class="lede">编号对应《主网上线准备》设计。其中 60 条要在放第一笔钱之前做完，另外 4 条晚一些：MR-10、MR-23、MR-53、MR-62。<b>没有一条有正式的验收记录。</b>“代码写完”的，也还要演练和验收。</p></header>
+<header><h1>附表：64 条规则的现状</h1><p class="lede">编号对应《主网上线准备》设计。其中 60 条要在放第一笔钱之前做完，另外 4 条晚一些：MR-10、MR-23、MR-53、MR-62。还有 MR-38 和 MR-39，只在打开商店和收银台时才需要，这里不列。<b>没有一条有正式的验收记录。</b>“代码写完”的，也还要演练和验收。</p></header>
 <div class="tw"><table><thead><tr><th>规则</th><th>内容</th><th>代码</th><th>还缺什么</th></tr></thead><tbody>
 <tr><td>MR-1</td><td>外人不能发起挑战</td><td><span class="tag keep">代码写完</span></td><td>在分叉上跑一遍，正式验收</td></tr>
 <tr><td>MR-2</td><td>退出前先通知</td><td><span class="tag keep">代码写完</span></td><td>按分叉后的 gas 重测；双方都在换钥的情况</td></tr>
@@ -879,7 +883,7 @@ python3 deploy/testnet/payloads.py --fork-url http://127.0.0.1:&lt;代理端口&
 <tr><td>MR-7</td><td>带核对的部署</td><td><span class="tag a">做了一部分</span></td><td>支持主网，签字的参数文件，nonce 检查</td></tr>
 <tr><td>MR-8</td><td>升级检查</td><td><span class="tag a">做了一部分</span></td><td>损坏的输入要走遍三个入口</td></tr>
 <tr><td>MR-9</td><td>合约测试覆盖</td><td><span class="tag a">做了一部分</span></td><td>真代币、发行方冻结、每晚深度测试、静态分析</td></tr>
-<tr><td>MR-10</td><td>外部审计</td><td><span class="tag stop">基本没动</span></td><td>提高上限之前必须有。先用项目自己的钱，要签书面例外</td></tr>
+<tr><td>MR-10</td><td>外部审计</td><td><span class="tag stop">基本没动</span></td><td>接外部用户和提高上限之前必须有。先用项目自己的钱，要签书面例外</td></tr>
 <tr><td>MR-11</td><td>RPC 切换</td><td><span class="tag keep">代码写完</span></td><td>用两家真实服务演练</td></tr>
 <tr><td>MR-12</td><td>断链要告警</td><td><span class="tag a">做了一部分</span></td><td>worker 停了、指标消失时要叫醒人</td></tr>
 <tr><td>MR-13</td><td>钥匙不能用时的任务</td><td><span class="tag keep">代码写完</span></td><td>演练</td></tr>
@@ -920,13 +924,13 @@ python3 deploy/testnet/payloads.py --fork-url http://127.0.0.1:&lt;代理端口&
 <tr><td>MR-51</td><td>签过的交易声明会丢</td><td><span class="tag a">做了一部分</span></td><td>跟踪到最终事件</td></tr>
 <tr><td>MR-52</td><td>恢复后出现两个签名人</td><td><span class="tag stop">基本没动</span></td><td>只能通过换钥恢复</td></tr>
 <tr><td>MR-53</td><td>节点退出检查</td><td><span class="tag a">做了一部分</span></td><td>首个节点退出之前才需要：第二个数据来源</td></tr>
-<tr><td>MR-54</td><td>小数逗号</td><td><span class="tag a">做了一部分</span></td><td>节点页和控制台已改，商店还没改</td></tr>
+<tr><td>MR-54</td><td>小数逗号</td><td><span class="tag a">做了一部分</span></td><td>节点页和控制台已改（<code>c6c566fe</code>），商店还没改</td></tr>
 <tr><td>MR-55</td><td>参数和保管人签字</td><td><span class="tag stop">基本没动</span></td><td>全部名字、设备、签字</td></tr>
 <tr><td>MR-56</td><td>钥匙保管</td><td><span class="tag stop">基本没动</span></td><td>OpenBao、解封演练、损失计算</td></tr>
 <tr><td>MR-57</td><td>首次部署流程</td><td><span class="tag a">做了一部分</span></td><td>浏览器验证、第二人构建、冒烟脚本</td></tr>
 <tr><td>MR-58</td><td>试点上限和结束</td><td><span class="tag a">做了一部分</span></td><td>结束日期、收尾演练、Node 侧的限额</td></tr>
 <tr><td>MR-59</td><td>合约漏洞的处理</td><td><span class="tag a">做了一部分</span></td><td>走完整等待期的演练</td></tr>
-<tr><td>MR-60</td><td>治理监视</td><td><span class="tag stop">基本没动</span></td><td>监视程序；Node 对管理操作也没有告警</td></tr>
+<tr><td>MR-60</td><td>治理监视</td><td><span class="tag stop">基本没动</span></td><td>监视程序；Node 对换管理员没有告警</td></tr>
 <tr><td>MR-61</td><td>页面和域名</td><td><span class="tag stop">基本没动</span></td><td>注册商锁、DNSSEC、状态站</td></tr>
 <tr><td>MR-62</td><td>外部用户的条款</td><td><span class="tag stop">基本没动</span></td><td>接外部用户之前才需要：法律、隐私、赔付</td></tr>
 <tr><td>MR-63</td><td>私下报告漏洞的渠道</td><td><span class="tag stop">基本没动</span></td><td>联系方式和说明</td></tr>
