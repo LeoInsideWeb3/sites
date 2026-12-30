@@ -52,6 +52,7 @@ h3{font-size:18px; line-height:1.5; font-weight:600; margin:36px 0 12px}
 main article>p{margin:0 0 14px}
 main b{font-weight:600}
 .toc{display:flex; flex-wrap:wrap; gap:8px; margin-top:18px}
+article>header+p{margin-top:26px} code.addr{white-space:nowrap}
 .toc a{font-size:14px; line-height:1.5; padding:4px 13px; border:1px solid var(--line-2); border-radius:999px; color:var(--ink-2)}
 .toc a:hover{border-color:var(--amber); color:var(--amber); text-decoration:none}
 .anchor{display:block; scroll-margin-top:16px}
@@ -119,6 +120,20 @@ main b{font-weight:600}
 .cmd .copy{position:absolute; right:8px; top:8px; font-size:12.5px; line-height:1.5; padding:2px 9px; border-radius:6px; background:var(--card); color:var(--ink-2)}
 .cmd .copy:hover{color:var(--amber)}
 article>.cmd{margin:0 0 20px}
+
+/* what the bosses have to give: cells in chapter 1, records in chapter 2 */
+.want{list-style:none; padding:0; margin:0 0 14px}
+.want li{border-left:1px solid var(--line)}
+.want li:nth-child(4n+1){border-left:0}
+.want li:nth-child(n+5){border-top:1px solid var(--line)}
+.want a{display:flex; flex-direction:column; height:100%; padding:18px 26px 18px; color:inherit; text-decoration:none}
+.want b{font-size:17px; font-weight:600; line-height:1.55}
+.want b i{font-style:normal; color:var(--amber); font-weight:500; margin-right:9px}
+.want span{font-size:15px; line-height:1.7; color:var(--ink-2); margin:3px 0 8px}
+.want em{font-style:normal; font-size:14px; color:var(--red); margin-top:auto}
+.want a:hover b{color:var(--amber)}
+.asks .chk p{padding-left:92px!important}
+.asks .do code{font-size:14px}
 
 /* gaps: one line each, details on a click */
 .gaps{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:0 30px}
@@ -214,6 +229,7 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
   .shell{gap:40px; padding:0 26px}
   .step{grid-template-columns:200px minmax(0,1fr); row-gap:14px} .step .id{grid-row:1 / span 2} .step .chk{grid-column:2}
   .band ol{grid-template-columns:repeat(3,minmax(0,1fr))} .facts{grid-template-columns:1fr 1fr}
+  .asks .chk p{padding-left:92px!important}
   .gaps summary{grid-template-columns:30px 230px minmax(0,1fr) auto 16px}
 }
 @media(max-width:900px){
@@ -223,6 +239,7 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
   main{padding-top:22px} h1{font-size:27px} h2{margin-top:44px; font-size:20px}
   .cells,.split,.facts,.gb.n2,.gb.n3{grid-template-columns:1fr; gap:0} .split,.facts,.gb.n2,.gb.n3{gap:16px}
   .cells>div{border-left:0; border-top:1px solid var(--line); padding:14px 20px} .cells>div:first-child{border-top:0}
+  .want li{border-left:0; border-top:1px solid var(--line)} .want li:first-child{border-top:0} .want a{padding:14px 20px}
   .steps,.gaps,.tw,.inc,.note{padding-left:18px; padding-right:18px}
   .step{display:block} .step .do,.step .chk{margin-top:10px}
   .gaps summary{grid-template-columns:26px minmax(0,1fr) 14px} .gaps summary span,.gaps summary em{display:none} .gb{padding-left:0}
@@ -237,12 +254,12 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <body>
 <div class="shell">
 <aside class="rail">
-<div class="top"><b>主网上线手册</b><span>v1.3，2026-12-30 更新</span><button id="all" type="button">整本展开，方便搜索和打印</button></div>
+<div class="top"><b>主网上线手册</b><span>v1.4，2026-12-30 更新</span><button id="all" type="button">整本展开，方便搜索和打印</button></div>
 <nav id="tabs">
 <p>先看</p>
 <a href="#start"><i>1</i>一页看懂</a>
-<a href="#gaps"><i>2</i>还差什么</a>
-<a href="#decisions"><i>3</i>要定的事</a>
+<a href="#decisions"><i>2</i>要老板们给什么</a>
+<a href="#gaps"><i>3</i>还差什么</a>
 <p>准备</p>
 <a href="#roles"><i>4</i>人和权限</a>
 <a href="#keys"><i>5</i>密钥</a>
@@ -270,43 +287,97 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <main>
 <article id="p-start">
 <header><h1>clearnode 主网上线手册</h1><p class="lede">照着它把 clearnode 的合约和 Node 放到以太坊主网。每一步都写明谁做、怎么做、应该看到什么、什么情况必须停。里面没有密钥、姓名和内部地址。</p></header>
-<dl class="cells kpi"><div><dt>合约上主网，不收钱</dt><dd>1 月 18 日</dd></div><div><dt>放钱前的 60 条规则，已验收</dt><dd>0 条</dd></div><div><dt>从冻结版本到放第一笔钱</dt><dd>最快 5 周</dd></div><div><dt>试点上限</dt><dd>各 1,000 USDC、USDT</dd></div></dl>
-<div class="note stop"><h4>今天还不能收钱</h4><p>放第一笔钱之前要满足 60 条规则。做完并有验收记录的 0 条，代码写完的 11 条，做了一部分的 26 条，基本没动的 23 条。缺什么、先补哪个，在<a href="#gaps">第 2 章</a>。</p><p>最急的一条来自外面：以太坊 2027 年 1 月 26 日升级，gas 规则大改。按现在的代码，升级以后节点应答挑战的交易会因为 gas 不够而失败，对手就能按旧账目把钱取走。<a class="gapref" href="#g-gas">缺口 7</a></p></div>
-<h2 id="start-1">分两段走</h2>
+<dl class="cells kpi"><div><dt>合约上主网，不收钱</dt><dd>1 月 18 日</dd></div><div><dt>部署合约前，等老板们给</dt><dd>8 项</dd></div><div><dt>从冻结版本到放第一笔钱</dt><dd>最快 5 周</dd></div><div><dt>试点上限</dt><dd>各 1,000 USDC、USDT</dd></div></dl>
+<h2 id="start-1">部署合约，现在等老板们给这 8 项</h2>
+<ol class="cells want"><li><a href="#a-1"><b><i>1</i>YELLOW 主网地址</b><span>已经找到，等两个人确认</span><em>最晚 1 月 8 日</em></a></li><li><a href="#a-2"><b><i>2</i>管理员 3 人</b><span>名单，然后每人一个硬件钱包地址</span><em>最晚 1 月 5 日</em></a></li><li><a href="#a-3"><b><i>3</i>监督人 3 人</b><span>不和管理员重复，至少 1 位来自公司之外</span><em>最晚 1 月 5 日</em></a></li><li><a href="#a-4"><b><i>4</i>九个合约参数</b><span>建议值写好了，等签字</span><em>最晚 1 月 8 日</em></a></li><li><a href="#a-5"><b><i>5</i>Google 云项目</b><span>谁付费，谁管理，用谁的账号签部署</span><em>最晚 1 月 8 日</em></a></li><li><a href="#a-6"><b><i>6</i>0.6 ETH，约 930 美元</b><span>谁付，从哪个钱包转</span><em>最晚 1 月 14 日</em></a></li><li><a href="#a-7"><b><i>7</i>三件事是否同意</b><span>审计前先部署，公开源码，一人兼几个角色</span><em>最晚 1 月 14 日</em></a></li><li><a href="#a-8"><b><i>8</i>放行签字 2 人</b><span>连同能接受的最高 gas 价</span><em>最晚 1 月 15 日</em></a></li></ol>
+<p>每一项的建议、没有会怎样，还有填好发回来的模板，都在<a href="#decisions">第 2 章</a>。</p>
+<div class="note stop"><h4>今天还不能收钱</h4><p>放第一笔钱之前要满足 60 条规则。做完并有验收记录的 0 条，代码写完的 11 条，做了一部分的 26 条，基本没动的 23 条。缺什么、先补哪个，在<a href="#gaps">第 3 章</a>。</p><p>最急的一条来自外面：以太坊 2027 年 1 月 26 日升级，gas 规则大改。按现在的代码，升级以后节点应答挑战的交易会因为 gas 不够而失败，对手就能按旧账目把钱取走。<a class="gapref" href="#g-gas">缺口 7</a></p></div>
+<h2 id="start-2">分两段走</h2>
 <div class="route"><div class="band"><p class="bl"><b>第一段</b>以太坊升级之前</p><ol><li><b><i>1</i>合约冻结、演练</b><span>没有真钱</span><span>到 1 月 15 日</span></li><li><b><i>2</i>合约上主网</b><span>停止接收，上限为 0</span><span>1 月 18 日</span></li></ol></div><p class="cut"><span>1 月 26 日 22:40 以太坊升级，前后各一周不动</span></p><div class="band"><p class="bl"><b>第二段</b>以太坊升级之后</p><ol><li><b><i>3</i>补完代码，冻结整个版本</b><span>没有真钱</span><span>补完为止</span></li><li><b><i>4</i>副本和 Sepolia 演练</b><span>模拟的钱、测试币</span><span>约 4 周</span></li><li><b><i>5</i>开放额度，启动 Node</b><span>仍然不收钱</span><span>1 周</span></li><li><b><i>6</i>自己的钱试点</b><span>1,000 + 1,000</span><span>至少 14 天</span></li><li><b><i>7</i>少量外部用户</b><span>最多 25 个钱包</span><span>至少 14 天</span></li><li><b><i>8</i>提高上限</b><span>每次单独签字</span><span>间隔至少 14 天</span></li></ol></div></div>
 <p><b>第一段在以太坊升级之前</b>，只把合约部署上去。<b>第二段在升级之后</b>，再启动 Node、放第一笔钱。第一笔钱赶不上升级：从冻结到放钱，规定的等待加起来就要 5 周。每个阶段到期没人签字就停，不会自动进入下一个。日程在<a href="#schedule">第 8 章</a>。</p>
-<h2 id="start-2">试点上什么，不上什么</h2>
+<h2 id="start-3">试点上什么，不上什么</h2>
 <div class="split"><section><h4>上</h4><ul><li>五个合约，部署在以太坊主网</li><li>一个节点，我们自己运行</li><li>五个钱包，都是项目自己的</li><li>USDC、USDT 各最多 1,000；YELLOW 用来质押和付手续费</li></ul></section><section><h4>不上，各有单独的放行条件</h4><ul><li>结账 V2，手续费额度销售</li><li>商店</li><li>Yellow 收银台</li><li>任何外部用户的钱</li></ul></section></div>
-<h2 id="start-3">四条铁律</h2>
+<h2 id="start-4">四条铁律</h2>
 <dl class="cells rules"><div><dt>私钥不离开它该在的地方</dt><dd>不进聊天、文档、仓库、环境变量、CI、截图和 AI 对话。谁来要私钥或助记词，都当成攻击。</dd></div><div><dt>结果不对就停</dt><dd>每一步都写了应该看到什么。不一样就停下，由复核人和发布负责人一起看，不许先往下走。</dd></div><div><dt>一个人动不了大钱</dt><dd>管理员、监督人、节点所有者都用多签，三个人里两个人签才算数。线上的签名钥匙只能动额度以内的钱。</dd></div><div><dt>先用自己的钱，先用小钱</dt><dd>试点只放项目自己的钱，合约里两种稳定币的总额各 1,000 封顶。连续 14 天不出事，才谈下一步。</dd></div></dl>
-<h2 id="start-4">谁看哪几章</h2>
+<h2 id="start-5">谁看哪几章</h2>
 <div class="tw"><table><thead><tr><th>你是</th><th>先看</th><th>动手时看</th></tr></thead><tbody>
-<tr><td>负责人</td><td><a href="#start">1</a>、<a href="#gaps">2</a>、<a href="#decisions">3</a></td><td><a href="#schedule">8</a>、<a href="#checklist">12</a></td></tr>
+<tr><td>老板们</td><td><a href="#start">1</a>、<a href="#decisions">2</a></td><td>—</td></tr>
+<tr><td>负责人</td><td><a href="#start">1</a>、<a href="#decisions">2</a>、<a href="#gaps">3</a></td><td><a href="#schedule">8</a>、<a href="#checklist">12</a></td></tr>
 <tr><td>部署人、复核人</td><td><a href="#roles">4</a>、<a href="#leaks">6</a>、<a href="#params">7</a></td><td><a href="#deploy">9</a>、<a href="#rehearse">10</a>、<a href="#first">13</a></td></tr>
 <tr><td>多签的签名人</td><td><a href="#roles">4</a>、<a href="#keys">5</a>、<a href="#leaks">6</a></td><td><a href="#deploy">9</a>、<a href="#node">11</a>、<a href="#first">13</a>、<a href="#incident">16</a></td></tr>
 <tr><td>基础设施和运维</td><td><a href="#keys">5</a>、<a href="#leaks">6</a>、<a href="#params">7</a></td><td><a href="#rehearse">10</a>、<a href="#node">11</a>、<a href="#watch">15</a>、<a href="#backup">17</a>、<a href="#release">18</a></td></tr>
 <tr><td>值班</td><td><a href="#stop">14</a>、<a href="#watch">15</a></td><td><a href="#incident">16</a></td></tr>
-<tr><td>开发</td><td><a href="#gaps">2</a>、<a href="#fork">19</a>、<a href="#rules">20</a></td><td><a href="#release">18</a></td></tr></tbody></table></div>
-<h2 id="start-5">三份文档怎么分工</h2>
+<tr><td>开发</td><td><a href="#gaps">3</a>、<a href="#fork">19</a>、<a href="#rules">20</a></td><td><a href="#release">18</a></td></tr></tbody></table></div>
+<h2 id="start-6">三份文档怎么分工</h2>
 <div class="tw"><table><thead><tr><th>文档</th><th>管什么</th><th>在哪里</th></tr></thead><tbody>
-<tr><td>《主网上线准备》设计</td><td>规则：上线要满足什么，编号是 MR-1 到 MR-67。说法不同时以它的英文版为准，除了 2026-12-29 定的三件事（<a href="#decisions">第 3 章</a>），设计还没跟着改</td><td><code>docs/FEAT-mainnet-readiness/</code></td></tr>
+<tr><td>《主网上线准备》设计</td><td>规则：上线要满足什么，编号是 MR-1 到 MR-67。说法不同时以它的英文版为准，除了 2026-12-29 定的三件事（<a href="#decisions">第 2 章</a>），设计还没跟着改</td><td><code>docs/FEAT-mainnet-readiness/</code></td></tr>
 <tr><td>《DevOps 手册》</td><td>说明：仓库里的工具和环境现在怎么工作</td><td><code>docs/devops/README.zh.md</code></td></tr>
 <tr><td>这份手册</td><td>做法：先做什么后做什么，谁做，出事怎么办</td><td>这个网页</td></tr></tbody></table></div>
-<h2 id="start-6">它能保证什么</h2>
+<h2 id="start-7">它能保证什么</h2>
 <p>没有哪份手册能保证不出事。这份能做到三件事：条件没满足就进不了下一步；一个人或一台机器出事，损失有上限；真出事时，值班的人知道前五分钟做什么。</p>
-<nav class="pager"><span></span><a href="#gaps"><small>下一章</small>2　还差什么</a></nav>
+<nav class="pager"><span></span><a href="#decisions"><small>下一章</small>2　要老板们给什么</a></nav>
+</article>
+<article id="p-decisions">
+<header><h1><i>2</i>要老板们给什么</h1><p class="lede">合约能不能在 1 月 18 日上主网，看第一组这 8 项能不能按时给齐。每一项都写了建议，大多数回一句“同意”就行。后面两组是放第一笔钱之前、接外部用户之前要的。</p><nav class="toc"><a href="#decisions-1">部署合约之前：8 项</a><a href="#decisions-2">填好发回来</a><a href="#decisions-3">放第一笔钱之前</a><a href="#decisions-4">接外部用户之前</a><a href="#decisions-5">已经定了</a><a href="#decisions-6">团队自己要办的</a></nav></header>
+<p>12 月 29 日在 Sepolia 上走过一遍：发交易只用了 12 分钟，在那之前要有人先给云项目、登录、四个地址和付 gas 的 ETH。九个合约参数直接用了测试网的值，没有再问过谁。到了主网，每一项都要有真正的答案。</p>
+<h2 id="decisions-1">部署合约之前：8 项</h2>
+<div class="steps asks">
+<section class="step" id="a-1"><div class="id"><h4><i>1</i>YELLOW 主网地址</h4><p>最晚 1 月 8 日</p></div><div class="do"><p><code class="addr">0x236eB848C95b231299B4AA9f56c73D6893462720</code><br>yellow.org <a href="https://yellow.org/.well-known/xrp-ledger.toml" target="_blank" rel="noopener">公布的</a>就是它。12 月 30 日从链上读到：18 位小数，总量 100 亿，不可升级。请两个人书面确认</p></div><div class="chk"><p class="no"><b>没有会怎样</b>不能部署。以后改不了，填错只能全部重新部署</p></div></section>
+<section class="step" id="a-2"><div class="id"><h4><i>2</i>管理员 3 人</h4><p>名单最晚 1 月 5 日</p><p>地址最晚 1 月 13 日</p></div><div class="do"><p>他们管合约：上限、参数、升级。3 个人里 2 个人签字才生效（一个多签）。每人用自己的硬件钱包，给一个专用地址；名单定了就下单买钱包</p></div><div class="chk"><p class="no"><b>没有会怎样</b>不能部署。这几个人要是签不了字，只能全部重新部署，因为换管理员要由现任管理员发起</p></div></section>
+<section class="step" id="a-3"><div class="id"><h4><i>3</i>监督人 3 人</h4><p>名单最晚 1 月 5 日</p><p>地址最晚 1 月 13 日</p></div><div class="do"><p>他们盯着管理员：能停止接收，能取消升级。也是 3 个人里 2 个人签。不能和管理员重复，至少 1 位来自公司之外，例如安全顾问。一种排法在<a href="#roles">第 4 章</a></p></div><div class="chk"><p class="no"><b>没有会怎样</b>不能部署。填错了要等 7 天才能换</p></div></section>
+<section class="step" id="a-4"><div class="id"><h4><i>4</i>九个合约参数</h4><p>最晚 1 月 8 日</p></div><div class="do"><p>最低质押 10,000 YELLOW，按 12 月 30 日的价格约 460 美元。其余八个在<a href="#params">第 7 章</a>第一张表</p></div><div class="chk"><p class="no"><b>没有会怎样</b>不能部署。以后大多可以改，要等 48 小时</p></div></section>
+<section class="step" id="a-5"><div class="id"><h4><i>5</i>Google 云项目</h4><p>最晚 1 月 8 日</p></div><div class="do"><p>新开一个，只放部署密钥。要告诉我们：哪个公司账户付费（每月几美元）、谁管理这个项目、用谁的 Google 账号签部署。后两个不能是同一个人</p></div><div class="chk"><p class="no"><b>没有会怎样</b>没有部署地址，ETH 也没有地方转</p></div></section>
+<section class="step" id="a-6"><div class="id"><h4><i>6</i>付 gas 的 0.6 ETH</h4><p>约 930 美元，最晚 1 月 14 日</p></div><div class="do"><p>0.3 用来部署，0.3 给两个多签发交易用的地址。要告诉我们：谁付，从哪个钱包转。按 12 月 30 日的 gas 价，部署用不到 0.001 ETH；这个预算能撑到 20 gwei</p></div><div class="chk"><p class="no"><b>没有会怎样</b>一笔交易都发不出去</p></div></section>
+<section class="step" id="a-7"><div class="id"><h4><i>7</i>三件事是否同意</h4><p>最晚 1 月 14 日</p></div><div class="do"><p>建议都同意。一，外部审计之前先部署：合约关着、不放钱，审计要改就重新部署。二，在 Etherscan 上公开合约源码，从此谁都能看到。三，试点期间一个人可以兼几个角色</p></div><div class="chk"><p class="no"><b>没有会怎样</b>一、三：部署评审过不了。二：外面的人没法核对合约</p></div></section>
+<section class="step" id="a-8"><div class="id"><h4><i>8</i>放行签字 2 人</h4><p>最晚 1 月 15 日</p></div><div class="do"><p>负责人和发布负责人。同时签下能接受的最高 gas 价：20 gwei</p></div><div class="chk"><p class="no"><b>没有会怎样</b>部署顺延。错过 1 月 18 日，就要等以太坊升级后再过一周，gas 大约是现在的 7 倍</p></div></section></div>
+<p>部署脚本和合约的改动不用等这些答案，12 月 30 日已经开始，1 月 8 日冻结之前要合并。<a class="gapref" href="#g-deploy">缺口 1</a> <a class="gapref" href="#g-contract">缺口 2</a></p>
+<h2 id="decisions-2">填好发回来</h2>
+<p>只发姓名和地址，不要发私钥和助记词。答案记在受限的登记表里，不写进这份手册。</p>
+<div class="cmd"><div><pre>1. YELLOW 主网地址是 0x236eB848C95b231299B4AA9f56c73D6893462720
+   对 / 不对，应为 0x________      确认人 ________、________
+2. 管理员 3 人：________ / ________ / ________
+3. 监督人 3 人：________ / ________ / ________（公司之外）
+4. 最低质押 10,000 YELLOW：同意 / 改成 ________      其余八个参数：同意 / 要改 ________
+5. 云项目：付费账户 ________      管理人 ________      签部署的人 ________
+6. 0.6 ETH：付款人 ________      从钱包 0x________ 转出      日期 ________
+7. 审计前先部署：同意 / 不同意      公开源码：同意 / 不同意      一人兼几个角色：同意 / 不同意
+8. 签字放行：________ 和 ________      最高 gas 价 20 gwei：同意 / 改成 ________</pre><button type="button" class="copy">复制</button></div></div>
+<h2 id="decisions-3">放第一笔钱之前</h2>
+<p>在以太坊升级之后。T 是开放额度的那一天（<a href="#schedule">第 8 章</a>）。有些答案比写代码还慢，现在就要开始问。</p>
+<div class="tw"><table><thead><tr><th>要给什么</th><th>我们的建议</th><th>最晚</th></tr></thead><tbody>
+<tr><td>外部审计方和预算</td><td>现在就约，好的审计方要排队。范围：合约、签名、结算、恢复和部署。用自己的钱试点可以签书面例外，接外部用户不行</td><td>现在</td></tr>
+<tr><td>云项目、RPC、域名的预算</td><td>跑节点的云项目单独开，两人批准，不和测试环境混用。两家互相独立的付费 RPC，按升级后的大区块谈配额，再加一家备用。域名和独立的状态站</td><td>T-28<small>状态站 T-24</small></td></tr>
+<tr><td>值班的人</td><td>至少 4 位，留电话，夜里和周末都有人，Sepolia 演练时就要真的呼他们。另外 5 个人各拿一份打开密钥库的份额，任意 3 份能打开</td><td>T-28</td></tr>
+<tr><td>节点所有者 3 人</td><td>3 个人里 2 个人签。可以同时在另外两个多签里，但要用不同的地址</td><td>T-11</td></tr>
+<tr><td>5 个试点钱包</td><td>都是项目自己的。要每个钱包的地址和持有人</td><td>T-5</td></tr>
+<tr><td>钱</td><td>1,000 USDC 和 1,000 USDT；50,000 YELLOW 质押，约 2,300 美元；1,000 YELLOW 手续费；再加 2.5 ETH，约 3,900 美元；赔付储备的金额。怎么算的在<a href="#params">第 7 章</a></td><td>T-5</td></tr>
+<tr><td>备用收款地址</td><td>和节点所有者多签没有共同的钥匙。那个多签被偷时，节点的钱转到这里</td><td>T-5</td></tr>
+<tr><td>四个签字</td><td>试点 30 天结束；USDC、USDT 的发行方可以冻结合约，试点期间接受；审计没结案、性能没达标也先试点，两个例外都写明风险和到期日</td><td>T-5<small>例外 T-3</small></td></tr></tbody></table></div>
+<h2 id="decisions-4">接外部用户之前</h2>
+<ul class="plain"><li>由哪家公司运营，服务条款、隐私说明和赔付规则，要有律师参与。</li><li>审计结案。</li><li>管理员再加 2 个人，变成 5 个人里 3 个人签。</li><li>在另一个云项目里准备第二个应急应答点。</li></ul>
+<h2 id="decisions-5">已经定了</h2>
+<div class="dated"><section><h4>12 月 30 日</h4><ul><li>部署合约用 Google 云的 HSM 密钥，不用硬件钱包。签名人还是各用各的硬件钱包</li><li>部署脚本、合约和合约测试现在就开始改</li></ul></section><section><h4>12 月 29 日</h4><ul><li>升级之前只部署合约、不收钱；Node 和第一笔钱放到升级之后</li><li>管理员、监督人两个多签，先都用三人里两人签。接外部用户之前，管理员加到 5 人里 3 人签</li><li>节点所有者也用三人里两人签的多签</li><li>Node 的测试每晚在 GitHub 上跑一次，不在每个合并请求上跑</li></ul></section><section><h4>12 月 26 日</h4><ul><li>应答用的 ETH 优先。余额低于储备时，付款、退款、登记都先等着</li></ul></section><section><h4>12 月 25 日</h4><ul><li>试点期间应答挑战的费用不设总上限</li></ul></section><section><h4>12 月 24 日</h4><ul><li>试点只用项目自己的钱：1 个节点、5 个钱包，USDC、USDT 各 1,000，至少连续 14 天不出事</li><li>结账 V2、手续费额度销售、商店、Yellow 收银台在试点阶段都关着</li><li>监督人能停止接收，只有管理员能恢复</li><li>试点期间用软件保护的 OpenBao，提高上限之前换成硬件保护</li><li>只有外部审计和性能目标可以签书面例外，而且只限项目自己的钱</li><li>试点期间接受一种损失：gas 太贵时，有争议的通道可能赔掉，最多就是试点里的 1,000 USDC 和 1,000 USDT</li></ul></section></div>
+<h2 id="decisions-6">团队自己要办的</h2>
+<div class="tw"><table><thead><tr><th>办什么</th><th>谁办</th><th>最晚</th><th>说明</th></tr></thead><tbody>
+<tr><td>买硬件钱包</td><td>安全负责人</td><td>1 月 5 日下单，12 日到手</td><td>6 位签名人每人一个。至少两种品牌，从官网买</td></tr>
+<tr><td>建部署用的 HSM 密钥</td><td>基础设施负责人</td><td>1 月 13 日</td><td>云项目 1 月 8 日前要有。做法在<a href="#keys">第 5 章</a></td></tr>
+<tr><td>把 12 月 29 日的三个决定写回设计</td><td>开发</td><td>1 月 8 日</td><td>设计里还写着管理员 5 人里 3 人签，并要求先演练完、再部署主网合约</td></tr>
+<tr><td>泄露检查的前九项</td><td>安全负责人、仓库管理员</td><td>1 月 12 日</td><td>建多签之前要合格，清单在<a href="#leaks">第 6 章</a></td></tr>
+<tr><td>三家不同的 RPC，部署和回读用</td><td>部署人、两位复核人</td><td>1 月 11 日</td><td>普通档就够。用三家，是防止其中一家说错</td></tr></tbody></table></div>
+<div class="note info"><h4>技术上的选择，已经按建议写进手册</h4><p>合约的锁在冻结前改一处（<a href="#fork">第 19 章</a>）。主网发布不放在 GitHub Actions 里，用单独的两人审批（<a href="#release">第 18 章</a>）。有不同意见再说。</p></div>
+<nav class="pager"><a href="#start"><small>上一章</small>1　一页看懂</a><a href="#gaps"><small>下一章</small>3　还差什么</a></nav>
 </article>
 <article id="p-gaps">
-<header><h1><i>2</i>还差什么</h1><p class="lede">一共 38 个缺口，分成六组。<b>全部补完才能放第一笔钱。</b> 其他章里看到 <a class="gapref" href="#g-signer">缺口 8</a> 这样的标记，点一下就回到这里对应的一条。</p><nav class="toc"><a href="#gaps-1">一、合约上主网之前</a><a href="#gaps-2">二、放钱之前，先补这四个</a><a href="#gaps-3">三、出事时靠它们</a><a href="#gaps-4">四、业务规则和客户端</a><a href="#gaps-5">五、环境、发布、防泄露</a><a href="#gaps-6">六、合同、演练和签字</a><button type="button" class="fold">展开全部说明</button></nav></header>
-<div class="note info"><h4>先补哪些</h4><p><b>第一组：</b> 合约上主网之前补完。要赶 1 月 18 日，最晚 1 月 4 日动手。</p><p><b>第二组：</b> 接着补，它们决定能不能收钱。然后是第三、四组和第五组的代码。这些都要在冻结整个版本之前补完，否则后面的演练会作废。</p><p><b>第六组：</b> 现在就去约人、签合同，不用等代码，但要等别人，往往最慢。搭环境、演练和签字，按<a href="#schedule">第 8 章</a>的日子做。</p></div>
+<header><h1><i>3</i>还差什么</h1><p class="lede">一共 38 个缺口，分成六组。<b>全部补完才能放第一笔钱。</b> 其他章里看到 <a class="gapref" href="#g-signer">缺口 8</a> 这样的标记，点一下就回到这里对应的一条。</p><nav class="toc"><a href="#gaps-1">一、合约上主网之前</a><a href="#gaps-2">二、放钱之前，先补这四个</a><a href="#gaps-3">三、出事时靠它们</a><a href="#gaps-4">四、业务规则和客户端</a><a href="#gaps-5">五、环境、发布、防泄露</a><a href="#gaps-6">六、合同、演练和签字</a><button type="button" class="fold">展开全部说明</button></nav></header>
+<div class="note info"><h4>先补哪些</h4><p><b>第一组：</b> 合约上主网之前补完。前三个 12 月 30 日已经开始改，1 月 8 日冻结之前要合并。后三个等人和签字。</p><p><b>第二组：</b> 接着补，它们决定能不能收钱。然后是第三、四组和第五组的代码。这些都要在冻结整个版本之前补完，否则后面的演练会作废。</p><p><b>第六组：</b> 现在就去约人、签合同，不用等代码，但要等别人，往往最慢。搭环境、演练和签字，按<a href="#schedule">第 8 章</a>的日子做。</p></div>
 <h2 id="gaps-1">一、合约上主网之前</h2>
 <div class="gaps">
-<details id="g-deploy"><summary><i>1</i><b>部署脚本不认主网</b><span>明确拒绝主网，也没有签过字的主网参数文件</span><em>MR-7、50、57</em></summary><div class="gb n2"><div><h5>现在</h5><p>明确拒绝主网，也没有签过字的主网参数文件。如果只放开链 ID，测试网的参数会被照单全收。首次部署没有演练工具</p></div><div><h5>补完的标准</h5><p>参数文件和链 ID 对得上，不合主网下限的数值会被拒绝；管理员、监督人两个多签的成员、门槛、模块逐项核对；每一笔之前检查 nonce；能在主网副本上完整演练</p></div></div></details>
-<details id="g-contract"><summary><i>2</i><b>合约里还有几处要改</b><span>锁平时的值是 0，升级后每次调用多垫约 98,000 gas</span><em>MR-14</em></summary><div class="gb n2"><div><h5>现在</h5><p>锁平时的值是 0，升级后每次调用多垫约 98,000 gas（<a href="#fork">第 19 章</a>）。Lark 表里还有三个低级别的合约问题：SC-3、SC-4、SC-5</p></div><div><h5>补完的标准</h5><p>改完，测试全过。部署以后再改，要走 7 天的升级，或者重新部署</p></div></div></details>
-<details id="g-tests"><summary><i>3</i><b>合约测试还差几样</b><span>没有用真代币和发行方冻结测过</span><em>MR-6、8、9</em></summary><div class="gb n2"><div><h5>现在</h5><p>没有用真代币和发行方冻结测过；没有每晚的深度测试和静态分析；升级检查只试过一个入口</p></div><div><h5>补完的标准</h5><p>补齐并全过；升级检查用损坏的输入走遍三个入口</p></div></div></details>
+<details id="g-deploy"><summary><i>1</i><b>部署脚本不认主网</b><span>12 月 30 日开始改。现在明确拒绝主网，也没有签过字的主网参数文件</span><em>MR-7、50、57</em></summary><div class="gb n2"><div><h5>现在</h5><p>12 月 30 日开始改。现在明确拒绝主网，也没有签过字的主网参数文件。如果只放开链 ID，测试网的参数会被照单全收。首次部署没有演练工具</p></div><div><h5>补完的标准</h5><p>参数文件和链 ID 对得上，不合主网下限的数值会被拒绝；管理员、监督人两个多签的成员、门槛、模块逐项核对；每一笔之前检查 nonce；能在主网副本上完整演练</p></div></div></details>
+<details id="g-contract"><summary><i>2</i><b>合约里还有几处要改</b><span>12 月 30 日开始改。锁平时的值是 0，升级后每次调用多垫约 98,000 gas</span><em>MR-14</em></summary><div class="gb n2"><div><h5>现在</h5><p>12 月 30 日开始改。锁平时的值是 0，升级后每次调用多垫约 98,000 gas（<a href="#fork">第 19 章</a>）。Lark 表里还有三个低级别的合约问题：SC-3、SC-4、SC-5</p></div><div><h5>补完的标准</h5><p>改完，测试全过。部署以后再改，要走 7 天的升级，或者重新部署</p></div></div></details>
+<details id="g-tests"><summary><i>3</i><b>合约测试还差几样</b><span>12 月 30 日开始补。没有用真代币和发行方冻结测过</span><em>MR-6、8、9</em></summary><div class="gb n2"><div><h5>现在</h5><p>12 月 30 日开始补。没有用真代币和发行方冻结测过；没有每晚的深度测试和静态分析；升级检查只试过一个入口</p></div><div><h5>补完的标准</h5><p>补齐并全过；升级检查用损坏的输入走遍三个入口</p></div></div></details>
 <details id="g-signers"><summary><i>4</i><b>签名人没定</b><span>三个多签最少要 6 个不同的人，自己人只有 5 个以内</span><em>MR-55</em></summary><div class="gb n2"><div><h5>现在</h5><p>三个多签最少要 6 个不同的人，自己人只有 5 个以内</p></div><div><h5>补完的标准</h5><p>名单、设备、后备、见证记录齐全，放在受限的登记表里。至少一位从外面请</p></div></div></details>
 <details id="g-leakfirst"><summary><i>5</i><b>泄露检查的前九项</b><span>9 项里 2 项合格，4 项差一点</span><em>MR-34</em></summary><div class="gb n2"><div><h5>现在</h5><p>9 项里 2 项合格，4 项差一点</p></div><div><h5>补完的标准</h5><p><a href="#leaks">第 6 章</a>前九项全部合格，最晚 1 月 12 日</p></div></div></details>
-<details id="g-params"><summary><i>6</i><b>合约参数没签字</b><span>YELLOW 的主网地址没登记，最低质押没有数字，其余多数待签</span><em>MR-50、55</em></summary><div class="gb n2"><div><h5>现在</h5><p>YELLOW 的主网地址没登记，最低质押没有数字，其余多数待签</p></div><div><h5>补完的标准</h5><p><a href="#params">第 7 章</a>第一张表每一行都有数字、来源和签字</p></div></div></details></div>
+<details id="g-params"><summary><i>6</i><b>合约参数没签字</b><span>YELLOW 的主网地址找到了，等确认</span><em>MR-50、55</em></summary><div class="gb n2"><div><h5>现在</h5><p>YELLOW 的主网地址找到了，等确认；最低质押有了建议数；其余多数待签</p></div><div><h5>补完的标准</h5><p><a href="#params">第 7 章</a>第一张表每一行都有数字、来源和签字</p></div></div></details></div>
 <h2 id="gaps-2">二、放钱之前，先补这四个</h2>
 <div class="gaps">
 <details id="g-gas"><summary><i>7</i><b>以太坊升级后 gas 不够</b><span>应答挑战的 gas 上限写死在代码里，第一次应答是 240,000</span><em>MR-14、41</em></summary><div class="gb n3"><div><h5>现在</h5><p>应答挑战的 gas 上限写死在代码里，第一次应答是 240,000。升级后光是新建存储就要 391,680</p></div><div><h5>不补会怎样</h5><p>每次应答都失败，旧账目生效，钱被取走</p></div><div><h5>补完的标准</h5><p>按新规则实测，改掉应答上限、ETH 储备、批量登记和普通交易的预留。在 Sepolia 上真的应答成功</p></div></div></details>
@@ -349,39 +420,7 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <details id="g-drain"><summary><i>36</i><b>吊销钥匙后转走 ETH</b><span>没有工具，钥匙只在签名服务里</span><em>MR-56</em></summary><div class="gb n2"><div><h5>现在</h5><p>没有工具，钥匙只在签名服务里</p></div><div><h5>补完的标准</h5><p>补工具，或者把这笔 ETH 算进一把钥匙被偷的总损失</p></div></div></details>
 <details id="g-report"><summary><i>37</i><b>漏洞报告渠道</b><span>仓库里没有 <code>SECURITY</code> 文件</span><em>MR-63</em></summary><div class="gb n2"><div><h5>现在</h5><p>仓库里没有 <code>SECURITY</code> 文件</p></div><div><h5>补完的标准</h5><p>公开的私下联系方式，24 小时内回复</p></div></div></details>
 <details id="g-bugs"><summary><i>38</i><b>Lark 表里的问题</b><span>最高和高级别的已经改完，只剩“CI 不跑 Node 和 SDK 测试”一条，按决定推迟到上线前</span><em>MR-36</em></summary><div class="gb n2"><div><h5>现在</h5><p>最高和高级别的已经改完，只剩“CI 不跑 Node 和 SDK 测试”一条，按决定推迟到上线前。中等的还有约 40 条开着</p></div><div><h5>补完的标准</h5><p>中等里涉及资金、钥匙、截止时间、证据的都要修完，由修复者以外的人复查。其余的才可以签字接受</p></div></div></details></div>
-<nav class="pager"><a href="#start"><small>上一章</small>1　一页看懂</a><a href="#decisions"><small>下一章</small>3　要定的事</a></nav>
-</article>
-<article id="p-decisions">
-<header><h1><i>3</i>要定的事</h1><p class="lede">已经定了的列在最前面，不再重复问。还没定的分两种：只有负责人能定的，和定了以后要有人去办的。</p><nav class="toc"><a href="#decisions-1">已经定了</a><a href="#decisions-2">要负责人定</a><a href="#decisions-3">要有人去办</a></nav></header>
-<h2 id="decisions-1">已经定了</h2>
-<div class="dated"><section><h4>12 月 30 日</h4><ul><li>部署合约用 Google 云的 HSM 密钥，不用硬件钱包。签名人还是各用各的硬件钱包</li></ul></section><section><h4>12 月 29 日</h4><ul><li>升级之前只部署合约、不收钱；Node 和第一笔钱放到升级之后</li><li>管理员、监督人两个多签，先都用三人里两人签。接外部用户之前，管理员加到 5 人里 3 人签</li><li>节点所有者也用三人里两人签的多签</li><li>Node 的测试每晚在 GitHub 上跑一次，不在每个合并请求上跑</li></ul></section><section><h4>12 月 26 日</h4><ul><li>应答用的 ETH 优先。余额低于储备时，付款、退款、登记都先等着</li></ul></section><section><h4>12 月 25 日</h4><ul><li>试点期间应答挑战的费用不设总上限</li></ul></section><section><h4>12 月 24 日</h4><ul><li>试点只用项目自己的钱：1 个节点、5 个钱包，USDC、USDT 各 1,000，至少连续 14 天不出事</li><li>结账 V2、手续费额度销售、商店、Yellow 收银台在试点阶段都关着</li><li>监督人能停止接收，只有管理员能恢复</li><li>试点期间用软件保护的 OpenBao，提高上限之前换成硬件保护</li><li>只有外部审计和性能目标可以签书面例外，而且只限项目自己的钱</li><li>试点期间接受一种损失：gas 太贵时，有争议的通道可能赔掉，最多就是试点里的 1,000 USDC 和 1,000 USDT</li></ul></section></div>
-<h2 id="decisions-2">要负责人定</h2>
-<div class="tw"><table><thead><tr><th>要定什么</th><th>这份手册先按什么写</th><th>为什么要你定</th><th>最晚</th></tr></thead><tbody>
-<tr><td>什么时候开始改部署脚本和合约</td><td>你说“开发”就开始</td><td>要赶 1 月 18 日，得留出评审和演练的时间</td><td>1 月 4 日</td></tr>
-<tr><td>6 位签名人是谁</td><td>5 位自己人加 1 位外面的人，排法见<a href="#roles">第 4 章</a></td><td>名字只有你能定。外面那位可以是安全顾问或合作方</td><td>1 月 8 日</td></tr>
-<tr><td>一人兼几个角色，接不接受</td><td>接受，照<a href="#roles">第 4 章</a>的排法</td><td>设计要求这些职责分开，6 个人做不到</td><td>1 月 14 日</td></tr>
-<tr><td>稳定币被发行方冻结的风险，接不接受</td><td>试点期间接受</td><td>USDC 和 USDT 的发行方可以冻结合约地址。金额封顶 2,000 美元</td><td>T-5</td></tr>
-<tr><td>试点哪天结束</td><td>开始后 30 天</td><td>每个阶段开始时就要签好结束日期</td><td>T-5</td></tr></tbody></table></div>
-<h2 id="decisions-3">要有人去办</h2>
-<p>T 是开放额度的那一天，在升级之后（<a href="#schedule">第 8 章</a>）。</p>
-<div class="tw"><table><thead><tr><th>办什么</th><th>谁办</th><th>最晚</th><th>说明</th></tr></thead><tbody>
-<tr><td>买硬件钱包</td><td>安全负责人</td><td>1 月 8 日</td><td>6 位签名人每人一个。至少两种品牌，从官网买</td></tr>
-<tr><td>建部署用的 HSM 密钥</td><td>基础设施负责人</td><td>1 月 13 日</td><td>单独开一个云项目，只放这把密钥，项目 1 月 8 日前开好。做法在<a href="#keys">第 5 章</a></td></tr>
-<tr><td>YELLOW 主网地址、最低质押的数字</td><td>财务</td><td>1 月 14 日</td><td>两个人从官方来源核对地址。<b>地址写错，不升级改不了</b></td></tr>
-<tr><td>把 12 月 29 日的三个决定写回设计</td><td>开发</td><td>1 月 8 日</td><td>设计里还写着管理员 5 人里 3 人签，并要求先演练完、再部署主网合约</td></tr>
-<tr><td>泄露检查的前九项</td><td>安全负责人、仓库管理员</td><td>1 月 12 日</td><td>建多签之前要合格，清单在<a href="#leaks">第 6 章</a></td></tr>
-<tr><td>三家不同的 RPC，部署和回读用</td><td>部署人、两位复核人</td><td>1 月 11 日</td><td>普通档就够。用三家，是防止其中一家说错</td></tr>
-<tr><td>约外部审计</td><td>负责人</td><td>现在就约</td><td>范围包括合约、签名、结算、恢复和部署。好的审计方要排队。自己的钱试点可以签例外，接外部用户之前必须有</td></tr>
-<tr><td>签两家 RPC，再加一家备用</td><td>基础设施负责人</td><td>T-28</td><td>两家互相独立，支持按区块追踪，按升级后的大区块谈配额</td></tr>
-<tr><td>开主网云项目，批预算</td><td>负责人、基础设施负责人</td><td>T-28</td><td>单独的项目，两人批准。和测试环境混用，等于共享风险。这是跑 Node 的项目，和放部署密钥的分开</td></tr>
-<tr><td>排值班</td><td>事故指挥人</td><td>T-28</td><td>至少 4 个人轮，夜里和周末都有人。Sepolia 演练时就要真的呼他们</td></tr>
-<tr><td>质押、流动性、ETH</td><td>财务</td><td>T-5</td><td>数目在<a href="#params">第 7 章</a>“一共要准备多少钱”</td></tr>
-<tr><td>备用收款地址</td><td>财务、安全负责人</td><td>T-5</td><td>节点所有者多签被偷时，把节点的钱转到这里。不能和那个多签共用任何一把钥匙</td></tr>
-<tr><td>域名锁定，独立的状态站</td><td>基础设施负责人</td><td>T-24</td><td>状态站要在 Sepolia 演练前就在线</td></tr>
-<tr><td>试点的审计例外、性能例外</td><td>负责人</td><td>T-3</td><td>写明风险、限额和到期日。试点不能晚于例外的到期日</td></tr>
-<tr><td>运营实体、条款、隐私、赔付</td><td>负责人、律师</td><td>接外部用户之前</td><td>自己的钱试点时不影响</td></tr></tbody></table></div>
-<div class="note info"><h4>技术上的选择，已经按建议写进手册</h4><p>合约的锁在冻结前改一处（<a href="#fork">第 19 章</a>）。主网发布不放在 GitHub Actions 里，用单独的两人审批（<a href="#release">第 18 章</a>）。有不同意见再说。</p></div>
-<nav class="pager"><a href="#gaps"><small>上一章</small>2　还差什么</a><a href="#roles"><small>下一章</small>4　人和权限</a></nav>
+<nav class="pager"><a href="#decisions"><small>上一章</small>2　要老板们给什么</a><a href="#roles"><small>下一章</small>4　人和权限</a></nav>
 </article>
 <article id="p-roles">
 <header><h1><i>4</i>人和权限</h1><p class="lede">先弄清楚每把钥匙能做什么、被偷了最坏会怎样，再决定给谁、放哪里。</p><nav class="toc"><a href="#roles-1">最少要 6 个人</a><a href="#roles-2">每个角色负责什么</a><a href="#roles-3">链上的权限</a><a href="#roles-4">多签怎么配</a><a href="#roles-5">每次签多签交易</a></nav></header>
@@ -420,7 +459,7 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <ol class="seq"><li><b>从自己的书签打开</b><span>不点聊天里的链接，不从列表里挑。攻击者会造头尾几位一样的假多签。</span></li><li><b>看这次要做什么</b><span>目标地址、函数、参数、nonce，和发布负责人给的清单逐项对。</span></li><li><b>先模拟</b><span>看结果是不是预期的事件和转账。模拟也可能被骗，不能只靠它。</span></li><li><b>用两个不同的工具算哈希</b><span>例如命令行的 <code>safe_hashes.sh</code> 和 OpenZeppelin 的 Safe Utils。两个结果要一样。</span></li><li><b>在硬件钱包的屏幕上核对整串哈希</b><span>一位一位看完，不能只看头尾。</span></li><li><b>单独解码参数</b><span><code>cast decode-calldata</code>，确认函数和数值。</span></li><li><b>不懂就不签</b><span>在群里问清楚。签完说一句“已核对，已签，还差几个”。</span></li></ol>
 <ul class="gate"><li>委托调用（DELEGATECALL）到不认识的地址。</li><li>本来只有一个动作，出现了批量交易或多出来的 <code>approve</code>。</li><li>函数、地址、金额和清单有任何不同，或者目标合约在浏览器上没有公开源码。</li><li>有人催你快签，或者说“这次情况特殊，先签再核对”。</li></ul>
 <p>现在只有“升级”能算出多签的交易哈希，别的操作还没有工具。<a class="gapref" href="#g-safe">缺口 12</a></p>
-<nav class="pager"><a href="#decisions"><small>上一章</small>3　要定的事</a><a href="#keys"><small>下一章</small>5　密钥</a></nav>
+<nav class="pager"><a href="#gaps"><small>上一章</small>3　还差什么</a><a href="#keys"><small>下一章</small>5　密钥</a></nav>
 </article>
 <article id="p-keys">
 <header><h1><i>5</i>密钥</h1><p class="lede">主网要用到的钥匙和机密都在下面两张表里。表里没有的，上线前不许出现。这里只写名称和规矩，真正的地址、持有人和存放位置写在受限的登记表里。</p><nav class="toc"><a href="#keys-1">能动钱、能停合约的钥匙</a><a href="#keys-2">系统里的机密</a><a href="#keys-3">怎么造硬件钱包</a><a href="#keys-4">怎么建部署用的 HSM 密钥</a><a href="#keys-5">怎么造 OpenBao 和节点的钥匙</a><a href="#keys-6">平时的规矩</a></nav></header>
@@ -530,19 +569,19 @@ bao token revoke -self</pre><button type="button" class="copy">复制</button></
 <h2 id="params-1">合约：部署时写死</h2>
 <p>这张表在部署合约之前（<a href="#s-9-8">第 9.8 步</a>）要全部签完。</p>
 <div class="tw"><table><thead><tr><th>参数</th><th>数值</th><th>链上填的</th><th>合约允许的范围</th><th>状态</th></tr></thead><tbody>
-<tr><td>YELLOW 代币<small><code>yellow</code></small></td><td>YELLOW 的主网地址</td><td>仓库里还没有登记</td><td>不能是 0，<b>以后不升级就改不了</b></td><td><span class="tag stop">没定</span></td></tr>
+<tr><td>YELLOW 代币<small><code>yellow</code></small></td><td>yellow.org 公布的地址</td><td><code class="addr">0x236eB848C95b231299B4AA9f56c73D6893462720</code></td><td>不能是 0，<b>以后不升级就改不了</b></td><td><span class="tag a">等两人确认</span></td></tr>
 <tr><td>三种代币<small><code>assets</code></small></td><td>YELLOW、USDT、USDC</td><td>小数位 18、6、6</td><td>脚本只认这三种</td><td><span class="tag a">待签</span></td></tr>
 <tr><td>管理员<small><code>admin</code></small></td><td>管理员多签，三人里两人签</td><td>多签的地址</td><td>不能是 0。合约不验证它能不能用，<b>填错只能重新部署</b></td><td><span class="tag a">待签</span></td></tr>
 <tr><td>监督人<small><code>guardian</code></small></td><td>监督人多签，三人里两人签</td><td>多签的地址</td><td>合约什么都收，只有部署脚本检查它不为 0、不等于管理员。填错要等 7 天才能换</td><td><span class="tag a">待签</span></td></tr>
-<tr><td>挑战期<small><code>challengePeriod</code></small></td><td>24 小时</td><td>86400</td><td>10 分钟到 30 天</td><td><span class="tag a">待签</span></td></tr>
-<tr><td>索赔期<small><code>claimPeriod</code></small></td><td>30 天</td><td>2592000</td><td>1 小时到 365 天</td><td><span class="tag a">待签</span></td></tr>
-<tr><td>最低质押<small><code>minStake</code></small></td><td>还没有数字</td><td>按 YELLOW 最小单位，18 位小数</td><td>大于 0，不超过节点要押的数</td><td><span class="tag stop">没定</span></td></tr>
-<tr><td>补质押宽限<small><code>minStakeGrace</code></small></td><td>7 天</td><td>604800</td><td>1 小时到 90 天</td><td><span class="tag a">待签</span></td></tr>
-<tr><td>最长交易<small><code>maxTradeDuration</code></small></td><td>7 天</td><td>604800</td><td>1 小时到 365 天</td><td><span class="tag keep">已定</span></td></tr>
-<tr><td>封存延迟<small><code>maxFinalityDelay</code></small></td><td>6 小时</td><td>21600</td><td>1 分钟到 7 天</td><td><span class="tag a">待签</span></td></tr>
-<tr><td>结算宽限<small><code>maxSettleGrace</code></small></td><td>48 小时</td><td>172800，正好是下限</td><td>至少挑战期加 24 小时，至多 90 天</td><td><span class="tag a">待签</span></td></tr>
-<tr><td>时间锁<small><code>timelockDelay</code></small></td><td>48 小时</td><td>172800</td><td>1 小时到 30 天</td><td><span class="tag a">待签</span></td></tr>
-<tr><td>升级等待<small><code>upgradeDelay</code></small></td><td>7 天</td><td>604800</td><td>至少历史最长挑战期加 48 小时，至多 90 天</td><td><span class="tag a">待签</span></td></tr></tbody></table></div>
+<tr><td>挑战期<small>有人拿旧账目关通道，另一方有多久应答<br><code>challengePeriod</code></small></td><td>24 小时</td><td>86400</td><td>10 分钟到 30 天</td><td><span class="tag a">待签</span></td></tr>
+<tr><td>索赔期<small>通道关闭后，用户有多久可以向节点索赔<br><code>claimPeriod</code></small></td><td>30 天</td><td>2592000</td><td>1 小时到 365 天</td><td><span class="tag a">待签</span></td></tr>
+<tr><td>最低质押<small>每个节点至少押多少<br><code>minStake</code></small></td><td>10,000 YELLOW，建议值</td><td>10000 后面 18 个 0</td><td>大于 0，不超过第一个节点要押的数。YELLOW 不到 0.10 美元时都合适</td><td><span class="tag a">待签</span></td></tr>
+<tr><td>补质押宽限<small>提高质押要求时，给节点多久补足<br><code>minStakeGrace</code></small></td><td>7 天</td><td>604800</td><td>1 小时到 90 天</td><td><span class="tag a">待签</span></td></tr>
+<tr><td>最长交易<small>一笔担保交易最长多久<br><code>maxTradeDuration</code></small></td><td>7 天</td><td>604800</td><td>1 小时到 365 天</td><td><span class="tag keep">已定</span></td></tr>
+<tr><td>封存延迟<small>交易到期后，结果最晚多久定下来<br><code>maxFinalityDelay</code></small></td><td>6 小时</td><td>21600</td><td>1 分钟到 7 天</td><td><span class="tag a">待签</span></td></tr>
+<tr><td>结算宽限<small>结果定下来后，节点最多多久付款或退款<br><code>maxSettleGrace</code></small></td><td>48 小时</td><td>172800，正好是下限</td><td>至少挑战期加 24 小时，至多 90 天</td><td><span class="tag a">待签</span></td></tr>
+<tr><td>时间锁<small>提高上限、改参数、换管理员，先等多久<br><code>timelockDelay</code></small></td><td>48 小时</td><td>172800</td><td>1 小时到 30 天</td><td><span class="tag a">待签</span></td></tr>
+<tr><td>升级等待<small>升级合约、换监督人，先等多久<br><code>upgradeDelay</code></small></td><td>7 天</td><td>604800</td><td>至少历史最长挑战期加 48 小时，至多 90 天</td><td><span class="tag a">待签</span></td></tr></tbody></table></div>
 <h2 id="params-2">合约：部署以后再设</h2>
 <p>填进多签交易的是最小单位。照这张表抄，两个人各算一遍。</p>
 <div class="tw"><table><thead><tr><th>项目</th><th>数值</th><th>链上填的数</th><th>怎么设</th><th>状态</th></tr></thead><tbody>
@@ -579,7 +618,7 @@ bao token revoke -self</pre><button type="button" class="copy">复制</button></
 <h2 id="params-4">一共要准备多少钱</h2>
 <p>ETH 按 gas 价 10 到 14 gwei 估算，不是实测，实测以后再签字。gas 价涨几倍，这些数也跟着涨几倍。</p>
 <div class="tw"><table><thead><tr><th>用在哪里</th><th>准备多少</th><th>什么时候到位</th><th>怎么算的</th></tr></thead><tbody>
-<tr><td>部署合约</td><td>0.3 ETH</td><td>1 月 14 日</td><td>升级前约 1,300 万 gas，10 gwei 时约 0.13 ETH，按两倍准备。<b>拖到升级后要 1.9 ETH</b></td></tr>
+<tr><td>部署合约</td><td>0.3 ETH</td><td>1 月 14 日</td><td>升级前实测 1,328 万 gas，20 gwei 时 0.27 ETH。12 月 30 日的 gas 价只有 0.05 gwei，用不到 0.001 ETH。<b>拖到升级后要 1.9 ETH</b></td></tr>
 <tr><td>两个多签和所有者发交易用的地址</td><td>每个多签 2 个地址，一共约 0.3 ETH</td><td>1 月 14 日</td><td>没有 ETH，监督人连停止接收都发不出去</td></tr>
 <tr><td>节点签名钥匙</td><td>约 0.46 ETH</td><td>T-5</td><td><a href="#fork">第 19 章</a>的“平时余额”</td></tr>
 <tr><td>应答钥匙</td><td>约 0.46 ETH</td><td>T-5</td><td>同上，单独一份</td></tr>
@@ -588,8 +627,8 @@ bao token revoke -self</pre><button type="button" class="copy">复制</button></
 <tr><td>合约紧急修复备用金</td><td>约 0.9 ETH</td><td>T-5</td><td>10 gwei 时。出事时 gas 往往更贵，不能动用</td></tr>
 <tr><td><b>ETH 合计</b></td><td><b>约 3.1 ETH</b></td><td></td><td>其中升级前要 0.6 ETH</td></tr>
 <tr><td>稳定币</td><td>1,000 USDC + 1,000 USDT</td><td>T-5</td><td>这是合约里的总额。建议节点各放 500，5 个钱包各放 100</td></tr>
-<tr><td>YELLOW 质押</td><td>价值 1,000 美元</td><td>T-5</td><td>担保上限 500 美元的两倍，按两个价格源里低的那个算</td></tr>
-<tr><td>YELLOW 手续费、罚没后补质押的备用</td><td>财务给数</td><td>T-5</td><td>每个状态 0.01 YELLOW</td></tr>
+<tr><td>YELLOW 质押</td><td>50,000 YELLOW，建议值</td><td>T-5</td><td>规则要求价值 1,000 美元，是担保上限 500 美元的两倍。50,000 按 12 月 30 日的价格约 2,300 美元，多备一些是防价格再跌，12 月就跌了 46%</td></tr>
+<tr><td>YELLOW 手续费、罚没后补质押的备用</td><td>手续费 1,000 YELLOW，建议值；补质押的数由财务给</td><td>T-5</td><td>每个状态 0.01 YELLOW</td></tr>
 <tr><td>赔付储备</td><td>财务给数</td><td>T-5</td><td>节点出错时赔给用户</td></tr></tbody></table></div><p class="see">更细的说明在《DevOps 手册》：<a href="https://github.com/layer-3/clearnode/blob/main/docs/devops/12-mainnet-launch.zh.md" target="_blank" rel="noopener">12§4 上线参数值</a>，<a href="https://github.com/layer-3/clearnode/blob/main/docs/devops/13-node-operations.zh.md" target="_blank" rel="noopener">13.2 全部配置项</a></p>
 <nav class="pager"><a href="#leaks"><small>上一章</small>6　防泄露</a><a href="#schedule"><small>下一章</small>8　阶段和日程</a></nav>
 </article>
@@ -602,7 +641,7 @@ bao token revoke -self</pre><button type="button" class="copy">复制</button></
 <tr><td>1 合约冻结和演练</td><td>没有真钱</td><td>约 1 周</td><td>部署脚本、合约改动和测试都做完，非作者复查 <a class="gapref" href="#g-deploy">缺口 1</a> <a class="gapref" href="#g-contract">缺口 2</a> <a class="gapref" href="#g-tests">缺口 3</a></td><td>发布负责人</td></tr>
 <tr><td>2 合约上主网，不收钱</td><td>停止接收，上限为 0</td><td>一直保持到阶段 5</td><td>两个多签在主网试过，参数签字，部署评审会通过 <a class="gapref" href="#g-signers">缺口 4</a> <a class="gapref" href="#g-params">缺口 6</a></td><td>部署人、监督人</td></tr>
 <tr class="grp"><td colspan="5">第二段：以太坊升级之后</td></tr>
-<tr><td>3 冻结整个版本</td><td>没有真钱</td><td>补完为止</td><td><a href="#gaps">第 2 章</a>里要写代码的缺口全部补完，非作者复查</td><td>发布负责人</td></tr>
+<tr><td>3 冻结整个版本</td><td>没有真钱</td><td>补完为止</td><td><a href="#gaps">第 3 章</a>里要写代码的缺口全部补完，非作者复查</td><td>发布负责人</td></tr>
 <tr><td>4 副本演练和 Sepolia 演练</td><td>模拟的钱和测试币，用主网配置</td><td>副本上完整走一遍；Sepolia 上走完 7 天升级等待期，演练后再连续 7 天零差异</td><td>冻结的工具和离线流程，状态站在线，真人能收到告警</td><td>事故指挥人</td></tr>
 <tr><td>5 开放额度，启动 Node</td><td>仍然不许充值</td><td>最后一笔排队操作之后 48 小时</td><td>用最终版本再演练过，开放评审会通过</td><td>部署人、监督人</td></tr>
 <tr><td>6 自己的钱试点</td><td>1 个节点、5 个项目钱包，1,000 USDC + 1,000 USDT</td><td>一次完整往返，之后连续 14 天</td><td><a href="#checklist">第 12 章</a>的清单全部打勾</td><td>值班、事故指挥人、监督人</td></tr>
@@ -611,7 +650,7 @@ bao token revoke -self</pre><button type="button" class="copy">复制</button></
 <p>试点的限额要写进签字的参数：单笔担保交易 50 美元，总额 500 美元；每个钱包 1 条通道，一共 5 条；开通限时 15 分钟；最多同时应付 5 个挑战；通道数到 6 就停。每个阶段开始时就签好结束日期，建议 30 天。到期停止接单，负责人在两天内决定继续还是收尾。</p>
 <h2 id="schedule-2">第一段：1 月 26 日之前</h2>
 <div class="tw"><table><thead><tr><th>日子</th><th>做什么</th><th>步骤</th><th>做完的标志</th></tr></thead><tbody>
-<tr><td>12 月 29 日到 1 月 7 日</td><td>改部署脚本和合约，评审、合并。定签名人，买硬件钱包，开好放部署密钥的云项目，定 YELLOW 地址</td><td><a href="#s-9-1">9.1</a></td><td>改动合并，6 位签名人确定。<b>最晚 1 月 4 日动手，再晚就赶不上</b></td></tr>
+<tr><td>12 月 29 日到 1 月 7 日</td><td>改部署脚本和合约，评审、合并。定签名人，买硬件钱包，开好放部署密钥的云项目，定 YELLOW 地址</td><td><a href="#s-9-1">9.1</a></td><td>改动合并，6 位签名人 1 月 5 日前确定。改动 12 月 30 日已经开始</td></tr>
 <tr><td>1 月 8 日，周五</td><td>冻结合约，两个人各自构建</td><td><a href="#s-9-2">9.2</a>、<a href="#s-9-3">9.3</a></td><td>字节码完全一致</td></tr>
 <tr><td>1 月 11 日，周一</td><td>主网副本演练；同一天在 Sepolia 真的部署一次，排队一笔升级走 7 天</td><td><a href="#s-9-4">9.4</a>、<a href="#s-9-5">9.5</a></td><td>两边都走通</td></tr>
 <tr><td>1 月 13 日到 14 日</td><td>建好两个多签，各执行一笔；建好部署密钥，ETH 到账；参数签字</td><td><a href="#s-9-6">9.6</a> 到 <a href="#s-9-8">9.8</a></td><td>登记表里没有“待定”</td></tr>
@@ -654,7 +693,7 @@ bao token revoke -self</pre><button type="button" class="copy">复制</button></
 python3 script/check-upgrade.py</pre><button type="button" class="copy">复制</button></div></div></div><div class="chk"><p class="ok"><b>应该看到</b>五个合约的字节码一致，大小都在 22,118 字节以内</p><p class="no"><b>不对就停</b>有一个字节不同</p></div></section>
 <section class="step" id="s-9-4"><div class="id"><h4><i>9.4</i>主网副本演练</h4><p>1 月 11 日</p><p>部署人、复核人</p></div><div class="do"><p>在本机复制一份主网的当前状态，从部署到回读完整走一遍</p></div><div class="chk"><p class="ok"><b>应该看到</b>五笔都成功，<code>verify ok</code></p><p class="no"><b>不对就停</b>任何差异。首次部署的演练工具现在没有，要补 <a class="gapref" href="#g-deploy">缺口 1</a></p></div></section>
 <section class="step" id="s-9-5"><div class="id"><h4><i>9.5</i>Sepolia 真的部署一次</h4><p>1 月 11 日</p><p>部署人、两组签名人</p></div><div class="do"><p>用同一套脚本、同样用 HSM 签名、主网的参数，<b>真的广播</b>。密钥和地址都用测试网的，主网不再用。再公开一次源码。先排一笔升级，让监督人取消；再排一笔，走满 7 天。第二笔 1 月 18 日到期，执行结果以后补记，不是部署的前提</p></div><div class="chk"><p class="ok"><b>应该看到</b>回读一致；监督人取消成功，第二笔已经排上</p><p class="no"><b>不对就停</b>有一笔因为 gas 不够而失败</p></div></section>
-<section class="step" id="s-9-6"><div class="id"><h4><i>9.6</i>两个多签</h4><p>1 月 13 日到 14 日</p><p>6 位签名人</p></div><div class="do"><p>先过<a href="#leaks">第 6 章</a>检查表的前九项 <a class="gapref" href="#g-leakfirst">缺口 5</a>。每人照<a href="#keys">第 5 章</a>造好硬件钱包，建两个多签，各在主网执行一笔没有影响的交易</p></div><div class="chk"><p class="ok"><b>应该看到</b>都是三人里两人签，成员不重叠，没有模块，两笔都成功</p><p class="no"><b>不对就停</b>在主网上读不到代码，或成员对不上</p></div></section>
+<section class="step" id="s-9-6"><div class="id"><h4><i>9.6</i>两个多签</h4><p>1 月 13 日到 14 日</p><p>6 位签名人</p></div><div class="do"><p>先过<a href="#leaks">第 6 章</a>检查表的前九项 <a class="gapref" href="#g-leakfirst">缺口 5</a>。名单来自<a href="#decisions">第 2 章</a>第 2、3 项。每人照<a href="#keys">第 5 章</a>造好硬件钱包，建两个多签，各在主网执行一笔没有影响的交易</p></div><div class="chk"><p class="ok"><b>应该看到</b>都是三人里两人签，成员不重叠，没有模块，两笔都成功</p><p class="no"><b>不对就停</b>在主网上读不到代码，或成员对不上</p></div></section>
 <section class="step" id="s-9-7"><div class="id"><h4><i>9.7</i>部署地址</h4><p>1 月 14 日</p><p>部署人、基础设施负责人</p></div><div class="do"><p>照<a href="#keys">第 5 章</a>建好 HSM 密钥，往它的地址转入 0.3 ETH。算出五个合约的地址，看有没有人提前往里转代币</p><div class="cmd"><p>算出预测地址，nonce 从 0 到 4 各一次</p><div><pre>cast compute-address <var>&lt;部署地址&gt;</var> --nonce 0</pre><button type="button" class="copy">复制</button></div></div></div><div class="chk"><p class="ok"><b>应该看到</b>nonce 是 0；三个模块和主合约这四个地址，三种代币余额都是 0</p><p class="no"><b>不对就停</b>这个地址以前用过，或预测地址里有余额。换一把密钥</p></div></section>
 <section class="step" id="s-9-8"><div class="id"><h4><i>9.8</i>参数签字</h4><p>1 月 14 日</p><p>财务、发布负责人</p></div><div class="do"><p>按<a href="#params">第 7 章</a>第一张表填好参数文件。代币地址从发行方官网和浏览器两处核对。能接受的最高 gas 价也写进去</p></div><div class="chk"><p class="ok"><b>应该看到</b>每个值有来源、有签名；链 ID 是 1</p><p class="no"><b>不对就停</b>任何一项是“待定”</p></div></section>
 <section class="step" id="s-9-9"><div class="id"><h4><i>9.9</i>最后一次演练</h4><p>1 月 15 日</p><p>部署人、复核人</p></div><div class="do"><p>用最终的提交、参数和真实的多签地址，在主网副本上再走一遍</p></div><div class="chk"><p class="ok"><b>应该看到</b>和 9.4、9.5 的结果一致</p><p class="no"><b>不对就停</b>任何差异</p></div></section>
@@ -708,7 +747,7 @@ gcloud auth application-default revoke</pre><button type="button" class="copy">�
 </article>
 <article id="p-rehearse">
 <header><h1><i>10</i>开放前的准备</h1><p class="lede">第二段从这里开始：以太坊升级以后，要写代码的缺口补完了，就冻结整个版本，演练，搭好主网环境，造好节点的钥匙。</p></header>
-<dl class="cells"><div><dt>什么时候</dt><dd>T-28 到 T-3，约四周</dd></div><div><dt>谁</dt><dd>全体</dd></div><div><dt>开始之前要有</dt><dd><a href="#gaps">第 2 章</a>里要写代码的缺口全部补完；合约已经在主网上，没人动过</dd></div><div><dt>做完的标志</dt><dd>开放评审会签字</dd></div></dl>
+<dl class="cells"><div><dt>什么时候</dt><dd>T-28 到 T-3，约四周</dd></div><div><dt>谁</dt><dd>全体</dd></div><div><dt>开始之前要有</dt><dd><a href="#gaps">第 3 章</a>里要写代码的缺口全部补完；合约已经在主网上，没人动过</dd></div><div><dt>做完的标志</dt><dd>开放评审会签字</dd></div></dl>
 <div class="steps">
 <section class="step" id="s-10-1"><div class="id"><h4><i>10.1</i>冻结整个版本</h4><p>T-28</p><p>发布负责人、复核人</p><p class="now"><a class="gapref" href="#g-freeze">缺口 34</a></p></div><div class="do"><p>提交、镜像、配置、合约参数全部锁定，由没写这些代码的人复查。之后任何改动，受影响的检查都要重做</p></div><div class="chk"><p class="ok"><b>应该看到</b>签名的发布记录</p><p class="no"><b>不对就停</b>有没关闭的严重问题</p></div></section>
 <section class="step" id="s-10-2"><div class="id"><h4><i>10.2</i>主网副本演练</h4><p>T-26</p><p>部署人、复核人、两组签名人</p><p class="now"><a class="gapref" href="#g-safe">缺口 12</a></p></div><div class="do"><p>在本机复制一份升级后的主网，把第 11、13 章的多签操作全部走一遍，包括停止和取消</p></div><div class="chk"><p class="ok"><b>应该看到</b>完整记录，零差异</p><p class="no"><b>不对就停</b>任何差异</p></div></section>
@@ -1027,7 +1066,7 @@ clearnode reconcile guard …</pre><button type="button" class="copy">复制</bu
 <tr><td>启动检查</td><td>用旧公式验证上限够不够</td><td>会显示通过，其实不够</td><td>公式一起改</td></tr>
 <tr><td>普通交易的预留</td><td>每笔 200,000，同时 6 笔</td><td>付款给新用户约要 270,000</td><td>改预留和并发数</td></tr>
 <tr><td>批量登记换钥</td><td>每条按 60,000 算</td><td>约 138,000</td><td>改批量大小</td></tr>
-<tr><td>部署五个合约</td><td>约 1,300 万 gas</td><td>约 9,300 万。10 gwei 时约 0.93 ETH</td><td>赶在升级前部署。万一放到升级后，按 9,300 万备。12 月 29 日在 Sepolia 上实际用了约 9,290 万，Foundry、HSM 密钥和公共 RPC 都没有问题</td></tr>
+<tr><td>部署五个合约</td><td>1,328 万 gas，12 月 30 日实测</td><td>约 9,300 万。10 gwei 时约 0.93 ETH</td><td>赶在升级前部署。万一放到升级后，按 9,300 万备。12 月 29 日在 Sepolia 上实际用了约 9,290 万，Foundry、HSM 密钥和公共 RPC 都没有问题</td></tr>
 <tr><td>紧急修复合约</td><td>同上</td><td>约 9,100 万，出事时 gas 往往更贵</td><td>常备一笔修复用的 ETH</td></tr>
 <tr><td>监控程序</td><td>逐笔读取每个区块的交易，30 秒最多 2,048 笔</td><td>区块变大，每块超过约 800 笔就追不上</td><td>改成按区块读</td></tr>
 <tr><td>对账里的充值核对</td><td>要求追踪里的日志和回执完全一致</td><td>每笔 ETH 转账会多一条日志（<a href="https://eips.ethereum.org/EIPS/eip-7708" target="_blank" rel="noopener">EIP-7708</a>）。两家 RPC 放的位置不同，对账就一直“不完整”</td><td>在 Sepolia 上用两家 RPC 实测</td></tr>
@@ -1162,6 +1201,7 @@ clearnode reconcile guard …</pre><button type="button" class="copy">复制</bu
 <ul class="plain"><li>升级后的 gas 除了部署，都是推算，没有实测。</li><li>付费的 RPC 服务商和云服务，能不能接受升级后的大交易，没有试过。</li><li>GitHub 组织有没有强制双重验证，要组织管理员才能看。</li><li>官方还没有发布主网升级公告，日期以最终公告为准。</li></ul>
 <h2 id="terms-4">版本</h2>
 <div class="tw"><table><thead><tr><th>版本</th><th>日期</th><th>改了什么</th></tr></thead><tbody>
+<tr><td class=nb>v1.4</td><td class=nb>2026-12-30</td><td>把要老板们给的信息提到最前面：<a href="#start">第 1 章</a>先列出 8 项，<a href="#decisions">第 2 章</a>写清每一项的建议、期限、没有会怎样，并附回复模板。查到了 YELLOW 的主网地址，给最低质押、质押和手续费提了建议数，实测了升级前部署要多少 gas。原来的第 2、3 章对调</td></tr>
 <tr><td class=nb>v1.3</td><td class=nb>2026-12-30</td><td>部署合约改用 Google 云的 HSM 密钥：怎么建、谁能签、签之前怎么核对、用完怎么关，都写进第 5、6、9、16 章。GitHub 的现状更新到 2026-12-30：<code>main</code> 有保护，合并前有必过的检查，部署钥匙换过。加上 12 月 29 日在 Sepolia 部署的实测 gas</td></tr>
 <tr><td class=nb>v1.2</td><td class=nb>2026-12-29</td><td>一个没参与写的人通读以后改正 22 处：停哪里、什么时候开始人工应答、两把签名钥匙要不要一起吊销，步骤先后，每步的负责人和停止条件</td></tr>
 <tr><td class=nb>v1.1</td><td class=nb>2026-12-29</td><td>重新排版：步骤和命令放在一起，缺口可以折叠，字放大，清单分两栏。内容没有改</td></tr>
