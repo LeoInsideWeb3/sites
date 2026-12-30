@@ -254,7 +254,7 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <body>
 <div class="shell">
 <aside class="rail">
-<div class="top"><b>主网上线手册</b><span>v1.4，2026-12-30 更新</span><button id="all" type="button">整本展开，方便搜索和打印</button></div>
+<div class="top"><b>主网上线手册</b><span>v1.5，2026-12-30 更新</span><button id="all" type="button">整本展开，方便搜索和打印</button></div>
 <nav id="tabs">
 <p>先看</p>
 <a href="#start"><i>1</i>一页看懂</a>
@@ -289,7 +289,7 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <header><h1>clearnode 主网上线手册</h1><p class="lede">照着它把 clearnode 的合约和 Node 放到以太坊主网。每一步都写明谁做、怎么做、应该看到什么、什么情况必须停。里面没有密钥、姓名和内部地址。</p></header>
 <dl class="cells kpi"><div><dt>合约上主网，不收钱</dt><dd>1 月 18 日</dd></div><div><dt>部署合约前，等老板们给</dt><dd>8 项</dd></div><div><dt>从冻结版本到放第一笔钱</dt><dd>最快 5 周</dd></div><div><dt>试点上限</dt><dd>各 1,000 USDC、USDT</dd></div></dl>
 <h2 id="start-1">部署合约，现在等老板们给这 8 项</h2>
-<ol class="cells want"><li><a href="#a-1"><b><i>1</i>YELLOW 主网地址</b><span>已经找到，等两个人确认</span><em>最晚 1 月 8 日</em></a></li><li><a href="#a-2"><b><i>2</i>管理员 3 人</b><span>名单，然后每人一个硬件钱包地址</span><em>最晚 1 月 5 日</em></a></li><li><a href="#a-3"><b><i>3</i>监督人 3 人</b><span>不和管理员重复，至少 1 位来自公司之外</span><em>最晚 1 月 5 日</em></a></li><li><a href="#a-4"><b><i>4</i>九个合约参数</b><span>建议值写好了，等签字</span><em>最晚 1 月 8 日</em></a></li><li><a href="#a-5"><b><i>5</i>Google 云项目</b><span>谁付费，谁管理，用谁的账号签部署</span><em>最晚 1 月 8 日</em></a></li><li><a href="#a-6"><b><i>6</i>0.6 ETH，约 930 美元</b><span>谁付，从哪个钱包转</span><em>最晚 1 月 14 日</em></a></li><li><a href="#a-7"><b><i>7</i>三件事是否同意</b><span>审计前先部署，公开源码，一人兼几个角色</span><em>最晚 1 月 14 日</em></a></li><li><a href="#a-8"><b><i>8</i>放行签字 2 人</b><span>连同能接受的最高 gas 价</span><em>最晚 1 月 15 日</em></a></li></ol>
+<ol class="cells want"><li><a href="#a-1"><b><i>1</i>YELLOW 主网地址</b><span>已经找到，等两个人确认</span><em>最晚 1 月 8 日</em></a></li><li><a href="#a-2"><b><i>2</i>管理员 3 人</b><span>名单，然后每人一个硬件钱包地址</span><em>最晚 1 月 5 日</em></a></li><li><a href="#a-3"><b><i>3</i>监督人 3 人</b><span>不和管理员重复，至少 1 位来自公司之外</span><em>最晚 1 月 5 日</em></a></li><li><a href="#a-4"><b><i>4</i>九个合约参数</b><span>建议值写好了，等签字</span><em>最晚 1 月 8 日</em></a></li><li><a href="#a-5"><b><i>5</i>Google 云项目</b><span>谁付费，谁管理，用谁的账号签部署</span><em>最晚 1 月 8 日</em></a></li><li><a href="#a-6"><b><i>6</i>0.6 ETH，约 930 美元</b><span>谁付，从哪个钱包转</span><em>最晚 1 月 14 日</em></a></li><li><a href="#a-7"><b><i>7</i>三件事是否同意</b><span>审计和长演练之前先部署，公开源码，一人兼几个角色</span><em>最晚 1 月 14 日</em></a></li><li><a href="#a-8"><b><i>8</i>放行签字 2 人</b><span>连同能接受的最高 gas 价</span><em>最晚 1 月 15 日</em></a></li></ol>
 <p>每一项的建议、没有会怎样，还有填好发回来的模板，都在<a href="#decisions">第 2 章</a>。</p>
 <div class="note stop"><h4>今天还不能收钱</h4><p>放第一笔钱之前要满足 60 条规则。做完并有验收记录的 0 条，代码写完的 11 条，做了一部分的 26 条，基本没动的 23 条。缺什么、先补哪个，在<a href="#gaps">第 3 章</a>。</p><p>最急的一条来自外面：以太坊 2027 年 1 月 26 日升级，gas 规则大改。按现在的代码，升级以后节点应答挑战的交易会因为 gas 不够而失败，对手就能按旧账目把钱取走。<a class="gapref" href="#g-gas">缺口 7</a></p></div>
 <h2 id="start-2">分两段走</h2>
@@ -327,9 +327,9 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <section class="step" id="a-3"><div class="id"><h4><i>3</i>监督人 3 人</h4><p>名单最晚 1 月 5 日</p><p>地址最晚 1 月 13 日</p></div><div class="do"><p>他们盯着管理员：能停止接收，能取消升级。也是 3 个人里 2 个人签。不能和管理员重复，至少 1 位来自公司之外，例如安全顾问。一种排法在<a href="#roles">第 4 章</a></p></div><div class="chk"><p class="no"><b>没有会怎样</b>不能部署。填错了要等 7 天才能换</p></div></section>
 <section class="step" id="a-4"><div class="id"><h4><i>4</i>九个合约参数</h4><p>最晚 1 月 8 日</p></div><div class="do"><p>最低质押 10,000 YELLOW，按 12 月 30 日的价格约 460 美元。其余八个在<a href="#params">第 7 章</a>第一张表</p></div><div class="chk"><p class="no"><b>没有会怎样</b>不能部署。以后大多可以改，要等 48 小时</p></div></section>
 <section class="step" id="a-5"><div class="id"><h4><i>5</i>Google 云项目</h4><p>最晚 1 月 8 日</p></div><div class="do"><p>新开一个，只放部署密钥。要告诉我们：哪个公司账户付费（每月几美元）、谁管理这个项目、用谁的 Google 账号签部署。后两个不能是同一个人</p></div><div class="chk"><p class="no"><b>没有会怎样</b>没有部署地址，ETH 也没有地方转</p></div></section>
-<section class="step" id="a-6"><div class="id"><h4><i>6</i>付 gas 的 0.6 ETH</h4><p>约 930 美元，最晚 1 月 14 日</p></div><div class="do"><p>0.3 用来部署，0.3 给两个多签发交易用的地址。要告诉我们：谁付，从哪个钱包转。按 12 月 30 日的 gas 价，部署用不到 0.001 ETH；这个预算能撑到 20 gwei</p></div><div class="chk"><p class="no"><b>没有会怎样</b>一笔交易都发不出去</p></div></section>
-<section class="step" id="a-7"><div class="id"><h4><i>7</i>三件事是否同意</h4><p>最晚 1 月 14 日</p></div><div class="do"><p>建议都同意。一，外部审计之前先部署：合约关着、不放钱，审计要改就重新部署。二，在 Etherscan 上公开合约源码，从此谁都能看到。三，试点期间一个人可以兼几个角色</p></div><div class="chk"><p class="no"><b>没有会怎样</b>一、三：部署评审过不了。二：外面的人没法核对合约</p></div></section>
-<section class="step" id="a-8"><div class="id"><h4><i>8</i>放行签字 2 人</h4><p>最晚 1 月 15 日</p></div><div class="do"><p>负责人和发布负责人。同时签下能接受的最高 gas 价：20 gwei</p></div><div class="chk"><p class="no"><b>没有会怎样</b>部署顺延。错过 1 月 18 日，就要等以太坊升级后再过一周，gas 大约是现在的 7 倍</p></div></section></div>
+<section class="step" id="a-6"><div class="id"><h4><i>6</i>付 gas 的 0.6 ETH</h4><p>约 930 美元，最晚 1 月 14 日</p></div><div class="do"><p>0.3 用来部署，0.3 给两个多签发交易用的地址。要告诉我们：谁付，从哪个钱包转。按 12 月 30 日的 gas 价，部署约用 0.001 ETH。预算能撑到 20 gwei，只在 1 月 26 日以太坊升级之前有效，过了要重新签</p></div><div class="chk"><p class="no"><b>没有会怎样</b>一笔交易都发不出去</p></div></section>
+<section class="step" id="a-7"><div class="id"><h4><i>7</i>三件事是否同意</h4><p>最晚 1 月 14 日</p></div><div class="do"><p>建议都同意。一，外部审计和 Sepolia 的长演练之前先部署：合约关着、不放钱，这两件事在放第一笔钱之前补完，哪一件要求改合约就重新部署。二，在 Etherscan 上公开合约源码，从此谁都能看到。三，试点期间一个人可以兼几个角色</p></div><div class="chk"><p class="no"><b>没有会怎样</b>一、三：部署评审过不了。二：外面的人没法核对合约</p></div></section>
+<section class="step" id="a-8"><div class="id"><h4><i>8</i>放行签字 2 人</h4><p>最晚 1 月 15 日</p></div><div class="do"><p>负责人和发布负责人。同时签下能接受的最高 gas 价：20 gwei</p></div><div class="chk"><p class="no"><b>没有会怎样</b>部署顺延。错过 1 月 18 日，就要等以太坊升级后再过一周，gas 大约是现在的 7 倍，按 20 gwei 要 1.9 ETH</p></div></section></div>
 <p>部署脚本和合约的改动不用等这些答案，12 月 30 日已经开始，1 月 8 日冻结之前要合并。<a class="gapref" href="#g-deploy">缺口 1</a> <a class="gapref" href="#g-contract">缺口 2</a></p>
 <h2 id="decisions-2">填好发回来</h2>
 <p>只发姓名和地址，不要发私钥和助记词。答案记在受限的登记表里，不写进这份手册。</p>
@@ -340,7 +340,7 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 4. 最低质押 10,000 YELLOW：同意 / 改成 ________      其余八个参数：同意 / 要改 ________
 5. 云项目：付费账户 ________      管理人 ________      签部署的人 ________
 6. 0.6 ETH：付款人 ________      从钱包 0x________ 转出      日期 ________
-7. 审计前先部署：同意 / 不同意      公开源码：同意 / 不同意      一人兼几个角色：同意 / 不同意
+7. 审计和长演练之前先部署：同意 / 不同意      公开源码：同意 / 不同意      一人兼几个角色：同意 / 不同意
 8. 签字放行：________ 和 ________      最高 gas 价 20 gwei：同意 / 改成 ________</pre><button type="button" class="copy">复制</button></div></div>
 <h2 id="decisions-3">放第一笔钱之前</h2>
 <p>在以太坊升级之后。T 是开放额度的那一天（<a href="#schedule">第 8 章</a>）。有些答案比写代码还慢，现在就要开始问。</p>
@@ -618,7 +618,7 @@ bao token revoke -self</pre><button type="button" class="copy">复制</button></
 <h2 id="params-4">一共要准备多少钱</h2>
 <p>ETH 按 gas 价 10 到 14 gwei 估算，不是实测，实测以后再签字。gas 价涨几倍，这些数也跟着涨几倍。</p>
 <div class="tw"><table><thead><tr><th>用在哪里</th><th>准备多少</th><th>什么时候到位</th><th>怎么算的</th></tr></thead><tbody>
-<tr><td>部署合约</td><td>0.3 ETH</td><td>1 月 14 日</td><td>升级前实测 1,328 万 gas，20 gwei 时 0.27 ETH。12 月 30 日的 gas 价只有 0.05 gwei，用不到 0.001 ETH。<b>拖到升级后要 1.9 ETH</b></td></tr>
+<tr><td>部署合约</td><td>0.3 ETH</td><td>1 月 14 日</td><td>升级前实测 1,328 万 gas，20 gwei 时 0.27 ETH。12 月 30 日的 gas 价不到 0.1 gwei，约用 0.001 ETH。<b>拖到升级后要 1.9 ETH</b></td></tr>
 <tr><td>两个多签和所有者发交易用的地址</td><td>每个多签 2 个地址，一共约 0.3 ETH</td><td>1 月 14 日</td><td>没有 ETH，监督人连停止接收都发不出去</td></tr>
 <tr><td>节点签名钥匙</td><td>约 0.46 ETH</td><td>T-5</td><td><a href="#fork">第 19 章</a>的“平时余额”</td></tr>
 <tr><td>应答钥匙</td><td>约 0.46 ETH</td><td>T-5</td><td>同上，单独一份</td></tr>
@@ -1201,6 +1201,7 @@ clearnode reconcile guard …</pre><button type="button" class="copy">复制</bu
 <ul class="plain"><li>升级后的 gas 除了部署，都是推算，没有实测。</li><li>付费的 RPC 服务商和云服务，能不能接受升级后的大交易，没有试过。</li><li>GitHub 组织有没有强制双重验证，要组织管理员才能看。</li><li>官方还没有发布主网升级公告，日期以最终公告为准。</li></ul>
 <h2 id="terms-4">版本</h2>
 <div class="tw"><table><thead><tr><th>版本</th><th>日期</th><th>改了什么</th></tr></thead><tbody>
+<tr><td class=nb>v1.5</td><td class=nb>2026-12-30</td><td>评审以后补两处：先部署的同意书把 Sepolia 的长演练也写进去，0.6 ETH 的预算注明只在以太坊升级之前有效</td></tr>
 <tr><td class=nb>v1.4</td><td class=nb>2026-12-30</td><td>把要老板们给的信息提到最前面：<a href="#start">第 1 章</a>先列出 8 项，<a href="#decisions">第 2 章</a>写清每一项的建议、期限、没有会怎样，并附回复模板。查到了 YELLOW 的主网地址，给最低质押、质押和手续费提了建议数，实测了升级前部署要多少 gas。原来的第 2、3 章对调</td></tr>
 <tr><td class=nb>v1.3</td><td class=nb>2026-12-30</td><td>部署合约改用 Google 云的 HSM 密钥：怎么建、谁能签、签之前怎么核对、用完怎么关，都写进第 5、6、9、16 章。GitHub 的现状更新到 2026-12-30：<code>main</code> 有保护，合并前有必过的检查，部署钥匙换过。加上 12 月 29 日在 Sepolia 部署的实测 gas</td></tr>
 <tr><td class=nb>v1.2</td><td class=nb>2026-12-29</td><td>一个没参与写的人通读以后改正 22 处：停哪里、什么时候开始人工应答、两把签名钥匙要不要一起吊销，步骤先后，每步的负责人和停止条件</td></tr>
