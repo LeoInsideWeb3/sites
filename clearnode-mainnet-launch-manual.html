@@ -254,7 +254,7 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <body>
 <div class="shell">
 <aside class="rail">
-<div class="top"><b>主网上线手册</b><span>v1.8，2026-12-30 更新</span><button id="all" type="button">整本展开，方便搜索和打印</button></div>
+<div class="top"><b>主网上线手册</b><span>v1.9，2026-12-30 更新</span><button id="all" type="button">整本展开，方便搜索和打印</button></div>
 <nav id="tabs">
 <p>先看</p>
 <a href="#start"><i>1</i>一页看懂</a>
@@ -356,7 +356,7 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <h2 id="decisions-4">接外部用户之前</h2>
 <ul class="plain"><li>由哪家公司运营，服务条款、隐私说明和赔付规则，要有律师参与。</li><li>审计结案。</li><li>管理员再加 2 个人，变成 5 个人里 3 个人签。</li><li>在另一个云项目里准备第二个应急应答点。</li></ul>
 <h2 id="decisions-5">已经定了</h2>
-<div class="dated"><section><h4>12 月 30 日</h4><ul><li>部署合约用 Google 云的 HSM 密钥，不用硬件钱包。签名人还是各用各的硬件钱包</li><li>部署脚本、合约和合约测试现在就开始改</li><li>部署合约准备 0.03 ETH，最高 gas 价 2 gwei</li></ul></section><section><h4>12 月 29 日</h4><ul><li>升级之前只部署合约、不收钱；Node 和第一笔钱放到升级之后</li><li>管理员、监督人两个多签，先都用三人里两人签。接外部用户之前，管理员加到 5 人里 3 人签</li><li>节点所有者也用三人里两人签的多签</li><li>Node 的测试每晚在 GitHub 上跑一次，不在每个合并请求上跑</li></ul></section><section><h4>12 月 26 日</h4><ul><li>应答用的 ETH 优先。余额低于储备时，付款、退款、登记都先等着</li></ul></section><section><h4>12 月 25 日</h4><ul><li>试点期间应答挑战的费用不设总上限</li></ul></section><section><h4>12 月 24 日</h4><ul><li>试点只用项目自己的钱：1 个节点、5 个钱包，USDC、USDT 各 1,000，至少连续 14 天不出事</li><li>结账 V2、手续费额度销售、商店、Yellow 收银台在试点阶段都关着</li><li>监督人能停止接收，只有管理员能恢复</li><li>试点期间用软件保护的 OpenBao，提高上限之前换成硬件保护</li><li>只有外部审计和性能目标可以签书面例外，而且只限项目自己的钱</li><li>试点期间接受一种损失：gas 太贵时，有争议的通道可能赔掉，最多就是试点里的 1,000 USDC 和 1,000 USDT</li></ul></section></div>
+<div class="dated"><section><h4>12 月 30 日</h4><ul><li>部署合约用 Google 云的 HSM 密钥，不用硬件钱包。签名人还是各用各的硬件钱包</li><li>部署脚本、合约和合约测试现在就开始改</li><li>部署合约准备 0.03 ETH，最高 gas 价 2 gwei</li><li>一笔担保交易最长 14 天，原来定的是 7 天。其中 1 天留给处理争议，所以从下单到确认收货最多 13 天</li></ul></section><section><h4>12 月 29 日</h4><ul><li>升级之前只部署合约、不收钱；Node 和第一笔钱放到升级之后</li><li>管理员、监督人两个多签，先都用三人里两人签。接外部用户之前，管理员加到 5 人里 3 人签</li><li>节点所有者也用三人里两人签的多签</li><li>Node 的测试每晚在 GitHub 上跑一次，不在每个合并请求上跑</li></ul></section><section><h4>12 月 26 日</h4><ul><li>应答用的 ETH 优先。余额低于储备时，付款、退款、登记都先等着</li></ul></section><section><h4>12 月 25 日</h4><ul><li>试点期间应答挑战的费用不设总上限</li></ul></section><section><h4>12 月 24 日</h4><ul><li>试点只用项目自己的钱：1 个节点、5 个钱包，USDC、USDT 各 1,000，至少连续 14 天不出事</li><li>结账 V2、手续费额度销售、商店、Yellow 收银台在试点阶段都关着</li><li>监督人能停止接收，只有管理员能恢复</li><li>试点期间用软件保护的 OpenBao，提高上限之前换成硬件保护</li><li>只有外部审计和性能目标可以签书面例外，而且只限项目自己的钱</li><li>试点期间接受一种损失：gas 太贵时，有争议的通道可能赔掉，最多就是试点里的 1,000 USDC 和 1,000 USDT</li></ul></section></div>
 <h2 id="decisions-6">团队自己要办的</h2>
 <div class="tw"><table><thead><tr><th>办什么</th><th>谁办</th><th>最晚</th><th>说明</th></tr></thead><tbody>
 <tr><td>买硬件钱包</td><td>安全负责人</td><td>1 月 5 日下单，12 日到手</td><td>6 位签名人每人一个。至少两种品牌，从官网买</td></tr>
@@ -451,7 +451,7 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <tr><td>争议审核员，周末也要有人</td><td>审核期 24 小时，在前 12 小时内裁决，留出上链的时间。到期没生效，钱退给买家，节点算违约</td><td>交易的任何一方</td></tr>
 <tr><td>财务</td><td>ETH、质押、流动性、补款。夜里也要叫得到，还要有一个能代替的人</td><td>单独签出大额的人</td></tr></tbody></table></div>
 <h2 id="roles-3">链上的权限</h2>
-<div class="facts"><section><h4>管理员多签</h4><dl><dt>马上能做</dt><dd>停止和恢复接收；降低上限；移除钱包；批准、暂停、冻结节点；罚没质押；排队和取消操作</dd><dt>要等才能做</dt><dd>48 小时：加币种、改参数、提高上限、加钱包、换管理员。7 天：升级合约、换监督人</dd><dt>做不到</dt><dd>动用户余额；拦住提现；跳过等待</dd><dt>被偷后最坏的情况</dt><dd>马上拿走所有节点的质押，也能马上恢复接收。之后靠升级拿走全部资金：最快 7 天；监督人一直取消的话，小偷可以先换掉监督人，约 14 天</dd></dl></section><section><h4>监督人多签</h4><dl><dt>马上能做</dt><dd>停止接收；取消排队中的升级</dd><dt>做不到</dt><dd>恢复接收；排队操作；取消升级以外的操作；动钱</dd><dt>被偷后最坏的情况</dt><dd>反复停止接收、取消每次修复。换掉它要 7 天，之后再升级还要 7 天</dd></dl></section><section><h4>节点所有者多签</h4><dl><dt>马上能做</dt><dd>取走节点可用余额；增减签名钥匙；设付款额度；开始退出</dd><dt>要等才能做</dt><dd>取回质押，约 40 天 6 小时</dd><dt>做不到</dt><dd>冻结期间取质押</dd><dt>被偷后最坏的情况</dt><dd>节点可用余额马上没了，签名钥匙全被换掉</dd></dl></section><section><h4>节点签名钥匙</h4><dl><dt>马上能做</dt><dd>额度以内付款、开通道；共签通道状态</dd><dt>做不到</dt><dd>提现、改额度、登记钥匙</dd><dt>被偷后最坏的情况</dt><dd>全部额度，加上通道里节点那一侧的钱，加上该地址的 ETH</dd></dl></section><section><h4>应答钥匙</h4><dl><dt>马上能做</dt><dd>应答挑战</dd><dt>做不到</dt><dd>动任何资金</dd><dt>被偷后最坏的情况</dt><dd>只有它自己的 ETH，外加可能漏掉的应答</dd></dl></section><section><h4>部署地址</h4><dl><dt>马上能做</dt><dd>创建五个合约</dd><dt>做不到</dt><dd>部署后没有任何权限</dd><dt>被偷后最坏的情况</dt><dd>部署前：代码或地址被换掉。部署后：剩下的 ETH</dd></dl></section></div>
+<div class="facts"><section><h4>管理员多签</h4><dl><dt>马上能做</dt><dd>停止和恢复接收；降低上限；移除钱包；批准、暂停、冻结节点；罚没质押；排队和取消操作</dd><dt>要等才能做</dt><dd>48 小时：加币种、改参数、提高上限、加钱包、换管理员。7 天：升级合约、换监督人</dd><dt>做不到</dt><dd>动用户余额；拦住提现；跳过等待</dd><dt>被偷后最坏的情况</dt><dd>马上拿走所有节点的质押，也能马上恢复接收。之后靠升级拿走全部资金：最快 7 天；监督人一直取消的话，小偷可以先换掉监督人，约 14 天</dd></dl></section><section><h4>监督人多签</h4><dl><dt>马上能做</dt><dd>停止接收；取消排队中的升级</dd><dt>做不到</dt><dd>恢复接收；排队操作；取消升级以外的操作；动钱</dd><dt>被偷后最坏的情况</dt><dd>反复停止接收、取消每次修复。换掉它要 7 天，之后再升级还要 7 天</dd></dl></section><section><h4>节点所有者多签</h4><dl><dt>马上能做</dt><dd>取走节点可用余额；增减签名钥匙；设付款额度；开始退出</dd><dt>要等才能做</dt><dd>取回质押，约 47 天 6 小时</dd><dt>做不到</dt><dd>冻结期间取质押</dd><dt>被偷后最坏的情况</dt><dd>节点可用余额马上没了，签名钥匙全被换掉</dd></dl></section><section><h4>节点签名钥匙</h4><dl><dt>马上能做</dt><dd>额度以内付款、开通道；共签通道状态</dd><dt>做不到</dt><dd>提现、改额度、登记钥匙</dd><dt>被偷后最坏的情况</dt><dd>全部额度，加上通道里节点那一侧的钱，加上该地址的 ETH</dd></dl></section><section><h4>应答钥匙</h4><dl><dt>马上能做</dt><dd>应答挑战</dd><dt>做不到</dt><dd>动任何资金</dd><dt>被偷后最坏的情况</dt><dd>只有它自己的 ETH，外加可能漏掉的应答</dd></dl></section><section><h4>部署地址</h4><dl><dt>马上能做</dt><dd>创建五个合约</dd><dt>做不到</dt><dd>部署后没有任何权限</dd><dt>被偷后最坏的情况</dt><dd>部署前：代码或地址被换掉。部署后：剩下的 ETH</dd></dl></section></div>
 <div class="note warn"><h4>三件容易忽略的事</h4><p>吊销节点签名钥匙后，它以前签过的通道状态仍然有效。要在每条通道上登记“切断”，才算结束。</p><p>节点所有者的地址不能更换，合约里没有这个功能。所以用多签来当所有者：丢一把钥匙，换掉那个人就行。</p><p>监督人只能取消“升级”。加钱包、改参数、提高上限、换管理员、换监督人这些操作，只有管理员多签自己能取消。</p></div>
 <h2 id="roles-4">多签怎么配</h2>
 <ul class="check"><li>每位签名人用自己的硬件钱包，品牌至少两种，存放在不同地点。每个多签用一个专用地址，不和个人资产混用。</li><li>一个人同时在两个多签里，用两个不同的地址。</li><li>签名用一台专门的电脑，不装聊天、游戏和多余的浏览器插件。</li><li>至少一位签名人来自团队之外，例如安全顾问。</li><li>不启用任何 Safe 模块；守卫、回退处理器和版本记录在清单里，变了就告警。</li><li>部署前，管理员和监督人的多签各在主网执行一笔没有影响的交易，证明真的能签、能执行。第一任管理员是直接写进合约的，合约不会验证它能不能用。</li><li>确认两个多签在主网上确实有代码。填成别的链上的地址，合约会照收。监督人填错要等 7 天才能换；<b>管理员填错就换不了，只能整个重新部署</b>。</li></ul>
@@ -577,7 +577,7 @@ bao token revoke -self</pre><button type="button" class="copy">复制</button></
 <tr><td>索赔期<small>通道关闭后，用户有多久可以向节点索赔<br><code>claimPeriod</code></small></td><td>30 天</td><td>2592000</td><td>1 小时到 365 天</td><td><span class="tag a">待签</span></td></tr>
 <tr><td>最低质押<small>每个节点至少押多少<br><code>minStake</code></small></td><td>10,000 YELLOW，建议值</td><td>10000 后面 18 个 0</td><td>大于 0，不超过第一个节点要押的数。YELLOW 不到 0.10 美元时都合适</td><td><span class="tag a">待签</span></td></tr>
 <tr><td>补质押宽限<small>提高质押要求时，给节点多久补足<br><code>minStakeGrace</code></small></td><td>7 天</td><td>604800</td><td>1 小时到 90 天</td><td><span class="tag a">待签</span></td></tr>
-<tr><td>最长交易<small>一笔担保交易最长多久<br><code>maxTradeDuration</code></small></td><td>7 天</td><td>604800</td><td>1 小时到 365 天</td><td><span class="tag keep">已定</span></td></tr>
+<tr><td>最长交易<small>一笔担保交易最长多久，含 1 天争议处理<br><code>maxTradeDuration</code></small></td><td>14 天</td><td>1209600</td><td>1 小时到 365 天</td><td><span class="tag keep">已定</span></td></tr>
 <tr><td>封存延迟<small>交易到期后，结果最晚多久定下来<br><code>maxFinalityDelay</code></small></td><td>6 小时</td><td>21600</td><td>1 分钟到 7 天</td><td><span class="tag a">待签</span></td></tr>
 <tr><td>结算宽限<small>结果定下来后，节点最多多久付款或退款<br><code>maxSettleGrace</code></small></td><td>48 小时</td><td>172800，正好是下限</td><td>至少挑战期加 24 小时，至多 90 天</td><td><span class="tag a">待签</span></td></tr>
 <tr><td>时间锁<small>提高上限、改参数、换管理员，先等多久<br><code>timelockDelay</code></small></td><td>48 小时</td><td>172800</td><td>1 小时到 30 天</td><td><span class="tag a">待签</span></td></tr>
@@ -894,7 +894,7 @@ clearnode reconcile guard …</pre><button type="button" class="copy">复制</bu
 <h2 id="stop-3">恢复</h2>
 <ul class="plain two"><li>合约只能由管理员多签恢复，监督人不能恢复。</li><li>触发过停止条件的，要先改完、别人复查、重新签字，才能恢复。对账重新通过，不等于可以恢复。</li><li>单纯的 ETH 不够：补上以后，两个 RPC 都确认余额够了，值班就可以恢复 Node，14 天的计时也不用重来。</li><li>先恢复合约，再恢复 Node。</li></ul>
 <h2 id="stop-4">试点结束怎么收尾</h2>
-<ol class="seq"><li><b>停止接单</b><span>两处都停，通知 5 个钱包的持有人，说明最后日期。</span></li><li><b>做完手上的</b><span>未结的交易走完或退款，争议裁决完，托管的钱付清。</span></li><li><b>关闭通道</b><span>双方签字关闭。联系不上的，走挑战关闭，等满挑战期。节点参与的通道，到期后由节点自动结算。</span></li><li><b>退还和提现</b><span>没用完的手续费额度用 <code>op_refund_credit</code> 逐个用户退还（一次全退的命令要等节点开始退出才能用）。用户提现，节点对账零差异。</span></li><li><b>留着索赔的保障</b><span>质押不动，值班和应答继续，直到最后一条通道关闭后再过 40 天 6 小时，而且没有未结的索赔。</span></li></ol>
+<ol class="seq"><li><b>停止接单</b><span>两处都停，通知 5 个钱包的持有人，说明最后日期。</span></li><li><b>做完手上的</b><span>未结的交易走完或退款，争议裁决完，托管的钱付清。</span></li><li><b>关闭通道</b><span>双方签字关闭。联系不上的，走挑战关闭，等满挑战期。节点参与的通道，到期后由节点自动结算。</span></li><li><b>退还和提现</b><span>没用完的手续费额度用 <code>op_refund_credit</code> 逐个用户退还（一次全退的命令要等节点开始退出才能用）。用户提现，节点对账零差异。</span></li><li><b>留着索赔的保障</b><span>质押不动，值班和应答继续，直到最后一条通道关闭后再过 47 天 6 小时，而且没有未结的索赔。</span></li></ol>
 <p>收尾在测试网上要先演练一次，记录里写清每一笔欠款付给了谁。</p><p class="see">更细的说明在《DevOps 手册》：<a href="https://github.com/layer-3/clearnode/blob/main/docs/devops/12-mainnet-launch.zh.md" target="_blank" rel="noopener">12§3 停止条件表</a></p>
 <nav class="pager"><a href="#first"><small>上一章</small>13　第一笔钱</a><a href="#watch"><small>下一章</small>15　监控和值班</a></nav>
 </article>
@@ -927,7 +927,7 @@ clearnode reconcile guard …</pre><button type="button" class="copy">复制</bu
 <p>现在这些告警只写进日志，没有一条会叫到人。<a class="gapref" href="#g-page">缺口 16</a></p>
 <p>上面是最要紧的。程序一共有 145 个告警代码，严重的都要能叫醒人，每个代码第一步做什么，在实施文档的告警表里。<b>其中 65 个只报一次</b>，后面没再响不代表已经好了，要人工关闭。worker 停了，所有告警都会安静，所以要从外面单独检查它还活着。</p>
 <h2 id="watch-2">值班怎么排</h2>
-<ul class="plain two"><li>每个时段有主班和备班，夜里和周末也一样。两个人不能同时失联，例如同一趟航班。</li><li>试点 14 天，4 个人轮：两个人当主班，两个人当备班，每人一周。试点结束以后还要接着排，一直排到最后一条通道关闭后再过 40 天 6 小时。</li><li>告警两条路发出，例如电话加聊天。聊天软件挂了，电话还要能响。</li><li>5 分钟没确认就升级到备班，10 分钟没确认就停止接单并上报事故指挥人。自动停的功能做好之前，由备班动手停。</li><li>在我们自己的系统之外放一个心跳检查：告警系统自己停了，也有人知道。</li><li>每周换班时发一条测试告警，两条路都要有人确认。</li><li>值班的人能看不能动钱。唯一的例外是人工应答挑战：每个人有一个自己的救援地址，只放 ETH，没有任何权限，另有一个只读的数据入口能查双方签过的状态。</li><li>争议审核员单独排班，周末也要有人，因为审核期只有 24 小时。</li></ul>
+<ul class="plain two"><li>每个时段有主班和备班，夜里和周末也一样。两个人不能同时失联，例如同一趟航班。</li><li>试点 14 天，4 个人轮：两个人当主班，两个人当备班，每人一周。试点结束以后还要接着排，一直排到最后一条通道关闭后再过 47 天 6 小时。</li><li>告警两条路发出，例如电话加聊天。聊天软件挂了，电话还要能响。</li><li>5 分钟没确认就升级到备班，10 分钟没确认就停止接单并上报事故指挥人。自动停的功能做好之前，由备班动手停。</li><li>在我们自己的系统之外放一个心跳检查：告警系统自己停了，也有人知道。</li><li>每周换班时发一条测试告警，两条路都要有人确认。</li><li>值班的人能看不能动钱。唯一的例外是人工应答挑战：每个人有一个自己的救援地址，只放 ETH，没有任何权限，另有一个只读的数据入口能查双方签过的状态。</li><li>争议审核员单独排班，周末也要有人，因为审核期只有 24 小时。</li></ul>
 <h2 id="watch-3">每天看一眼</h2>
 <div class="tw"><table><thead><tr><th>看什么</th><th>正常</th></tr></thead><tbody>
 <tr><td>对账</td><td>每分钟一条 <code>pass</code>，24 小时没有断档</td></tr>
@@ -1201,6 +1201,7 @@ clearnode reconcile guard …</pre><button type="button" class="copy">复制</bu
 <ul class="plain"><li>升级后的 gas 除了部署，都是推算，没有实测。</li><li>付费的 RPC 服务商和云服务，能不能接受升级后的大交易，没有试过。</li><li>GitHub 组织有没有强制双重验证，要组织管理员才能看。</li><li>官方还没有发布主网升级公告，日期以最终公告为准。</li></ul>
 <h2 id="terms-4">版本</h2>
 <div class="tw"><table><thead><tr><th>版本</th><th>日期</th><th>改了什么</th></tr></thead><tbody>
+<tr><td class=nb>v1.9</td><td class=nb>2026-12-30</td><td>一笔担保交易最长从 7 天改成 14 天。跟着变的只有一处：最后一条通道关闭以后，质押和值班要多留 7 天，从 40 天 6 小时变成 47 天 6 小时</td></tr>
 <tr><td class=nb>v1.8</td><td class=nb>2026-12-30</td><td>部署合约的 gas 费定下来：准备 0.03 ETH，最高 2 gwei。依据是合约改动合并后的实测用量，加上最近 30 天主网每个区块的 gas 价</td></tr>
 <tr><td class=nb>v1.6</td><td class=nb>2026-12-30</td><td>改正<a href="#decisions">第 2 章</a>第 7 项：长演练在放第一笔钱之前做完，审计是在接外部用户之前结案</td></tr>
 <tr><td class=nb>v1.5</td><td class=nb>2026-12-30</td><td>评审以后补两处：先部署的同意书把 Sepolia 的长演练也写进去，0.6 ETH 的预算注明只在以太坊升级之前有效</td></tr>
