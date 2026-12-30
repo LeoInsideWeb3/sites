@@ -254,7 +254,7 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <body>
 <div class="shell">
 <aside class="rail">
-<div class="top"><b>主网上线手册</b><span>v1.9，2026-12-30 更新</span><button id="all" type="button">整本展开，方便搜索和打印</button></div>
+<div class="top"><b>主网上线手册</b><span>v1.10，2026-12-30 更新</span><button id="all" type="button">整本展开，方便搜索和打印</button></div>
 <nav id="tabs">
 <p>先看</p>
 <a href="#start"><i>1</i>一页看懂</a>
@@ -289,7 +289,7 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <header><h1>clearnode 主网上线手册</h1><p class="lede">照着它把 clearnode 的合约和 Node 放到以太坊主网。每一步都写明谁做、怎么做、应该看到什么、什么情况必须停。里面没有密钥、姓名和内部地址。</p></header>
 <dl class="cells kpi"><div><dt>合约上主网，不收钱</dt><dd>1 月 18 日</dd></div><div><dt>部署合约前，等老板们给</dt><dd>8 项</dd></div><div><dt>从冻结版本到放第一笔钱</dt><dd>最快 5 周</dd></div><div><dt>试点上限</dt><dd>各 1,000 USDC、USDT</dd></div></dl>
 <h2 id="start-1">部署合约，现在等老板们给这 8 项</h2>
-<ol class="cells want"><li><a href="#a-1"><b><i>1</i>YELLOW 主网地址</b><span>已经找到，等两个人确认</span><em>最晚 1 月 8 日</em></a></li><li><a href="#a-2"><b><i>2</i>管理员 3 人</b><span>名单，然后每人一个硬件钱包地址</span><em>最晚 1 月 5 日</em></a></li><li><a href="#a-3"><b><i>3</i>监督人 3 人</b><span>不和管理员重复，至少 1 位来自公司之外</span><em>最晚 1 月 5 日</em></a></li><li><a href="#a-4"><b><i>4</i>九个合约参数</b><span>建议值写好了，等签字</span><em>最晚 1 月 8 日</em></a></li><li><a href="#a-5"><b><i>5</i>Google 云项目</b><span>谁付费，谁管理，用谁的账号签部署</span><em>最晚 1 月 8 日</em></a></li><li><a href="#a-6"><b><i>6</i>0.03 ETH，约 47 美元</b><span>谁付，从哪个钱包转</span><em>最晚 1 月 14 日</em></a></li><li><a href="#a-7"><b><i>7</i>三件事是否同意</b><span>审计和长演练之前先部署，公开源码，一人兼几个角色</span><em>最晚 1 月 14 日</em></a></li><li><a href="#a-8"><b><i>8</i>放行签字 2 人</b><span>连同能接受的最高 gas 价</span><em>最晚 1 月 15 日</em></a></li></ol>
+<ol class="cells want"><li><a href="#a-1"><b><i>1</i>YELLOW 主网地址</b><span>已经找到，等两个人确认</span><em>最晚 1 月 8 日</em></a></li><li><a href="#a-2"><b><i>2</i>管理员 3 人</b><span>名单，然后每人一个硬件钱包地址</span><em>最晚 1 月 5 日</em></a></li><li><a href="#a-3"><b><i>3</i>监督人 3 人</b><span>不和管理员重复，至少 1 位来自公司之外</span><em>最晚 1 月 5 日</em></a></li><li><a href="#a-4"><b><i>4</i>九个合约参数</b><span>建议值写好了，等签字</span><em>最晚 1 月 8 日</em></a></li><li><a href="#a-5"><b><i>5</i>签部署的人</b><span>用谁的 Google 账号签。钥匙用现有的，不新开项目</span><em>最晚 1 月 8 日</em></a></li><li><a href="#a-6"><b><i>6</i>0.03 ETH，约 47 美元</b><span>谁付，从哪个钱包转</span><em>最晚 1 月 14 日</em></a></li><li><a href="#a-7"><b><i>7</i>三件事是否同意</b><span>审计和长演练之前先部署，公开源码，一人兼几个角色</span><em>最晚 1 月 14 日</em></a></li><li><a href="#a-8"><b><i>8</i>放行签字 2 人</b><span>连同能接受的最高 gas 价</span><em>最晚 1 月 15 日</em></a></li></ol>
 <p>每一项的建议、没有会怎样，还有填好发回来的模板，都在<a href="#decisions">第 2 章</a>。</p>
 <div class="note stop"><h4>今天还不能收钱</h4><p>放第一笔钱之前要满足 60 条规则。做完并有验收记录的 0 条，代码写完的 11 条，做了一部分的 26 条，基本没动的 23 条。缺什么、先补哪个，在<a href="#gaps">第 3 章</a>。</p><p>最急的一条来自外面：以太坊 2027 年 1 月 26 日升级，gas 规则大改。按现在的代码，升级以后节点应答挑战的交易会因为 gas 不够而失败，对手就能按旧账目把钱取走。<a class="gapref" href="#g-gas">缺口 7</a></p></div>
 <h2 id="start-2">分两段走</h2>
@@ -326,7 +326,7 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <section class="step" id="a-2"><div class="id"><h4><i>2</i>管理员 3 人</h4><p>名单最晚 1 月 5 日</p><p>地址最晚 1 月 13 日</p></div><div class="do"><p>他们管合约：上限、参数、升级。3 个人里 2 个人签字才生效（一个多签）。每人用自己的硬件钱包，给一个专用地址；名单定了就下单买钱包</p></div><div class="chk"><p class="no"><b>没有会怎样</b>不能部署。这几个人要是签不了字，只能全部重新部署，因为换管理员要由现任管理员发起</p></div></section>
 <section class="step" id="a-3"><div class="id"><h4><i>3</i>监督人 3 人</h4><p>名单最晚 1 月 5 日</p><p>地址最晚 1 月 13 日</p></div><div class="do"><p>他们盯着管理员：能停止接收，能取消升级。也是 3 个人里 2 个人签。不能和管理员重复，至少 1 位来自公司之外，例如安全顾问。一种排法在<a href="#roles">第 4 章</a></p></div><div class="chk"><p class="no"><b>没有会怎样</b>不能部署。填错了要等 7 天才能换</p></div></section>
 <section class="step" id="a-4"><div class="id"><h4><i>4</i>九个合约参数</h4><p>最晚 1 月 8 日</p></div><div class="do"><p>最低质押 10,000 YELLOW，按 12 月 30 日的价格约 460 美元。其余八个在<a href="#params">第 7 章</a>第一张表</p></div><div class="chk"><p class="no"><b>没有会怎样</b>不能部署。以后大多可以改，要等 48 小时</p></div></section>
-<section class="step" id="a-5"><div class="id"><h4><i>5</i>Google 云项目</h4><p>最晚 1 月 8 日</p></div><div class="do"><p>新开一个，只放部署密钥。要告诉我们：哪个公司账户付费（每月几美元）、谁管理这个项目、用谁的 Google 账号签部署。后两个不能是同一个人</p></div><div class="chk"><p class="no"><b>没有会怎样</b>没有部署地址，ETH 也没有地方转</p></div></section>
+<section class="step" id="a-5"><div class="id"><h4><i>5</i>签部署的人</h4><p>最晚 1 月 8 日</p></div><div class="do"><p>建议还用 12 月 29 日在 Sepolia 上签过的那个 Google 账号。钥匙就用现有的那一把，不新开云项目，以后有需要再换。签的人不能同时当复核人</p></div><div class="chk"><p class="no"><b>没有会怎样</b>当天没有人能签，部署不了</p></div></section>
 <section class="step" id="a-6"><div class="id"><h4><i>6</i>付 gas 的 0.03 ETH</h4><p>约 47 美元，最晚 1 月 14 日</p></div><div class="do"><p>全部放进部署地址。要告诉我们：谁付，从哪个钱包转。实际大约只花 2 美元，多出来的是防 gas 涨价，用不完的当天转回。这个数只在 1 月 26 日以太坊升级之前有效，过了要重新签</p></div><div class="chk"><p class="no"><b>没有会怎样</b>一笔交易都发不出去</p></div></section>
 <section class="step" id="a-7"><div class="id"><h4><i>7</i>三件事是否同意</h4><p>最晚 1 月 14 日</p></div><div class="do"><p>建议都同意。一，外部审计和 Sepolia 的长演练之前先部署：合约关着、不放钱。长演练在放第一笔钱之前做完；审计在接外部用户之前结案，用自己的钱试点要另签例外。哪一件要求改合约，就重新部署。二，在 Etherscan 上公开合约源码，从此谁都能看到。三，试点期间一个人可以兼几个角色</p></div><div class="chk"><p class="no"><b>没有会怎样</b>一、三：部署评审过不了。二：外面的人没法核对合约</p></div></section>
 <section class="step" id="a-8"><div class="id"><h4><i>8</i>放行签字 2 人</h4><p>最晚 1 月 15 日</p></div><div class="do"><p>负责人和发布负责人。同时签下能接受的最高 gas 价：2 gwei，高于它就等</p></div><div class="chk"><p class="no"><b>没有会怎样</b>部署顺延。错过 1 月 18 日，就要等以太坊升级后再过一周，gas 大约是现在的 7 倍，要准备 0.2 ETH</p></div></section></div>
@@ -338,7 +338,7 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 2. 管理员 3 人：________ / ________ / ________
 3. 监督人 3 人：________ / ________ / ________（公司之外）
 4. 最低质押 10,000 YELLOW：同意 / 改成 ________      其余八个参数：同意 / 要改 ________
-5. 云项目：付费账户 ________      管理人 ________      签部署的人 ________
+5. 签部署的人：________
 6. 0.03 ETH：付款人 ________      从钱包 0x________ 转出      日期 ________
 7. 审计和长演练之前先部署：同意 / 不同意      公开源码：同意 / 不同意      一人兼几个角色：同意 / 不同意
 8. 签字放行：________ 和 ________      最高 gas 价 2 gwei：同意 / 改成 ________</pre><button type="button" class="copy">复制</button></div></div>
@@ -354,13 +354,13 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <tr><td>备用收款地址</td><td>和节点所有者多签没有共同的钥匙。那个多签被偷时，节点的钱转到这里</td><td>T-5</td></tr>
 <tr><td>四个签字</td><td>试点 30 天结束；USDC、USDT 的发行方可以冻结合约，试点期间接受；审计没结案、性能没达标也先试点，两个例外都写明风险和到期日</td><td>T-5<small>例外 T-3</small></td></tr></tbody></table></div>
 <h2 id="decisions-4">接外部用户之前</h2>
-<ul class="plain"><li>由哪家公司运营，服务条款、隐私说明和赔付规则，要有律师参与。</li><li>审计结案。</li><li>管理员再加 2 个人，变成 5 个人里 3 个人签。</li><li>在另一个云项目里准备第二个应急应答点。</li></ul>
+<ul class="plain"><li>由哪家公司运营，服务条款、隐私说明和赔付规则，要有律师参与。</li><li>审计结案。</li><li>升级等待要不要从 7 天加到 18 天。最长的交易有 14 天，升级排队时还没做完的，来不及在升级生效前退出。代价是合约出了问题，修复也要等这么久。部署时先用 7 天，以后改只要等 48 小时。</li><li>管理员再加 2 个人，变成 5 个人里 3 个人签。</li><li>在另一个云项目里准备第二个应急应答点。</li></ul>
 <h2 id="decisions-5">已经定了</h2>
-<div class="dated"><section><h4>12 月 30 日</h4><ul><li>部署合约用 Google 云的 HSM 密钥，不用硬件钱包。签名人还是各用各的硬件钱包</li><li>部署脚本、合约和合约测试现在就开始改</li><li>部署合约准备 0.03 ETH，最高 gas 价 2 gwei</li><li>一笔担保交易最长 14 天，原来定的是 7 天。其中 1 天留给处理争议，所以从下单到确认收货最多 13 天</li></ul></section><section><h4>12 月 29 日</h4><ul><li>升级之前只部署合约、不收钱；Node 和第一笔钱放到升级之后</li><li>管理员、监督人两个多签，先都用三人里两人签。接外部用户之前，管理员加到 5 人里 3 人签</li><li>节点所有者也用三人里两人签的多签</li><li>Node 的测试每晚在 GitHub 上跑一次，不在每个合并请求上跑</li></ul></section><section><h4>12 月 26 日</h4><ul><li>应答用的 ETH 优先。余额低于储备时，付款、退款、登记都先等着</li></ul></section><section><h4>12 月 25 日</h4><ul><li>试点期间应答挑战的费用不设总上限</li></ul></section><section><h4>12 月 24 日</h4><ul><li>试点只用项目自己的钱：1 个节点、5 个钱包，USDC、USDT 各 1,000，至少连续 14 天不出事</li><li>结账 V2、手续费额度销售、商店、Yellow 收银台在试点阶段都关着</li><li>监督人能停止接收，只有管理员能恢复</li><li>试点期间用软件保护的 OpenBao，提高上限之前换成硬件保护</li><li>只有外部审计和性能目标可以签书面例外，而且只限项目自己的钱</li><li>试点期间接受一种损失：gas 太贵时，有争议的通道可能赔掉，最多就是试点里的 1,000 USDC 和 1,000 USDT</li></ul></section></div>
+<div class="dated"><section><h4>12 月 30 日</h4><ul><li>部署合约用现有的 Google 云 HSM 密钥，不新开项目，以后有需要再换。签名人还是各用各的硬件钱包</li><li>部署脚本、合约和合约测试现在就开始改</li><li>部署合约准备 0.03 ETH，最高 gas 价 2 gwei</li><li>一笔担保交易最长 14 天，原来定的是 7 天。其中 1 天留给处理争议，所以从下单到确认收货最多 13 天</li></ul></section><section><h4>12 月 29 日</h4><ul><li>升级之前只部署合约、不收钱；Node 和第一笔钱放到升级之后</li><li>管理员、监督人两个多签，先都用三人里两人签。接外部用户之前，管理员加到 5 人里 3 人签</li><li>节点所有者也用三人里两人签的多签</li><li>Node 的测试每晚在 GitHub 上跑一次，不在每个合并请求上跑</li></ul></section><section><h4>12 月 26 日</h4><ul><li>应答用的 ETH 优先。余额低于储备时，付款、退款、登记都先等着</li></ul></section><section><h4>12 月 25 日</h4><ul><li>试点期间应答挑战的费用不设总上限</li></ul></section><section><h4>12 月 24 日</h4><ul><li>试点只用项目自己的钱：1 个节点、5 个钱包，USDC、USDT 各 1,000，至少连续 14 天不出事</li><li>结账 V2、手续费额度销售、商店、Yellow 收银台在试点阶段都关着</li><li>监督人能停止接收，只有管理员能恢复</li><li>试点期间用软件保护的 OpenBao，提高上限之前换成硬件保护</li><li>只有外部审计和性能目标可以签书面例外，而且只限项目自己的钱</li><li>试点期间接受一种损失：gas 太贵时，有争议的通道可能赔掉，最多就是试点里的 1,000 USDC 和 1,000 USDT</li></ul></section></div>
 <h2 id="decisions-6">团队自己要办的</h2>
 <div class="tw"><table><thead><tr><th>办什么</th><th>谁办</th><th>最晚</th><th>说明</th></tr></thead><tbody>
 <tr><td>买硬件钱包</td><td>安全负责人</td><td>1 月 5 日下单，12 日到手</td><td>6 位签名人每人一个。至少两种品牌，从官网买</td></tr>
-<tr><td>建部署用的 HSM 密钥</td><td>基础设施负责人</td><td>1 月 13 日</td><td>云项目 1 月 8 日前要有。做法在<a href="#keys">第 5 章</a></td></tr>
+<tr><td>查部署用的 HSM 密钥</td><td>基础设施负责人</td><td>1 月 13 日</td><td>用现有的那一把。打开签名日志，抄下谁能用它签名。做法在<a href="#keys">第 5 章</a></td></tr>
 <tr><td>把 12 月 29 日的三个决定写回设计</td><td>开发</td><td>1 月 8 日</td><td>设计里还写着管理员 5 人里 3 人签，并要求先演练完、再部署主网合约</td></tr>
 <tr><td>泄露检查的前九项</td><td>安全负责人、仓库管理员</td><td>1 月 12 日</td><td>建多签之前要合格，清单在<a href="#leaks">第 6 章</a></td></tr>
 <tr><td>三家不同的 RPC，部署和回读用</td><td>部署人、两位复核人</td><td>1 月 11 日</td><td>普通档就够。用三家，是防止其中一家说错</td></tr></tbody></table></div>
@@ -431,7 +431,7 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <tr><td>乙</td><td>管理员</td><td>安全负责人，第一复核人，值班</td><td>1 份</td></tr>
 <tr><td>丙</td><td>管理员</td><td>发布负责人，财务，值班</td><td>1 份</td></tr>
 <tr><td>丁</td><td>监督人、节点所有者</td><td>基础设施负责人，争议审核员，值班</td><td>1 份</td></tr>
-<tr><td>戊</td><td>监督人、节点所有者</td><td>部署人（用新建的 HSM 密钥），争议审核的备班，值班</td><td>1 份</td></tr>
+<tr><td>戊</td><td>监督人、节点所有者</td><td>部署人（用 HSM 密钥），争议审核的备班，值班</td><td>1 份</td></tr>
 <tr><td>己，从外面请</td><td>监督人</td><td>第二复核人</td><td>1 份</td></tr></tbody></table></div>
 <p>为什么这样排：甲和乙的钥匙同时被偷，丁和戊还能停止接收，并把节点的钱转走；丁和戊同时出事，会丢掉节点自己的钱，修复也会被他们取消；只要管理员及时冻结节点，质押保得住，用户的钱他们不能直接动。</p>
 <div class="note warn"><h4>这样排要负责人签字同意</h4><p>设计要求管理员、监督人、节点所有者、解封、运营这几种职责分开（MR-55，还在讨论）。6 个人做不到完全分开，所以有人兼任。敢这样兼，是因为没有一个人能单独动钱。接外部用户之前，管理员加到 5 人里 3 人签，兼任也要减少。多签的成员以后随时能加，不用动合约。</p></div>
@@ -439,7 +439,7 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <div class="tw"><table><thead><tr><th>角色</th><th>负责什么</th><th>不能同时是</th></tr></thead><tbody>
 <tr><td>负责人</td><td>定范围、签例外、和发布负责人一起签每个阶段的放行</td><td>发布负责人</td></tr>
 <tr><td>发布负责人</td><td>查放行的证据齐不齐，管时间线</td><td>部署人、复核人</td></tr>
-<tr><td>部署人</td><td>执行部署命令。用新建的 HSM 密钥，它的地址没有任何权限</td><td>复核人</td></tr>
+<tr><td>部署人</td><td>执行部署命令。用现有的 HSM 密钥，它的地址在合约里没有任何权限</td><td>复核人</td></tr>
 <tr><td>复核人，两位</td><td>独立重新构建，独立回读链上结果</td><td>写这些代码的人、部署人</td></tr>
 <tr><td>管理员签名人</td><td>核对并签管理员操作</td><td>监督人签名人</td></tr>
 <tr><td>监督人签名人</td><td>盯住排队的操作，必要时停止和取消</td><td>管理员签名人</td></tr>
@@ -462,14 +462,14 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <nav class="pager"><a href="#gaps"><small>上一章</small>3　还差什么</a><a href="#keys"><small>下一章</small>5　密钥</a></nav>
 </article>
 <article id="p-keys">
-<header><h1><i>5</i>密钥</h1><p class="lede">主网要用到的钥匙和机密都在下面两张表里。表里没有的，上线前不许出现。这里只写名称和规矩，真正的地址、持有人和存放位置写在受限的登记表里。</p><nav class="toc"><a href="#keys-1">能动钱、能停合约的钥匙</a><a href="#keys-2">系统里的机密</a><a href="#keys-3">怎么造硬件钱包</a><a href="#keys-4">怎么建部署用的 HSM 密钥</a><a href="#keys-5">怎么造 OpenBao 和节点的钥匙</a><a href="#keys-6">平时的规矩</a></nav></header>
+<header><h1><i>5</i>密钥</h1><p class="lede">主网要用到的钥匙和机密都在下面两张表里。表里没有的，上线前不许出现。这里只写名称和规矩，真正的地址、持有人和存放位置写在受限的登记表里。</p><nav class="toc"><a href="#keys-1">能动钱、能停合约的钥匙</a><a href="#keys-2">系统里的机密</a><a href="#keys-3">怎么造硬件钱包</a><a href="#keys-4">部署用的 HSM 密钥</a><a href="#keys-5">怎么造 OpenBao 和节点的钥匙</a><a href="#keys-6">平时的规矩</a></nav></header>
 <h2 id="keys-1">能动钱、能停合约的钥匙</h2>
 <p>每把钥匙被偷后最坏会怎样，见<a href="#roles">第 4 章</a>的权限表。</p>
 <div class="tw"><table><thead><tr><th>钥匙</th><th>放在哪里</th><th>谁能用</th><th>怎么换</th><th>现在</th></tr></thead><tbody>
 <tr><td>管理员、监督人、节点所有者三个多签的钥匙</td><td>每人自己的硬件钱包</td><td>本人</td><td>多签自己发一笔换人交易，两个人签</td><td><span class="tag keep">能做</span></td></tr>
 <tr><td>节点签名钥匙，一把在用、一把备用</td><td>用 OpenBao 加密存放，只在签名服务的内存里解开</td><td>签名服务</td><td>所有者吊销旧的、登记新的，再逐条通道切断</td><td><a class="gapref" href="#g-signer">缺口 8</a></td></tr>
 <tr><td>应答钥匙</td><td>同上，单独一份权限</td><td>签名服务</td><td>换一把新的，补 ETH</td><td><a class="gapref" href="#g-respkey">缺口 11</a></td></tr>
-<tr><td>部署钥匙</td><td>Google 云的 HSM 密钥，私钥导不出来，只用一次</td><td>只有部署人一个账号能用它签名</td><td>部署当天转走剩下的 ETH，停用密钥，收回权限</td><td><span class="tag keep">在 Sepolia 上用过</span></td></tr>
+<tr><td>部署钥匙</td><td>Google 云的 HSM 密钥，私钥导不出来。用现有的那一把</td><td>名单在登记表里。部署前后只有部署人用</td><td>要换就新建一把，不用动合约。部署当天转走剩下的 ETH，以后主网上不再用它</td><td><span class="tag keep">在 Sepolia 上用过</span></td></tr>
 <tr><td>补给钱包（ETH 和流动性）</td><td>硬件钱包或多签</td><td>财务，两人经手</td><td>换地址，更新登记表</td><td><span class="tag a">流程没写</span></td></tr>
 <tr><td>值班救援地址，每人一个</td><td>自己的硬件钱包，只放 ETH，没有任何权限</td><td>值班的人</td><td>换一个地址</td><td><span class="tag keep">能做</span></td></tr></tbody></table></div>
 <h2 id="keys-2">系统里的机密</h2>
@@ -491,24 +491,24 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <h2 id="keys-3">怎么造硬件钱包</h2>
 <p>多签的签名人都照这个做。</p>
 <ol class="seq"><li><b>从厂家官网买</b><span>不买二手，不用别人初始化过的。开箱检查封条，升级到最新固件。</span></li><li><b>在设备上生成助记词</b><span>设备以外的任何地方都不输入。不拍照，不打印，不存云盘和密码管理器。</span></li><li><b>手写两份，放两个地方</b><span>建议用金属板。装进有编号的防拆信封，登记编号，不登记内容。</span></li><li><b>先恢复一次再放钱</b><span>用另一台设备凭备份恢复，看到同一个地址，再清空这台设备。没试过恢复的备份不算备份。</span></li><li><b>证明是本人的</b><span>在见证下，用这个地址签一段写明“主网、用途、日期”的文字。复核人验证签名，把地址、设备类型、地点类别、见证人写进登记表。</span></li></ol>
-<h2 id="keys-4">怎么建部署用的 HSM 密钥</h2>
+<h2 id="keys-4">部署用的 HSM 密钥</h2>
 <p>私钥在 Google 的硬件里生成，谁也导不出来。风险换成了两个：谁有权用它签名，谁登录着那个账号。</p>
-<ol class="seq"><li><b>单独开一个云项目</b><span>只放这把密钥，不和测试环境、Node 混用。由基础设施负责人建，部署人不当这个项目的管理员。建好以后收回 Owner、Editor 这类大权限，只留管理密钥要用的 <code>roles/cloudkms.admin</code>。</span></li><li><b>先打开审计日志</b><span>Cloud KMS 的“数据访问”日志默认是关的。打开以后，每次签名都有记录。</span></li><li><b>建密钥</b><span>命令如下。密钥环的名字和区域以后改不了。主网和测试网各用各的密钥。</span></li><li><b>只让部署人能签</b><span>只在这一把密钥上授权，角色是 <code>roles/cloudkms.signerVerifier</code>。只给 <code>roles/cloudkms.signer</code> 不够，它读不到公钥，算不出地址。管理员能给自己加签名权限，所以部署当天还要再看一遍授权名单（<a href="#s-9-14">第 9.14 步</a>）。</span></li><li><b>当着复核人试一次</b><span>部署人登录，看到地址，签一段文字并验证通过。再换一个人的账号试签，必须被拒绝。地址写进登记表。</span></li><li><b>用完就关</b><span>部署当天停用密钥、收回权限、撤销登录，见<a href="#s-9-23">第 9.23 步</a>。</span></li></ol>
-<div class="cmd"><div><pre><span class="c"># 基础设施负责人：建密钥，只授权给部署人</span>
-gcloud kms keyrings create <var>&lt;密钥环&gt;</var> --location <var>&lt;区域&gt;</var> --project <var>&lt;项目&gt;</var>
-gcloud kms keys create <var>&lt;密钥名&gt;</var> --keyring <var>&lt;密钥环&gt;</var> --location <var>&lt;区域&gt;</var> --project <var>&lt;项目&gt;</var> \
-  --purpose asymmetric-signing --protection-level hsm \
-  --default-algorithm ec-sign-secp256k1-sha256
-gcloud kms keys add-iam-policy-binding <var>&lt;密钥名&gt;</var> --keyring <var>&lt;密钥环&gt;</var> --location <var>&lt;区域&gt;</var> \
-  --project <var>&lt;项目&gt;</var> --member user:<var>&lt;部署人的账号&gt;</var> --role roles/cloudkms.signerVerifier
-
-<span class="c"># 部署人：登录，设好五个变量，看地址，试签一次</span>
+<ol class="seq"><li><b>用现有的那一把</b><span>不新开云项目，不新建密钥。名字和地址写在登记表里。部署地址在合约里没有任何权限，拿到这把钥匙也动不了用户的钱。以后想换随时能换，不用动合约。</span></li><li><b>打开签名日志</b><span>Cloud KMS 的“数据访问”日志默认是关的。1 月 13 日前打开，以后每次签名都有记录。</span></li><li><b>抄下谁能签</b><span>不止一个账号能用它签名，名单抄进登记表。从 1 月 14 日到回读做完，除了部署人，谁都不用它。部署当天还要再看一遍名单（<a href="#s-9-14">第 9.14 步</a>）。</span></li><li><b>当着复核人试一次</b><span>部署人登录，看到地址，签一段文字并验证通过。</span></li><li><b>部署完收好</b><span>当天转走剩下的 ETH，撤销登录，见<a href="#s-9-23">第 9.23 步</a>。以后主网上不再用它，再有交易就当作出事。</span></li></ol>
+<div class="cmd"><div><pre><span class="c"># 部署人：登录，设好五个变量，看地址，试签一次</span>
 gcloud auth application-default login
 export GCP_PROJECT_ID=<var>&lt;项目&gt;</var> GCP_LOCATION=<var>&lt;区域&gt;</var> GCP_KEY_RING=<var>&lt;密钥环&gt;</var> \
   GCP_KEY_NAME=<var>&lt;密钥名&gt;</var> GCP_KEY_VERSION=1
 cast wallet address --gcp
 cast wallet verify --address <var>&lt;上面看到的地址&gt;</var> "clearnode mainnet deployer" \
   $(cast wallet sign --gcp "clearnode mainnet deployer")</pre><button type="button" class="copy">复制</button></div></div>
+<h3>以后要换一把新的</h3>
+<p>密钥和密钥环的名字、区域，建好以后都改不了。只在这一把密钥上授权给部署人，角色是 <code>roles/cloudkms.signerVerifier</code>；只给 <code>roles/cloudkms.signer</code> 不够，它读不到公钥，算不出地址。</p>
+<div class="cmd"><div><pre>gcloud kms keyrings create <var>&lt;密钥环&gt;</var> --location <var>&lt;区域&gt;</var> --project <var>&lt;项目&gt;</var>
+gcloud kms keys create <var>&lt;密钥名&gt;</var> --keyring <var>&lt;密钥环&gt;</var> --location <var>&lt;区域&gt;</var> --project <var>&lt;项目&gt;</var> \
+  --purpose asymmetric-signing --protection-level hsm \
+  --default-algorithm ec-sign-secp256k1-sha256
+gcloud kms keys add-iam-policy-binding <var>&lt;密钥名&gt;</var> --keyring <var>&lt;密钥环&gt;</var> --location <var>&lt;区域&gt;</var> \
+  --project <var>&lt;项目&gt;</var> --member user:<var>&lt;部署人的账号&gt;</var> --role roles/cloudkms.signerVerifier</pre><button type="button" class="copy">复制</button></div></div>
 <h2 id="keys-5">怎么造 OpenBao 和节点的钥匙</h2>
 <ol class="seq"><li><b>三个区各一台，开 TLS，至少两个审计日志</b><span>审计日志只开一个的话，它一坏 OpenBao 就停止服务。</span></li><li><b>初始化，份额直接加密给 5 个人</b><span>命令如下。每人用自己的 PGP 公钥，操作的人看不到任何一份明文。</span></li><li><b>试两份解不开，三份解得开</b><span>当场做，写进见证记录。</span></li><li><b>建两套权限</b><span>签名服务只能解密批准过的那几份，不能加密、不能改钥匙；造钥匙的临时任务反过来。</span></li><li><b>作废根令牌</b><span>见证人确认旧令牌已经不能用。</span></li><li><b>生成节点签名钥匙、备用钥匙、应答钥匙</b><span>私钥从生成到使用都不离开隔离的任务和签名服务。这一步还没有能用的工具。<a class="gapref" href="#g-signer">缺口 8</a></span></li><li><b>收回临时权限</b><span>造钥匙的任务一结束，就收回它的加密和写入权限，失败了也要收。</span></li><li><b>激活</b><span>两个签名服务各自把三把钥匙验一遍，交出签过名的回执；负责人核对地址、信封的哈希和版本，签批准。两边都报告“钥匙齐全、版本一致”才算完成。</span></li></ol>
 <div class="cmd"><div><pre><span class="c"># 份额只以加密形式出现；根令牌同样加密给安全负责人</span>
@@ -533,7 +533,7 @@ bao token revoke -self</pre><button type="button" class="copy">复制</button></
 <tr><td>仓库目录和提交历史</td><td><code>main</code> 的全部历史扫过，没有主网钥匙，也没有服务商凭证。每个合并请求都会自动扫，发现就拦下。<code>.gitignore</code> 还差 <code>wallet.json</code> 和 <code>id_ed25519</code></td><td>补全忽略规则；提交之前在本机也扫一遍</td></tr>
 <tr><td>GitHub 账号</td><td><code>main</code> 有保护规则：合并要别人批准，管理员也绕不过。9 个人能推别的分支，其中 5 个是管理员，能改这些规则。开发机的部署钥匙只有 <code>main</code> 的流程能读到</td><td>保持这些规则，改动要有记录；GitHub 里永远不放主网机密</td></tr>
 <tr><td>依赖包和构建工具</td><td>第三方 Actions 已经按提交号固定，CI 里不跑 npm 的安装脚本。开发机上还会跑</td><td>开发机也默认禁用安装脚本，只放行点名的几个</td></tr>
-<tr><td>部署人电脑上的 Google 登录</td><td>登录以后，凭证留在本机的一个文件里。拿到它就能用部署密钥签名</td><td>只在部署那几天登录，部署完当场撤销，并收回权限</td></tr>
+<tr><td>部署人电脑上的 Google 登录</td><td>登录以后，凭证留在本机的一个文件里。拿到它就能用部署密钥签名</td><td>只在要用的时候登录，用完当场撤销</td></tr>
 <tr><td>命令行历史、进程列表</td><td>查过一台开发机的历史，没有钥匙。没有规定阻止下次</td><td>机密从文件或硬件设备读，不写在命令里</td></tr>
 <tr><td>环境变量</td><td>数据库和 Redis 的地址现在放在环境变量里</td><td>改成只读挂载的文件</td></tr>
 <tr><td>Terraform 状态</td><td>Redis 密码会写进状态文件</td><td>状态加密，只有两个人能读</td></tr>
@@ -650,10 +650,10 @@ bao token revoke -self</pre><button type="button" class="copy">复制</button></
 <p>试点的限额要写进签字的参数：单笔担保交易 50 美元，总额 500 美元；每个钱包 1 条通道，一共 5 条；开通限时 15 分钟；最多同时应付 5 个挑战；通道数到 6 就停。每个阶段开始时就签好结束日期，建议 30 天。到期停止接单，负责人在两天内决定继续还是收尾。</p>
 <h2 id="schedule-2">第一段：1 月 26 日之前</h2>
 <div class="tw"><table><thead><tr><th>日子</th><th>做什么</th><th>步骤</th><th>做完的标志</th></tr></thead><tbody>
-<tr><td>12 月 29 日到 1 月 7 日</td><td>改部署脚本和合约，评审、合并。定签名人，买硬件钱包，开好放部署密钥的云项目，定 YELLOW 地址</td><td><a href="#s-9-1">9.1</a></td><td>改动合并，6 位签名人 1 月 5 日前确定。改动 12 月 30 日已经开始</td></tr>
+<tr><td>12 月 29 日到 1 月 7 日</td><td>改部署脚本和合约，评审、合并。定签名人，买硬件钱包，定 YELLOW 地址</td><td><a href="#s-9-1">9.1</a></td><td>改动合并，6 位签名人 1 月 5 日前确定。改动 12 月 30 日已经开始</td></tr>
 <tr><td>1 月 8 日，周五</td><td>冻结合约，两个人各自构建</td><td><a href="#s-9-2">9.2</a>、<a href="#s-9-3">9.3</a></td><td>字节码完全一致</td></tr>
 <tr><td>1 月 11 日，周一</td><td>主网副本演练；同一天在 Sepolia 真的部署一次，排队一笔升级走 7 天</td><td><a href="#s-9-4">9.4</a>、<a href="#s-9-5">9.5</a></td><td>两边都走通</td></tr>
-<tr><td>1 月 13 日到 14 日</td><td>建好两个多签，各执行一笔；建好部署密钥，ETH 到账；参数签字</td><td><a href="#s-9-6">9.6</a> 到 <a href="#s-9-8">9.8</a></td><td>登记表里没有“待定”</td></tr>
+<tr><td>1 月 13 日到 14 日</td><td>建好两个多签，各执行一笔；查好部署钥匙，ETH 到账；参数签字</td><td><a href="#s-9-6">9.6</a> 到 <a href="#s-9-8">9.8</a></td><td>登记表里没有“待定”</td></tr>
 <tr><td>1 月 15 日，周五</td><td>用最终版本再演练一次，开部署评审会</td><td><a href="#s-9-9">9.9</a>、<a href="#s-9-10">9.10</a></td><td>签字</td></tr>
 <tr><td><b>1 月 18 日，周一</b></td><td><b>部署合约</b></td><td><a href="#s-9-11">9.11</a> 到 <a href="#s-9-23">9.23</a></td><td>三个人回读都一致</td></tr>
 <tr><td>1 月 19 日，周二</td><td>再核对一次</td><td><a href="#s-9-24">9.24</a></td><td>签名的复核记录</td></tr>
@@ -692,13 +692,13 @@ bao token revoke -self</pre><button type="button" class="copy">复制</button></
 <section class="step" id="s-9-3"><div class="id"><h4><i>9.3</i>两人各自构建</h4><p>1 月 8 日</p><p>部署人、复核人</p></div><div class="do"><p>部署人和复核人在两台电脑上各构建一次。编译器 <code>solc 0.8.34</code>，<code>cancun</code>，<code>via_ir</code>，优化 200 次。Foundry 两边用同一个版本，CI 里固定的是 v1.11.0</p><div class="cmd"><div><pre>forge build
 python3 script/check-upgrade.py</pre><button type="button" class="copy">复制</button></div></div></div><div class="chk"><p class="ok"><b>应该看到</b>五个合约的字节码一致，大小都在 22,118 字节以内</p><p class="no"><b>不对就停</b>有一个字节不同</p></div></section>
 <section class="step" id="s-9-4"><div class="id"><h4><i>9.4</i>主网副本演练</h4><p>1 月 11 日</p><p>部署人、复核人</p></div><div class="do"><p>在本机复制一份主网的当前状态，从部署到回读完整走一遍</p></div><div class="chk"><p class="ok"><b>应该看到</b>五笔都成功，<code>verify ok</code></p><p class="no"><b>不对就停</b>任何差异。首次部署的演练工具现在没有，要补 <a class="gapref" href="#g-deploy">缺口 1</a></p></div></section>
-<section class="step" id="s-9-5"><div class="id"><h4><i>9.5</i>Sepolia 真的部署一次</h4><p>1 月 11 日</p><p>部署人、两组签名人</p></div><div class="do"><p>用同一套脚本、同样用 HSM 签名、主网的参数，<b>真的广播</b>。密钥和地址都用测试网的，主网不再用。再公开一次源码。先排一笔升级，让监督人取消；再排一笔，走满 7 天。第二笔 1 月 18 日到期，执行结果以后补记，不是部署的前提</p></div><div class="chk"><p class="ok"><b>应该看到</b>回读一致；监督人取消成功，第二笔已经排上</p><p class="no"><b>不对就停</b>有一笔因为 gas 不够而失败</p></div></section>
+<section class="step" id="s-9-5"><div class="id"><h4><i>9.5</i>Sepolia 真的部署一次</h4><p>1 月 11 日</p><p>部署人、两组签名人</p></div><div class="do"><p>用同一套脚本、同样用 HSM 签名、主网的参数，<b>真的广播</b>。再公开一次源码。先排一笔升级，让监督人取消；再排一笔，走满 7 天。第二笔 1 月 18 日到期，执行结果以后补记，不是部署的前提</p></div><div class="chk"><p class="ok"><b>应该看到</b>回读一致；监督人取消成功，第二笔已经排上</p><p class="no"><b>不对就停</b>有一笔因为 gas 不够而失败</p></div></section>
 <section class="step" id="s-9-6"><div class="id"><h4><i>9.6</i>两个多签</h4><p>1 月 13 日到 14 日</p><p>6 位签名人</p></div><div class="do"><p>先过<a href="#leaks">第 6 章</a>检查表的前九项 <a class="gapref" href="#g-leakfirst">缺口 5</a>。名单来自<a href="#decisions">第 2 章</a>第 2、3 项。每人照<a href="#keys">第 5 章</a>造好硬件钱包，建两个多签，各在主网执行一笔没有影响的交易</p></div><div class="chk"><p class="ok"><b>应该看到</b>都是三人里两人签，成员不重叠，没有模块，两笔都成功</p><p class="no"><b>不对就停</b>在主网上读不到代码，或成员对不上</p></div></section>
-<section class="step" id="s-9-7"><div class="id"><h4><i>9.7</i>部署地址</h4><p>1 月 14 日</p><p>部署人、基础设施负责人</p></div><div class="do"><p>照<a href="#keys">第 5 章</a>建好 HSM 密钥，往它的地址转入 0.03 ETH。算出五个合约的地址，看有没有人提前往里转代币</p><div class="cmd"><p>算出预测地址，nonce 从 0 到 4 各一次</p><div><pre>cast compute-address <var>&lt;部署地址&gt;</var> --nonce 0</pre><button type="button" class="copy">复制</button></div></div></div><div class="chk"><p class="ok"><b>应该看到</b>nonce 是 0；三个模块和主合约这四个地址，三种代币余额都是 0</p><p class="no"><b>不对就停</b>这个地址以前用过，或预测地址里有余额。换一把密钥</p></div></section>
+<section class="step" id="s-9-7"><div class="id"><h4><i>9.7</i>部署地址</h4><p>1 月 14 日</p><p>部署人、基础设施负责人</p></div><div class="do"><p>照<a href="#keys">第 5 章</a>查好 HSM 密钥，往它的地址转入 0.03 ETH。算出五个合约的地址，和参数文件对一遍</p><div class="cmd"><p>算出预测地址，nonce 从 0 到 4 各一次</p><div><pre>cast compute-address <var>&lt;部署地址&gt;</var> --nonce 0</pre><button type="button" class="copy">复制</button></div></div></div><div class="chk"><p class="ok"><b>应该看到</b>nonce 是 0，五个地址一致</p><p class="no"><b>不对就停</b>这个地址在主网上发过交易，又不是我们发的。当作钥匙被盗（<a href="#incident">第 16 章</a>）</p></div></section>
 <section class="step" id="s-9-8"><div class="id"><h4><i>9.8</i>参数签字</h4><p>1 月 14 日</p><p>财务、发布负责人</p></div><div class="do"><p>按<a href="#params">第 7 章</a>第一张表填好参数文件。代币地址从发行方官网和浏览器两处核对。能接受的最高 gas 价也写进去</p></div><div class="chk"><p class="ok"><b>应该看到</b>每个值有来源、有签名；链 ID 是 1</p><p class="no"><b>不对就停</b>任何一项是“待定”</p></div></section>
 <section class="step" id="s-9-9"><div class="id"><h4><i>9.9</i>最后一次演练</h4><p>1 月 15 日</p><p>部署人、复核人</p></div><div class="do"><p>用最终的提交、参数和真实的多签地址，在主网副本上再走一遍</p></div><div class="chk"><p class="ok"><b>应该看到</b>和 9.4、9.5 的结果一致</p><p class="no"><b>不对就停</b>任何差异</p></div></section>
 <section class="step" id="s-9-10"><div class="id"><h4><i>9.10</i>部署评审会</h4><p>1 月 15 日</p><p>发布负责人主持</p></div><div class="do"><p>过一遍 9.1 到 9.9 的记录。审计还没做，要写明：这次不收钱，审计以后可能重新部署</p></div><div class="chk"><p class="ok"><b>应该看到</b>签字</p><p class="no"><b>不对就停</b>缺任何一份记录</p></div></section></div>
-<p>部署地址在部署之前要保密。别人知道了，往预测地址里转 0.000001 USDC，就能让脚本停下。</p>
+<p>部署地址在部署之前不要对外说。有人往预测地址里转了一点代币也不要紧：脚本只提示，不停。</p>
 <p>合约里要改的几处：</p>
 <ul class="plain"><li>锁平时的值从 0 换成别的数。升级以后，从 0 写成别的值要先垫付约 98,000 gas，每次调用都要付一遍（<a href="#fork">第 19 章</a>）。</li><li>Lark 表里三个低级别的合约问题，SC-3、SC-4、SC-5。现在改很便宜，部署以后改要走升级。</li></ul>
 <div class="note info"><h4>副本演练和 Sepolia 演练各试什么</h4><p>主网升级之前，副本用的是现在的 gas 规则，和部署当天一样。Sepolia 已经升级过，gas 大约是 7 倍：12 月 29 日那次，五笔一共用了约 9,290 万，最大的一笔约 3,120 万。用的是 Foundry 1.10.1，没加别的参数，公共 RPC 也收。万一主网改到升级后部署，要准备 0.2 ETH。</p></div>
@@ -708,8 +708,12 @@ python3 script/check-upgrade.py</pre><button type="button" class="copy">复制</
 <section class="step" id="s-9-11"><div class="id"><h4><i>9.11</i>点名</h4><p>09:00</p><p>发布负责人</p></div><div class="do"><p>部署人、两位复核人、两组签名人、事故指挥人都到。部署人和复核人确认各自用的是不同的 RPC 服务商</p></div><div class="chk"><p class="ok"><b>应该看到</b>全到，备用联系方式可用</p><p class="no"><b>不对就停</b>缺一个关键角色</p></div></section>
 <section class="step" id="s-9-12"><div class="id"><h4><i>9.12</i>核对文件</h4><p>09:15</p><p>复核人做，部署人看着</p></div><div class="do"><p>提交号、字节码哈希、参数文件的签名</p></div><div class="chk"><p class="ok"><b>应该看到</b>和 9.9 完全一样</p><p class="no"><b>不对就停</b>任何不同</p></div></section>
 <section class="step" id="s-9-13"><div class="id"><h4><i>9.13</i>看链</h4><p>09:30</p><p>复核人做，部署人看着</p></div><div class="do"><p><code>cast chain-id</code>，两边最新区块的哈希，gas 价，有没有事故公告</p></div><div class="chk"><p class="ok"><b>应该看到</b>链 ID 都是 1，区块哈希一样，gas 低于参数文件里的上限</p><p class="no"><b>不对就停</b>不一致，或 gas 太高</p></div></section>
-<section class="step" id="s-9-14"><div class="id"><h4><i>9.14</i>查地址</h4><p>09:45</p><p>部署人做，复核人看着</p></div><div class="do"><p><code>cast wallet address --gcp</code> 和登记表对一遍；看这把密钥的授权名单；查部署地址的 nonce 和四个预测地址的代币余额</p><div class="cmd"><p>谁能用这把密钥</p><div><pre>gcloud kms keys get-iam-policy <var>&lt;密钥名&gt;</var> --keyring <var>&lt;密钥环&gt;</var> \
-  --location <var>&lt;区域&gt;</var> --project <var>&lt;项目&gt;</var></pre><button type="button" class="copy">复制</button></div></div></div><div class="chk"><p class="ok"><b>应该看到</b>地址一致，能签名的只有部署人，其余都是 0</p><p class="no"><b>不对就停</b>地址不对，名单里多了人，或不是 0</p></div></section>
+<section class="step" id="s-9-14"><div class="id"><h4><i>9.14</i>查地址</h4><p>09:45</p><p>部署人做，复核人看着</p></div><div class="do"><p><code>cast wallet address --gcp</code> 和登记表对一遍；看谁能用这把密钥签名；查部署地址的 nonce</p><div class="cmd"><p>谁能用这把密钥：先看密钥上的授权，再看整个项目的</p><div><pre>gcloud kms keys get-iam-policy <var>&lt;密钥名&gt;</var> --keyring <var>&lt;密钥环&gt;</var> \
+  --location <var>&lt;区域&gt;</var> --project <var>&lt;项目&gt;</var>
+gcloud projects get-iam-policy <var>&lt;项目&gt;</var> \
+  --flatten='bindings[].members' \
+  --format='table(bindings.role,bindings.members)' \
+  | grep -E 'roles/owner|cloudkms'</pre><button type="button" class="copy">复制</button></div></div></div><div class="chk"><p class="ok"><b>应该看到</b>地址一致，名单和登记表一样，nonce 是 0</p><p class="no"><b>不对就停</b>地址不对，名单里多了人，或 nonce 不是 0</p></div></section>
 <section class="step" id="s-9-15"><div class="id"><h4><i>9.15</i>模拟</h4><p>10:00</p><p>部署人做，复核人看着</p></div><div class="do"><p>不加 <code>--broadcast</code> 跑一遍。HSM 没有屏幕可以核对，所以由复核人把模拟生成的五笔交易逐笔看完</p><div class="cmd"><p>9.15 到 9.18 共用的参数。参数文件的路径要先加进 <code>contracts/foundry.toml</code> 的可读名单</p><div><pre>export MANIFEST=<var>&lt;签过字的主网参数文件&gt;</var> \
   DEPLOYER=<var>&lt;部署地址&gt;</var> \
   ADMIN=<var>&lt;管理员多签&gt;</var> GUARDIAN=<var>&lt;监督人多签&gt;</var> \
@@ -719,7 +723,7 @@ python3 script/check-upgrade.py</pre><button type="button" class="copy">复制</
   --sender <var>&lt;部署地址&gt;</var> --gcp</pre><button type="button" class="copy">复制</button></div></div></div><div class="chk"><p class="ok"><b>应该看到</b>检查全部通过，五个地址和 9.7 一致；nonce 从 0 到 4，没有收款地址，转账金额 0</p><p class="no"><b>不对就停</b>任何检查失败，或有一笔对不上</p></div></section>
 <section class="step" id="s-9-16"><div class="id"><h4><i>9.16</i>正式部署</h4><p>10:15</p><p>部署人做，复核人看着</p></div><div class="do"><p>复核人点头以后，用 HSM 密钥签五笔，一笔确认了再发下一笔。最高费用不超过参数文件里的上限</p><div class="cmd"><p>一笔确认后再发下一笔</p><div><pre>forge script script/Deploy.s.sol \
   --rpc-url http://127.0.0.1:<var>&lt;代理端口&gt;</var> \
-  --sender <var>&lt;部署地址&gt;</var> --gcp --broadcast --slow</pre><button type="button" class="copy">复制</button></div></div></div><div class="chk"><p class="ok"><b>应该看到</b>五笔都成功</p><p class="no"><b>不对就停</b>中途失败就停，不接着补。换一把新密钥重来</p></div></section>
+  --sender <var>&lt;部署地址&gt;</var> --gcp --broadcast --slow</pre><button type="button" class="copy">复制</button></div></div><ul class="more"><li>中途失败了，先查这个地址发过哪些交易，有没有还在排队的：<code>cast nonce</code> 后面加 <code>--block pending</code> 和不加，两个数一样就是没有。</li><li>都是我们自己发的：等排队的交易有结果，再从后面的 nonce 重新算五个地址，重填参数文件，两个人重新签字，从 9.12 重来。已经部署出去的那几个不用管。</li><li>有一笔不是我们发的：当作钥匙被盗，照<a href="#incident">第 16 章</a>处理，换一把新的。</li></ul></div><div class="chk"><p class="ok"><b>应该看到</b>五笔都成功</p><p class="no"><b>不对就停</b>中途失败就停，不接着补。怎么重来，见下面</p></div></section>
 <section class="step" id="s-9-17"><div class="id"><h4><i>9.17</i>等最终确定</h4><p>10:45</p><p>复核人</p></div><div class="do"><p>约 15 分钟，用 <code>finalized</code> 读区块</p></div><div class="chk"><p class="ok"><b>应该看到</b>部署的区块已经最终确定</p><p class="no"><b>不对就停</b>链在重组</p></div></section>
 <section class="step" id="s-9-18"><div class="id"><h4><i>9.18</i>回读</h4><p>11:00</p><p>部署人、两位复核人做，发布负责人看着</p></div><div class="do"><p>三个人用三家不同的 RPC，各跑一次 <code>verify</code></p><div class="cmd"><div><pre>forge script script/Deploy.s.sol \
   --sig "verify(address,uint256)" \
@@ -729,13 +733,9 @@ python3 script/check-upgrade.py</pre><button type="button" class="copy">复制</
 <section class="step" id="s-9-20"><div class="id"><h4><i>9.20</i>公开源码</h4><p>14:00</p><p>部署人做，复核人看着</p></div><div class="do"><p><code>forge verify-contract</code>，五个合约都在浏览器上验证</p></div><div class="chk"><p class="ok"><b>应该看到</b>浏览器显示源码已验证</p><p class="no"><b>不对就停</b>构造参数对不上</p></div></section>
 <section class="step" id="s-9-21"><div class="id"><h4><i>9.21</i>监督人试一次</h4><p>15:00</p><p>监督人签名人做，事故指挥人看着</p></div><div class="do"><p>只核对 <code>stopIntake()</code> 的交易哈希，不执行。用<a href="#roles">第 4 章</a>说的两个外部工具各算一遍</p></div><div class="chk"><p class="ok"><b>应该看到</b>哈希一致</p><p class="no"><b>不对就停</b>不一致</p></div></section>
 <section class="step" id="s-9-22"><div class="id"><h4><i>9.22</i>登记</h4><p>16:00</p><p>发布负责人做，复核人看着</p></div><div class="do"><p>地址、区块、哈希写进登记表并签字，发内部通报。把 <code>mainnet-v1</code> 加进 <code>check-upgrade.py</code> 的已发布名单</p></div><div class="chk"><p class="ok"><b>应该看到</b>两人签名，一个 PR</p></div></section>
-<section class="step" id="s-9-23"><div class="id"><h4><i>9.23</i>关掉部署密钥</h4><p>16:30</p><p>部署人、基础设施负责人做，复核人看着</p></div><div class="do"><p>剩下的 ETH 全部转走，停用密钥，收回部署人的权限，撤销本机的登录。以后不再用它</p><div class="cmd"><p>先转走 ETH，再停用密钥</p><div><pre>cast send <var>&lt;财务的地址&gt;</var> --value <var>&lt;余额减去 gas&gt;</var> --gcp --from <var>&lt;部署地址&gt;</var> \
+<section class="step" id="s-9-23"><div class="id"><h4><i>9.23</i>收好部署钥匙</h4><p>16:30</p><p>部署人、基础设施负责人做，复核人看着</p></div><div class="do"><p>剩下的 ETH 全部转走，撤销本机的登录。以后主网上不再用它。把地址加进监视名单，再有交易就当作出事 <a class="gapref" href="#g-govwatch">缺口 17</a></p><div class="cmd"><p>先转走 ETH，再撤销登录</p><div><pre>cast send <var>&lt;财务的地址&gt;</var> --value <var>&lt;余额减去 gas&gt;</var> --gcp --from <var>&lt;部署地址&gt;</var> \
   --rpc-url http://127.0.0.1:<var>&lt;代理端口&gt;</var>
-gcloud kms keys versions disable 1 --key <var>&lt;密钥名&gt;</var> --keyring <var>&lt;密钥环&gt;</var> \
-  --location <var>&lt;区域&gt;</var> --project <var>&lt;项目&gt;</var>
-gcloud kms keys remove-iam-policy-binding <var>&lt;密钥名&gt;</var> --keyring <var>&lt;密钥环&gt;</var> --location <var>&lt;区域&gt;</var> \
-  --project <var>&lt;项目&gt;</var> --member user:<var>&lt;部署人的账号&gt;</var> --role roles/cloudkms.signerVerifier
-gcloud auth application-default revoke</pre><button type="button" class="copy">复制</button></div></div></div><div class="chk"><p class="ok"><b>应该看到</b>余额接近 0；再签一次会被拒绝</p></div></section></div>
+gcloud auth application-default revoke</pre><button type="button" class="copy">复制</button></div></div></div><div class="chk"><p class="ok"><b>应该看到</b>余额接近 0；本机再签一次会失败</p></div></section></div>
 <div class="note info"><h4>为什么一定要回读</h4><p>部署脚本自带的检查跑在模拟里，在交易真正发出去之前。只有 <code>verify</code> 读的是链上的真实结果。</p><p>如果 <code>verify</code> 报 “logic contract holds tokens”，说明有人往模块地址里转了零头。这不影响安全：记下那笔转账，其余项目手工核对。</p></div>
 <h2 id="deploy-3">部署以后，开放之前</h2>
 <div class="steps">
@@ -973,7 +973,7 @@ clearnode reconcile guard …</pre><button type="button" class="copy">复制</bu
 <tr><td>运营操作员钥匙</td><td>从名单删掉，给两个 api 副本都发重载信号，核对两边日志里的 <code>operators_config_hash</code> 一样</td><td>查这把钥匙做过的操作，改回被动过的设置</td><td>换新钥匙</td></tr>
 <tr><td>接单保护或告警的凭证</td><td>作废，换新的</td><td>重新呼通一次告警</td><td>查用量</td></tr>
 <tr><td>补给钱包</td><td>把余额转到备用地址</td><td>更新登记表</td><td>查来源</td></tr>
-<tr><td>部署钥匙，部署之前</td><td>停用这把 HSM 密钥，收回部署人的权限，撤销本机的登录</td><td>查审计日志，看有没有陌生的签名。新建一把，重新算五个预测地址</td><td>重做主网副本演练</td></tr>
+<tr><td>部署钥匙，部署之前</td><td>停用这把 HSM 密钥，撤销本机的登录</td><td>查签名日志，看有没有陌生的签名。照<a href="#keys">第 5 章</a>新建一把，重新算五个预测地址</td><td>重做主网副本演练</td></tr>
 <tr><td>RPC、Redis 等一般凭证</td><td>作废旧的</td><td>换新的，确认服务正常</td><td>查用量</td></tr>
 <tr><td>GitHub 或镜像仓库的账号</td><td>停用账号，停止一切发布</td><td>核对线上镜像的摘要和最近的合并</td><td>从可信的提交重新构建</td></tr>
 <tr><td>域名或 DNS 账号</td><td>联系注册商锁定，下线网页，在状态站说明</td><td>拿回账号，换证书</td><td>查有没有用户被骗签名</td></tr></tbody></table></div>
@@ -1201,6 +1201,7 @@ clearnode reconcile guard …</pre><button type="button" class="copy">复制</bu
 <ul class="plain"><li>升级后的 gas 除了部署，都是推算，没有实测。</li><li>付费的 RPC 服务商和云服务，能不能接受升级后的大交易，没有试过。</li><li>GitHub 组织有没有强制双重验证，要组织管理员才能看。</li><li>官方还没有发布主网升级公告，日期以最终公告为准。</li></ul>
 <h2 id="terms-4">版本</h2>
 <div class="tw"><table><thead><tr><th>版本</th><th>日期</th><th>改了什么</th></tr></thead><tbody>
+<tr><td class=nb>v1.10</td><td class=nb>2026-12-30</td><td>部署合约改用现有的 HSM 密钥，不新开云项目。要老板们给的第 5 项，从“云项目”改成“签部署的人”；第 4、5、9 章跟着改。接外部用户之前多一个要定的问题：升级等待要不要加长</td></tr>
 <tr><td class=nb>v1.9</td><td class=nb>2026-12-30</td><td>一笔担保交易最长从 7 天改成 14 天。跟着变的只有一处：最后一条通道关闭以后，质押和值班要多留 7 天，从 40 天 6 小时变成 47 天 6 小时</td></tr>
 <tr><td class=nb>v1.8</td><td class=nb>2026-12-30</td><td>部署合约的 gas 费定下来：准备 0.03 ETH，最高 2 gwei。依据是合约改动合并后的实测用量，加上最近 30 天主网每个区块的 gas 价</td></tr>
 <tr><td class=nb>v1.6</td><td class=nb>2026-12-30</td><td>改正<a href="#decisions">第 2 章</a>第 7 项：长演练在放第一笔钱之前做完，审计是在接外部用户之前结案</td></tr>
