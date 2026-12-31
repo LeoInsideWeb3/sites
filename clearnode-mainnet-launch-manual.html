@@ -279,7 +279,7 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <body>
 <div class="shell">
 <aside class="rail">
-<div class="top"><b>主网上线手册</b><span>v1.24，2026-12-31 更新</span><button id="all" type="button">整本展开，方便搜索和打印</button></div>
+<div class="top"><b>主网上线手册</b><span>v1.25，2026-12-31 更新</span><button id="all" type="button">整本展开，方便搜索和打印</button></div>
 <nav id="tabs">
 <p>先看</p>
 <a href="#start"><i>1</i>一页看懂</a>
@@ -1210,16 +1210,17 @@ clearnode reconcile guard …</pre><button type="button" class="copy">复制</bu
 <tr><td>平台来结算</td><td>平台</td><td>0.15 美元</td><td>2.1 美元</td><td>11 美元</td><td>42 美元</td></tr>
 <tr><td>付钱给商户</td><td>平台</td><td>0.02 美元</td><td>0.3 美元</td><td>1.4 美元</td><td>5.7 美元</td></tr>
 <tr><td>把签名权交给 AI 助手</td><td>节点</td><td>0.06 美元</td><td>0.9 美元</td><td>4.3 美元</td><td>17 美元</td></tr></tbody></table></div>
-<p>付款本身在链下，不花 gas，平台每笔付给节点 0.01 YELLOW。用户第一次用，充值和授权还要另外花 gas，还没有量。</p>
+<p>付款本身在链下，不花 gas，平台每笔付给节点 0.01 YELLOW。表里开通道是最少的数，收银台开通道时还要买一点手续费额度，会再高一些。用户第一次用，充值和授权也要花 gas，这两样还没有量。</p>
 <h2 id="services-6">限额和规则</h2>
 <p>前两行已经定了，其余是建议。</p>
 <div class="tw"><table><thead><tr><th>项目</th><th>dev 现在</th><th>主网</th></tr></thead><tbody>
 <tr><td>每人最多放多少</td><td>1,000 USDC</td><td>100 USDC</td></tr>
-<tr><td>所有通道加起来</td><td>没有上限</td><td>600 USDC。每人至少放 25，所以同时最多 24 个用户，满了页面会说明</td></tr>
+<tr><td>所有通道加起来</td><td>没有上限</td><td>600 USDC。每人至少放 20，所以同时最多 30 个用户，满了页面会说明</td></tr>
 <tr><td>每笔订单</td><td>5 到 500 USDC</td><td>5 到 50 USDC</td></tr>
 <tr><td>每人每天、全部每天</td><td>没有上限</td><td>100、300 USDC，AI 助手付的也算在里面</td></tr>
-<tr><td>平台钱包里最多留多少</td><td>没有上限</td><td>200 USDC，多的付给商户</td></tr>
-<tr><td>平台自动结算</td><td>7 天没付款，满 5 USDC</td><td>30 天没付款，满 50 USDC，而且花费不超过金额的 5%</td></tr>
+<tr><td>平台钱包里最多留多少</td><td>没有上限</td><td>200 USDC，多的付给商户。钱包和所有通道加起来到 800，就停止收新订单</td></tr>
+<tr><td>new-api 一个月卖多少额度</td><td>没有上限</td><td>不超过服务商那边的每月上限，到了就停止卖，否则用户付了钱却用不了</td></tr>
+<tr><td>平台自动结算</td><td>7 天没付款，满 5 USDC</td><td>30 天没付款，满 50 USDC，而且花费不超过金额的 5%。按这条，gas 高于约 2.4 gwei 就先不结算</td></tr>
 <tr><td>平台替用户付 gas 的关闭</td><td>每人 30 天 3 次，全部每天 20 次</td><td>每人 30 天 1 次，全部每天 5 次，高于 20 gwei 先等</td></tr>
 <tr><td>平台一天最多花多少 ETH</td><td>没有上限</td><td>0.05 ETH</td></tr></tbody></table></div>
 <p>跑稳以后再提高。合约自己还有一个总上限，每种稳定币 1,000，要提高得由管理员多签操作，等 48 小时。</p>
@@ -1237,11 +1238,12 @@ clearnode reconcile guard …</pre><button type="button" class="copy">复制</bu
 <p>天数从开放那天往前算。最慢的是律师和模型服务商，要最先找。</p>
 <div class="tw"><table><thead><tr><th>要什么</th><th>要什么样的</th><th>提前</th></tr></thead><tbody>
 <tr><td>律师</td><td>代商户收款要不要牌照，“付款后不退”的条款，隐私，new-api 的开源许可证，转卖模型，制裁名单</td><td>60 天</td></tr>
-<tr><td>模型服务商，负责人去找</td><td>预付费，有硬上限，先按每月 200 美元；书面同意转卖</td><td>45 天</td></tr>
+<tr><td>模型服务商，负责人去找</td><td>预付费；书面同意转卖；有硬上限，先按每月 200 美元，而且能随时调高</td><td>45 天</td></tr>
 <tr><td>两个 Google 云项目</td><td>收银台、new-api 各一个，绑付费账号，设预算提醒。机器由我们的脚本建</td><td>30 天</td></tr>
 <tr><td>人</td><td>付款操作员 2 位，各用自己的硬件钱包；new-api 管理员 1 位，代班 1 位；处理“付了款但商户没确认”的 1 位。云管理员和值班可以和节点是同一批人</td><td>30 天</td></tr>
 <tr><td>两个域名</td><td>公司域名下各一个子域名</td><td>21 天</td></tr>
 <tr><td>收款钱包</td><td>new-api 收款用，三个人里两人签的多签</td><td>14 天</td></tr>
+<tr><td>25 个外部钱包</td><td>地址，每个留一个联系人。另外要一个给用户的联系方式</td><td>14 天</td></tr>
 <tr><td>两样服务</td><td>两家 RPC 各多开一个 key；一个发邮件的服务，用来重置密码</td><td>14 天</td></tr>
 <tr><td>钱</td><td>平台钱包 0.1 ETH、500 YELLOW，加上开放当天自己走一遍用的 USDC</td><td>7 天</td></tr></tbody></table></div>
 <h2 id="services-10">改表、备份、恢复</h2>
@@ -1250,7 +1252,7 @@ clearnode reconcile guard …</pre><button type="button" class="copy">复制</bu
 <ul class="plain two"><li>版本固定在 v1.0.0-rc.53。官方还没有 1.0 正式版。升级只走发布流程，安全公告每周看一次。</li><li>谁都能注册，所以注册和请求的次数要有上限。管理员开双重验证。</li><li>额度会变成负的：最后一次回答很长，就会超出去。所以服务商那边的硬上限不能省。</li><li>生产上不许接假模型，也不许开放第二种付款方式。</li></ul>
 <h2 id="services-12">要写的代码</h2>
 <p>都还没写，开放之前要全部做完。每一条是一个或几个小 PR。</p>
-<div class="dated"><section><h4>钱不出错</h4><ul><li>付款之前先查链上有没有付过</li><li>恢复数据库以后先停住，由人放行；备份和恢复工具</li><li>每一步都落盘；旧程序不许打开新的数据库</li><li>订单和付款的记录随时写到机器外面</li><li>付钱给商户要两个人签</li><li>用第二家 RPC 核对结算和付款</li><li>上面的限额和 gas 规则做成设置</li></ul></section><section><h4>拆开和加密</h4><ul><li>网页、平台钱包、签名服务分成三台机器，互相出示证书</li><li>平台钱包和签名服务的钥匙用 KMS 加密</li><li>通知商户的程序单独跑</li></ul></section><section><h4>换成主网</h4><ul><li>认主网的配置，拒绝水龙头和新建的钱包</li><li>页面和签名文字从 tUSDC 换成 USDC</li><li>new-api 的生产设置和检查</li><li>名单没关之前，页面先查钱包在不在名单里，不在就说明，不让用户白花 gas</li><li>镜像，两个项目的建环境脚本，告警打电话叫到人</li></ul></section><section><h4>节点</h4><ul><li>平台钱包不受“每个钱包最多 2 条通道”的限制。真正要限制的是总数：每条通道都可能要应答挑战，总数由准备的 ETH 决定，先按 50 条</li></ul></section></div>
+<div class="dated"><section><h4>钱不出错</h4><ul><li>付款之前先查链上有没有付过</li><li>恢复数据库以后先停住，由人放行；备份和恢复工具</li><li>每一步都落盘；旧程序不许打开新的数据库</li><li>签名服务自己核对用户的授权和限额，不只听钱包机的</li><li>订单和付款的记录随时写到机器外面</li><li>付钱给商户要两个人签</li><li>用第二家 RPC 核对结算和付款</li><li>上面的限额和 gas 规则做成设置</li></ul></section><section><h4>拆开和加密</h4><ul><li>网页、平台钱包、签名服务分成三台机器，互相出示证书</li><li>平台钱包和签名服务的钥匙用 KMS 加密</li><li>通知商户的程序单独跑</li></ul></section><section><h4>换成主网</h4><ul><li>认主网的配置，拒绝水龙头和新建的钱包</li><li>页面和签名文字从 tUSDC 换成 USDC</li><li>new-api 的生产设置和检查</li><li>名单没关之前，页面先查钱包在不在名单里，不在就说明，不让用户白花 gas</li><li>镜像，两个项目的建环境脚本，告警打电话叫到人</li></ul></section><section><h4>节点</h4><ul><li>平台钱包不受“每个钱包最多 2 条通道”的限制。真正要限制的是总数：每条通道都可能要应答挑战，总数由准备的 ETH 决定，先按 50 条</li><li>对所有人开放之前：50 条里一半留给在合约里有钱的钱包，10 条留给收银台，免得一个人不花钱就把位置占满</li><li>打开少量手续费额度的销售：用户第一次开通道要 0.1 YELLOW</li></ul></section></div>
 <h2 id="services-13">电商</h2>
 <p>最后做，单独写方案。现在知道的：</p>
 <ul class="plain two"><li>新版结账要先升级一次合约：约 30 美元，公示 7 天，打开结账再等 48 小时。</li><li>镜像在 GitHub 里构建，不在机器上编译。</li><li>数据库用 Google 托管的，单独一个，不和节点共用。</li><li>我们自己加的表补上编号，和框架的改表一起跑。</li><li>退款、权限和每天的限额先补完，对应规则 MR-38。</li></ul>
@@ -1411,6 +1413,7 @@ clearnode reconcile guard …</pre><button type="button" class="copy">复制</bu
 <ul class="plain"><li>升级后的 gas，每种交易都单独测过；还没有让 Node 自己在新规则下应答一次真的挑战。</li><li>付费的 RPC 服务商和云服务，能不能接受升级后的大交易，没有试过。</li><li>GitHub 组织有没有强制双重验证，要组织管理员才能看。</li><li>官方还没有发布主网升级公告，日期以最终公告为准。</li></ul>
 <h2 id="terms-4">版本</h2>
 <div class="tw"><table><thead><tr><th>版本</th><th>日期</th><th>改了什么</th></tr></thead><tbody>
+<tr><td class=nb>v1.25</td><td class=nb>2026-12-31</td><td><a href="#services">第 19 章</a>按设计的评审改：开通道最少放 20 USDC；平台钱包和通道一共最多 800；new-api 卖的额度不超过服务商的上限；加上 25 个外部钱包和联系人</td></tr>
 <tr><td class=nb>v1.24</td><td class=nb>2026-12-31</td><td><a href="#services">第 19 章</a>：收银台分两步开放，先给 25 个外部钱包用 14 天，再关掉合约里的名单，对所有人开放</td></tr>
 <tr><td class=nb>v1.23</td><td class=nb>2026-12-31</td><td><a href="#services">第 19 章</a>按定下来的改：收银台第一版就带 AI 助手自动付款，直接对所有人开放，不先单独试跑两周；写上限额，还有合约里钱包名单的问题</td></tr>
 <tr><td class=nb>v1.22</td><td class=nb>2026-12-31</td><td><a href="#release">第 18 章</a>写成完整的 CI/CD：一张图、四个服务各是什么情况、从 PR 到生产的每一步、改数据库、配置、紧急修复、权限、还要写的代码。新的<a href="#services">第 19 章</a>：收银台和 new-api 上生产的方案。原来的第 19 到 21 章顺延一章</td></tr>
