@@ -168,6 +168,7 @@ td:first-child{font-weight:500; min-width:124px}
 td.nb{white-space:nowrap}
 td small{display:block; font-size:13.5px; font-weight:400; line-height:1.7; color:var(--ink-3)}
 td small code{background:none; padding:0; color:var(--ink-3)}
+.even td:nth-child(n+2){width:42%}
 tr.grp td{font-weight:600; color:var(--amber); padding-top:22px; border-top:0}
 
 /* lists */
@@ -275,7 +276,7 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <body>
 <div class="shell">
 <aside class="rail">
-<div class="top"><b>主网上线手册</b><span>v1.16，2026-12-31 更新</span><button id="all" type="button">整本展开，方便搜索和打印</button></div>
+<div class="top"><b>主网上线手册</b><span>v1.17，2026-12-31 更新</span><button id="all" type="button">整本展开，方便搜索和打印</button></div>
 <nav id="tabs">
 <p>先看</p>
 <a href="#start"><i>1</i>一页看懂</a>
@@ -311,7 +312,7 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <dl class="cells kpi"><div><dt>合约已上主网，保持关闭</dt><dd>12 月 31 日</dd></div><div><dt>生产环境建好</dt><dd>1 月下旬</dd></div><div><dt>放第一笔钱</dt><dd>最快 3 月 8 日</dd></div><div><dt>试点上限</dt><dd>各 1,000 USDC、USDT</dd></div></dl>
 <div class="note info"><h4>合约 12 月 31 日已经部署到主网，现在是关闭状态</h4><p>停止接收，三种代币的上限都是 0，里面没有钱，谁都存不进去。节点上线之前一直保持这样。部署的过程和核对结果在<a href="#deploy">第 9 章</a>。</p></div>
 <h2 id="start-1">放第一笔钱之前，要老板们给的 8 项</h2>
-<ol class="cells want"><li><a href="#a-1"><b><i>1</i>四个签名地址试签一次</b><span>管理员 3 人、监督人 1 人。不花钱，每个约 10 分钟</span><em>现在</em></a></li><li><a href="#a-2"><b><i>2</i>外部审计方和预算</b><span>好的审计方要排队</span><em>现在</em></a></li><li><a href="#a-3"><b><i>3</i>GCP 付费账号</b><span>绑两个云项目，每月约 1,200 美元</span><em>最晚 1 月 4 日</em></a></li><li><a href="#a-4"><b><i>4</i>域名</b><span>公司域名下的一个子域名，交给我们管解析</span><em>最晚 1 月 4 日</em></a></li><li><a href="#a-5"><b><i>5</i>第二家 RPC</b><span>不能还是第一家，要归档节点</span><em>最晚 1 月 4 日</em></a></li><li><a href="#a-6"><b><i>6</i>云管理员和值班的人</b><span>管理员 3 位，兼上生产的发起人和批准人；值班至少 4 位</span><em>最晚 1 月 8 日</em></a></li><li><a href="#a-7"><b><i>7</i>签名人补齐</b><span>监督人再加 2 人，节点所有者 3 人</span><em>最晚 2 月 18 日</em></a></li><li><a href="#a-8"><b><i>8</i>钱、钱包地址和四个签字</b><span>各 1,000 USDC、USDT，50,000 YELLOW，2.8 ETH</span><em>最晚 2 月 24 日</em></a></li></ol>
+<ol class="cells want"><li><a href="#a-1"><b><i>1</i>四个签名地址试签一次</b><span>管理员 3 人、监督人 1 人。不花钱，每个约 10 分钟</span><em>现在</em></a></li><li><a href="#a-2"><b><i>2</i>外部审计方和预算</b><span>好的审计方要排队</span><em>现在</em></a></li><li><a href="#a-3"><b><i>3</i>GCP 付费账号</b><span>绑两个云项目，每月约 250 美元（最简版）或 1,200 美元（完整版）</span><em>最晚 1 月 4 日</em></a></li><li><a href="#a-4"><b><i>4</i>域名</b><span>公司域名下的一个子域名，交给我们管解析</span><em>最晚 1 月 4 日</em></a></li><li><a href="#a-5"><b><i>5</i>第二家 RPC</b><span>不能还是第一家，要归档节点</span><em>最晚 1 月 4 日</em></a></li><li><a href="#a-6"><b><i>6</i>云管理员和值班的人</b><span>最简版管理员 2 位、值班 2 位；完整版管理员 3 位、值班 4 位</span><em>最晚 1 月 8 日</em></a></li><li><a href="#a-7"><b><i>7</i>签名人补齐</b><span>监督人再加 2 人，节点所有者 3 人</span><em>最晚 2 月 18 日</em></a></li><li><a href="#a-8"><b><i>8</i>钱、钱包地址和四个签字</b><span>各 1,000 USDC、USDT，50,000 YELLOW，2.8 ETH</span><em>最晚 2 月 24 日</em></a></li></ol>
 <p>每一项的建议和说明，在<a href="#decisions">第 2 章</a>。</p>
 <div class="note stop"><h4>今天还不能收钱</h4><p>放第一笔钱之前要满足 61 条规则。做完并有验收记录的 0 条，代码写完的 17 条，做了一部分的 22 条，基本没动的 22 条。缺什么、先补哪个，在<a href="#gaps">第 3 章</a>。</p><p>最急的一条来自外面：以太坊 2027 年 1 月 26 日升级，gas 规则大改。按现在的代码，升级以后节点应答挑战的交易会因为 gas 不够而失败，对手就能按旧账目把钱取走。<a class="gapref" href="#g-gas">缺口 3</a></p></div>
 <h2 id="start-2">分两段走</h2>
@@ -346,10 +347,10 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <div class="steps asks">
 <section class="step" id="a-1"><div class="id"><h4><i>1</i>四个签名地址试签一次</h4><p>管理员 3 人，监督人 1 人</p></div><div class="do"><p>各在 Safe 网页上签一笔转 0 ETH 的测试交易，证明钥匙真的在手里。不花钱，每个地址约 10 分钟，怎么签见<a href="#s-9-21">第 9.21 步</a></p></div><div class="chk"><p class="no"><b>最晚</b>现在。管理员里有两位签不了，就要重新部署一套合约</p></div></section>
 <section class="step" id="a-2"><div class="id"><h4><i>2</i>外部审计方和预算</h4><p></p></div><div class="do"><p>好的审计方要排队。范围：合约、签名、结算、恢复和部署。用自己的钱试点可以签书面例外，接外部用户不行</p></div><div class="chk"><p class="no"><b>最晚</b>现在就约</p></div></section>
-<section class="step" id="a-3"><div class="id"><h4><i>3</i>GCP 付费账号</h4><p>找管账的人</p></div><div class="do"><p>在公司的 Google 组织下新建两个项目，一个跑生产，一个放备份和加密用的密钥，都绑上公司的付费账号。每月约 1,200 美元，不含 RPC，明细在<a href="#rehearse">第 10 章</a>。预算设 1,500，快超的时候提醒</p></div><div class="chk"><p class="no"><b>最晚</b>1 月 4 日</p></div></section>
+<section class="step" id="a-3"><div class="id"><h4><i>3</i>GCP 付费账号</h4><p>找管账的人</p></div><div class="do"><p>在公司的 Google 组织下新建两个项目，一个跑生产，一个放备份和加密用的密钥，都绑上公司的付费账号。每月约 250 美元（最简版）或 1,200 美元（完整版），不含 RPC，明细在<a href="#rehearse">第 10 章</a>。预算按选的版本多留四分之一，快超的时候提醒</p></div><div class="chk"><p class="no"><b>最晚</b>1 月 4 日</p></div></section>
 <section class="step" id="a-4"><div class="id"><h4><i>4</i>域名</h4><p>找管公司域名的人</p></div><div class="do"><p>公司域名下的一个子域名，例如 node 开头。加几条 NS 记录，把它交给我们自己的 DNS 区，以后改解析、换证书都不用再找他。具体的值，建好 DNS 区以后给</p></div><div class="chk"><p class="no"><b>最晚</b>1 月 4 日定下来，1 月 15 日前加好</p></div></section>
 <section class="step" id="a-5"><div class="id"><h4><i>5</i>第二家 RPC</h4><p>找付费的人</p></div><div class="do"><p>以太坊主网，归档节点，支持 <code>debug_traceBlockByHash</code>，按付费档开。不能和第一家是同一家。拿到地址和 key 不要发在群里，我们给一个存放的地方</p></div><div class="chk"><p class="no"><b>最晚</b>1 月 4 日</p></div></section>
-<section class="step" id="a-6"><div class="id"><h4><i>6</i>云管理员和值班的人</h4><p></p></div><div class="do"><p>都用公司的 Google 账号。生产项目的管理员 2 位，另一个项目的管理员 1 位，这 3 位不能重复：有人攻破生产，也删不掉备份，拿不到密钥。上生产要两个人，一个发起，一个批准，可以由他们兼。<br>值班至少 4 位，留电话，夜里和周末都有人，故障演练时就要真的呼他们</p></div><div class="chk"><p class="no"><b>最晚</b>管理员 1 月 8 日，值班 2 月 1 日</p></div></section>
+<section class="step" id="a-6"><div class="id"><h4><i>6</i>云管理员和值班的人</h4><p></p></div><div class="do"><p>都用公司的 Google 账号。生产项目的管理员，最简版 1 位，完整版 2 位；另一个项目的管理员 1 位，不能和前面的重复：有人攻破生产，也删不掉备份，拿不到密钥。上生产要两个人，一个发起，一个批准，可以由他们兼。<br>值班最简版 2 位，完整版 4 位，留电话，夜里和周末都有人，故障演练时就要真的呼他们</p></div><div class="chk"><p class="no"><b>最晚</b>管理员 1 月 8 日，值班 2 月 1 日</p></div></section>
 <section class="step" id="a-7"><div class="id"><h4><i>7</i>签名人补齐</h4><p></p></div><div class="do"><p>监督人再加 2 人，变成 3 个人里 2 个人签；节点所有者 3 人，也是 2 个人签。管理员、监督人不能重复，每个人只拿自己那一把钥匙，至少 1 位来自公司之外。没补齐之前，工具会拒绝生成开放收款的交易</p></div><div class="chk"><p class="no"><b>最晚</b>2 月 18 日</p></div></section>
 <section class="step" id="a-8"><div class="id"><h4><i>8</i>钱、钱包地址和四个签字</h4><p></p></div><div class="do"><p>1,000 USDC 和 1,000 USDT；50,000 YELLOW 质押，约 2,300 美元；1,000 YELLOW 手续费；2.8 ETH，约 4,400 美元；赔付储备的金额。怎么算的在<a href="#params">第 7 章</a>。<br>5 个试点钱包都是项目自己的，要地址和持有人。备用收款地址和节点所有者多签没有共同的钥匙：那个多签被偷时，节点的钱转到这里。<br>四个签字：试点 30 天结束；USDC、USDT 的发行方可以冻结合约，试点期间接受：Tether 封禁我们的合约时，USDT 还能充进来，但提不出去，要是把它销毁，这些 USDT 就没了；审计没结案、性能没达标也先试点，两个例外都写明风险和到期日</p></div><div class="chk"><p class="no"><b>最晚</b>2 月 24 日</p></div></section></div>
 <h2 id="decisions-2">部署合约时定的 8 项，都办完了</h2>
@@ -761,24 +762,52 @@ gcloud auth application-default revoke</pre><button type="button" class="copy">�
 <nav class="pager"><a href="#schedule"><small>上一章</small>8　阶段和日程</a><a href="#rehearse"><small>下一章</small>10　建生产、演练</a></nav>
 </article>
 <article id="p-rehearse">
-<header><h1><i>10</i>建生产环境，演练</h1><p class="lede">只有两个环境：dev 做测试，生产直接连主网，中间没有预生产。所以生产 1 月就建好，趁合约关着、里面没有钱，在上面把故障全部演练一遍。代码补完以后冻结版本，再走完整流程。</p><nav class="toc"><a href="#rehearse-1">生产环境长什么样</a><a href="#rehearse-2">要开通什么，多少钱</a><a href="#rehearse-3">一步一步做</a></nav></header>
+<header><h1><i>10</i>建生产环境，演练</h1><p class="lede">只有两个环境：dev 做测试，生产直接连主网，中间没有预生产。所以生产 1 月就建好，趁合约关着、里面没有钱，在上面把故障全部演练一遍。代码补完以后冻结版本，再走完整流程。</p><nav class="toc"><a href="#rehearse-1">两个版本，先对比</a><a href="#rehearse-2">最简版长什么样</a><a href="#rehearse-3">完整版长什么样</a><a href="#rehearse-4">要开通什么，多少钱</a><a href="#rehearse-5">一步一步做</a></nav></header>
 <dl class="cells"><div><dt>什么时候</dt><dd>1 月 4 日到 2 月 26 日</dd></div><div><dt>谁</dt><dd>基础设施负责人、安全负责人、值班，最后全体</dd></div><div><dt>开始之前要有</dt><dd>付费账号、域名、第二家 RPC</dd></div><div><dt>做完的标志</dt><dd>生产上连续 7 天零差异，开放评审会签字</dd></div></dl>
-<h2 id="rehearse-1">生产环境长什么样</h2>
+<h2 id="rehearse-1">两个版本，先对比</h2>
+<p>跑的是同一个程序，守的是同一套规矩，差别主要在机器：完整版每样两台，坏一台照样跑；最简版只有一台，坏了就停，修好再开。</p>
+<div class="note info"><h4>建议：先用最简版跑自己的钱，接外部用户之前升级到完整版</h4><p>试点里的钱一共不到 9,000 美元，完整版一年要多花约 11,000 美元。最简版停几个小时不会丢钱，因为挑战期有 24 小时。升级不用重来，在最简版上加机器就行。用哪个，由负责人定。</p></div>
+<div class="tw even"><table><thead><tr><th>比什么</th><th>最简版</th><th>完整版</th></tr></thead><tbody>
+<tr><td><b>机器</b></td><td>2 台</td><td>7 台</td></tr>
+<tr><td><b>每月，不含 RPC</b></td><td>约 250 美元</td><td>约 1,200 美元</td></tr>
+<tr><td><b>坏了一台机器</b></td><td>停止服务。Google 自动重启，几分钟；起不来就人工重建，1 到 2 小时</td><td>备用的自动接上，用户最多断一下再连上</td></tr>
+<tr><td><b>整个机房出事</b></td><td>数据库自动切到另一个机房，数据不丢；两台机器要人工重建，1 到 2 小时</td><td>全部自动切换</td></tr>
+<tr><td><b>停机会不会丢钱</b></td><td>22 小时内恢复就不会。挑战期 24 小时，留 2 小时应答</td><td>一样，只是很少会停</td></tr>
+<tr><td><b>发新版本</b></td><td>每次停几分钟</td><td>一般不停</td></tr>
+<tr><td><b>对外的机器被攻破</b></td><td>签名钥匙拿不走。但 api 和 worker 在同一台，对方能冒充节点要签名，最坏赔掉试点里的钱</td><td>只拿到 api 那一层，还要再攻破一台才能动钱</td></tr>
+<tr><td><b>上生产的审批</b></td><td>靠规矩。能登录主机器的人，真想绕过也绕得过，但会留下记录</td><td>靠机器。没批准的版本启动不了</td></tr>
+<tr><td><b>要几个人</b></td><td>云管理员 2 位，两个项目各 1 位；值班 2 位，一主一备</td><td>云管理员 3 位；值班 4 位</td></tr>
+<tr><td><b>要写的配置和脚本</b></td><td>9 个小 PR</td><td>11 个 PR，每个都更大</td></tr>
+<tr><td><b>搭好要多久</b></td><td>约 2 周</td><td>约 3 周</td></tr>
+<tr><td><b>适合什么时候</b></td><td>只有自己的钱：1 个节点、5 个钱包，两种稳定币各 1,000</td><td>接外部用户，提高上限</td></tr></tbody></table></div>
+<p>放第一笔钱的日子，两个版本一样，最快 3 月 8 日：卡在节点的代码和以太坊升级上，不在机器上。</p>
+<h2 id="rehearse-2">最简版长什么样</h2>
+<p>一共 2 台机器：钥匙单独放一台，其余都在另一台上。</p>
+<div class="pic"><section><h4>生产项目<small>只跑节点</small></h4><div class="pr"><p><b>对外</b><span>公网只能到这一台，不放任何钥匙</span></p><ul><li><b>主机器</b><span>Caddy、api、worker、对账、安全监控、接单保护。各跑各的容器，各用各的数据库账号。一个固定 IP，只开 80 和 443</span></li></ul></div><p class="pa"><span>只能连里面点了名的端口</span></p><div class="pr"><p><b>内部</b><span>没有公网地址</span></p><ul><li><b>PostgreSQL</b><span>主备，Google 托管。每天备份，能退回到 7 天内的任何一刻</span></li></ul></div><p class="pa"><span>要签名时才来问</span></p><div class="pr"><p><b>钥匙</b><span>不能上网，也不能登录</span></p><ul><li><b>签名机</b><span>一台小机器，只有它能用节点的签名钥匙</span></li></ul></div></section><section><h4>另一个云项目<small>和完整版一样，由另一个人管</small></h4><div class="pb"><b>加密用的密钥</b><span>Google KMS，硬件保护。签名机启动时来解一次</span></div><div class="pb"><b>备份和签名日志</b><span>锁住，到期之前谁也删不掉</span></div></section><p class="pf"><b>两家 RPC</b><span>和完整版一样。主机器通过它们读以太坊、发交易，别的地方防火墙都不放行。</span></p><p class="pf"><b>叫人</b><span>用现成的电话告警服务，不自己搭。Google 从外面盯着公网入口，停了就打电话。</span></p></div>
+<ul class="plain two"><li>Redis 不用了。它是给两台 API 机共用登录和限额的，只有一台就用不上。代价是每次重启，用户要重新登录。</li><li>上生产不用专门的审批系统：版本号写在仓库的一个文件里，改它要走合并请求、由另一个人批准。合并以后，一个人登录主机器跑一条命令，签名机自己去取批准的版本。</li><li>域名只要加一条解析记录，指向固定 IP。</li></ul>
+<h3>这几样两个版本都不省</h3>
+<ul class="plain two"><li>签名钥匙用 Google KMS 加密，单独一台机器，不能上网。</li><li>数据库用 Google 托管的，两个机房各一份。每天再备份一份到另一个云项目，锁住删不掉。</li><li>两家 RPC 互相核对。</li><li>每分钟对账，对不上就自动停止接单。</li><li>出事打电话叫到真人。</li><li>上生产要另一个人批准，跑的镜像在 dev 上验收过。</li><li>人工应答工具：节点起不来时，值班的人用它应答挑战。现在还没有，放钱之前一定要做好。</li><li>放钱之前，生产上连续 7 天零差异。</li></ul>
+<h3>还能更省吗</h3>
+<ul class="seq defs"><li><b>数据库只放一份</b><span>每月再省约 65 美元。但那个机房一出事，最后几分钟签过的记录就丢了，现在的程序接不回来，节点可能开不起来。不建议。</span></li><li><b>签名机并进主机器</b><span>每月再省约 18 美元。但钥匙就和对外的网站放在一起。不建议。</span></li><li><b>只用一家 RPC</b><span>程序现在就要求两家。只有一家，它停了节点就看不到挑战，它报错了也没人发现。</span></li></ul>
+<h3>以后怎么升级到完整版</h3>
+<ol class="seq"><li><b>加第二台签名机、第二台 worker、运维机</b><span>同一个镜像，同一份配置，数据库和密钥都不动。</span></li><li><b>加第二台 API 机、Redis 和负载均衡</b><span>固定 IP 挪到负载均衡上，域名不用改。</span></li><li><b>换成完整版的发布流程</b><span>分批更新，机器自己核对批准，照<a href="#release">第 18 章</a>。</span></li></ol>
+<h2 id="rehearse-3">完整版长什么样</h2>
 <p>一共 7 台机器，按离钱的远近分三层，越往里越封闭。除了运维机，每样都有两份，坏一份照样跑。</p>
 <div class="pic"><section><h4>生产项目<small>只跑节点</small></h4><div class="pr"><p><b>对外</b><span>公网只能到这一层，不放任何钥匙</span></p><ul><li><b>负载均衡</b><span>一个固定 IP，只开 80 和 443</span></li><li><b>API 机 a</b><span>Caddy、api、接单保护</span></li><li><b>API 机 b</b><span>同一套，在另一个机房</span></li></ul></div><p class="pa"><span>只能连里面点了名的端口</span></p><div class="pr"><p><b>内部</b><span>没有公网地址</span></p><ul><li><b>worker 机 a</b><span>盯着链，发交易，应答挑战</span></li><li><b>worker 机 b</b><span>备用，a 停了自动接上</span></li><li><b>运维机</b><span>对账，安全监控</span></li><li><b>PostgreSQL</b><span>主备，Google 托管</span></li><li><b>Redis</b><span>主备，Google 托管</span></li></ul></div><p class="pa"><span>要签名时才来问</span></p><div class="pr"><p><b>钥匙</b><span>不能上网，也不能登录</span></p><ul><li><b>签名机 a</b><span>只有这两台能用节点的签名钥匙</span></li><li><b>签名机 b</b><span>同一套，在另一个机房</span></li></ul></div></section><section><h4>另一个云项目<small>由另一个人管。生产被攻破、被删，都碰不到这里</small></h4><div class="pb"><b>加密用的密钥</b><span>Google KMS，硬件保护。签名机启动时来解一次</span></div><div class="pb"><b>备份和签名日志</b><span>锁住，到期之前谁也删不掉</span></div><div class="pb"><b>告警中继</b><span>打电话叫值班，5 分钟没人应就叫备班</span></div><div class="pb"><b>外部探测</b><span>从外面盯着公网入口</span></div></section><p class="pf"><b>两家 RPC</b><span>worker 机、API 机和运维机通过它们读以太坊、发交易。除了这两家和 Google 自己的服务，防火墙哪里都不放行。</span></p></div>
 <ul class="plain two"><li>用虚拟机，不用 Kubernetes。人少，夜里出事要看得懂、修得快。跑的是同一个镜像，以后量大了可以搬。</li><li>每台机器一个身份，只读得到自己的机密。出事时能单独切断一台。</li><li>没有公网 SSH。登录要先过 Google 账号验证，每次都留记录。平时没有人有修改权限，要用时临时开，最多 4 小时，另一位管理员会收到邮件。</li><li>域名用公司自己的子域名，证书每天自动检查、自动换。dev 用的 sslip.io 不能上生产。</li><li>收银台、new-api、电商以后各用一个项目，不和节点放在一起。</li></ul>
-<h2 id="rehearse-2">要开通什么，多少钱</h2>
-<div class="tw"><table><thead><tr><th>服务</th><th>做什么，多大</th><th>每月</th></tr></thead><tbody>
-<tr><td>虚拟机，7 台<small>AWS 叫 EC2</small></td><td>API 2、worker 2、签名 2、运维 1，都是 2 核 8 GB，不够了换大的</td><td>约 610 美元</td></tr>
-<tr><td>Cloud SQL<small>AWS 叫 RDS</small></td><td>PostgreSQL 17，主备，2 核 8 GB，50 GB 硬盘自动扩</td><td>约 280 美元</td></tr>
-<tr><td>Memorystore<small>AWS 叫 ElastiCache</small></td><td>Redis 7.2，主备，1 GB</td><td>约 55 美元</td></tr>
-<tr><td>Cloud KMS<small>AWS 叫 KMS</small></td><td>一把硬件密钥，加密节点的签名钥匙</td><td>约 1 美元</td></tr>
-<tr><td>负载均衡、NAT、固定 IP、防火墙</td><td>统一的入口和出口</td><td>约 45 美元</td></tr>
-<tr><td>监控和告警<small>AWS 叫 CloudWatch</small></td><td>每台机器的指标，加一个一直开着的告警中继</td><td>125 到 200 美元</td></tr>
-<tr><td>日志、备份、镜像库、机密管理<small>AWS 叫 S3、ECR</small></td><td>日志留 30 天，每天备份</td><td>约 30 美元</td></tr>
-<tr><td><b>合计</b></td><td>不含 RPC。两家 RPC 估计一共 100 到 600 美元，看用量</td><td><b>约 1,200 美元</b></td></tr></tbody></table></div>
+<h2 id="rehearse-4">要开通什么，多少钱</h2>
+<div class="tw"><table><thead><tr><th>服务</th><th>做什么，多大</th><th>最简版，每月</th><th>完整版，每月</th></tr></thead><tbody>
+<tr><td>虚拟机<small>AWS 叫 EC2</small></td><td>最简版 2 台：主机器 2 核 8 GB，签名机 2 GB 内存。完整版 7 台，都是 2 核 8 GB。不够了换大的</td><td>约 90 美元</td><td>约 610 美元</td></tr>
+<tr><td>Cloud SQL<small>AWS 叫 RDS</small></td><td>PostgreSQL 17，主备，硬盘自动扩。最简版 1 核 3.75 GB，完整版 2 核 8 GB</td><td>约 130 美元</td><td>约 280 美元</td></tr>
+<tr><td>Memorystore<small>AWS 叫 ElastiCache</small></td><td>Redis 7.2，主备，1 GB</td><td>不用</td><td>约 55 美元</td></tr>
+<tr><td>Cloud KMS<small>AWS 叫 KMS</small></td><td>一把硬件密钥，加密节点的签名钥匙</td><td>约 1 美元</td><td>约 1 美元</td></tr>
+<tr><td>负载均衡、NAT、固定 IP、防火墙</td><td>统一的入口和出口。最简版只要一个固定 IP</td><td>约 4 美元</td><td>约 45 美元</td></tr>
+<tr><td>监控和告警<small>AWS 叫 CloudWatch</small></td><td>每台机器的指标。最简版用现成的电话告警服务，完整版有一个自己的告警中继</td><td>约 20 美元</td><td>125 到 200 美元</td></tr>
+<tr><td>日志、备份、镜像库、机密管理<small>AWS 叫 S3、ECR</small></td><td>日志留 30 天，每天备份</td><td>约 10 美元</td><td>约 30 美元</td></tr>
+<tr><td><b>合计</b></td><td>不含 RPC。两家 RPC 估计一共 100 到 600 美元，看用量，两个版本一样</td><td><b>约 250 美元</b></td><td><b>约 1,200 美元</b></td></tr></tbody></table></div>
 <p>按法兰克福机房 2026 年 12 月的公开价算，Redis、监控和日志是估的。建之前用 Google 的价格计算器再核一遍。</p>
-<h2 id="rehearse-3">一步一步做</h2>
+<h2 id="rehearse-5">一步一步做</h2>
+<div class="note info"><h4>下面按完整版写</h4><p>选了最简版，第 10.2 到 10.8 步会改短，其余的步骤、演练和日子都不变。</p></div>
 <div class="steps">
 <section class="step" id="s-10-1"><div class="id"><h4><i>10.1</i>账号、域名、RPC</h4><p>到 1 月 4 日</p><p>基础设施负责人，付费账号和域名的管理员</p><p class="now"><span class="tag a">等别人给</span></p></div><div class="do"><p>在公司的 Google 组织下建两个云项目，一个跑生产，一个放备份和加密用的密钥，都绑付费账号，设好预算提醒。两个项目的管理员不能是同一个人。子域名交给我们自己的 DNS 区管。签第二家 RPC。要转给别人的清单在<a href="#decisions">第 2 章</a></p></div><div class="chk"><p class="ok"><b>应该看到</b>两个项目都能建机器；子域名能自己改解析</p><p class="no"><b>不对就停</b>生产和测试共用一个项目</p></div></section>
 <section class="step" id="s-10-2"><div class="id"><h4><i>10.2</i>写配置</h4><p>1 月 4 日到 15 日</p><p>基础设施负责人、复核人</p><p class="now"><a class="gapref" href="#g-env">缺口 21</a></p></div><div class="do"><p>用 Terraform 写出网络、机器、数据库和权限，两人看过。先用模拟的云环境和本机容器测一遍</p></div><div class="chk"><p class="ok"><b>应该看到</b>测试全过；没有多余的权限和公网地址</p><p class="no"><b>不对就停</b>有哪一项说不清是做什么的</p></div></section>
@@ -1241,6 +1270,7 @@ clearnode reconcile guard …</pre><button type="button" class="copy">复制</bu
 <ul class="plain"><li>升级后的 gas 除了部署，都是推算，没有实测。</li><li>付费的 RPC 服务商和云服务，能不能接受升级后的大交易，没有试过。</li><li>GitHub 组织有没有强制双重验证，要组织管理员才能看。</li><li>官方还没有发布主网升级公告，日期以最终公告为准。</li></ul>
 <h2 id="terms-4">版本</h2>
 <div class="tw"><table><thead><tr><th>版本</th><th>日期</th><th>改了什么</th></tr></thead><tbody>
+<tr><td class=nb>v1.17</td><td class=nb>2026-12-31</td><td><a href="#rehearse">第 10 章</a>加上最简版的生产环境：2 台机器，每月约 250 美元，和完整版放在一起对比。完整版不变。用哪个还没定</td></tr>
 <tr><td class=nb>v1.16</td><td class=nb>2026-12-31</td><td>改成只有 dev 和生产两个环境。<a href="#rehearse">第 10 章</a>重写：生产环境长什么样、要开通什么、多少钱、一步一步怎么建和怎么演练；<a href="#release">第 18 章</a>加上从提交代码到上生产的流水线；节点的签名钥匙改用 Google KMS 保护；<a href="#schedule">第 8 章</a>的日程换成具体日期，最快 3 月 8 日放第一笔钱；<a href="#node">第 11 章</a>先启动 Node、再开放额度，步骤重新编号；第 1、2 章的 8 项换成能直接转给别人的清单</td></tr>
 <tr><td class=nb>v1.15</td><td class=nb>2026-12-31</td><td>合约已经部署到主网，保持关闭。第 1、2 章换成放第一笔钱之前要给的 8 项；第 8、9 章写上实际的时间、花费和跟原计划不同的地方；给签名人的步骤照 Safe 网页的真实页面重写；泄露检查更新到 6 项合格</td></tr>
 <tr><td class=nb>v1.14</td><td class=nb>2026-12-30</td><td>合约测试也合并了，部署合约之前要写的代码全部做完，<a href="#gaps">第 3 章</a>又去掉一个缺口。发行方封禁或销毁代币时会怎样、怎么处理，写进<a href="#decisions">第 2 章</a>和<a href="#incident">第 16 章</a></td></tr>
