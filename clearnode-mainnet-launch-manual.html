@@ -168,7 +168,7 @@ td:first-child{font-weight:500; min-width:124px}
 td.nb{white-space:nowrap}
 td small{display:block; font-size:13.5px; font-weight:400; line-height:1.7; color:var(--ink-3)}
 td small code{background:none; padding:0; color:var(--ink-3)}
-.even td:nth-child(n+2){width:42%}
+.even td:nth-child(n+2){width:42%} .even tr:has(td:nth-child(5)) td:nth-child(n+2){width:23%}
 tr.grp td{font-weight:600; color:var(--amber); padding-top:22px; border-top:0}
 
 /* lists */
@@ -220,7 +220,10 @@ tr.grp td{font-weight:600; color:var(--amber); padding-top:22px; border-top:0}
 .pr:last-child{background:var(--amber-bg)} .pr:last-child li{border-color:#E4D3A4}
 .pa{text-align:center; font-size:13.5px; line-height:1.5; color:var(--ink-3); padding:7px 0}
 .pa::before{content:"↓"; color:var(--amber); margin-right:8px}
-.pb+.pb{margin-top:10px}
+.pb+.pb,.pr+.pr{margin-top:10px}
+.pic.flow{grid-template-columns:minmax(0,1fr); gap:0} .pic.flow section{padding:14px 20px 18px} .pic.flow section+.pa{padding:9px 0}
+.pic.flow h4 small{display:inline!important; margin-left:12px!important} .pic.flow .pr:last-child{background:var(--tint)} .pic.flow .pr:last-child li{border-color:var(--line-2)}
+.pic.flow section:last-child .pr{background:var(--amber-bg)} .pic.flow section:last-child li{border-color:#E4D3A4}
 .pf{grid-column:1 / -1; background:var(--card); border:1px solid var(--line-2); border-radius:12px; padding:13px 24px; display:flex; gap:22px; align-items:baseline}
 .pf b{font-size:16px; white-space:nowrap} .pf span{font-size:15px; line-height:1.7; color:var(--ink-2)}
 
@@ -276,7 +279,7 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <body>
 <div class="shell">
 <aside class="rail">
-<div class="top"><b>主网上线手册</b><span>v1.21，2026-12-31 更新</span><button id="all" type="button">整本展开，方便搜索和打印</button></div>
+<div class="top"><b>主网上线手册</b><span>v1.22，2026-12-31 更新</span><button id="all" type="button">整本展开，方便搜索和打印</button></div>
 <nav id="tabs">
 <p>先看</p>
 <a href="#start"><i>1</i>一页看懂</a>
@@ -299,11 +302,13 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <a href="#watch"><i>15</i>监控和值班</a>
 <a href="#incident"><i>16</i>应急手册</a>
 <a href="#backup"><i>17</i>备份和恢复</a>
-<a href="#release"><i>18</i>更新和发布</a>
+<a href="#release"><i>18</i>CI/CD 和发布</a>
+<p>后面的服务</p>
+<a href="#services"><i>19</i>收银台、new-api、电商</a>
 <p>附录</p>
-<a href="#fork"><i>19</i>以太坊升级</a>
-<a href="#rules"><i>20</i>规则现状</a>
-<a href="#terms"><i>21</i>名词和来源</a>
+<a href="#fork"><i>20</i>以太坊升级</a>
+<a href="#rules"><i>21</i>规则现状</a>
+<a href="#terms"><i>22</i>名词和来源</a>
 </nav>
 </aside>
 <main>
@@ -320,6 +325,7 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <p><b>只有两个环境：</b> dev 继续做测试，生产直接连主网，中间没有预生产。<b>第一段已经做完</b>，只把合约部署上去，没有收钱。<b>第二段从现在开始</b>，1 月 26 日以太坊升级，前后各一周不动合约。每个阶段到期没人签字就停，不会自动进入下一个。日程在<a href="#schedule">第 8 章</a>，生产环境怎么建在<a href="#rehearse">第 10 章</a>。</p>
 <h2 id="start-3">试点上什么，不上什么</h2>
 <div class="split"><section><h4>上</h4><ul><li>五个合约，部署在以太坊主网</li><li>一个节点，我们自己运行</li><li>五个钱包，都是项目自己的</li><li>USDC、USDT 各最多 1,000；YELLOW 用来质押和付手续费</li></ul></section><section><h4>不上，各有单独的放行条件</h4><ul><li>结账 V2，手续费额度销售</li><li>商店</li><li>Yellow 收银台</li><li>任何外部用户的钱</li></ul></section></div>
+<p>收银台、new-api 和电商以后怎么上生产，在<a href="#services">第 19 章</a>。代码从提交到上生产的整条路，在<a href="#release">第 18 章</a>。</p>
 <h2 id="start-4">四条铁律</h2>
 <dl class="cells rules"><div><dt>私钥不离开它该在的地方</dt><dd>不进聊天、文档、仓库、环境变量、CI、截图和 AI 对话。谁来要私钥或助记词，都当成攻击。</dd></div><div><dt>结果不对就停</dt><dd>每一步都写了应该看到什么。不一样就停下，由复核人和发布负责人一起看，不许先往下走。</dd></div><div><dt>一个人动不了大钱</dt><dd>管理员、监督人、节点所有者都用多签，三个人里两个人签才算数。线上的签名钥匙只能动额度以内的钱。</dd></div><div><dt>先用自己的钱，先用小钱</dt><dd>试点只放项目自己的钱，合约里两种稳定币的总额各 1,000 封顶。连续 14 天不出事，才谈下一步。</dd></div></dl>
 <h2 id="start-5">谁看哪几章</h2>
@@ -330,7 +336,7 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <tr><td>多签的签名人</td><td><a href="#roles">4</a>、<a href="#keys">5</a>、<a href="#leaks">6</a></td><td><a href="#deploy">9</a>、<a href="#node">11</a>、<a href="#first">13</a>、<a href="#incident">16</a></td></tr>
 <tr><td>基础设施和运维</td><td><a href="#keys">5</a>、<a href="#leaks">6</a>、<a href="#params">7</a></td><td><a href="#rehearse">10</a>、<a href="#release">18</a>、<a href="#node">11</a>、<a href="#watch">15</a>、<a href="#backup">17</a></td></tr>
 <tr><td>值班</td><td><a href="#stop">14</a>、<a href="#watch">15</a></td><td><a href="#incident">16</a></td></tr>
-<tr><td>开发</td><td><a href="#gaps">3</a>、<a href="#fork">19</a>、<a href="#rules">20</a></td><td><a href="#release">18</a></td></tr></tbody></table></div>
+<tr><td>开发</td><td><a href="#gaps">3</a>、<a href="#fork">20</a>、<a href="#rules">21</a></td><td><a href="#release">18</a>、<a href="#services">19</a></td></tr></tbody></table></div>
 <h2 id="start-6">几份文档怎么分工</h2>
 <div class="tw"><table><thead><tr><th>文档</th><th>管什么</th><th>在哪里</th></tr></thead><tbody>
 <tr><td>《主网上线准备》设计</td><td>规则：上线要满足什么，编号是 MR-1 到 MR-67。说法不同时以它的英文版为准，除了 2026-12-29 定的三件事（<a href="#decisions">第 2 章</a>），设计还没跟着改</td><td><code>docs/FEAT-mainnet-readiness/</code></td></tr>
@@ -376,7 +382,7 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <tr><td>收好部署钥匙</td><td>部署人</td><td>1 月 8 日</td><td>ETH 已经转回，还差撤销本机的登录，<a href="#s-9-23">第 9.23 步</a></td></tr>
 <tr><td>开一个电话告警服务的账号</td><td>基础设施负责人</td><td>1 月 15 日</td><td>用现成的，不自己搭。例如 PagerDuty，5 个人以内有免费版，每月 100 次电话和短信。选定之前，先用值班的人的真实手机号试一次，国内号码能不能打通要实测</td></tr>
 <tr><td>泄露检查剩下的三项</td><td>负责人、仓库管理员</td><td>放第一笔钱之前</td><td>9 项里 6 项合格，剩下三项要人办，清单在<a href="#leaks">第 6 章</a></td></tr></tbody></table></div>
-<div class="note info"><h4>技术上的选择，已经按建议写进手册</h4><p>合约的锁改了一处（<a href="#fork">第 19 章</a>）。主网发布不放在 GitHub Actions 里，用单独的两人审批（<a href="#release">第 18 章</a>）。加密用的密钥和备份放在另一个云项目，由另一个人管（<a href="#rehearse">第 10 章</a>）。有不同意见再说。</p></div>
+<div class="note info"><h4>技术上的选择，已经按建议写进手册</h4><p>合约的锁改了一处（<a href="#fork">第 20 章</a>）。主网发布不放在 GitHub Actions 里，用单独的两人审批（<a href="#release">第 18 章</a>）。加密用的密钥和备份放在另一个云项目，由另一个人管（<a href="#rehearse">第 10 章</a>）。有不同意见再说。</p></div>
 <nav class="pager"><a href="#start"><small>上一章</small>1　一页看懂</a><a href="#gaps"><small>下一章</small>3　还差什么</a></nav>
 </article>
 <article id="p-gaps">
@@ -388,7 +394,7 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <details id="g-leakfirst"><summary><i>2</i><b>泄露检查的前九项</b><span>9 项里 6 项合格，剩下 3 项要人办</span><em>MR-34</em></summary><div class="gb n2"><div><h5>现在</h5><p>9 项里 6 项合格，剩下 3 项要人办</p></div><div><h5>补完的标准</h5><p><a href="#leaks">第 6 章</a>前九项全部合格，最晚放第一笔钱之前</p></div></div></details></div>
 <h2 id="gaps-2">二、放钱之前，先补这四个</h2>
 <div class="gaps">
-<details id="g-gas"><summary><i>3</i><b>以太坊升级后 gas 不够</b><span>应答挑战的 gas 上限写死在代码里，第一次应答是 240,000</span><em>MR-14、41</em></summary><div class="gb n3"><div><h5>现在</h5><p>应答挑战的 gas 上限写死在代码里，第一次应答是 240,000。12 月 31 日按新规则实测，要 47 万到 80 万</p></div><div><h5>不补会怎样</h5><p>每次应答都失败，旧账目生效，钱被取走</p></div><div><h5>补完的标准</h5><p>新的上限、储备、批量和预留都算好了（<a href="#fork">第 19 章</a>），改进代码；再让 Node 在 Sepolia 的合约上真的应答成功一次</p></div></div></details>
+<details id="g-gas"><summary><i>3</i><b>以太坊升级后 gas 不够</b><span>应答挑战的 gas 上限写死在代码里，第一次应答是 240,000</span><em>MR-14、41</em></summary><div class="gb n3"><div><h5>现在</h5><p>应答挑战的 gas 上限写死在代码里，第一次应答是 240,000。12 月 31 日按新规则实测，要 47 万到 80 万</p></div><div><h5>不补会怎样</h5><p>每次应答都失败，旧账目生效，钱被取走</p></div><div><h5>补完的标准</h5><p>新的上限、储备、批量和预留都算好了（<a href="#fork">第 20 章</a>），改进代码；再让 Node 在 Sepolia 的合约上真的应答成功一次</p></div></div></details>
 <details id="g-signer"><summary><i>4</i><b>签名服务起不来</b><span>正式的密钥方式没接通：钥匙造不出来、激活不了，签名服务一启动就退出</span><em>MR-17、56</em></summary><div class="gb n3"><div><h5>现在</h5><p>正式的密钥方式没接通：钥匙造不出来、激活不了，签名服务一启动就退出</p></div><div><h5>不补会怎样</h5><p>Node 在主网签不了任何东西，有人会图省事改用密钥文件</p></div><div><h5>补完的标准</h5><p>造钥匙、激活、启动、轮换整条路在测试网走通</p></div></div></details>
 <details id="g-dbtrust"><summary><i>5</i><b>签名服务只听数据库的</b><span>数据库里写什么它就签什么。api、worker、signer 三个数据库账号权限一样</span><em>MR-16</em></summary><div class="gb n3"><div><h5>现在</h5><p>数据库里写什么它就签什么。api、worker、signer 三个数据库账号权限一样</p></div><div><h5>不补会怎样</h5><p>偷到 api 的数据库账号，就能让它签出一笔转账</p></div><div><h5>补完的标准</h5><p>签名前核对理由；三个账号按职责分权</p></div></div></details>
 <details id="g-config"><summary><i>6</i><b>主网配置没人把关</b><span>主网上仍接受密钥文件、环境变量里的密钥、按区块数算最终确定、所有角色合在一个进程</span><em>MR-18</em></summary><div class="gb n3"><div><h5>现在</h5><p>主网上仍接受密钥文件、环境变量里的密钥、按区块数算最终确定、所有角色合在一个进程</p></div><div><h5>不补会怎样</h5><p>抄错一行配置，生产就跑在开发模式</p></div><div><h5>补完的标准</h5><p>链 ID 是 1 时，这些一律拒绝启动</p></div></div></details></div>
@@ -615,7 +621,7 @@ gcloud kms keys add-iam-policy-binding <var>&lt;密钥名&gt;</var> --keyring <v
 <tr><td><code>trade.yellow_fee.buyer</code>、<code>seller</code></td><td>关</td><td>默认开</td><td>向双方收了没公布的费用</td></tr>
 <tr><td><code>trade.hub_fee_rate_bps</code>、<code>trade.hub_fee_min</code>，中介费</td><td>10 个基点，加一个按 gas 算的最低额</td><td>默认 0</td><td>节点倒贴 gas</td></tr>
 <tr><td><code>fees.auto_refund</code></td><td>关</td><td>默认开</td><td>退款自动发出，没人看过</td></tr>
-<tr><td><code>chain.gas.min_balance_eth</code></td><td>按<a href="#fork">第 19 章</a>重算</td><td>用 0.5</td><td>告警时机不对</td></tr>
+<tr><td><code>chain.gas.min_balance_eth</code></td><td>按<a href="#fork">第 20 章</a>重算</td><td>用 0.5</td><td>告警时机不对</td></tr>
 <tr><td><code>api.client_ip_header</code>、<code>api.trusted_proxies</code></td><td>自己的入口</td><td>只有一条警告</td><td>所有用户被当成同一个来源，限额失效</td></tr>
 <tr><td>欠费上限，用 <code>op_set_max_debt</code> 设</td><td><code>1000000000000000000</code>，也就是 1 YELLOW</td><td>没有上限</td><td>用户可以一直欠费</td></tr>
 <tr><td>欠费上链阈值，用 <code>op_set_debt_post_threshold</code> 设</td><td><code>500000000000000000</code>，也就是 0.5 YELLOW</td><td>永远不自动上链</td><td>用户欠的费，链上没有记录</td></tr>
@@ -634,7 +640,7 @@ gcloud kms keys add-iam-policy-binding <var>&lt;密钥名&gt;</var> --keyring <v
 <div class="tw"><table><thead><tr><th>用在哪里</th><th>准备多少</th><th>什么时候到位</th><th>怎么算的</th></tr></thead><tbody>
 <tr><td>部署合约</td><td>已花 0.0018 ETH</td><td>12 月 31 日</td><td>两个多签、两笔空交易和五个合约，一共约 1,400 万 gas，当时约 0.13 gwei，合 3 美元。<b>升级以后要是重新部署，准备 0.2 ETH</b></td></tr>
 <tr><td>两个多签和所有者发交易用的地址</td><td>每个多签 2 个地址，一共约 0.3 ETH</td><td>2 月 24 日</td><td>放钱以后没有 ETH，监督人连停止接收都发不出去。两个多签 12 月 31 日建好了，ETH 开放之前再放</td></tr>
-<tr><td>节点签名钥匙</td><td>约 0.46 ETH</td><td>2 月 24 日</td><td><a href="#fork">第 19 章</a>的“平时余额”</td></tr>
+<tr><td>节点签名钥匙</td><td>约 0.46 ETH</td><td>2 月 24 日</td><td><a href="#fork">第 20 章</a>的“平时余额”</td></tr>
 <tr><td>应答钥匙</td><td>约 0.46 ETH</td><td>2 月 24 日</td><td>同上，单独一份</td></tr>
 <tr><td>备用签名钥匙</td><td>约 0.29 ETH</td><td>2 月 24 日</td><td>至少放到储备线</td></tr>
 <tr><td>值班救援地址</td><td>每人 0.12 ETH，2 人 0.24 ETH</td><td>2 月 24 日</td><td>实测一次应答最多约 80 万 gas，带 5 条换钥登记最多约 200 万；50 gwei 时是 0.04 到 0.1 ETH</td></tr>
@@ -719,7 +725,7 @@ shasum -a 256 deploy/mainnet/local/deployment.json</pre><button type="button" cl
 <section class="step" id="s-9-9"><div class="id"><h4><i>9.9</i>最后一次演练</h4><p>12 月 31 日做完</p><p>部署人、独立核对</p></div><div class="do"><p>用最终的提交、参数和真实的多签地址，在主网副本上再走一遍</p></div><div class="chk"><p class="ok"><b>应该看到</b>和 9.4 的结果一致</p><p class="no"><b>不对就停</b>任何差异</p></div></section>
 <section class="step" id="s-9-10"><div class="id"><h4><i>9.10</i>负责人过一遍记录</h4><p>12 月 31 日做完</p><p>负责人</p></div><div class="do"><p>看 9.1 到 9.9 的结果。审计还没做：这次不收钱，审计以后可能重新部署</p></div><div class="chk"><p class="ok"><b>应该看到</b>点头</p><p class="no"><b>不对就停</b>缺任何一份记录</p></div></section></div>
 <p>以后重新部署时，部署地址和签名人的地址，部署之前都不要对外说。有人往预测地址里转了一点代币也不要紧：脚本只提示，不停。</p>
-<p>合约要改的几处 12 月 30 日都合并了：锁平时的值不再是 0，升级以后每次调用少垫约 98,000 gas（<a href="#fork">第 19 章</a>）；三个低级别的合约问题（SC-3、SC-4、SC-5）也一起修了。</p>
+<p>合约要改的几处 12 月 30 日都合并了：锁平时的值不再是 0，升级以后每次调用少垫约 98,000 gas（<a href="#fork">第 20 章</a>）；三个低级别的合约问题（SC-3、SC-4、SC-5）也一起修了。</p>
 <div class="note info"><h4>副本演练和 Sepolia 演练各试什么</h4><p>12 月 31 日的副本用的是当时的 gas 规则，和部署时一样。Sepolia 已经升级过，gas 大约是 7 倍：12 月 29 日那次，五笔一共用了约 9,290 万，最大的一笔约 3,120 万。用的是 Foundry 1.10.1，没加别的参数，公共 RPC 也收。万一升级以后要重新部署，准备 0.2 ETH。</p></div>
 <h2 id="deploy-2">部署当天</h2>
 <p>时间是 12 月 31 日实际的时间。命令都在仓库的 <code>contracts/</code> 目录里执行，用 bash，不要用 macOS 默认的 zsh：粘贴带 <code>#</code> 注释的命令会出错。付费 RPC 的 key 放在本机一个只有部署人能读的文件里；Foundry 会把它写进 <code>contracts/cache/Deploy.s.sol</code>，用完删掉这个目录。部署用的终端先照<a href="#keys">第 5 章</a>登录 Google，设好五个 <code>GCP_</code> 变量。</p>
@@ -799,7 +805,7 @@ gcloud auth application-default revoke</pre><button type="button" class="copy">�
 <h2 id="rehearse-3">完整版长什么样</h2>
 <p>一共 7 台机器，按离钱的远近分三层，越往里越封闭。除了运维机，每样都有两份，坏一份照样跑。</p>
 <div class="pic"><section><h4>生产项目<small>只跑节点</small></h4><div class="pr"><p><b>对外</b><span>公网只能到这一层，不放任何钥匙</span></p><ul><li><b>负载均衡</b><span>一个固定 IP，只开 80 和 443</span></li><li><b>API 机 a</b><span>Caddy、api、接单保护</span></li><li><b>API 机 b</b><span>同一套，在另一个机房</span></li></ul></div><p class="pa"><span>只能连里面点了名的端口</span></p><div class="pr"><p><b>内部</b><span>没有公网地址</span></p><ul><li><b>worker 机 a</b><span>盯着链，发交易，应答挑战</span></li><li><b>worker 机 b</b><span>备用，a 停了自动接上</span></li><li><b>运维机</b><span>对账，安全监控</span></li><li><b>PostgreSQL</b><span>主备，Google 托管</span></li><li><b>Redis</b><span>主备，Google 托管</span></li></ul></div><p class="pa"><span>要签名时才来问</span></p><div class="pr"><p><b>钥匙</b><span>不能上网，也不能登录</span></p><ul><li><b>签名机 a</b><span>只有这两台能用节点的签名钥匙</span></li><li><b>签名机 b</b><span>同一套，在另一个机房</span></li></ul></div></section><section><h4>另一个云项目<small>由另一个人管。生产被攻破、被删，都碰不到这里</small></h4><div class="pb"><b>加密用的密钥</b><span>Google KMS，硬件保护。签名机启动时来解一次</span></div><div class="pb"><b>备份和签名日志</b><span>锁住，到期之前谁也删不掉</span></div><div class="pb"><b>告警中继</b><span>打电话叫值班，5 分钟没人应就叫备班</span></div><div class="pb"><b>外部探测</b><span>从外面盯着公网入口</span></div></section><p class="pf"><b>两家 RPC</b><span>worker 机、API 机和运维机通过它们读以太坊、发交易。除了这两家和 Google 自己的服务，防火墙哪里都不放行。</span></p></div>
-<ul class="plain two"><li>用虚拟机，不用 Kubernetes。人少，夜里出事要看得懂、修得快。跑的是同一个镜像，以后量大了可以搬。</li><li>每台机器一个身份，只读得到自己的机密。出事时能单独切断一台。</li><li>没有公网 SSH。登录要先过 Google 账号验证，每次都留记录。平时没有人有修改权限，要用时临时开，最多 4 小时，另一位管理员会收到邮件。</li><li>域名用公司自己的子域名，证书每天自动检查、自动换。dev 用的 sslip.io 不能上生产。</li><li>收银台、new-api、电商以后各用一个项目，不和节点放在一起。</li></ul>
+<ul class="plain two"><li>用虚拟机，不用 Kubernetes。人少，夜里出事要看得懂、修得快。跑的是同一个镜像，以后量大了可以搬。</li><li>每台机器一个身份，只读得到自己的机密。出事时能单独切断一台。</li><li>没有公网 SSH。登录要先过 Google 账号验证，每次都留记录。平时没有人有修改权限，要用时临时开，最多 4 小时，另一位管理员会收到邮件。</li><li>域名用公司自己的子域名，证书每天自动检查、自动换。dev 用的 sslip.io 不能上生产。</li><li>收银台、new-api、电商以后各用一个项目，不和节点放在一起（<a href="#services">第 19 章</a>）。</li></ul>
 <h2 id="rehearse-4">要开通什么，多少钱</h2>
 <div class="tw"><table><thead><tr><th>服务</th><th>做什么，多大</th><th>最简版，每月</th><th>完整版，每月</th></tr></thead><tbody>
 <tr><td>虚拟机<small>AWS 叫 EC2</small></td><td>最简版 2 台：主机器 2 核 8 GB，签名机 2 GB 内存。完整版 7 台，都是 2 核 8 GB。不够了换大的</td><td>约 90 美元</td><td>约 610 美元</td></tr>
@@ -898,7 +904,7 @@ clearnode reconcile guard …</pre><button type="button" class="copy">复制</bu
 <article id="p-checklist">
 <header><h1><i>12</i>放行清单和签字</h1><p class="lede">放钱评审会上逐条过，时间是 T+4。每一条要有证据链接和日期，口头说“好了”不算。有一条没过就不放钱。只有外部审计和性能测试可以有书面例外，而且只限项目自己的钱。</p><nav class="toc"><a href="#checklist-1">总表</a><a href="#checklist-2">合约</a><a href="#checklist-3">密钥</a><a href="#checklist-4">Node 和环境</a><a href="#checklist-5">发布</a><a href="#checklist-6">客户端和交易规则</a><a href="#checklist-7">监控和人</a><a href="#checklist-8">钱</a><a href="#checklist-9">签字</a></nav></header>
 <h2 id="checklist-1">总表</h2>
-<ul class="check one"><li><a href="#rules">第 20 章</a>里 61 条放钱前的规则，每条的验收用例都有日期、执行人、复查人和证据链接。</li><li>负责人 2026-12-24 接受的风险（只限试点期间项目自己的钱）写进了放行记录。</li></ul>
+<ul class="check one"><li><a href="#rules">第 21 章</a>里 61 条放钱前的规则，每条的验收用例都有日期、执行人、复查人和证据链接。</li><li>负责人 2026-12-24 接受的风险（只限试点期间项目自己的钱）写进了放行记录。</li></ul>
 <h2 id="checklist-2">合约</h2>
 <ul class="check"><li>冻结的提交、工具版本、字节码哈希都有签名记录，复核人不是作者。</li><li>主网和 Sepolia 两次回读都是 <code>verify ok</code>，五个合约的源码在浏览器上已验证。</li><li>三个多签：成员、门槛、模块、守卫逐项核对。管理员和监督人的成员不重叠，各在主网执行过一笔。</li><li>九个参数、三种代币地址和签字的登记表一致。</li><li>上限、名单、所有者限额都已执行，没有清单以外的排队操作。</li><li>停止、取消、升级修复，都在 Sepolia 的合约上用 Safe 多签演练过，升级走完了整整 7 天。</li><li>第二个测试网代理已经部署好，紧急修复能同时在上面排队。</li><li>外部审计已结案，或者有负责人签字、写明到期日的例外。</li></ul>
 <h2 id="checklist-3">密钥</h2>
@@ -954,7 +960,7 @@ clearnode reconcile guard …</pre><button type="button" class="copy">复制</bu
 <tr><td>有挑战 15 分钟没应答</td><td>先不停</td><td>查节点为什么没答，<b>同时开始准备人工应答</b></td></tr>
 <tr><td>离挑战截止只剩 2 小时，还没应答</td><td>两处都停</td><td>人工应答马上发出去。这是最后的线，不是动手的时间</td></tr>
 <tr><td>两个 RPC 同时断开满 2 分钟</td><td>两处都停</td><td>恢复连接，用别的来源盯着没关的通道</td></tr>
-<tr><td>应答用的 ETH 低于保护线（<a href="#fork">第 19 章</a>）</td><td><b>只停 Node</b></td><td>财务 15 分钟内补上，夜里也要叫起来。补上之前 Node 一直停着</td></tr>
+<tr><td>应答用的 ETH 低于保护线（<a href="#fork">第 20 章</a>）</td><td><b>只停 Node</b></td><td>财务 15 分钟内补上，夜里也要叫起来。补上之前 Node 一直停着</td></tr>
 <tr><td>对账超过 150 秒没有新结果，或接单保护的心跳超过 90 秒</td><td>两处都停</td><td>以后会自动停。这个功能做好之前<b>不会自动停</b>，由值班人工停 <a class="gapref" href="#g-reconcile">缺口 11</a></td></tr>
 <tr><td>价格源失效，稳定币脱锚 1%，持有量超过上限</td><td>两处都停</td><td>通知财务</td></tr>
 <tr><td>严重告警 10 分钟没人确认</td><td>两处都停</td><td>以后会自动停 Node。做好之前<b>不会自动停</b>，由备班接手后马上停，并叫事故指挥人 <a class="gapref" href="#g-page">缺口 12</a></td></tr>
@@ -982,7 +988,7 @@ clearnode reconcile guard …</pre><button type="button" class="copy">复制</bu
 <tr><td>挑战 15 分钟没应答<small><code>watch_unanswered</code></small></td><td><a href="#incident">第 16 章</a>“挑战没人应答”</td></tr>
 <tr><td>离截止只剩余量<small><code>watch_respond_margin</code>、<code>watch_last_resort</code></small></td><td>两处都停，人工应答马上发出去</td></tr>
 <tr><td>两个 RPC 都断，扫链停住<small><code>chain_sources_lost</code>、<code>chain_scan_stalled</code></small></td><td><a href="#incident">第 16 章</a>“两个 RPC 都断”</td></tr>
-<tr><td>应答的 ETH 不够<small><code>chain_response_key_low</code>、<code>chain_reserve_reached</code>、<code>watch_gas_low</code></small></td><td>按当前 gas 价算保护线（<a href="#fork">第 19 章</a>）。低于它就只停 Node，叫财务 15 分钟内补</td></tr>
+<tr><td>应答的 ETH 不够<small><code>chain_response_key_low</code>、<code>chain_reserve_reached</code>、<code>watch_gas_low</code></small></td><td>按当前 gas 价算保护线（<a href="#fork">第 20 章</a>）。低于它就只停 Node，叫财务 15 分钟内补</td></tr>
 <tr><td>应答签不出来<small><code>chain_response_sign_failed</code>、<code>chain_tx_sign_refused</code></small></td><td>看签名服务的就绪状态，准备人工应答</td></tr>
 <tr><td>签名服务停了<small><code>signer_keys_unavailable</code>、<code>signer_startup_failed</code></small></td><td>两处都停，安排好人工应答，重启签名机<small>只有一台，一停就是紧急。现在只是警告，要改</small></td></tr>
 <tr><td>账对不上<small><code>clearnode_reconcile_mismatch</code>、<code>ledger_invariant_violated</code></small></td><td>两处停止，保留现场</td></tr>
@@ -1100,39 +1106,149 @@ clearnode reconcile guard …</pre><button type="button" class="copy">复制</bu
 <p>顺序不能换。完整命令在 <code>deploy/runbooks/templates.zh.html</code> 和《主网上线准备》实施文档的“还原后放行付款”。</p>
 <ol class="seq"><li><b>停</b><span>先查所有挑战的截止时间，安排好人工应答，因为 worker 一停就没人应答了。然后两处都停，再停 api、worker 和其他一切写入，等手上的请求处理完。</span></li><li><b>第一次导出两份签名日志</b><span><code>signing_log</code> 和 <code>chain_tx_signatures</code>。原库读不出来，先排除临时故障。两个人都确认永远读不出来，再由节点所有者把旧的签名钥匙退役（<code>retireSigningKey</code>），等最终确定，才能放行付款。</span></li><li><b>隔离旧签名服务</b><span>值班的人马上停掉签名机，夜里也一样，记下停掉的时间。再由另一个云项目的管理员收回它解密的权限，之后才能启动新的签名机，用新的身份。Google 确认不了它已经停掉，就先在链上吊销这把钥匙，因为开着的签名机内存里还有它。</span></li><li><b>第二次导出同样两份</b><span>必须晚于隔离时间。后面的检查两次都要，缺一次、早一点都会拒绝。</span></li><li><b>恢复到新的数据库</b><span>不在原库上动手。</span></li><li><b>先查证据齐不齐</b><span><code>python3 deploy/recovery-evidence-check.py check …</code>。它只检查证据文件，不看恢复出来的库。</span></li><li><b>再和恢复出来的库比</b><span><code>clearnode recovery plan …</code>，只读。出现 <code>MISSING_COMMITMENT</code> 就全部停下，说明丢了一条已经签过的承诺。</span></li><li><b>解除恢复状态</b><span>按顺序执行 <code>clearnode recovery apply</code> 的各个阶段，直到 <code>clear_recovering</code>。每个阶段用掉一份签过名的授权，授权最多一小时有效。跳过这一步直接启动，可能重复付款。</span></li><li><b>换一把全新的应答钥匙</b><span>每次恢复之后都要换，转入 ETH，等最终确定。</span></li><li><b>重启</b><span><code>deploy/recovery-restart.sh</code>，依次启动签名服务、worker、api，接单仍然暂停。先查漏掉的挑战，先应答。</span></li><li><b>对账，结束恢复</b><span>零差异以后执行 <code>recovery apply --stage verify</code>，再执行 <code>--stage resume_intake</code>。<b>第二条会让 Node 马上恢复接单，所以执行完立刻再 <code>op_pause_intake {}</code></b>，合约也保持停止。真的恢复要照<a href="#stop">第 14 章</a>：重新签字，先合约，后 Node。付款这时仍然冻结。</span></li><li><b>最后放行付款</b><span>等 worker 写下新的恢复记录，并处理过一个更晚的最终区块，再逐笔核对，用 <code>release_payments</code> 放行。提前放行的会全部作废，要重来。</span></li></ol>
 <div class="note warn"><h4>现在还做不到</h4><p>两份签名日志没有导出工具；丢了的承诺没有工具能导回来，恢复会停在半路；恢复授权没有工具能签；应答钥匙也还造不出来。<a class="gapref" href="#g-export">缺口 10</a> <a class="gapref" href="#g-respkey">缺口 7</a> 这几样做完、并限时演练过一次，才能放真钱。</p></div><p class="see">更细的说明在《DevOps 手册》：<a href="https://github.com/layer-3/clearnode/blob/main/docs/devops/10-backup-recovery.zh.md" target="_blank" rel="noopener">10.1 各部分一览</a>，<a href="https://github.com/layer-3/clearnode/blob/main/docs/devops/10-backup-recovery.zh.md" target="_blank" rel="noopener">10.8 证据检查</a>，<a href="https://github.com/layer-3/clearnode/blob/main/docs/devops/10-backup-recovery.zh.md" target="_blank" rel="noopener">10.9 重启</a>，<a href="https://github.com/layer-3/clearnode/blob/main/docs/devops/10-backup-recovery.zh.md" target="_blank" rel="noopener">10.11 恢复后暂停付款</a></p>
-<nav class="pager"><a href="#incident"><small>上一章</small>16　应急手册</a><a href="#release"><small>下一章</small>18　更新和发布</a></nav>
+<nav class="pager"><a href="#incident"><small>上一章</small>16　应急手册</a><a href="#release"><small>下一章</small>18　CI/CD 和发布</a></nav>
 </article>
 <article id="p-release">
-<header><h1><i>18</i>更新和发布</h1><p class="lede">主网跑的每一个字节，都要能说清楚来自哪次提交、谁批准、有没有被换过。</p><nav class="toc"><a href="#release-1">从提交代码到上生产</a><a href="#release-2">更新 Node</a><a href="#release-3">修复合约</a><a href="#release-4">主网的发布要求</a><a href="#release-5">完整版的发布</a></nav></header>
-<h2 id="release-1">从提交代码到上生产</h2>
-<ol class="seq"><li><b>合并前检查</b><span>已经有了：编译、测试、扫密钥。别人批准、检查全过才能合并。</span></li><li><b>只构建一次</b><span>合并以后，GitHub 只给改动过的服务构建镜像，没改的继续用原来那个。从干净的检出构建，扫漏洞、签名、附物料清单，推进镜像库。从 dev 到生产用的都是它，不再重新构建。</span></li><li><b>自动上 dev</b><span>上完自动跑一遍开户、充值、付款、退款。</span></li><li><b>发布之前跑全套测试</b><span>Node、SDK、端到端，约 280 分钟机器时间，2 美元左右。平时合并不跑，不耽误开发。</span></li><li><b>一个人发起</b><span>从 dev 上验收过的镜像里，给每个服务挑一个，写进仓库的发布清单，编一个版本号，例如 <code>v1.0.0</code>，开一个合并请求。里面写明：改了什么、要不要改数据库、改哪些配置和怎么验证、什么情况要停、能不能退回。</span></li><li><b>另一个人批准</b><span>和平时批准代码一样：<code>main</code> 要别人批准才能合并，自己批不了自己，管理员也绕不过。</span></li><li><b>合并，自动打 tag</b><span>GitHub 查到这个版本的全套测试都通过了，才给它签一份“批准上生产”的证明，再打上 tag。签名用的密钥在另一个云项目里，别的流程和别的人都用不了。tag 只表示批准了，不会触发任何事。</span></li><li><b>挑时间，停止接单</b><span>值班的人在控制台停 Node 接单，看两小时内有没有挑战要应答。这次没有改 Node 的，跳过这一步。</span></li><li><b>跑一条命令</b><span>值班的人在自己电脑上跑，不用登录任何机器。它留下一份启动指令，30 分钟有效，停下两台机器，再先后启动。机器看到指令、Node 也停止接单了，才换新版本：核对批准、镜像签名和配置，备份，改数据库。对不上就启动原来的版本，并且叫人。夜里机器自己重启，不会换版本。</span></li><li><b>看 30 分钟</b><span>就绪状态、告警、错误日志。对账没有差异，再恢复接单。</span></li></ol>
-<ul class="plain two"><li>全仓库用一个版本号。一个 tag 就是一张清单：每个服务用哪个镜像、来自哪次提交。没改的服务镜像不变，也不重启。</li><li>tag 会带上之前合并的所有改动，不能从里面挑几个。没做完的功能，先用开关关着再合并。</li><li>紧急修复先进 <code>main</code>。<code>main</code> 上还有别的没发布的改动时，从出问题的那个服务正在跑的提交拉一条临时分支，只带这一个修复，发完就删。这种修复不能带数据库改动。</li><li>GitHub 碰不到生产。它只能推镜像、签镜像、签批准、打 tag，没有生产的任何权限，也不存长期钥匙。</li><li>数据库只加不删。同一次发布里，不会既删字段又改程序。</li></ul>
-<h2 id="release-2">更新 Node</h2>
+<header><h1><i>18</i>CI/CD 和发布</h1><p class="lede">代码怎么从一个 PR 走到生产，数据库怎么改，出了问题怎么退。四个服务走同一条路。生产上跑的每一个字节，都要能说清楚来自哪次提交、谁批准、有没有被换过。</p><nav class="toc"><a href="#release-1">一张图看懂</a><a href="#release-2">四个服务各是什么情况</a><a href="#release-3">平时：从 PR 到 dev</a><a href="#release-4">发布：从 dev 到生产</a><a href="#release-5">发布 PR 里写什么</a><a href="#release-6">版本号和 tag</a><a href="#release-7">改数据库</a><a href="#release-8">配置和机密</a><a href="#release-9">紧急修复</a><a href="#release-10">谁能做什么</a><a href="#release-11">更新 Node</a><a href="#release-12">修复合约</a><a href="#release-13">做到哪了</a><a href="#release-14">还要写的 9 个小 PR</a><a href="#release-15">完整版的发布</a></nav></header>
+<h2 id="release-1">一张图看懂</h2>
+<div class="pic flow"><section><h4>GitHub<small>每个 PR 和每次合并都在这里跑。它碰不到生产</small></h4><div class="pr"><p><b>检查</b><span>每个 PR 都跑，全过才能合并</span></p><ul><li><b>自动检查</b><span>编译、测试、扫密钥、旧的 SQL 有没有被改</span></li><li><b>别人批准</b><span>自己批不了自己，管理员也一样</span></li></ul></div><p class="pa"><span>合并到 main</span></p><div class="pr"><p><b>构建</b><span>只构建改过的服务</span></p><ul><li><b>镜像</b><span>每个服务一个，标上提交号，不能覆盖</span></li><li><b>扫描和签名</b><span>查漏洞，附上来源证明和物料清单</span></li></ul></div></section><p class="pa"><span>每次合并都自动走</span></p><section><h4>dev<small>测试用，一直跟着 main</small></h4><div class="pr"><p><b>自动更新</b><span>每次合并，不用人管</span></p><ul><li><b>改表</b><span>先跑新的 SQL</span></li><li><b>换程序</b><span>没改过表的，起不来就自动换回原来的</span></li><li><b>试一遍</b><span>开户、充值、付款、退款</span></li></ul></div></section><p class="pa"><span>攒够一个版本，由人发起</span></p><section><h4>发布<small>还在 GitHub 里，全仓库一个版本号</small></h4><div class="pr"><p><b>从清单到 tag</b><span>一个人发起，另一个人批准</span></p><ul><li><b>发布 PR</b><span>一张清单，写明每个服务用哪个镜像</span></li><li><b>全套测试</b><span>Node、SDK、端到端</span></li><li><b>签批准，打 tag</b><span>只表示批准了，不触发任何事</span></li></ul></div></section><p class="pa"><span>值班的人挑时间，跑一条命令</span></p><section><h4>生产<small>每个服务一个 Google 项目，机器自己来取批准过的镜像</small></h4><div class="pr"><p><b>机器自己做</b><span>有一样对不上，就不换版本</span></p><ul><li><b>核对</b><span>批准、镜像签名、配置</span></li><li><b>备份，改表</b><span>先备份，再改</span></li><li><b>启动</b><span>全部就绪，再恢复接单</span></li></ul></div></section></div>
+<h2 id="release-2">四个服务各是什么情况</h2>
+<div class="tw even"><table><thead><tr><th>看什么</th><th>clearnode 节点</th><th>收银台</th><th>new-api</th><th>电商</th></tr></thead><tbody>
+<tr><td>镜像</td><td>一个。api、worker、签名、对账、监控都用它，只是启动参数不同</td><td>一个，网页、平台钱包、签名服务都用它</td><td>用官方的，一个字不改，版本固定</td><td>后端、前端各一个。现在是在 dev 机器上编译的，要挪到 GitHub</td></tr>
+<tr><td>数据库</td><td>PostgreSQL。dev 上自己搭，生产用 Google 托管的</td><td>SQLite，机器上的一个文件</td><td>先用 SQLite，接外部用户之前换成 PostgreSQL</td><td>PostgreSQL，生产上单独一个，不和节点共用</td></tr>
+<tr><td>改表</td><td>编号的 SQL 文件，发布时由程序自带的命令执行</td><td>编号的步骤写在代码里。现在启动时自动跑，生产上改成单独一步</td><td>官方程序启动时自己改，退不回去。先在一份拷贝上试，再动真的</td><td>框架自带的命令。我们自己加的表还没有编号，要补上</td></tr>
+<tr><td>生产环境</td><td><a href="#rehearse">第 10 章</a></td><td><a href="#services">第 19 章</a>，还是方案</td><td><a href="#services">第 19 章</a>，还是方案</td><td><a href="#services">第 19 章</a>，最后做</td></tr></tbody></table></div>
+<h2 id="release-3">平时：从 PR 到 dev</h2>
+<ol class="seq"><li><b>开 PR</b><span>一个 PR 只做一件事。没做完的功能先用开关关着，因为合并了就会跟着下一个版本上生产。</span></li><li><b>自动检查</b><span>编译、代码检查、测试、扫密钥。合并过的 SQL 文件不许再改。</span></li><li><b>别人批准</b><span>至少一个人。批准以后又推了代码，要重新批。</span></li><li><b>合并</b><span>在 <code>main</code> 上把检查再跑一遍，没过就不上 dev。</span></li><li><b>构建</b><span>只构建改过的服务，从干净的检出开始。以后上生产用的就是这个镜像，不再重新构建。</span></li><li><b>更新 dev</b><span>先用新程序改表，再换程序。没改过表的，起不来就自动换回原来的；改过表的不换回去，要再提交一个修复。</span></li><li><b>自动试一遍</b><span>开户、充值、付款、退款。</span></li></ol>
+<p>检查、批准和 dev 的自动更新已经在用。镜像、签名和“自动试一遍”还没有。<a class="gapref" href="#g-ci">缺口 22</a></p>
+<h2 id="release-4">发布：从 dev 到生产</h2>
+<ol class="seq"><li><b>跑全套测试</b><span>Node、SDK、端到端，约 280 分钟机器时间，2 美元左右。平时合并不跑，不耽误开发。</span></li><li><b>开发布 PR</b><span>从 dev 上验收过的镜像里，给每个服务挑一个，写进发布清单，编一个版本号，例如 <code>v1.0.0</code>。</span></li><li><b>另一个人批准</b><span>和平时批准代码一样。</span></li><li><b>合并，自动打 tag</b><span>GitHub 查到这个版本的全套测试都通过了，才给它签一份“批准上生产”的证明，再打上 tag。签名用的密钥在另一个云项目里，别的流程和别的人都用不了。</span></li><li><b>挑时间，停止接单</b><span>值班的人在控制台停 Node 接单，看两小时内有没有挑战要应答。这次没有改 Node 的，跳过这一步。</span></li><li><b>跑一条命令</b><span>值班的人在自己电脑上跑，不用登录任何机器。它留下一份启动指令，30 分钟有效，停下要更新的机器，再先后启动。机器看到指令、Node 也停止接单了，才换新版本：核对批准、镜像签名和配置，备份，改表。对不上就启动原来的版本，并且叫人。夜里机器自己重启，不会换版本。</span></li><li><b>看 30 分钟</b><span>就绪状态、告警、错误日志。对账没有差异，再恢复接单。</span></li><li><b>另一个人核对</b><span>照发布 PR 里的“怎么验证”看一遍，特别是改过的配置有没有真的生效。核对完才算发完，只合并、只打 tag 都不算。</span></li></ol>
+<h2 id="release-5">发布 PR 里写什么</h2>
+<div class="tw"><table><thead><tr><th>栏目</th><th>写什么</th></tr></thead><tbody>
+<tr><td>每个服务的镜像</td><td>提交号和镜像摘要。没改的写“不变”</td></tr>
+<tr><td>改了什么</td><td>按服务列出 PR</td></tr>
+<tr><td>改表</td><td>新加了哪几个文件，会锁多久，能不能退回</td></tr>
+<tr><td>配置</td><td>改哪一项、改成什么、上线后怎么看它生效了</td></tr>
+<tr><td>先后</td><td>几个服务都改了，先上哪个</td></tr>
+<tr><td>什么情况要停</td><td>例如有挑战没应答，对账有差异</td></tr>
+<tr><td>怎么验证</td><td>上线后看哪几样，应该看到什么</td></tr>
+<tr><td>退回</td><td>没改表：换回上一个镜像。改了表：退不回去，只能再发一个修复</td></tr></tbody></table></div>
+<h2 id="release-6">版本号和 tag</h2>
+<ul class="plain two"><li>全仓库用一个版本号。一个 tag 就是一张清单：每个服务用哪个镜像、来自哪次提交。没改的服务镜像不变，也不重启。</li><li>三段数字：不兼容的改动加第一段，新功能加第二段，修复加第三段。练习阶段用 <code>v0.1.0</code> 这样的，冻结的第一个正式版本是 <code>v1.0.0</code>。</li><li>tag 会带上之前合并的所有改动，不能从里面挑几个。</li><li>tag 由流程自动打。人不能打，也不能改、不能删。</li><li>tag 不会自动触发上生产。更新要停几分钟，改过表就退不回去，所以要有人挑时间、看着做。</li><li>合约不走这条路，由多签的人签，见下面“修复合约”。</li></ul>
+<h2 id="release-7">改数据库</h2>
+<p>不管哪个服务，都守这几条。</p>
+<ul class="seq defs"><li><b>只加新文件，不改旧文件</b><span>旧文件在 dev 已经跑过，改了也不会再跑，dev 和生产的表就会不一样。</span></li><li><b>旧程序也要能跑</b><span>先加表、加字段；等程序不用旧的了，下一个版本再删。</span></li><li><b>先备份，再改表</b><span>自动做。节点还在干活时，工具拒绝改表。</span></li><li><b>算好要锁多久</b><span>建索引会锁住整张表。数据多的时候，发布 PR 里要写停多久。</span></li><li><b>改过就不退</b><span>旧程序认不出新的表。出了错就再发一个修复。</span></li><li><b>程序启动时再核对一次</b><span>表和程序对不上就不启动。节点已经这样，收银台要补上。</span></li></ul>
+<p>还差一样：新的 SQL 要在 CI 里、在空数据库上真跑一遍。现在只查编号和旧文件。<a class="gapref" href="#g-ci">缺口 22</a></p>
+<h2 id="release-8">配置和机密</h2>
+<ul class="plain two"><li>配置写在仓库里。改配置也是一次发布，走同样的几步，不在机器上直接改。</li><li>密码、key、证书只放在 Google 的机密管理里，不进仓库、GitHub、镜像和聊天。换一个密码，也算一次发布。</li><li>dev 和生产的机密完全分开，没有一样共用。</li><li>每个程序只读得到自己的那几样。清单在<a href="#keys">第 5 章</a>。</li></ul>
+<h2 id="release-9">紧急修复</h2>
+<ul class="plain two"><li>先合并到 <code>main</code>，照常检查、批准。</li><li><code>main</code> 上还有别的没发布的改动时，从出问题的那个服务正在跑的提交拉一条临时分支，只带这一个修复，发完就删。</li><li>临时分支上的修复不能改表，编号会和 <code>main</code> 撞。要改表，就从 <code>main</code> 正常发。</li><li>再急也要另一个人批准。真来不及，就先停止接单，不要跳过批准。</li></ul>
+<h2 id="release-10">谁能做什么</h2>
+<div class="tw"><table><thead><tr><th>谁</th><th>能做</th><th>做不了</th></tr></thead><tbody>
+<tr><td>GitHub 的流程</td><td>构建、推镜像、签名、打 tag、更新 dev</td><td>登录生产，读生产的机密。生产的钥匙它一把也不存</td></tr>
+<tr><td>写代码的人</td><td>开 PR，发起发布</td><td>批准自己的 PR</td></tr>
+<tr><td>批准的人</td><td>批准别人的 PR</td><td>绕过检查</td></tr>
+<tr><td>值班的人</td><td>停止接单，跑发布命令，停止和启动机器</td><td>换上没批准的版本，读机密</td></tr>
+<tr><td>生产管理员</td><td>临时开权限，最多 4 小时，每次有记录、有邮件</td><td>删另一个项目里的备份</td></tr></tbody></table></div>
+<h2 id="release-11">更新 Node</h2>
 <p>每次都要停几分钟，挑没有挑战、没有交易快到期的时候做。</p>
-<ul class="seq defs"><li><b>出错了怎么办</b><span>改数据库之前出错，机器自己启动原来的版本。没改数据库的版本想退回，再发一次，写旧的镜像、新的编号。改了数据库的不能退回，旧程序认不出新的数据库，只能往前修。</span></li><li><b>改配置也算发布</b><span>换配置、换密码，都走同样的几步，不在机器上直接改。</span></li><li><b>停机时间有上限</b><span>worker 停着的时候没人应答挑战。停之前先查有没有挑战会在这段时间到期。上限取“应答余量”和“挑战期减去应答余量”里较小的一个。</span></li><li><b>永远不用旧备份盖数据库</b><span>备份之后签过的东西会丢。节点会忘掉自己的承诺，然后输掉挑战或重复付款。</span></li></ul>
-<h2 id="release-3">修复合约</h2>
+<ul class="seq defs"><li><b>出错了怎么办</b><span>改数据库之前出错，机器自己启动原来的版本。没改数据库的版本想退回，再发一次，写旧的镜像、新的编号。改了数据库的不能退回，旧程序认不出新的数据库，只能往前修。</span></li><li><b>停机时间有上限</b><span>worker 停着的时候没人应答挑战。停之前先查有没有挑战会在这段时间到期。上限取“应答余量”和“挑战期减去应答余量”里较小的一个。</span></li><li><b>永远不用旧备份盖数据库</b><span>备份之后签过的东西会丢。节点会忘掉自己的承诺，然后输掉挑战或重复付款。</span></li></ul>
+<h2 id="release-12">修复合约</h2>
 <p>正常要等 7 天，提现谁也停不了。所以一旦合约有能多提钱的漏洞，至少 7 天里只能靠上限来控制损失。这就是试点上限只有 1,000 的原因。</p>
 <ul class="plain"><li>同一个修复要在 Sepolia 的第二个代理上同时排队，那边等待 72 小时。只用合约，不用节点。</li><li>测试网的执行和比对，最迟要在主网到期前 24 小时做完。</li><li>没做完或对不上，就取消主网的排队。因为主网一到期，任何人都能执行。</li></ul>
 <p>现在这条路走不通。<a class="gapref" href="#g-repair">缺口 9</a></p>
-<h2 id="release-4">主网的发布要求</h2>
+<h2 id="release-13">做到哪了</h2>
 <div class="tw"><table><thead><tr><th>环节</th><th>现在</th><th>主网要求</th></tr></thead><tbody>
 <tr><td>代码进 <code>main</code></td><td><b>做到了</b>，从 2026-12-29 开始。在那之前，最近 100 个合并里有 47 个没有别人批准</td><td>必须走合并请求；至少一个别人批准，管理员也一样；检查全过；禁止强推</td></tr>
 <tr><td>测试</td><td>合并前必过：扫密钥、代码检查、合约和部分网页的测试、构建。Node 的定为每晚跑，还没上线；SDK 和端到端的没有</td><td>全部测试、竞态检测、代码检查都在 CI 里跑，失败不能合并</td></tr>
+<tr><td>改表</td><td>节点做到了大半：编号要连续，旧文件不许改，dev 自动执行。新的 SQL 没有在 CI 里真跑过</td><td>CI 在空数据库和现有的表上各跑一遍；收银台和电商也有同样的检查</td></tr>
 <tr><td>第三方 Actions</td><td><b>做到了</b>，没按提交号固定的，GitHub 直接拒绝</td><td>按 40 位提交号固定，更新要有人看</td></tr>
 <tr><td>依赖</td><td>有锁文件和校验和，CI 里不跑安装脚本。漏洞告警还没打开</td><td>打开漏洞告警；<code>npm ci --ignore-scripts</code>，只放行点名的包</td></tr>
 <tr><td>镜像</td><td>手工构建，两次结果一样。没扫描、没签名、没有网页</td><td>在固定环境里构建，含网页；扫描、签名、附来源证明和物料清单</td></tr>
 <tr><td>部署身份</td><td>开发机的钥匙存在 GitHub，只有 <code>main</code> 的流程能用。主网的还没有</td><td>主网和 GitHub 分开：短期身份，两人批准，按镜像摘要部署</td></tr>
 <tr><td>准入</td><td>没有</td><td>机器启动前核对签名，不在批准单上的镜像不启动</td></tr></tbody></table></div>
 <div class="note info"><h4>GitHub 的一个限制</h4><p>“部署前必须有人批准”这个功能，私有仓库要 Enterprise 才有，我们是 Team。所以 GitHub Actions 不直接上生产：批准靠合并请求，执行由值班的人来。</p><p>这样做有两个弱点。生产项目的管理员临时开了最高权限，能绕过批准，只是会留下记录；<code>main</code> 的保护规则要是被人关掉，一个人就能批准自己。试点只有自己的钱，先接受。完整版的批准放在 Google 里，不靠 GitHub。</p></div>
-<h2 id="release-5">完整版的发布</h2>
+<h2 id="release-14">还要写的 9 个小 PR</h2>
+<p>节点的四件代码排在前面（<a href="#gaps">第 3 章</a>第二组），然后是这些，2 月 12 日之前做完。每个都单独评审。</p>
+<ol class="seq"><li><b>一个镜像</b><span>节点的所有角色用同一个，带真的网页。基础镜像按摘要固定。</span></li><li><b>构建流水线</b><span>只构建一次，扫描、签名、推进镜像库，dev 也用它。新的 SQL 在空数据库上真跑一遍。</span></li><li><b>建库工具</b><span>支持 Google 托管的数据库，每个程序一个账号。</span></li><li><b>网络和账号的脚本</b><span>网络、防火墙、账号、机密、数据库，还有“建错了能删掉重来”的开关。</span></li><li><b>机器的脚本</b><span>两台机器；另一个项目里的备份、加密用的密钥和批准用的密钥。</span></li><li><b>机器上的启动程序</b><span>启动前核对，取自己的机密，挡住不该访问的地方。</span></li><li><b>发布工具</b><span>发布清单、批准、tag、启动指令、那一条命令。</span></li><li><b>导出和恢复</b><span>签名日志和双方签过的状态，每 5 分钟导出一次。恢复的步骤跟着改。</span></li><li><b>监控和叫人</b><span>指标、告警规则、从外面探测、打电话。</span></li></ol>
+<p>收银台和 new-api 要写的另外算，在<a href="#services">第 19 章</a>。</p>
+<h2 id="release-15">完整版的发布</h2>
 <p>接外部用户之前换成这一套。前面的合并检查、只构建一次、自动上 dev、全套测试都不变，从发起开始不一样。</p>
 <ol class="seq"><li><b>一个人发起</b><span>从 dev 上验收过的镜像里挑一个，写一份申请：提交号、镜像摘要、配置哈希、要不要改数据库、测试结果。</span></li><li><b>另一个人批准</b><span>批准写在 Google 里，不在 GitHub。发起人没有批准的权限。批准只对这一份申请有效，申请改一个字就要重新批。</span></li><li><b>机器自己换</b><span>每台机器去镜像库拉批准的那一个，先核对签名，对不上就不启动。按下面的顺序换，每一步查健康，不对就停。</span></li></ol>
 <p>更新分两种。是哪一种，由工具比较新旧两个版本来判断，不由人选。</p>
 <ul class="seq defs"><li><b>不改数据库</b><span>一台一台换：签名机 a、b，备用 worker，主 worker，API 机 a、b，最后是运维机。前一台就绪了再换下一台。不对就停下，换过的几台自动退回上一个镜像。用户最多断一下再连上。</span></li><li><b>要改数据库</b><span>不能一台一台换，旧程序认不出新的数据库，会全部报错。先停 Node 接单，备份并验证，安排好人工应答，再停掉 api、worker、签名服务，改数据库，依次启动，对账无差异后恢复。最多两小时。这种更新不能退回，只能往前修。</span></li></ul><p class="see">更细的说明在《DevOps 手册》：<a href="https://github.com/layer-3/clearnode/blob/main/docs/devops/06-release-rollout.zh.md" target="_blank" rel="noopener">6.10 迁移</a>，<a href="https://github.com/layer-3/clearnode/blob/main/docs/devops/06-release-rollout.zh.md" target="_blank" rel="noopener">6.11 更新和退回</a>，<a href="https://github.com/layer-3/clearnode/blob/main/docs/devops/06-release-rollout.zh.md" target="_blank" rel="noopener">6.12 合约升级</a>，<a href="https://github.com/layer-3/clearnode/blob/main/docs/devops/06-release-rollout.zh.md" target="_blank" rel="noopener">6.13 取消和修复</a></p>
-<nav class="pager"><a href="#backup"><small>上一章</small>17　备份和恢复</a><a href="#fork"><small>下一章</small>19　以太坊升级</a></nav>
+<nav class="pager"><a href="#backup"><small>上一章</small>17　备份和恢复</a><a href="#services"><small>下一章</small>19　收银台、new-api、电商</a></nav>
+</article>
+<article id="p-services">
+<header><h1><i>19</i>收银台、new-api、电商</h1><p class="lede">这三个服务排在节点后面：节点先用自己的钱跑满 14 天。然后开收银台和 new-api，电商最后。这一章是方案，还没动工。写着“建议”的，要负责人点头。</p><nav class="toc"><a href="#services-1">分两步开</a><a href="#services-2">长什么样</a><a href="#services-3">每月多少钱</a><a href="#services-4">链上每一步要花多少</a><a href="#services-5">限额和规则</a><a href="#services-6">钥匙</a><a href="#services-7">要给什么</a><a href="#services-8">改表、备份、恢复</a><a href="#services-9">new-api 要盯住的</a><a href="#services-10">AI 助手自动付款</a><a href="#services-11">要写的代码</a><a href="#services-12">电商</a></nav></header>
+<div class="note warn"><h4>先知道三件事</h4><p><b>付款不花 gas，开通道要花。</b> 第一次用收银台，用户要在以太坊上开一条通道。按今天的 gas 价约 0.15 美元，gas 涨到 1 gwei 就要 2.2 美元，5 gwei 要 11 美元。它适合常来的用户，不适合只付一次小钱的人。</p><p><b>卖模型额度，先要拿到书面同意。</b> Anthropic 的<a href="https://www.anthropic.com/legal/commercial-terms" target="_blank" rel="noopener">条款</a>不许没有批准就转卖，OpenRouter 的<a href="https://openrouter.ai/terms" target="_blank" rel="noopener">条款</a>不许转卖 API。</p><p><b>收银台还不能收真钱。</b> 要先补完这一章最后列的代码。</p></div>
+<h2 id="services-1">分两步开</h2>
+<div class="tw"><table><thead><tr><th>步</th><th>谁用</th><th>最多放多少钱，建议</th><th>之前要有</th></tr></thead><tbody>
+<tr><td>1 自己试跑，至少两周</td><td>项目自己的钱包</td><td>平台钱包 200 USDC，每人 100</td><td>节点试点 14 天合格；第一批代码；数据库恢复演练过一次</td></tr>
+<tr><td>2 邀请外部用户</td><td>最多 20 人，凭邀请注册</td><td>所有通道加起来 600 USDC</td><td>节点升级到完整版，审计结案，法律条款写好；第二批代码</td></tr></tbody></table></div>
+<p>第 1 步不付钱给商户，因为商户就是我们自己的 new-api。</p>
+<h2 id="services-2">长什么样</h2>
+<div class="pic"><section><h4>收银台项目<small>只跑收银台</small></h4><div class="pr"><p><b>第 1 步，1 台机器</b><span>自己试跑</span></p><ul><li><b>网页服务</b><span>订单、付款页、控制台</span></li><li><b>平台钱包</b><span>收款、退款、关闭通道。单独的容器，单独的账号</span></li></ul></div><p class="pa"><span>第 2 步拆成两台</span></p><div class="pr"><p><b>网页机</b><span>公网只能到这一台，不放钥匙</span></p><ul><li><b>网页服务</b><span>网页，转发请求，通知商户</span></li></ul></div><div class="pr"><p><b>钱包机</b><span>没有公网地址</span></p><ul><li><b>平台钱包</b><span>收款、退款、关闭通道</span></li><li><b>订单</b><span>和数据库文件放在一起</span></li></ul></div></section><section><h4>new-api 项目<small>只跑 new-api</small></h4><div class="pb"><b>1 台机器</b><span>第 1 步，数据库是机器上的一个文件。第 2 步换成 Google 托管的 PostgreSQL，两个机房各一份</span></div></section><p class="pf"><b>另一个云项目</b><span>和节点共用，密钥和备份各放各的。平台钱包的钥匙用 Google KMS 加密，备份锁住，删不掉。</span></p></div>
+<h2 id="services-3">每月多少钱</h2>
+<div class="tw even"><table><thead><tr><th>服务</th><th>第 1 步，自己试跑</th><th>第 2 步，外部用户</th></tr></thead><tbody>
+<tr><td>收银台的机器</td><td>约 39 美元</td><td>网页机约 22 美元，钱包机约 35 美元</td></tr>
+<tr><td>new-api 的机器</td><td>约 22 美元</td><td>约 39 美元</td></tr>
+<tr><td>new-api 的数据库</td><td>不用</td><td>约 128 美元</td></tr>
+<tr><td>密钥、备份、日志、网络出口</td><td>约 17 美元</td><td>约 37 美元</td></tr>
+<tr><td><b>合计</b></td><td><b>约 78 美元</b></td><td><b>约 260 美元</b></td></tr></tbody></table></div>
+<p>不含模型费、RPC 和发邮件的服务。机器的价格来自第三方整理的 Google 价目表，建之前由管理员用 Google 的计算器核一遍。</p>
+<h2 id="services-4">链上每一步要花多少</h2>
+<p>按以太坊升级以后的 gas 用量算，ETH 按 1,640 美元。12 月 31 日的 gas 价约 0.07 gwei。</p>
+<div class="tw"><table><thead><tr><th>做什么</th><th>谁付</th><th>0.07 gwei，今天</th><th>1 gwei</th><th>5 gwei</th><th>20 gwei</th></tr></thead><tbody>
+<tr><td>开通道</td><td>用户</td><td>0.15 美元</td><td>2.2 美元</td><td>11 美元</td><td>44 美元</td></tr>
+<tr><td>追加资金</td><td>用户</td><td>0.02 美元</td><td>0.3 美元</td><td>1.5 美元</td><td>6 美元</td></tr>
+<tr><td>自己关闭通道</td><td>用户</td><td>0.04 美元</td><td>0.6 美元</td><td>2.8 美元</td><td>11 美元</td></tr>
+<tr><td>平台来结算</td><td>平台</td><td>0.15 美元</td><td>2.1 美元</td><td>11 美元</td><td>42 美元</td></tr>
+<tr><td>付钱给商户</td><td>平台</td><td>0.02 美元</td><td>0.3 美元</td><td>1.4 美元</td><td>5.7 美元</td></tr></tbody></table></div>
+<p>付款本身在链下，不花 gas，平台每笔付给节点 0.01 YELLOW。用户第一次用，充值和授权还要另外花 gas，还没有量。</p>
+<h2 id="services-5">限额和规则</h2>
+<p>dev 上的设置是按不花钱的 gas 定的，主网要改。下面都是建议。</p>
+<div class="tw"><table><thead><tr><th>项目</th><th>dev 现在</th><th>主网</th></tr></thead><tbody>
+<tr><td>每笔订单</td><td>5 到 500 USDC</td><td>5 到 50 USDC</td></tr>
+<tr><td>开通道时存多少</td><td>1 到 1,000 USDC</td><td>25 到 100 USDC</td></tr>
+<tr><td>每人每天、全部每天</td><td>没有上限</td><td>100、300 USDC</td></tr>
+<tr><td>平台自动结算</td><td>7 天没付款，满 5 USDC</td><td>30 天没付款，满 50 USDC，而且花费不超过金额的 5%</td></tr>
+<tr><td>平台替用户付 gas 的关闭</td><td>每人 30 天 3 次，全部每天 20 次</td><td>每人 30 天 1 次，全部每天 5 次，高于 20 gwei 先等</td></tr>
+<tr><td>平台一天最多花多少 ETH</td><td>没有上限</td><td>0.05 ETH</td></tr></tbody></table></div>
+<h2 id="services-6">钥匙</h2>
+<div class="tw"><table><thead><tr><th>钥匙</th><th>放在哪里</th><th>被偷了最坏会怎样</th></tr></thead><tbody>
+<tr><td>平台钱包</td><td>用 Google KMS 加密，只在它那台机器的内存里解开</td><td>约 1,000 美元：钱包里的 200，通道里属于平台的 600，加上 ETH 和 YELLOW</td></tr>
+<tr><td>每个商户一把签名钥匙</td><td>机密管理</td><td>能骗那一个商户说“已经付款”，别的商户不受影响</td></tr>
+<tr><td>模型服务商的 key</td><td>new-api 的数据库里，它没有别的放法</td><td>用光服务商那边的额度，所以硬上限一定要设</td></tr>
+<tr><td>付款操作员</td><td>每人自己的硬件钱包</td><td>要两个人签才能付钱给商户，丢一把动不了钱</td></tr></tbody></table></div>
+<h2 id="services-7">要给什么</h2>
+<p>天数从正式开的那天往前算。最慢的是律师和模型服务商，要最先找。</p>
+<div class="tw"><table><thead><tr><th>要什么</th><th>要什么样的</th><th>提前</th></tr></thead><tbody>
+<tr><td>律师</td><td>代商户收款要不要牌照，“付款后不退”的条款，隐私，new-api 的开源许可证，转卖模型，制裁名单</td><td>60 天</td></tr>
+<tr><td>模型服务商</td><td>预付费，有硬上限，先按每月 200 美元；书面同意转卖</td><td>45 天</td></tr>
+<tr><td>两个 Google 云项目</td><td>收银台、new-api 各一个，绑付费账号，设预算提醒。机器由我们的脚本建</td><td>30 天</td></tr>
+<tr><td>人</td><td>付款操作员 2 位，各用自己的硬件钱包；new-api 管理员 1 位，代班 1 位；处理“付了款但商户没确认”的 1 位。云管理员和值班可以和节点是同一批人</td><td>30 天</td></tr>
+<tr><td>两个域名</td><td>公司域名下各一个子域名</td><td>21 天</td></tr>
+<tr><td>收款钱包</td><td>new-api 收款用，三个人里两人签的多签</td><td>14 天</td></tr>
+<tr><td>两样服务</td><td>两家 RPC 各多开一个 key；一个发邮件的服务，用来重置密码</td><td>14 天</td></tr>
+<tr><td>钱</td><td>平台钱包 0.1 ETH、500 YELLOW，加上试跑用的 USDC</td><td>7 天</td></tr></tbody></table></div>
+<h2 id="services-8">改表、备份、恢复</h2>
+<ul class="seq defs"><li><b>收银台改表</b><span>停止收单，备份，核对备份，改表，再启动。</span></li><li><b>new-api 升级</b><span>它启动时自己改表，退不回去。所以先在一份拷贝上启动新版本，检查设置，再动真的。这段时间关掉充值。</span></li><li><b>备份</b><span>三个数据库都要备份到另一个云项目，锁住删不掉。订单和付款的记录随时往外写，不等每天的备份。</span></li><li><b>恢复</b><span>恢复以后先停着，和链上的转账逐笔核对，由人放行，才能再付款和退款。正式开之前完整演练一次。</span></li></ul>
+<h2 id="services-9">new-api 要盯住的</h2>
+<ul class="plain two"><li>版本固定在 v1.0.0-rc.53。官方还没有 1.0 正式版。升级只走发布流程，安全公告每周看一次。</li><li>注册关着，以后凭邀请。管理员开双重验证。</li><li>额度会变成负的：最后一次回答很长，就会超出去。所以服务商那边的硬上限不能省。</li><li>生产上不许接假模型，也不许开放第二种付款方式。</li></ul>
+<h2 id="services-10">AI 助手自动付款</h2>
+<p>建议第一版不带，用户自己确认每一笔。带上的话，要多一台签名机，每月约 18 美元，先多写一批代码；每次交出和收回签名权，节点还要付一次 gas。以后随时能加。</p>
+<h2 id="services-11">要写的代码</h2>
+<p>都还没写。每一条是一个或几个小 PR，先后由评审再定。</p>
+<div class="dated"><section><h4>自己试跑之前</h4><ul><li>认主网的配置，拒绝水龙头和新建的钱包</li><li>每一步都落盘；旧程序不许打开新的数据库</li><li>付款之前先查链上有没有付过</li><li>恢复数据库以后先停住，由人放行</li><li>备份和恢复工具</li><li>上面的限额做成设置</li><li>网页和平台钱包分成两个程序，钱包的钥匙用 KMS 加密</li><li>页面和签名文字从 tUSDC 换成 USDC</li><li>两个服务的镜像，两个项目的建环境脚本</li><li>new-api 的生产设置和检查</li></ul></section><section><h4>接外部用户之前</h4><ul><li>付钱给商户要两个人签</li><li>订单和付款的记录随时写到机器外面</li><li>结算、关闭通道的 gas 规则</li><li>用第二家 RPC 核对结算和付款</li><li>通知商户的程序单独跑，网页机和钱包机分开</li><li>告警打电话叫到人</li><li>节点给平台单独一个通道上限。现在的规则是每个钱包最多 2 条，两边都算，这样收银台只能服务两个用户。建议给 20 条</li></ul></section></div>
+<h2 id="services-12">电商</h2>
+<p>最后做，单独写方案。现在知道的：</p>
+<ul class="plain two"><li>新版结账要先升级一次合约：约 30 美元，公示 7 天，打开结账再等 48 小时。</li><li>镜像在 GitHub 里构建，不在机器上编译。</li><li>数据库用 Google 托管的，单独一个，不和节点共用。</li><li>我们自己加的表补上编号，和框架的改表一起跑。</li><li>退款、权限和每天的限额先补完，对应规则 MR-38。</li></ul>
+<div class="note info"><h4>要负责人点头的四件事</h4><p>第一版先不带 AI 助手自动付款；先用自己的钱包跑两周，再邀请最多 20 人；上面的限额；模型服务商由谁去谈。</p></div>
+<nav class="pager"><a href="#release"><small>上一章</small>18　CI/CD 和发布</a><a href="#fork"><small>下一章</small>20　以太坊升级</a></nav>
 </article>
 <article id="p-fork">
-<header><h1><i>19</i>以太坊 1 月 26 日升级的影响</h1><p class="lede">以太坊主网的 Glamsterdam 升级定在 <b>2027 年 1 月 26 日 14:40:23 UTC</b>（北京时间 22:40:23）。日期写在以太坊<a href="https://github.com/ethereum/consensus-specs/blob/v1.7.0/configs/mainnet.yaml" target="_blank" rel="noopener">规范 v1.7.0</a> 里，官方公告还没有发，有可能推迟。Sepolia 已在 10 月 6 日升级，可以现在就在上面测。</p><nav class="toc"><a href="#fork-1">变贵了多少</a><a href="#fork-2">所以这样安排</a><a href="#fork-3">对我们的影响</a><a href="#fork-4">合约的锁为什么要改</a><a href="#fork-5">每把热钥匙要备多少 ETH</a></nav></header>
+<header><h1><i>20</i>以太坊 1 月 26 日升级的影响</h1><p class="lede">以太坊主网的 Glamsterdam 升级定在 <b>2027 年 1 月 26 日 14:40:23 UTC</b>（北京时间 22:40:23）。日期写在以太坊<a href="https://github.com/ethereum/consensus-specs/blob/v1.7.0/configs/mainnet.yaml" target="_blank" rel="noopener">规范 v1.7.0</a> 里，官方公告还没有发，有可能推迟。Sepolia 已在 10 月 6 日升级，可以现在就在上面测。</p><nav class="toc"><a href="#fork-1">变贵了多少</a><a href="#fork-2">所以这样安排</a><a href="#fork-3">对我们的影响</a><a href="#fork-4">合约的锁为什么要改</a><a href="#fork-5">每把热钥匙要备多少 ETH</a></nav></header>
 <h2 id="fork-1">变贵了多少</h2>
 <div class="tw"><table><thead><tr><th>操作</th><th>现在的 gas</th><th>升级以后</th><th>来源</th></tr></thead><tbody>
 <tr><td>新建一个存储位</td><td>20,000</td><td>97,920</td><td><a href="https://eips.ethereum.org/EIPS/eip-8037" target="_blank" rel="noopener">EIP-8037</a></td></tr>
@@ -1167,10 +1283,10 @@ clearnode reconcile guard …</pre><button type="button" class="copy">复制</bu
 <tr><td>平时余额</td><td>0.16 ETH</td><td>约 0.46 ETH</td><td>安排补款</td></tr>
 <tr><td>合约修复备用金</td><td>没有写</td><td>10 gwei 时约 0.9 ETH</td><td>不能动用</td></tr></tbody></table></div>
 <p>应答钥匙和签名钥匙各算一份，备用钥匙至少放到储备线。</p>
-<nav class="pager"><a href="#release"><small>上一章</small>18　更新和发布</a><a href="#rules"><small>下一章</small>20　规则现状</a></nav>
+<nav class="pager"><a href="#services"><small>上一章</small>19　收银台、new-api、电商</a><a href="#rules"><small>下一章</small>21　规则现状</a></nav>
 </article>
 <article id="p-rules">
-<header><h1><i>20</i>65 条规则的现状</h1><p class="lede">编号对应《主网上线准备》设计。其中 61 条要在放第一笔钱之前做完，另外 4 条晚一些：MR-10、MR-23、MR-53、MR-62。还有 MR-38 和 MR-39，只在打开商店和收银台时才需要，这里不列。<b>没有一条有正式的验收记录</b>，“代码写完”的也还要演练和验收。</p></header>
+<header><h1><i>21</i>65 条规则的现状</h1><p class="lede">编号对应《主网上线准备》设计。其中 61 条要在放第一笔钱之前做完，另外 4 条晚一些：MR-10、MR-23、MR-53、MR-62。还有 MR-38 和 MR-39，只在打开商店和收银台时才需要，这里不列。<b>没有一条有正式的验收记录</b>，“代码写完”的也还要演练和验收。</p></header>
 <div class="tw"><table><thead><tr><th>规则</th><th>内容</th><th>代码</th><th>还缺什么</th></tr></thead><tbody>
 <tr><td>MR-1</td><td>外人不能发起挑战</td><td><span class="tag keep">代码写完</span></td><td>在主网副本上跑一遍，正式验收</td></tr>
 <tr><td>MR-2</td><td>退出前先通知</td><td><span class="tag keep">代码写完</span></td><td>按升级后的 gas 重测；双方都在换钥的情况</td></tr>
@@ -1238,10 +1354,10 @@ clearnode reconcile guard …</pre><button type="button" class="copy">复制</bu
 <tr><td>MR-67</td><td>必需的安全程序</td><td><span class="tag a">做了一部分</span></td><td><a class="gapref" href="#g-reconcile">缺口 11</a></td></tr>
 <tr><td>MR-68</td><td>合约的锁少花 gas</td><td><span class="tag keep">代码写完</span></td><td>在 Sepolia 上按升级后的规则量一次</td></tr></tbody></table></div>
 <p>每做完一条，在登记表里写上日期、执行人、复查人和证据链接，放钱评审会上照这张表过。</p>
-<nav class="pager"><a href="#fork"><small>上一章</small>19　以太坊升级</a><a href="#terms"><small>下一章</small>21　名词和来源</a></nav>
+<nav class="pager"><a href="#fork"><small>上一章</small>20　以太坊升级</a><a href="#terms"><small>下一章</small>22　名词和来源</a></nav>
 </article>
 <article id="p-terms">
-<header><h1><i>21</i>名词、来源和版本</h1><p class="lede">前面用到的词，在这里用一句话说清楚。</p><nav class="toc"><a href="#terms-1">名词</a><a href="#terms-2">资料来源</a><a href="#terms-3">没有核实的</a><a href="#terms-4">版本</a></nav></header>
+<header><h1><i>22</i>名词、来源和版本</h1><p class="lede">前面用到的词，在这里用一句话说清楚。</p><nav class="toc"><a href="#terms-1">名词</a><a href="#terms-2">资料来源</a><a href="#terms-3">没有核实的</a><a href="#terms-4">版本</a></nav></header>
 <h2 id="terms-1">名词</h2>
 <div class="tw"><table><thead><tr><th>词</th><th>意思</th></tr></thead><tbody>
 <tr><td>主网，Sepolia</td><td>主网是以太坊正式网络，上面的钱是真的。Sepolia 是公开的测试网，币不值钱</td></tr>
@@ -1286,9 +1402,10 @@ clearnode reconcile guard …</pre><button type="button" class="copy">复制</bu
 <ul class="plain"><li>升级后的 gas，每种交易都单独测过；还没有让 Node 自己在新规则下应答一次真的挑战。</li><li>付费的 RPC 服务商和云服务，能不能接受升级后的大交易，没有试过。</li><li>GitHub 组织有没有强制双重验证，要组织管理员才能看。</li><li>官方还没有发布主网升级公告，日期以最终公告为准。</li></ul>
 <h2 id="terms-4">版本</h2>
 <div class="tw"><table><thead><tr><th>版本</th><th>日期</th><th>改了什么</th></tr></thead><tbody>
+<tr><td class=nb>v1.22</td><td class=nb>2026-12-31</td><td><a href="#release">第 18 章</a>写成完整的 CI/CD：一张图、四个服务各是什么情况、从 PR 到生产的每一步、改数据库、配置、紧急修复、权限、还要写的代码。新的<a href="#services">第 19 章</a>：收银台和 new-api 上生产的方案。原来的第 19 到 21 章顺延一章</td></tr>
 <tr><td class=nb>v1.21</td><td class=nb>2026-12-31</td><td><a href="#release">第 18 章</a>：全仓库用一个版本号，批准以后自动打 tag，上生产由人手动启动；镜像每个服务各建各的，没改的不换；加上紧急修复怎么走</td></tr>
 <tr><td class=nb>v1.20</td><td class=nb>2026-12-31</td><td>按《生产环境》设计的评审改：批准上生产的密钥放进另一个云项目；机器只在收到发布指令时才换版本，自己重启不会；写清楚生产项目的管理员拿得到签名钥匙；恢复数据库时怎么切断旧的签名机</td></tr>
-<tr><td class=nb>v1.19</td><td class=nb>2026-12-31</td><td>跟给开发看的《生产环境》设计对了一遍：发布时谁都不用登录机器，值班的人在自己电脑上跑一条命令；双方签过的状态每 5 分钟存一份到另一个云项目，人工应答用得上；只有紧急告警打电话。升级后的 gas 实测完了，<a href="#fork">第 19 章</a>换成实测的数和新的上限；<a href="#params">第 7 章</a>要准备的 ETH 从 2.8 改成 2.7</td></tr>
+<tr><td class=nb>v1.19</td><td class=nb>2026-12-31</td><td>跟给开发看的《生产环境》设计对了一遍：发布时谁都不用登录机器，值班的人在自己电脑上跑一条命令；双方签过的状态每 5 分钟存一份到另一个云项目，人工应答用得上；只有紧急告警打电话。升级后的 gas 实测完了，<a href="#fork">第 20 章</a>换成实测的数和新的上限；<a href="#params">第 7 章</a>要准备的 ETH 从 2.8 改成 2.7</td></tr>
 <tr><td class=nb>v1.18</td><td class=nb>2026-12-31</td><td>定了先用最简版。第 1、2、5、8、10、11、12、15、16、18 章的步骤都改成两台机器的做法；<a href="#incident">第 16 章</a>加上“一台机器坏了”；完整版多出来的事集中放在<a href="#rehearse">第 10 章</a>最后和<a href="#release">第 18 章</a>最后</td></tr>
 <tr><td class=nb>v1.17</td><td class=nb>2026-12-31</td><td><a href="#rehearse">第 10 章</a>加上最简版的生产环境：2 台机器，每月约 250 美元，和完整版放在一起对比。完整版不变。用哪个还没定</td></tr>
 <tr><td class=nb>v1.16</td><td class=nb>2026-12-31</td><td>改成只有 dev 和生产两个环境。<a href="#rehearse">第 10 章</a>重写：生产环境长什么样、要开通什么、多少钱、一步一步怎么建和怎么演练；<a href="#release">第 18 章</a>加上从提交代码到上生产的流水线；节点的签名钥匙改用 Google KMS 保护；<a href="#schedule">第 8 章</a>的日程换成具体日期，最快 3 月 8 日放第一笔钱；<a href="#node">第 11 章</a>先启动 Node、再开放额度，步骤重新编号；第 1、2 章的 8 项换成能直接转给别人的清单</td></tr>
@@ -1296,7 +1413,7 @@ clearnode reconcile guard …</pre><button type="button" class="copy">复制</bu
 <tr><td class=nb>v1.14</td><td class=nb>2026-12-30</td><td>合约测试也合并了，部署合约之前要写的代码全部做完，<a href="#gaps">第 3 章</a>又去掉一个缺口。发行方封禁或销毁代币时会怎样、怎么处理，写进<a href="#decisions">第 2 章</a>和<a href="#incident">第 16 章</a></td></tr>
 <tr><td class=nb>v1.13</td><td class=nb>2026-12-30</td><td>部署手册定稿以后对了一遍：三位管理员都要签测试交易；<a href="#s-9-6">第 9.6 步</a>加上给签名人的操作说明</td></tr>
 <tr><td class=nb>v1.12</td><td class=nb>2026-12-30</td><td>要老板们给的 8 项定了 7 项，第 1、2 章改成答案。部署从简：监督人先用一个人的多签，不设第二个核对的人，源码先不公开，两个多签也由部署钥匙来建。<a href="#gaps">第 3 章</a>再去掉一个缺口</td></tr>
-<tr><td class=nb>v1.11</td><td class=nb>2026-12-30</td><td>部署脚本和合约的改动已合并。<a href="#deploy">第 9 章</a>换成定稿的命令，加上演练、三家 RPC 核对和两边比对 codehash；<a href="#gaps">第 3 章</a>去掉两个补完的缺口；<a href="#rules">第 20 章</a>更新四条规则，加上 MR-68</td></tr>
+<tr><td class=nb>v1.11</td><td class=nb>2026-12-30</td><td>部署脚本和合约的改动已合并。<a href="#deploy">第 9 章</a>换成定稿的命令，加上演练、三家 RPC 核对和两边比对 codehash；<a href="#gaps">第 3 章</a>去掉两个补完的缺口；<a href="#rules">第 21 章</a>更新四条规则，加上 MR-68</td></tr>
 <tr><td class=nb>v1.10</td><td class=nb>2026-12-30</td><td>部署合约改用现有的 HSM 密钥，不新开云项目。要老板们给的第 5 项，从“云项目”改成“签部署的人”；第 4、5、9 章跟着改。接外部用户之前多一个要定的问题：升级等待要不要加长</td></tr>
 <tr><td class=nb>v1.9</td><td class=nb>2026-12-30</td><td>一笔担保交易最长从 7 天改成 14 天。跟着变的只有一处：最后一条通道关闭以后，质押和值班要多留 7 天，从 40 天 6 小时变成 47 天 6 小时</td></tr>
 <tr><td class=nb>v1.8</td><td class=nb>2026-12-30</td><td>部署合约的 gas 费定下来：准备 0.03 ETH，最高 2 gwei。依据是合约改动合并后的实测用量，加上最近 30 天主网每个区块的 gas 价</td></tr>
@@ -1310,7 +1427,7 @@ clearnode reconcile guard …</pre><button type="button" class="copy">复制</bu
 <tr><td class=nb>v0.3</td><td class=nb>2026-12-28</td><td>第二遍挑错以后改正 24 处</td></tr>
 <tr><td class=nb>v0.2</td><td class=nb>2026-12-28</td><td>第一遍挑错以后改正 52 处，公开发布</td></tr>
 <tr><td class=nb>v0.1</td><td class=nb>2026-12-28</td><td>第一稿</td></tr></tbody></table></div>
-<nav class="pager"><a href="#rules"><small>上一章</small>20　规则现状</a><span></span></nav>
+<nav class="pager"><a href="#rules"><small>上一章</small>21　规则现状</a><span></span></nav>
 </article>
 </main>
 </div>
