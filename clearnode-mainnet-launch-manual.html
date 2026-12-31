@@ -279,7 +279,7 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <body>
 <div class="shell">
 <aside class="rail">
-<div class="top"><b>主网上线手册</b><span>v1.22，2026-12-31 更新</span><button id="all" type="button">整本展开，方便搜索和打印</button></div>
+<div class="top"><b>主网上线手册</b><span>v1.23，2026-12-31 更新</span><button id="all" type="button">整本展开，方便搜索和打印</button></div>
 <nav id="tabs">
 <p>先看</p>
 <a href="#start"><i>1</i>一页看懂</a>
@@ -374,7 +374,7 @@ body.all article{display:block!important; margin-bottom:110px} body.all .pager,b
 <h2 id="decisions-3">接外部用户之前</h2>
 <ul class="plain"><li>由哪家公司运营，服务条款、隐私说明和赔付规则，要有律师参与。</li><li>审计结案。</li><li>合约源码要不要公开。外部用户靠它核对链上跑的是哪份代码，建议到时候公开。</li><li>升级等待要不要从 7 天加到 18 天。最长的交易有 14 天，升级排队时还没做完的，来不及在升级生效前退出。代价是合约出了问题，修复也要等这么久。现在是 7 天，以后加长只要等 48 小时。</li><li>管理员再加 2 个人，变成 5 个人里 3 个人签。</li><li>在另一个云项目里准备第二个应急应答点。</li><li>生产从最简版升级到完整版：7 台机器，坏一台照样跑（<a href="#rehearse">第 10 章</a>）。</li></ul>
 <h2 id="decisions-4">已经定了</h2>
-<div class="dated"><section><h4>12 月 31 日</h4><ul><li>生产先用最简版：2 台机器，每月约 250 美元，只跑自己的钱。接外部用户之前升级到完整版。两个版本的对比在<a href="#rehearse">第 10 章</a></li><li>最简版有两处达不到原来的要求，试点期间先接受，只限自己的钱，升级到完整版时补上：夜里告警没人接，节点不会自己停止接单；网站和应答挑战的程序在同一台机器上，大量请求会拖慢应答</li><li>生产项目的管理员临时开了权限以后，能拿到节点的签名钥匙。试点期间先接受，只限自己的钱：会留记录、会告警，但拦不住。完整版里，开这种权限要另一位管理员批准</li><li>节点上主网要的代码开始写，一次一件：应答挑战的 gas 上限，接 Google KMS，主网拒绝开发用的配置，签名前核对理由</li><li>全仓库用一个版本号发布，例如 <code>v1.0.0</code>。先由另一个人批准，再自动打 tag，上生产由值班的人手动启动。镜像每个服务各建各的，没改的不换（<a href="#release">第 18 章</a>）</li><li>只有 dev 和生产两个环境，不做预生产，生产直接连主网</li><li>生产用虚拟机，不用 Kubernetes；数据库用 Google 托管的，Redis 到完整版再加；Caddy 继续用</li><li>节点的签名钥匙用 Google KMS 加密保管，不自己装 OpenBao。等技术负责人最后确认</li><li>原来规定测试网上连续 7 天零差异，改成生产建好、合约关着时连续 7 天零差异</li><li>第一次就直接建生产，不先在空项目里试建</li><li>合约当天就部署，比原计划早 18 天。发布以后保持关闭，等以太坊升级、节点准备好了再打开</li><li>四个签名地址改成部署以后再试签，但开放之前都要签过</li></ul></section><section><h4>12 月 30 日</h4><ul><li>部署合约用现有的 Google 云 HSM 密钥，不新开项目，以后有需要再换。签名人还是各用各的硬件钱包</li><li>部署脚本、合约和合约测试马上开始改。三样当天都合并了</li><li>部署合约准备 0.03 ETH，最高 gas 价 2 gwei</li><li>不等审计就先部署，合约关着、不放钱。源码先不公开</li><li>监督人先用一个人的多签，以后再加</li><li>部署不设第二个核对的人，负责人一个人点头放行</li><li>九个合约参数都按建议值</li><li>一笔担保交易最长 14 天，原来定的是 7 天。其中 1 天留给处理争议，所以从下单到确认收货最多 13 天</li></ul></section><section><h4>12 月 29 日</h4><ul><li>升级之前只部署合约、不收钱；Node 和第一笔钱放到升级之后</li><li>管理员的多签三人里两人签，接外部用户之前加到 5 人里 3 人签。监督人 12 月 30 日改成先用一个人</li><li>节点所有者也用三人里两人签的多签</li><li>Node 的测试每晚在 GitHub 上跑一次，不在每个合并请求上跑</li></ul></section><section><h4>12 月 26 日</h4><ul><li>应答用的 ETH 优先。余额低于储备时，付款、退款、登记都先等着</li></ul></section><section><h4>12 月 25 日</h4><ul><li>试点期间应答挑战的费用不设总上限</li></ul></section><section><h4>12 月 24 日</h4><ul><li>试点只用项目自己的钱：1 个节点、5 个钱包，USDC、USDT 各 1,000，至少连续 14 天不出事</li><li>结账 V2、手续费额度销售、商店、Yellow 收银台在试点阶段都关着</li><li>监督人能停止接收，只有管理员能恢复</li><li>试点期间用软件保护的 OpenBao，提高上限之前换成硬件保护。12 月 31 日改成一开始就用 Google KMS</li><li>只有外部审计和性能目标可以签书面例外，而且只限项目自己的钱</li><li>试点期间接受一种损失：gas 太贵时，有争议的通道可能赔掉，最多就是试点里的 1,000 USDC 和 1,000 USDT</li></ul></section></div>
+<div class="dated"><section><h4>12 月 31 日</h4><ul><li>生产先用最简版：2 台机器，每月约 250 美元，只跑自己的钱。接外部用户之前升级到完整版。两个版本的对比在<a href="#rehearse">第 10 章</a></li><li>最简版有两处达不到原来的要求，试点期间先接受，只限自己的钱，升级到完整版时补上：夜里告警没人接，节点不会自己停止接单；网站和应答挑战的程序在同一台机器上，大量请求会拖慢应答</li><li>生产项目的管理员临时开了权限以后，能拿到节点的签名钥匙。试点期间先接受，只限自己的钱：会留记录、会告警，但拦不住。完整版里，开这种权限要另一位管理员批准</li><li>节点上主网要的代码开始写，一次一件：应答挑战的 gas 上限，接 Google KMS，主网拒绝开发用的配置，签名前核对理由</li><li>收银台第一版就带 AI 助手自动付款，直接对所有人开放，不设邀请。每人最多放 100 USDC，所有通道加起来 600（<a href="#services">第 19 章</a>）</li><li>全仓库用一个版本号发布，例如 <code>v1.0.0</code>。先由另一个人批准，再自动打 tag，上生产由值班的人手动启动。镜像每个服务各建各的，没改的不换（<a href="#release">第 18 章</a>）</li><li>只有 dev 和生产两个环境，不做预生产，生产直接连主网</li><li>生产用虚拟机，不用 Kubernetes；数据库用 Google 托管的，Redis 到完整版再加；Caddy 继续用</li><li>节点的签名钥匙用 Google KMS 加密保管，不自己装 OpenBao。等技术负责人最后确认</li><li>原来规定测试网上连续 7 天零差异，改成生产建好、合约关着时连续 7 天零差异</li><li>第一次就直接建生产，不先在空项目里试建</li><li>合约当天就部署，比原计划早 18 天。发布以后保持关闭，等以太坊升级、节点准备好了再打开</li><li>四个签名地址改成部署以后再试签，但开放之前都要签过</li></ul></section><section><h4>12 月 30 日</h4><ul><li>部署合约用现有的 Google 云 HSM 密钥，不新开项目，以后有需要再换。签名人还是各用各的硬件钱包</li><li>部署脚本、合约和合约测试马上开始改。三样当天都合并了</li><li>部署合约准备 0.03 ETH，最高 gas 价 2 gwei</li><li>不等审计就先部署，合约关着、不放钱。源码先不公开</li><li>监督人先用一个人的多签，以后再加</li><li>部署不设第二个核对的人，负责人一个人点头放行</li><li>九个合约参数都按建议值</li><li>一笔担保交易最长 14 天，原来定的是 7 天。其中 1 天留给处理争议，所以从下单到确认收货最多 13 天</li></ul></section><section><h4>12 月 29 日</h4><ul><li>升级之前只部署合约、不收钱；Node 和第一笔钱放到升级之后</li><li>管理员的多签三人里两人签，接外部用户之前加到 5 人里 3 人签。监督人 12 月 30 日改成先用一个人</li><li>节点所有者也用三人里两人签的多签</li><li>Node 的测试每晚在 GitHub 上跑一次，不在每个合并请求上跑</li></ul></section><section><h4>12 月 26 日</h4><ul><li>应答用的 ETH 优先。余额低于储备时，付款、退款、登记都先等着</li></ul></section><section><h4>12 月 25 日</h4><ul><li>试点期间应答挑战的费用不设总上限</li></ul></section><section><h4>12 月 24 日</h4><ul><li>试点只用项目自己的钱：1 个节点、5 个钱包，USDC、USDT 各 1,000，至少连续 14 天不出事</li><li>结账 V2、手续费额度销售、商店、Yellow 收银台在试点阶段都关着</li><li>监督人能停止接收，只有管理员能恢复</li><li>试点期间用软件保护的 OpenBao，提高上限之前换成硬件保护。12 月 31 日改成一开始就用 Google KMS</li><li>只有外部审计和性能目标可以签书面例外，而且只限项目自己的钱</li><li>试点期间接受一种损失：gas 太贵时，有争议的通道可能赔掉，最多就是试点里的 1,000 USDC 和 1,000 USDT</li></ul></section></div>
 <h2 id="decisions-5">团队自己要办的</h2>
 <div class="tw"><table><thead><tr><th>办什么</th><th>谁办</th><th>最晚</th><th>说明</th></tr></thead><tbody>
 <tr><td>给后加入的签名人买硬件钱包</td><td>安全负责人</td><td>放第一笔钱之前</td><td>再加的 2 位监督人、3 位节点所有者，每人一个。至少两种品牌，从官网买</td></tr>
@@ -1180,22 +1180,21 @@ clearnode reconcile guard …</pre><button type="button" class="copy">复制</bu
 <nav class="pager"><a href="#backup"><small>上一章</small>17　备份和恢复</a><a href="#services"><small>下一章</small>19　收银台、new-api、电商</a></nav>
 </article>
 <article id="p-services">
-<header><h1><i>19</i>收银台、new-api、电商</h1><p class="lede">这三个服务排在节点后面：节点先用自己的钱跑满 14 天。然后开收银台和 new-api，电商最后。这一章是方案，还没动工。写着“建议”的，要负责人点头。</p><nav class="toc"><a href="#services-1">分两步开</a><a href="#services-2">长什么样</a><a href="#services-3">每月多少钱</a><a href="#services-4">链上每一步要花多少</a><a href="#services-5">限额和规则</a><a href="#services-6">钥匙</a><a href="#services-7">要给什么</a><a href="#services-8">改表、备份、恢复</a><a href="#services-9">new-api 要盯住的</a><a href="#services-10">AI 助手自动付款</a><a href="#services-11">要写的代码</a><a href="#services-12">电商</a></nav></header>
+<header><h1><i>19</i>收银台、new-api、电商</h1><p class="lede">这三个服务排在节点后面。先开收银台和 new-api，直接对所有人开放；电商最后。这一章是方案，还没动工。</p><nav class="toc"><a href="#services-1">开放之前要满足什么</a><a href="#services-2">长什么样</a><a href="#services-3">每月多少钱</a><a href="#services-4">链上每一步要花多少</a><a href="#services-5">限额和规则</a><a href="#services-6">AI 助手自动付款</a><a href="#services-7">钥匙</a><a href="#services-8">要给什么</a><a href="#services-9">改表、备份、恢复</a><a href="#services-10">new-api 要盯住的</a><a href="#services-11">要写的代码</a><a href="#services-12">电商</a></nav></header>
 <div class="note warn"><h4>先知道三件事</h4><p><b>付款不花 gas，开通道要花。</b> 第一次用收银台，用户要在以太坊上开一条通道。按今天的 gas 价约 0.15 美元，gas 涨到 1 gwei 就要 2.2 美元，5 gwei 要 11 美元。它适合常来的用户，不适合只付一次小钱的人。</p><p><b>卖模型额度，先要拿到书面同意。</b> Anthropic 的<a href="https://www.anthropic.com/legal/commercial-terms" target="_blank" rel="noopener">条款</a>不许没有批准就转卖，OpenRouter 的<a href="https://openrouter.ai/terms" target="_blank" rel="noopener">条款</a>不许转卖 API。</p><p><b>收银台还不能收真钱。</b> 要先补完这一章最后列的代码。</p></div>
-<h2 id="services-1">分两步开</h2>
-<div class="tw"><table><thead><tr><th>步</th><th>谁用</th><th>最多放多少钱，建议</th><th>之前要有</th></tr></thead><tbody>
-<tr><td>1 自己试跑，至少两周</td><td>项目自己的钱包</td><td>平台钱包 200 USDC，每人 100</td><td>节点试点 14 天合格；第一批代码；数据库恢复演练过一次</td></tr>
-<tr><td>2 邀请外部用户</td><td>最多 20 人，凭邀请注册</td><td>所有通道加起来 600 USDC</td><td>节点升级到完整版，审计结案，法律条款写好；第二批代码</td></tr></tbody></table></div>
-<p>第 1 步不付钱给商户，因为商户就是我们自己的 new-api。</p>
+<h2 id="services-1">开放之前要满足什么</h2>
+<ul class="plain"><li>节点用自己的钱跑满 14 天，不出事。</li><li>节点升级到完整版：7 台机器，坏一台照样跑（<a href="#rehearse">第 10 章</a>）。</li><li>外部审计结案，法律条款写好。</li><li>这一章的代码全部写完，数据库恢复完整演练过一次。</li><li>合约里的钱包名单关掉。</li></ul>
+<p><b>开放当天，先用自己的钱包走一遍：</b> 开通道、追加资金、自己付款、让 AI 助手付款、退款、关闭、付钱给商户。金额都用最小的，全部通过再对外开放。</p>
+<div class="note info"><h4>合约里的钱包名单，什么时候关还没定</h4><p>主网合约里有一份名单，名单外的钱包存不进钱，加一个要等 48 小时。对所有人开放，就要把名单关掉：管理员多签操作，也等 48 小时。<b>关了以后，合约里没有办法再打开。</b> 建议先加 25 个外部钱包跑 14 天，再关。</p></div>
 <h2 id="services-2">长什么样</h2>
-<div class="pic"><section><h4>收银台项目<small>只跑收银台</small></h4><div class="pr"><p><b>第 1 步，1 台机器</b><span>自己试跑</span></p><ul><li><b>网页服务</b><span>订单、付款页、控制台</span></li><li><b>平台钱包</b><span>收款、退款、关闭通道。单独的容器，单独的账号</span></li></ul></div><p class="pa"><span>第 2 步拆成两台</span></p><div class="pr"><p><b>网页机</b><span>公网只能到这一台，不放钥匙</span></p><ul><li><b>网页服务</b><span>网页，转发请求，通知商户</span></li></ul></div><div class="pr"><p><b>钱包机</b><span>没有公网地址</span></p><ul><li><b>平台钱包</b><span>收款、退款、关闭通道</span></li><li><b>订单</b><span>和数据库文件放在一起</span></li></ul></div></section><section><h4>new-api 项目<small>只跑 new-api</small></h4><div class="pb"><b>1 台机器</b><span>第 1 步，数据库是机器上的一个文件。第 2 步换成 Google 托管的 PostgreSQL，两个机房各一份</span></div></section><p class="pf"><b>另一个云项目</b><span>和节点共用，密钥和备份各放各的。平台钱包的钥匙用 Google KMS 加密，备份锁住，删不掉。</span></p></div>
+<div class="pic"><section><h4>收银台项目<small>只跑收银台，3 台机器</small></h4><div class="pr"><p><b>网页机</b><span>公网只能到这一台，不放钥匙</span></p><ul><li><b>网页服务</b><span>付款页、控制台、AI 助手的入口，通知商户</span></li></ul></div><p class="pa"><span>只能连里面点了名的端口</span></p><div class="pr"><p><b>内部</b><span>没有公网地址</span></p><ul><li><b>钱包机</b><span>订单、平台钱包、数据库文件。收款、退款、关闭通道</span></li><li><b>签名机</b><span>用户交给 AI 助手用的钥匙。只按用户定的限额签</span></li></ul></div></section><section><h4>new-api 项目<small>只跑 new-api</small></h4><div class="pb"><b>1 台机器</b><span>官方程序，一个字不改</span></div><div class="pb"><b>PostgreSQL</b><span>Google 托管，两个机房各一份</span></div></section><p class="pf"><b>另一个云项目</b><span>和节点共用，密钥和备份各放各的。平台钱包的钥匙用 Google KMS 加密，备份锁住，删不掉。</span></p></div>
 <h2 id="services-3">每月多少钱</h2>
-<div class="tw even"><table><thead><tr><th>服务</th><th>第 1 步，自己试跑</th><th>第 2 步，外部用户</th></tr></thead><tbody>
-<tr><td>收银台的机器</td><td>约 39 美元</td><td>网页机约 22 美元，钱包机约 35 美元</td></tr>
-<tr><td>new-api 的机器</td><td>约 22 美元</td><td>约 39 美元</td></tr>
-<tr><td>new-api 的数据库</td><td>不用</td><td>约 128 美元</td></tr>
-<tr><td>密钥、备份、日志、网络出口</td><td>约 17 美元</td><td>约 37 美元</td></tr>
-<tr><td><b>合计</b></td><td><b>约 78 美元</b></td><td><b>约 260 美元</b></td></tr></tbody></table></div>
+<div class="tw"><table><thead><tr><th>项目</th><th>每月</th></tr></thead><tbody>
+<tr><td>收银台的 3 台机器</td><td>约 75 美元</td></tr>
+<tr><td>new-api 的机器</td><td>约 39 美元</td></tr>
+<tr><td>new-api 的数据库</td><td>约 128 美元</td></tr>
+<tr><td>密钥、备份、日志、网络出口</td><td>约 37 美元</td></tr>
+<tr><td><b>合计</b></td><td><b>约 280 美元</b></td></tr></tbody></table></div>
 <p>不含模型费、RPC 和发邮件的服务。机器的价格来自第三方整理的 Google 价目表，建之前由管理员用 Google 的计算器核一遍。</p>
 <h2 id="services-4">链上每一步要花多少</h2>
 <p>按以太坊升级以后的 gas 用量算，ETH 按 1,640 美元。12 月 31 日的 gas 价约 0.07 gwei。</p>
@@ -1204,47 +1203,52 @@ clearnode reconcile guard …</pre><button type="button" class="copy">复制</bu
 <tr><td>追加资金</td><td>用户</td><td>0.02 美元</td><td>0.3 美元</td><td>1.5 美元</td><td>6 美元</td></tr>
 <tr><td>自己关闭通道</td><td>用户</td><td>0.04 美元</td><td>0.6 美元</td><td>2.8 美元</td><td>11 美元</td></tr>
 <tr><td>平台来结算</td><td>平台</td><td>0.15 美元</td><td>2.1 美元</td><td>11 美元</td><td>42 美元</td></tr>
-<tr><td>付钱给商户</td><td>平台</td><td>0.02 美元</td><td>0.3 美元</td><td>1.4 美元</td><td>5.7 美元</td></tr></tbody></table></div>
+<tr><td>付钱给商户</td><td>平台</td><td>0.02 美元</td><td>0.3 美元</td><td>1.4 美元</td><td>5.7 美元</td></tr>
+<tr><td>把签名权交给 AI 助手</td><td>节点</td><td>0.06 美元</td><td>0.9 美元</td><td>4.3 美元</td><td>17 美元</td></tr></tbody></table></div>
 <p>付款本身在链下，不花 gas，平台每笔付给节点 0.01 YELLOW。用户第一次用，充值和授权还要另外花 gas，还没有量。</p>
 <h2 id="services-5">限额和规则</h2>
-<p>dev 上的设置是按不花钱的 gas 定的，主网要改。下面都是建议。</p>
+<p>前两行已经定了，其余是建议。</p>
 <div class="tw"><table><thead><tr><th>项目</th><th>dev 现在</th><th>主网</th></tr></thead><tbody>
+<tr><td>每人最多放多少</td><td>1,000 USDC</td><td>100 USDC</td></tr>
+<tr><td>所有通道加起来</td><td>没有上限</td><td>600 USDC。每人至少放 25，所以同时最多 24 个用户，满了页面会说明</td></tr>
 <tr><td>每笔订单</td><td>5 到 500 USDC</td><td>5 到 50 USDC</td></tr>
-<tr><td>开通道时存多少</td><td>1 到 1,000 USDC</td><td>25 到 100 USDC</td></tr>
-<tr><td>每人每天、全部每天</td><td>没有上限</td><td>100、300 USDC</td></tr>
+<tr><td>每人每天、全部每天</td><td>没有上限</td><td>100、300 USDC，AI 助手付的也算在里面</td></tr>
+<tr><td>平台钱包里最多留多少</td><td>没有上限</td><td>200 USDC，多的付给商户</td></tr>
 <tr><td>平台自动结算</td><td>7 天没付款，满 5 USDC</td><td>30 天没付款，满 50 USDC，而且花费不超过金额的 5%</td></tr>
 <tr><td>平台替用户付 gas 的关闭</td><td>每人 30 天 3 次，全部每天 20 次</td><td>每人 30 天 1 次，全部每天 5 次，高于 20 gwei 先等</td></tr>
 <tr><td>平台一天最多花多少 ETH</td><td>没有上限</td><td>0.05 ETH</td></tr></tbody></table></div>
-<h2 id="services-6">钥匙</h2>
+<p>跑稳以后再提高。合约自己还有一个总上限，每种稳定币 1,000，要提高得由管理员多签操作，等 48 小时。</p>
+<h2 id="services-6">AI 助手自动付款</h2>
+<p>第一版就带。用户在页面上把签名权交给我们的签名服务，设好每笔和每天的上限，以后助手付款不用用户在场。</p>
+<ul class="plain two"><li>签名服务单独一台机器，只按用户定的商户和限额签。</li><li>用户随时能暂停，或者把签名权收回去。</li><li>每次交出和收回，都要在链上登记，gas 由节点付。节点现在每天最多登记 20 次，所有人共用，用的人多了要调。</li><li>付款后不能退，页面上要写清楚。</li></ul>
+<h2 id="services-7">钥匙</h2>
 <div class="tw"><table><thead><tr><th>钥匙</th><th>放在哪里</th><th>被偷了最坏会怎样</th></tr></thead><tbody>
-<tr><td>平台钱包</td><td>用 Google KMS 加密，只在它那台机器的内存里解开</td><td>约 1,000 美元：钱包里的 200，通道里属于平台的 600，加上 ETH 和 YELLOW</td></tr>
+<tr><td>平台钱包</td><td>用 Google KMS 加密，只在钱包机的内存里解开</td><td>约 1,000 美元：钱包里的 200，通道里属于平台的 600，加上 ETH 和 YELLOW</td></tr>
+<tr><td>用户交给 AI 助手的钥匙</td><td>用另一把 KMS 密钥加密，只有签名机能解开</td><td>单独被偷动不了钱，付款还要平台钱包一起签</td></tr>
 <tr><td>每个商户一把签名钥匙</td><td>机密管理</td><td>能骗那一个商户说“已经付款”，别的商户不受影响</td></tr>
 <tr><td>模型服务商的 key</td><td>new-api 的数据库里，它没有别的放法</td><td>用光服务商那边的额度，所以硬上限一定要设</td></tr>
 <tr><td>付款操作员</td><td>每人自己的硬件钱包</td><td>要两个人签才能付钱给商户，丢一把动不了钱</td></tr></tbody></table></div>
-<h2 id="services-7">要给什么</h2>
-<p>天数从正式开的那天往前算。最慢的是律师和模型服务商，要最先找。</p>
+<h2 id="services-8">要给什么</h2>
+<p>天数从开放那天往前算。最慢的是律师和模型服务商，要最先找。</p>
 <div class="tw"><table><thead><tr><th>要什么</th><th>要什么样的</th><th>提前</th></tr></thead><tbody>
 <tr><td>律师</td><td>代商户收款要不要牌照，“付款后不退”的条款，隐私，new-api 的开源许可证，转卖模型，制裁名单</td><td>60 天</td></tr>
-<tr><td>模型服务商</td><td>预付费，有硬上限，先按每月 200 美元；书面同意转卖</td><td>45 天</td></tr>
+<tr><td>模型服务商，负责人去找</td><td>预付费，有硬上限，先按每月 200 美元；书面同意转卖</td><td>45 天</td></tr>
 <tr><td>两个 Google 云项目</td><td>收银台、new-api 各一个，绑付费账号，设预算提醒。机器由我们的脚本建</td><td>30 天</td></tr>
 <tr><td>人</td><td>付款操作员 2 位，各用自己的硬件钱包；new-api 管理员 1 位，代班 1 位；处理“付了款但商户没确认”的 1 位。云管理员和值班可以和节点是同一批人</td><td>30 天</td></tr>
 <tr><td>两个域名</td><td>公司域名下各一个子域名</td><td>21 天</td></tr>
 <tr><td>收款钱包</td><td>new-api 收款用，三个人里两人签的多签</td><td>14 天</td></tr>
 <tr><td>两样服务</td><td>两家 RPC 各多开一个 key；一个发邮件的服务，用来重置密码</td><td>14 天</td></tr>
-<tr><td>钱</td><td>平台钱包 0.1 ETH、500 YELLOW，加上试跑用的 USDC</td><td>7 天</td></tr></tbody></table></div>
-<h2 id="services-8">改表、备份、恢复</h2>
-<ul class="seq defs"><li><b>收银台改表</b><span>停止收单，备份，核对备份，改表，再启动。</span></li><li><b>new-api 升级</b><span>它启动时自己改表，退不回去。所以先在一份拷贝上启动新版本，检查设置，再动真的。这段时间关掉充值。</span></li><li><b>备份</b><span>三个数据库都要备份到另一个云项目，锁住删不掉。订单和付款的记录随时往外写，不等每天的备份。</span></li><li><b>恢复</b><span>恢复以后先停着，和链上的转账逐笔核对，由人放行，才能再付款和退款。正式开之前完整演练一次。</span></li></ul>
-<h2 id="services-9">new-api 要盯住的</h2>
-<ul class="plain two"><li>版本固定在 v1.0.0-rc.53。官方还没有 1.0 正式版。升级只走发布流程，安全公告每周看一次。</li><li>注册关着，以后凭邀请。管理员开双重验证。</li><li>额度会变成负的：最后一次回答很长，就会超出去。所以服务商那边的硬上限不能省。</li><li>生产上不许接假模型，也不许开放第二种付款方式。</li></ul>
-<h2 id="services-10">AI 助手自动付款</h2>
-<p>建议第一版不带，用户自己确认每一笔。带上的话，要多一台签名机，每月约 18 美元，先多写一批代码；每次交出和收回签名权，节点还要付一次 gas。以后随时能加。</p>
+<tr><td>钱</td><td>平台钱包 0.1 ETH、500 YELLOW，加上开放当天自己走一遍用的 USDC</td><td>7 天</td></tr></tbody></table></div>
+<h2 id="services-9">改表、备份、恢复</h2>
+<ul class="seq defs"><li><b>收银台改表</b><span>停止收单，备份，核对备份，改表，再启动。</span></li><li><b>new-api 升级</b><span>它启动时自己改表，退不回去。所以先在一份拷贝上启动新版本，检查设置，再动真的。这段时间关掉充值。</span></li><li><b>备份</b><span>每个数据库都要备份到另一个云项目，锁住删不掉。订单和付款的记录随时往外写，不等每天的备份。</span></li><li><b>恢复</b><span>恢复以后先停着，和链上的转账逐笔核对，由人放行，才能再付款和退款。开放之前完整演练一次。</span></li></ul>
+<h2 id="services-10">new-api 要盯住的</h2>
+<ul class="plain two"><li>版本固定在 v1.0.0-rc.53。官方还没有 1.0 正式版。升级只走发布流程，安全公告每周看一次。</li><li>谁都能注册，所以注册和请求的次数要有上限。管理员开双重验证。</li><li>额度会变成负的：最后一次回答很长，就会超出去。所以服务商那边的硬上限不能省。</li><li>生产上不许接假模型，也不许开放第二种付款方式。</li></ul>
 <h2 id="services-11">要写的代码</h2>
-<p>都还没写。每一条是一个或几个小 PR，先后由评审再定。</p>
-<div class="dated"><section><h4>自己试跑之前</h4><ul><li>认主网的配置，拒绝水龙头和新建的钱包</li><li>每一步都落盘；旧程序不许打开新的数据库</li><li>付款之前先查链上有没有付过</li><li>恢复数据库以后先停住，由人放行</li><li>备份和恢复工具</li><li>上面的限额做成设置</li><li>网页和平台钱包分成两个程序，钱包的钥匙用 KMS 加密</li><li>页面和签名文字从 tUSDC 换成 USDC</li><li>两个服务的镜像，两个项目的建环境脚本</li><li>new-api 的生产设置和检查</li></ul></section><section><h4>接外部用户之前</h4><ul><li>付钱给商户要两个人签</li><li>订单和付款的记录随时写到机器外面</li><li>结算、关闭通道的 gas 规则</li><li>用第二家 RPC 核对结算和付款</li><li>通知商户的程序单独跑，网页机和钱包机分开</li><li>告警打电话叫到人</li><li>节点给平台单独一个通道上限。现在的规则是每个钱包最多 2 条，两边都算，这样收银台只能服务两个用户。建议给 20 条</li></ul></section></div>
+<p>都还没写，开放之前要全部做完。每一条是一个或几个小 PR。</p>
+<div class="dated"><section><h4>钱不出错</h4><ul><li>付款之前先查链上有没有付过</li><li>恢复数据库以后先停住，由人放行；备份和恢复工具</li><li>每一步都落盘；旧程序不许打开新的数据库</li><li>订单和付款的记录随时写到机器外面</li><li>付钱给商户要两个人签</li><li>用第二家 RPC 核对结算和付款</li><li>上面的限额和 gas 规则做成设置</li></ul></section><section><h4>拆开和加密</h4><ul><li>网页、平台钱包、签名服务分成三台机器，互相出示证书</li><li>平台钱包和签名服务的钥匙用 KMS 加密</li><li>通知商户的程序单独跑</li></ul></section><section><h4>换成主网</h4><ul><li>认主网的配置，拒绝水龙头和新建的钱包</li><li>页面和签名文字从 tUSDC 换成 USDC</li><li>new-api 的生产设置和检查</li><li>镜像，两个项目的建环境脚本，告警打电话叫到人</li></ul></section><section><h4>节点</h4><ul><li>平台钱包不受“每个钱包最多 2 条通道”的限制。真正要限制的是总数：每条通道都可能要应答挑战，总数由准备的 ETH 决定，先按 50 条</li></ul></section></div>
 <h2 id="services-12">电商</h2>
 <p>最后做，单独写方案。现在知道的：</p>
 <ul class="plain two"><li>新版结账要先升级一次合约：约 30 美元，公示 7 天，打开结账再等 48 小时。</li><li>镜像在 GitHub 里构建，不在机器上编译。</li><li>数据库用 Google 托管的，单独一个，不和节点共用。</li><li>我们自己加的表补上编号，和框架的改表一起跑。</li><li>退款、权限和每天的限额先补完，对应规则 MR-38。</li></ul>
-<div class="note info"><h4>要负责人点头的四件事</h4><p>第一版先不带 AI 助手自动付款；先用自己的钱包跑两周，再邀请最多 20 人；上面的限额；模型服务商由谁去谈。</p></div>
 <nav class="pager"><a href="#release"><small>上一章</small>18　CI/CD 和发布</a><a href="#fork"><small>下一章</small>20　以太坊升级</a></nav>
 </article>
 <article id="p-fork">
@@ -1402,6 +1406,7 @@ clearnode reconcile guard …</pre><button type="button" class="copy">复制</bu
 <ul class="plain"><li>升级后的 gas，每种交易都单独测过；还没有让 Node 自己在新规则下应答一次真的挑战。</li><li>付费的 RPC 服务商和云服务，能不能接受升级后的大交易，没有试过。</li><li>GitHub 组织有没有强制双重验证，要组织管理员才能看。</li><li>官方还没有发布主网升级公告，日期以最终公告为准。</li></ul>
 <h2 id="terms-4">版本</h2>
 <div class="tw"><table><thead><tr><th>版本</th><th>日期</th><th>改了什么</th></tr></thead><tbody>
+<tr><td class=nb>v1.23</td><td class=nb>2026-12-31</td><td><a href="#services">第 19 章</a>按定下来的改：收银台第一版就带 AI 助手自动付款，直接对所有人开放，不先单独试跑两周；写上限额，还有合约里钱包名单的问题</td></tr>
 <tr><td class=nb>v1.22</td><td class=nb>2026-12-31</td><td><a href="#release">第 18 章</a>写成完整的 CI/CD：一张图、四个服务各是什么情况、从 PR 到生产的每一步、改数据库、配置、紧急修复、权限、还要写的代码。新的<a href="#services">第 19 章</a>：收银台和 new-api 上生产的方案。原来的第 19 到 21 章顺延一章</td></tr>
 <tr><td class=nb>v1.21</td><td class=nb>2026-12-31</td><td><a href="#release">第 18 章</a>：全仓库用一个版本号，批准以后自动打 tag，上生产由人手动启动；镜像每个服务各建各的，没改的不换；加上紧急修复怎么走</td></tr>
 <tr><td class=nb>v1.20</td><td class=nb>2026-12-31</td><td>按《生产环境》设计的评审改：批准上生产的密钥放进另一个云项目；机器只在收到发布指令时才换版本，自己重启不会；写清楚生产项目的管理员拿得到签名钥匙；恢复数据库时怎么切断旧的签名机</td></tr>
